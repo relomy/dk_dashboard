@@ -29,7 +29,7 @@ export function liveUnreadPaths(snapshot: LiveSnapshot, sport: string): string[]
   const original = provenance.raw as typeof snapshot
   const scoped = { ...snapshot, sports: { [sport]: snapshot.sports[sport] } }
   const rawScoped = { ...original, sports: { [sport]: original.sports[sport] } }
-  // The version gate reads `schema_version` before the model is built; the guard below makes that read count.
+  // Not a leftover version gate: this call marks `schema_version` as read for the unread-path detector.
   const reads = readPaths(scoped, (feed) => (isSupportedSnapshot(feed) ? buildLiveModel(feed, sport) : null), true)
   const consumed = new Set(
     [...reads].map((path) => (provenance.origins.has(path) ? provenance.origins.get(path) : path)),
