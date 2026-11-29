@@ -2,25 +2,15 @@ import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { formatAgeValue } from '@/lib/format'
 import DataPage from '../components/DataPage'
 import StatusPill from '../components/StatusPill'
 import { useHealth } from '../hooks/useHealth'
 import { unsupportedSnapshotMessage } from '../lib/interpretedSnapshot'
 import { statusLabel, statusTone } from '../lib/sportStatus'
+import { SNAPSHOT_POLL_MS } from '../lib/pollInterval'
 
-function formatAgeValue(snapshotAgeSeconds: number | null): string {
-  if (snapshotAgeSeconds === null) {
-    return 'Unknown'
-  }
-
-  if (snapshotAgeSeconds < 60) {
-    return `${snapshotAgeSeconds}s`
-  }
-
-  const minutes = Math.floor(snapshotAgeSeconds / 60)
-  const seconds = snapshotAgeSeconds % 60
-  return `${minutes}m ${seconds}s`
-}
+export const SNAPSHOT_STALE_AFTER_SECONDS = (SNAPSHOT_POLL_MS * 3) / 1000
 
 const headCell = 'h-8 text-xs text-muted-foreground'
 
@@ -41,6 +31,7 @@ function Health() {
     () => sports.filter((sport) => sport.status === 'stale' || sport.status === 'error'),
     [sports],
   )
+  const snapshotIsStale = snapshotAgeSeconds !== null && snapshotAgeSeconds > SNAPSHOT_STALE_AFTER_SECONDS
 
   if (outcome.kind === 'loading') {
     return (
@@ -84,9 +75,17 @@ function Health() {
       ) : null}
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className="card-surface flex flex-col gap-1 p-4">
+        <div
+          className={cn(
+            'card-surface flex flex-col gap-1 p-4',
+            snapshotIsStale && 'border-non-cashing-border bg-non-cashing-muted/30',
+          )}
+        >
           <p className="text-xs text-muted-foreground">Snapshot age</p>
           <p className="font-mono text-3xl font-semibold tabular-nums">{formatAgeValue(snapshotAgeSeconds)}</p>
+          {snapshotIsStale ? (
+            <p className="text-sm font-medium text-non-cashing-foreground">Snapshot is stale</p>
+          ) : null}
           <p className="font-mono text-xs text-muted-foreground tabular-nums">
             {snapshotAgeSeconds ?? 'unknown'} seconds since snapshot generation
           </p>
@@ -96,6 +95,7 @@ function Health() {
           <h2 id="health-summary-heading" className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Sport status summary
           </h2>
+          <p className="text-xs text-muted-foreground">Sport statuses are as of snapshot generation.</p>
           <div className="grid grid-cols-3 gap-2">
             {(['ok', 'stale', 'error'] as const).map((status) => (
               <div

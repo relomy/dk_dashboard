@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import snapshotFixture from '../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json'
 import Health from '../routes/Health'
 import type { Snapshot } from '../lib/types'
+import { SNAPSHOT_STALE_AFTER_SECONDS } from '../routes/Health'
 
 afterEach(() => {
   cleanup()
@@ -19,6 +20,9 @@ function buildHealthFixture() {
 
 it('shows snapshot age and per-sport status from latest+snapshot', async () => {
   const healthFixture = buildHealthFixture()
+  const now = Date.parse('2026-10-04T12:00:00Z')
+  vi.spyOn(Date, 'now').mockReturnValue(now)
+  healthFixture.generated_at = new Date(now - SNAPSHOT_STALE_AFTER_SECONDS * 1000).toISOString()
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -54,10 +58,13 @@ it('shows snapshot age and per-sport status from latest+snapshot', async () => {
   )
 
   expect(await screen.findByText(/snapshot age/i)).toBeInTheDocument()
+  expect(screen.getByText('15m 0s')).toBeInTheDocument()
   expect(screen.getByText(/seconds/i)).toBeInTheDocument()
   const details = within(screen.getByRole('table'))
   expect(details.getByText(/cfb/i)).toBeInTheDocument()
   expect(details.getAllByText('Fresh').length).toBeGreaterThan(0)
+  expect(screen.getByText('Sport statuses are as of snapshot generation.')).toBeInTheDocument()
+  expect(screen.queryByText('Snapshot is stale')).not.toBeInTheDocument()
   expect(details.getByText(/golf/i)).toBeInTheDocument()
 
   // The stale sport is also called out in the "Needs attention" list.
@@ -65,6 +72,31 @@ it('shows snapshot age and per-sport status from latest+snapshot', async () => {
   expect(attention.getByText(/golf/i)).toBeInTheDocument()
   expect(attention.getByText('Stale')).toBeInTheDocument()
   expect(attention.queryByText(/cfb/i)).not.toBeInTheDocument()
+})
+
+it('marks a snapshot older than the threshold stale while retaining generation-time sport statuses', async () => {
+  const healthFixture = buildHealthFixture()
+  const now = Date.parse('2026-10-04T12:00:00Z')
+  vi.spyOn(Date, 'now').mockReturnValue(now)
+  healthFixture.generated_at = new Date(now - (SNAPSHOT_STALE_AFTER_SECONDS + 1) * 1000).toISOString()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (input: RequestInfo | URL) =>
+        new Response(
+          JSON.stringify(
+            String(input).includes('/api/latest') ? { latest_snapshot_path: 'snapshots/live.json' } : healthFixture,
+          ),
+          { status: 200 },
+        ),
+    ),
+  )
+
+  renderHealth()
+
+  expect(await screen.findByText('Snapshot is stale')).toBeInTheDocument()
+  expect(screen.getByText('Sport statuses are as of snapshot generation.')).toBeInTheDocument()
+  expect(within(screen.getByRole('table')).getAllByText('Fresh').length).toBeGreaterThan(0)
 })
 
 function stubUnsupported(version: unknown) {

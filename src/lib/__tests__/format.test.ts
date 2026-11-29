@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAge } from '../format'
+import { formatAge, formatAgeValue } from '../format'
 
 const NOW = '2026-10-04T12:00:00Z'
 
@@ -23,5 +23,21 @@ describe('formatAge', () => {
     [NOW, 'not a date'],
   ])('returns null for unparseable input (%j, %j)', (then, now) => {
     expect(formatAge(then, now)).toBeNull()
+  })
+})
+
+describe('formatAgeValue', () => {
+  it.each([
+    [45, '45s'],
+    [60, '1m 0s'],
+    [3_599, '59m 59s'],
+    [3_600, '1h 0m'],
+    [11_520, '3h 12m'],
+    [86_399, '23h 59m'],
+    [86_400, '1d 0h'],
+    [4_896_000, '56d 16h'],
+    [null, 'Unknown'],
+  ])('formats %s seconds as %s', (seconds, expected) => {
+    expect(formatAgeValue(seconds)).toBe(expected)
   })
 })
