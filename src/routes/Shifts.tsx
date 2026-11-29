@@ -7,7 +7,8 @@ import { vipName } from '../components/shifts/shiftText'
 import PageMessage from '../components/PageMessage'
 import { TimelineRail } from '../components/shifts/TimelineRail'
 import { useProfiles } from '../context/ProfileContext'
-import { useLatest } from '../hooks/useLatest'
+import { useLatestSnapshot } from '../hooks/useSnapshot'
+import { unsupportedSnapshotMessage } from '../lib/interpretedSnapshot'
 import { useLiveModel } from '../hooks/useLiveModel'
 import { useShiftsFeed } from '../hooks/useShiftsFeed'
 import { useShiftsTimeline } from '../hooks/useShiftsTimeline'
@@ -148,16 +149,18 @@ function ShiftsPage({ sport, feed, model }: { sport: string | undefined; feed: S
 function Shifts() {
   const { sport } = useParams()
   const feed = useShiftsFeed()
-  const { snapshotQuery } = useLatest()
-  const result = useLiveModel(snapshotQuery.data, sport?.toLowerCase())
+  const outcome = useLatestSnapshot()
+  const snapshot = outcome.kind === 'ready' ? outcome.snapshot : undefined
+  const result = useLiveModel(snapshot, sport?.toLowerCase())
 
-  if (snapshotQuery.error instanceof Error && !snapshotQuery.data) {
+  if (outcome.kind === 'error') {
     return (
       <PageMessage tone="error">
-        <p>{snapshotQuery.error.message}</p>
+        <p>{outcome.error.message}</p>
       </PageMessage>
     )
   }
+  if (outcome.kind === 'unsupported') return <PageMessage>{unsupportedSnapshotMessage(outcome.version)}</PageMessage>
   if (!feed || !result) return <PageMessage>Loading shifts...</PageMessage>
   if (result.kind === 'not-renderable')
     return <PageMessage>There is nothing to follow live for this sport.</PageMessage>

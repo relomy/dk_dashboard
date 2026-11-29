@@ -17,8 +17,7 @@ afterEach(() => {
   cleanup()
 })
 
-it('keeps an unsupported historical version distinct from a fetching error', async () => {
-  const snapshot = { ...historicalSnapshot, schema_version: 2 }
+function renderHistorical(snapshot: unknown) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -38,34 +37,16 @@ it('keeps an unsupported historical version distinct from a fetching error', asy
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+it('keeps an unsupported historical version distinct from a fetching error', async () => {
+  renderHistorical({ ...historicalSnapshot, schema_version: 2 })
   expect(await screen.findByText('Unsupported snapshot schema version: 2.')).toBeInTheDocument()
 })
 
-async function renderHistorical(snapshot: unknown) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
-      const manifest = {
-        snapshots: [{ snapshot_at: historicalSnapshot.snapshot_at, path: 'snapshots/historical.json' }],
-      }
-      return new Response(JSON.stringify(String(input).includes('manifest') ? manifest : snapshot), { status: 200 })
-    }),
-  )
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/history/2026-10-04T18-41-34Z']}>
-        <Routes>
-          <Route path="/history/:timestamp" element={<History />} />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
-  )
-  await screen.findByRole('heading', { name: /^nfl$/i })
-}
-
 it('History cards show the real producer roster', async () => {
-  await renderHistorical(historicalSnapshot)
+  renderHistorical(historicalSnapshot)
+  await screen.findByRole('heading', { name: /^nfl$/i })
   const lists = screen.getAllByRole('list')
   expect(lists.some((list) => within(list).queryByText('Trevor Lawrence'))).toBe(true)
   expect(lists.some((list) => within(list).queryByText('QB'))).toBe(true)
@@ -90,7 +71,8 @@ it.each([
         ...(metric ? { distance_to_cash: { per_vip: [{ vip_entry_key: vip.vip_entry_key, ...metric }] } } : {}),
       },
     })
-    await renderHistorical(snapshot)
+    renderHistorical(snapshot)
+    await screen.findByRole('heading', { name: /^nfl$/i })
     expect(screen.getByText(label)).toBeInTheDocument()
     if (!standing) expect(screen.queryByText(/Cashed \$/)).not.toBeInTheDocument()
   },

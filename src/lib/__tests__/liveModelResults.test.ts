@@ -2,21 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { VIP_KEY, VIP_NAME, addVip, build, contestOf, load, modelOf, type Json } from './liveModelTestKit'
 
 describe('not renderable results', () => {
-  it('reports a snapshot whose schema version is not 3, before reading any sport', () => {
-    const snapshot = load()
-    snapshot.schema_version = 2
-    delete snapshot.sports
-
-    expect(build(snapshot)).toEqual({ kind: 'not-renderable', reason: { kind: 'unsupported-schema', version: 2 } })
-  })
-
-  it('reports a snapshot with no schema version as unsupported', () => {
-    const snapshot = load()
-    delete snapshot.schema_version
-
-    expect(build(snapshot)).toEqual({ kind: 'not-renderable', reason: { kind: 'unsupported-schema', version: null } })
-  })
-
   it('reports a sport that is not in the snapshot', () => {
     expect(build(load(), 'nba')).toEqual({ kind: 'not-renderable', reason: { kind: 'sport-missing' } })
   })

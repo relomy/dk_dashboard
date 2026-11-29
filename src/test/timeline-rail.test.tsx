@@ -10,8 +10,9 @@ import type { ProfileMatchRules } from '../lib/profiles'
 import type { ContestShiftItem, ShiftPart, Timeline, TimelineEntry, VipShiftItem } from '../lib/shifts'
 import type { TimelineRange } from '../lib/timelineSource'
 import { load } from './liveHarness'
+import { asSupportedSnapshot } from '../lib/__tests__/supportedSnapshot'
 
-const result = buildLiveModel(load(), 'nfl')
+const result = buildLiveModel(asSupportedSnapshot(load()), 'nfl')
 if (result.kind !== 'ready') throw new Error('fixture is not renderable')
 const MODEL: LiveModel = result.model
 const [FIRST, SECOND] = MODEL.vips

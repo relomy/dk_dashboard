@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLatest } from '../hooks/useLatest'
+import { useLatestSnapshot } from '../hooks/useSnapshot'
 import { useLiveModel } from '../hooks/useLiveModel'
 import type { LiveModel } from '../lib/liveModel'
 import { createShiftsFeed } from '../lib/shifts'
@@ -18,9 +18,10 @@ export const VISIT_SETTLE_MS = 3000
  */
 export function ShiftsProvider({ sport, children }: { sport: string | null; children: ReactNode }) {
   const [feed] = useState(() => createShiftsFeed())
-  const { snapshotQuery } = useLatest()
+  const outcome = useLatestSnapshot()
+  const snapshot = outcome.kind === 'ready' ? outcome.snapshot : undefined
   const sportKey = sport?.toLowerCase() ?? null
-  const result = useLiveModel(snapshotQuery.data, sportKey)
+  const result = useLiveModel(snapshot, sportKey)
   const model = result?.kind === 'ready' ? result.model : null
 
   const recordedModel = useRef<LiveModel | null>(null)

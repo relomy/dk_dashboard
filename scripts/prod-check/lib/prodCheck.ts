@@ -1,14 +1,14 @@
 import { INVARIANTS, contractCasesOf } from '../../../src/lib/liveInvariants'
-import {
-  buildLiveModel,
-  type LiveModel,
-  type LiveNotRenderableReason,
-  type LiveVip,
-  type Section,
-} from '../../../src/lib/liveModel'
+import { buildLiveModel, type LiveModel, type LiveVip, type Section } from '../../../src/lib/liveModel'
 import { LIVE_UNREAD_ALLOWLIST, liveUnreadPaths } from '../../../src/lib/liveUnreadPaths'
 import { formatOwnership } from '../../../src/lib/playerPool'
-import { interpretSnapshot, type InterpretedSnapshot, isSupportedSnapshot } from '../../../src/lib/interpretedSnapshot'
+import {
+  interpretSnapshot,
+  type InterpretedSnapshot,
+  isSupportedSnapshot,
+  unsupportedSnapshotMessage,
+  unsupportedVersion,
+} from '../../../src/lib/interpretedSnapshot'
 import type { Snapshot } from '../../../src/lib/types'
 import { unallowlistedPaths } from '../../../src/lib/unreadPaths'
 import { SNAPSHOT_KEY, guardProdRead, type ProdReadDeps, type SnapshotSource } from '../../lib/snapshotSource'
@@ -76,7 +76,11 @@ function takeExpectedCommit(args: string[]): { rest: string[]; expectedCommit?: 
 }
 
 /** Setup errors, not contract failures: the run stops before any sport is checked. */
-function expectProducerCommit(snapshot: Snapshot, expected: string, commitOrder: CommitOrderCheck | undefined): void {
+function expectProducerCommit(
+  snapshot: InterpretedSnapshot,
+  expected: string,
+  commitOrder: CommitOrderCheck | undefined,
+): void {
   if (!commitOrder) throw new Error(`${EXPECT_COMMIT_FLAG} needs a commit-order check, and none was provided.`)
   const actual = producerCommitOf(snapshot)
   if (actual === null) {
@@ -115,7 +119,7 @@ function checkSnapshot(snapshot: InterpretedSnapshot, requestedSports: string[],
       exitCode: 1,
       outcome: 'dashboard',
       key,
-      output: `Unsupported snapshot schema version: ${String(snapshot.schema_version)}`,
+      output: unsupportedSnapshotMessage(unsupportedVersion(snapshot)),
     }
   }
   const sports = requestedSports.length > 0 ? requestedSports : sportsIn(snapshot)
@@ -154,7 +158,7 @@ function checkSport(snapshot: Snapshot, sport: string, key: string): SportCheck 
   }
   const built = buildLiveModel(snapshot, sport)
   if (built.kind !== 'ready')
-    return { kind: 'skipped', reason: `the Live view cannot render it (${describeReason(built.reason)})` }
+    return { kind: 'skipped', reason: `the Live view cannot render it (${built.reason.kind})` }
 
   const model = built.model
   const contractCase = contractCasesOf(key, snapshot).find((candidate) => candidate.sport === sport)
@@ -183,7 +187,7 @@ function checkSport(snapshot: Snapshot, sport: string, key: string): SportCheck 
 }
 
 /** The producer commit the snapshot records, or null for `null`, a missing stamp (older snapshots) or anything that is not a SHA. */
-function producerCommitOf(snapshot: Snapshot): string | null {
+function producerCommitOf(snapshot: InterpretedSnapshot): string | null {
   const stamp = (snapshot as { producer_commit?: unknown }).producer_commit
   return typeof stamp === 'string' && COMMIT_SHA.test(stamp) ? stamp : null
 }
@@ -222,10 +226,6 @@ function shortCommit(commit: string | null): string {
 
 function sportsIn(snapshot: Snapshot): string[] {
   return Object.keys(snapshot.sports ?? {}).sort()
-}
-
-function describeReason(reason: LiveNotRenderableReason): string {
-  return reason.kind === 'unsupported-schema' ? `unsupported schema version ${String(reason.version)}` : reason.kind
 }
 
 function show(value: number | null): string {

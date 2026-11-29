@@ -2,17 +2,13 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchJson } from '../lib/api'
 import { manifestWindowPaths, snapshotsNewestFirst } from '../lib/manifestWindow'
-import type { DayManifest, LatestResponse } from '../lib/types'
+import type { DayManifest } from '../lib/types'
+import { useLatestPointer } from './useSnapshot'
 
 export function useHistoryTimeline(enabled: boolean) {
-  const latestQuery = useQuery({
-    queryKey: ['latest'],
-    enabled,
-    queryFn: () => fetchJson<LatestResponse>('/api/latest'),
-    staleTime: 60_000,
-  })
+  const { pointer, isLoading, error } = useLatestPointer({ enabled })
 
-  const range = latestQuery.data ? manifestWindowPaths(latestQuery.data) : undefined
+  const range = pointer ? manifestWindowPaths(pointer) : undefined
   const todayManifestPath = range?.today
   const yesterdayManifestPath = range?.yesterday
 
@@ -35,7 +31,7 @@ export function useHistoryTimeline(enabled: boolean) {
   }, [todayManifestQuery.data, yesterdayManifestQuery.data])
 
   return {
-    latestQuery,
+    latest: { snapshotAt: pointer?.snapshot_at, isLoading, error },
     todayManifestPath,
     todayManifestQuery,
     yesterdayManifestPath,

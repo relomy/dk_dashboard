@@ -5,12 +5,13 @@ import { buildLiveModel, type LiveModel } from '../liveModel'
 import { createShiftsFeed, type ShiftsStorage, type VipShiftItem } from '../shifts'
 // Exported by the dk_results producer: an NFL mid-slate contest with six VIPs.
 import nflSnapshot from '../../../public/mock/snapshots/live-2026-10-04T18-41-34Z.json'
+import { asSupportedSnapshot } from './supportedSnapshot'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function modelOf(sport: string, mutate: (snapshot: any) => void = () => {}): LiveModel {
   const snapshot: any = structuredClone(producerSnapshot)
   mutate(snapshot)
-  const result = buildLiveModel(snapshot, sport)
+  const result = buildLiveModel(asSupportedSnapshot(snapshot), sport)
   if (result.kind !== 'ready') throw new Error(`Expected a renderable model, got ${result.reason.kind}`)
   return result.model
 }
@@ -59,7 +60,7 @@ export function nflModel(changes: Record<string, Standing> = {}, edit: (snapshot
     if (change.distanceRank !== undefined) distance.rank_delta = change.distanceRank
   }
   edit(snapshot)
-  const result = buildLiveModel(snapshot, 'nfl')
+  const result = buildLiveModel(asSupportedSnapshot(snapshot), 'nfl')
   if (result.kind !== 'ready') throw new Error(`Expected a renderable model, got ${result.reason.kind}`)
   return result.model
 }

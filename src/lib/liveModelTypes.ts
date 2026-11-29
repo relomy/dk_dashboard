@@ -4,10 +4,7 @@ import type { PlayerPoolRow } from './playerPool'
 import type { ContestState, ValueIcon } from './types'
 
 export type LiveNotRenderableReason =
-  | { kind: 'unsupported-schema'; version: number | null }
-  | { kind: 'sport-missing' }
-  | { kind: 'no-primary-contest' }
-  | { kind: 'primary-contest-missing' }
+  { kind: 'sport-missing' } | { kind: 'no-primary-contest' } | { kind: 'primary-contest-missing' }
 
 /**
  * A section the feed may omit. A missing object is `unavailable`; a present one is

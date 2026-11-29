@@ -1,5 +1,10 @@
 import { ApiError, fetchJson } from './api'
-import { interpretSnapshot, isSupportedSnapshot } from './interpretedSnapshot'
+import {
+  interpretSnapshot,
+  isSupportedSnapshot,
+  unsupportedSnapshotMessage,
+  unsupportedVersion,
+} from './interpretedSnapshot'
 import { buildLiveModel, type LiveNotRenderableReason } from './liveModel'
 import { manifestWindowPaths, snapshotsNewestFirst } from './manifestWindow'
 import {
@@ -170,7 +175,8 @@ export function createTimelineSource(options: TimelineSourceOptions): TimelineSo
   async function digestFor(sport: string, entry: { path: string }): Promise<Built> {
     try {
       const interpreted = interpretSnapshot(await limited(() => history.snapshot(entry.path)))
-      if (!isSupportedSnapshot(interpreted)) throw new Error('Unsupported snapshot')
+      if (!isSupportedSnapshot(interpreted))
+        throw new Error(unsupportedSnapshotMessage(unsupportedVersion(interpreted)))
       const result = buildLiveModel(interpreted, sport)
       if (result.kind === 'not-renderable') return { kind: 'not-renderable', reason: result.reason }
       return { kind: 'digest', input: digestOf(result.model, now()) }

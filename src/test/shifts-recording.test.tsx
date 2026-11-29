@@ -37,7 +37,7 @@ vi.mock('../lib/liveModel', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/liveModel')>()
   return {
     ...actual,
-    buildLiveModel: (snapshot: unknown, sportKey: string) => {
+    buildLiveModel: (snapshot: Parameters<typeof actual.buildLiveModel>[0], sportKey: string) => {
       calls.builds.push(sportKey)
       return actual.buildLiveModel(snapshot, sportKey)
     },

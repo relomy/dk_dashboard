@@ -1,10 +1,5 @@
 import { normalizeContestState } from './contestDisplay'
-import {
-  interpretSnapshot,
-  type InterpretedSnapshot,
-  isSupportedSnapshot,
-  type LiveSport as SportSnapshot,
-} from './interpretedSnapshot'
+import type { LiveSnapshot, LiveSport as SportSnapshot } from './interpretedSnapshot'
 import type { LiveModelResult, LiveNotRenderableReason } from './liveModelTypes'
 import { buildPool, buildTotalOwnership, indexPool } from './livePlayers'
 import {
@@ -66,18 +61,8 @@ export function resolvePrimaryContest<T extends { contest_key: string; contest_i
   )
 }
 
-/** The only snapshot schema the dashboard reads (ADR 0002). */
-export const SUPPORTED_SCHEMA_VERSION = 3
-
-export function buildLiveModel(snapshot: unknown, sportKey: string): LiveModelResult {
-  return buildInterpretedLiveModel(interpretSnapshot(snapshot), sportKey)
-}
-
-/** Already interpreted input, also used to trace only actual model consumption. */
-export function buildInterpretedLiveModel(snapshot: InterpretedSnapshot, sportKey: string): LiveModelResult {
-  if (!isSupportedSnapshot(snapshot)) {
-    return notRenderable({ kind: 'unsupported-schema', version: numberOrNull(snapshot.schema_version) })
-  }
+/** The Live model of one sport. Takes a supported snapshot only: the snapshot module's gate has already run. */
+export function buildLiveModel(snapshot: LiveSnapshot, sportKey: string): LiveModelResult {
   const sportData = snapshot.sports[sportKey]
   if (!sportData) {
     return notRenderable({ kind: 'sport-missing' })

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useProfiles } from '../../context/ProfileContext'
-import { useLatest } from '../../hooks/useLatest'
+import { useLatestSnapshot } from '../../hooks/useSnapshot'
 import { useLiveModel } from '../../hooks/useLiveModel'
 import { useShiftsFeed } from '../../hooks/useShiftsFeed'
 import type { LiveModel } from '../../lib/liveModel'
@@ -22,8 +22,9 @@ function ShiftsBanner({ sport }: { sport: string | null }) {
 
 function ScopedBanner({ feed, sport }: { feed: ShiftsFeed; sport: string | null }) {
   const { activeProfile } = useProfiles()
-  const { snapshotQuery } = useLatest()
-  const result = useLiveModel(snapshotQuery.data, sport?.toLowerCase())
+  const outcome = useLatestSnapshot()
+  const snapshot = outcome.kind === 'ready' ? outcome.snapshot : undefined
+  const result = useLiveModel(snapshot, sport?.toLowerCase())
   if (!sport || result?.kind !== 'ready') return null
   // Switching sport or Profile starts the banner over for that scope.
   return (

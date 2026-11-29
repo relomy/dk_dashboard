@@ -2,6 +2,7 @@
 // cfb carries `metrics.threat`; mlb carries no `metrics` at all (the missing-metrics variant).
 import producerSnapshot from '../../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json'
 import { buildLiveModel, type LiveModel } from '../liveModel'
+import { asSupportedSnapshot } from './supportedSnapshot'
 
 export const VIP_KEY = '5067365318'
 export const VIP_NAME = 'cglenn91'
@@ -30,7 +31,7 @@ export function addVip(snapshot: Json, sport = 'cfb', overrides: Json = {}): Jso
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export function build(snapshot: unknown, sport = 'cfb') {
-  return buildLiveModel(snapshot, sport)
+  return buildLiveModel(asSupportedSnapshot(snapshot), sport)
 }
 
 export function modelOf(snapshot: unknown, sport = 'cfb'): LiveModel {
