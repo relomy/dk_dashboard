@@ -109,6 +109,44 @@ describe('useLatestSnapshot', () => {
     expect(result.current).toMatchObject({ kind: 'error', error: { message: 'Request failed (500)' } })
   })
 
+  it('stays ready with the cached snapshot when a pointer refetch fails', async () => {
+    let pointer = () => json({ latest_snapshot_path: 'snapshots/a.json' })
+    const api = fakeApi({ pointer: () => pointer() })
+    const { result } = mount()
+    await waitFor(() => expect(result.current.kind).toBe('ready'))
+
+    pointer = () => json({}, 500)
+    await act(async () => {
+      if (result.current.kind === 'ready') await result.current.refresh()
+    })
+    // react-query notifies observers on a timer, so let the failed state reach the hook before asserting.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+    // The first read, then the failed refetch and its one retry.
+    expect(api.requests.filter((request) => request === '/api/latest')).toHaveLength(3)
+    expect(result.current).toMatchObject({ kind: 'ready', latestPath: 'snapshots/a.json', snapshot: { marker: 'a' } })
+  })
+
+  it('reports a failed pointer refetch when the cached pointer names no Snapshot', async () => {
+    let pointer = () => json({})
+    fakeApi({ pointer: () => pointer() })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const { result } = renderHook(() => useLatestSnapshot(), { wrapper })
+    await waitFor(() => expect(result.current.kind).toBe('error'))
+
+    pointer = () => json({}, 500)
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ['latest'] })
+    })
+
+    await waitFor(() =>
+      expect(result.current).toMatchObject({ kind: 'error', error: { message: 'Request failed (500)' } }),
+    )
+  })
+
   it.each([{}, null, { latest_snapshot_path: '' }, { latest_snapshot_path: 42 }])(
     'reports an unavailable Snapshot for a pointer without a usable path (%j)',
     async (pointer) => {

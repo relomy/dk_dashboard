@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -10,7 +10,7 @@ afterEach(() => {
   cleanup()
 })
 
-function renderApp(role: 'owner' | 'friend', path: string) {
+function renderApp(role: 'owner' | 'friend', path: string, latestStatus: () => number = () => 200) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -30,7 +30,7 @@ function renderApp(role: 'owner' | 'friend', path: string) {
             available_sports: ['golf', 'nfl'],
             manifest_today_path: 'manifest/2026-10-04.json',
           }),
-          { status: 200 },
+          { status: latestStatus() },
         )
       }
       if (url.includes('/api/snapshot')) return new Response(JSON.stringify(load()), { status: 200 })
@@ -45,6 +45,7 @@ function renderApp(role: 'owner' | 'friend', path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return client
 }
 
 describe('/shifts/:sport', () => {
@@ -60,6 +61,26 @@ describe('/shifts/:sport', () => {
     renderApp('friend', '/shifts/nfl')
     expect(await screen.findByRole('heading', { name: 'Shifts' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeTruthy()
+  })
+
+  it('keeps the Shifts page and the shell when a later Latest pointer refetch fails', async () => {
+    let status = 200
+    const client = renderApp('owner', '/shifts/nfl', () => status)
+    await screen.findByText(/nothing has moved since you last looked/i)
+    expect(screen.getByRole('link', { name: /golf/i })).toBeInTheDocument()
+
+    status = 500
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ['latest'] })
+    })
+    // react-query notifies observers on a timer, so let the failed state reach the screen before asserting.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+    expect(client.getQueryState(['latest'])?.status).toBe('error')
+    expect(screen.getByRole('heading', { name: 'Shifts' })).toBeInTheDocument()
+    expect(screen.getByText(/nothing has moved since you last looked/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /golf/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Shifts, \d+ unseen$/ })).toBeInTheDocument()
   })
 
   it('opens the Timeline tab for a friend at its own address', async () => {

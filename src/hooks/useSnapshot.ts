@@ -113,7 +113,8 @@ export function useSnapshotAt(
 }
 
 /**
- * The snapshot the Latest pointer names. The previous snapshot stays `ready` while the next one downloads.
+ * The snapshot the Latest pointer names. The previous snapshot stays `ready` while the next one downloads,
+ * and when re-reading the pointer fails.
  * A ready outcome also carries `latestPath` (what the pointer names now) and `refresh` (re-read the
  * pointer; a new path then loads its snapshot).
  */
@@ -124,7 +125,8 @@ export function useLatestSnapshot(): LatestSnapshotOutcome {
   const path = typeof pointerPath === 'string' ? pointerPath : undefined
   const { outcome } = useSnapshotAt(path, 'latest')
 
-  if (error) return errorOutcome(error)
+  // A failed pointer refetch keeps the cached pointer, so a snapshot that is ready for it stays on screen.
+  if (error && (!path || outcome.kind !== 'ready')) return errorOutcome(error)
   if (!path) {
     if (pointer === undefined) return { kind: 'loading' }
     return errorOutcome(new Error('Snapshot not available.'))
