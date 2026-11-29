@@ -5,8 +5,16 @@
  */
 
 export type GeneratedAt = string;
+export type Path = string;
+export type Rule = string;
+export type PresenceWarnings = PresenceWarning[];
+export type ProducerCommit = string | null;
 export type SchemaVersion = 3;
 export type SnapshotAt = string;
+/**
+ * ISO-8601 UTC timestamp (YYYY-MM-DDTHH:MM:SSZ, the snapshot_at format) of when the producer first observed the contest completed.
+ */
+export type CompletedAt = string;
 export type ContestId = string;
 export type ContestKey = string;
 export type ContestType = string;
@@ -163,9 +171,18 @@ export type UpdatedAt2 = string;
  */
 export interface SnapshotEnvelope {
   generated_at: GeneratedAt;
+  presence_warnings: PresenceWarnings;
+  producer_commit: ProducerCommit;
   schema_version: SchemaVersion;
   snapshot_at: SnapshotAt;
   sports: Sports;
+}
+/**
+ * A presence rule the snapshot broke: the field left blank and the rule that expected it filled.
+ */
+export interface PresenceWarning {
+  path: Path;
+  rule: Rule;
 }
 export interface Sports {
   [k: string]: SportPayload;
@@ -184,6 +201,7 @@ export interface SportPayload {
  * One DraftKings contest with its standings, VIP lineups and metrics.
  */
 export interface Contest {
+  completed_at?: CompletedAt;
   contest_id: ContestId;
   contest_key: ContestKey;
   contest_type: ContestType;

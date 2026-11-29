@@ -20,7 +20,7 @@ A per-day index of the snapshots captured on a given UTC day.
 _Avoid_: index, catalog
 
 **History**:
-The browsable timeline of past snapshots, resolved through manifests.
+The browsable list of past snapshots, resolved through manifests.
 
 ### Freshness and lifecycle
 
@@ -226,8 +226,8 @@ underway.
 
 **Live contract**:
 The checks that the Live view reads real producer snapshots correctly: its
-invariants and its unread paths, run by the contract test on captured fixtures
-and by the prod check on a prod snapshot.
+invariants and its unread paths, run by the contract test on prod fixtures and
+goldens, and by the prod check on a prod snapshot.
 
 **Invariant**:
 A hand-written rule about what the Live view shows for a snapshot, such as
@@ -239,3 +239,100 @@ A field the snapshot emits that the Live model never reads.
 **Allowlist**:
 The reviewed list of unread paths the Live view leaves unread on purpose, each
 with its reason. Any other unread path fails the Live contract.
+
+**Presence rule**:
+An expectation that a snapshot field is filled, always or in a given game state.
+_Avoid_: required field, null check
+
+**Presence warning**:
+A presence rule a published snapshot broke, recorded in the snapshot itself. The prod
+check reports each with its path and rule; a run that fails only on these is a
+producer problem, not a dashboard one.
+_Avoid_: validation error
+
+**Prod fixture**:
+A real prod snapshot committed to this repository, trimmed only by dropping array
+elements.
+_Avoid_: captured fixture, producer fixture, mock
+
+**Golden**:
+A snapshot the producer designed and publishes with its contract.
+_Avoid_: golden envelope, sample
+
+**Prod check**:
+A one-off run of the Live contract against a snapshot read straight from prod.
+_Avoid_: production check
+
+**Producer commit**:
+The producer commit that built a snapshot, when the snapshot records one.
+_Avoid_: producer version, build ID
+
+**Producer pin**:
+The producer commit whose schema and Goldens this repository's types and contract
+suite are checked against, recorded in `contract/producer-pin.json`. It moves only
+when a Bump PR merges.
+_Avoid_: producer version, contract version
+
+**Bump PR**:
+The one open pull request that moves the Producer pin to the producer's latest
+`main`. Its CI is the verdict on whether the dashboard still fits.
+_Avoid_: contract bump, producer update
+
+### Shifts
+
+**VIP shift**:
+One reported difference in a VIP's standing or lineup since the Seen mark: a move
+in rank, points or distance to cash, a player's points, a slot reveal, or a
+player's game going final. Each has a High or Normal priority.
+_Avoid_: change, event, delta, alert
+
+**Cash crossing**:
+A VIP entering or leaving cashing. The only VIP shift with High priority.
+_Avoid_: bubble burst
+
+**Cash line move**:
+The cash line itself moving, in points or rank, between two moments. Can be the
+cause of a cash crossing: a VIP can leave cashing because the line rose, not
+because their lineup did badly.
+
+**Seen mark**:
+The point in time the Shifts feed measures from: the primary contest as you last
+acknowledged it. Everything newer is unseen.
+_Avoid_: baseline
+
+**Shifts feed**:
+The list of everything that moved for your VIPs since the Seen mark, most
+important first: VIP shifts, cash line moves, and a contest's state changing.
+_Avoid_: changes feed, activity feed, notifications
+
+**Timeline**:
+Every VIP shift in a sport's primary contest, one step per snapshot, newest first
+and timestamped, reaching back as far as History is loaded. A log you browse, with
+no unseen state.
+_Avoid_: history, activity log
+
+**Step**:
+One snapshot's slice of the Timeline: the VIP shifts between that snapshot and the
+one before it, one row per VIP that shifted.
+_Avoid_: entry, event
+
+**Gap**:
+A snapshot in the Timeline for which no step could be built, because it failed to
+load, is missing, or was skipped as not fresh.
+_Avoid_: hole, error row
+
+**Range note**:
+How far back the Timeline reaches: from a time ("From HH:MM"), the contest start, or
+the cap.
+_Avoid_: footer
+
+**Range meter**:
+The number of snapshots loaded for the Timeline, measured against the cap.
+
+**Compact**:
+The same Steps with each change reduced to one short line.
+_Avoid_: list mode, sentence view
+
+**Contest state** (kind):
+A kind of Timeline change: a contest's State changing, such as going live or
+completing.

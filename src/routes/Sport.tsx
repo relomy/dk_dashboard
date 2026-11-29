@@ -3,14 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import ContestCard from '../components/ContestCard'
 import DataPage from '../components/DataPage'
 import StatusPill from '../components/StatusPill'
@@ -147,7 +140,12 @@ function Sport() {
     )
   }
 
-  if (outcome.kind === 'unsupported') return <DataPage title={`Sport: ${sport.toUpperCase()}`}><p>{unsupportedSnapshotMessage(outcome.version)}</p></DataPage>
+  if (outcome.kind === 'unsupported')
+    return (
+      <DataPage title={`Sport: ${sport.toUpperCase()}`}>
+        <p>{unsupportedSnapshotMessage(outcome.version)}</p>
+      </DataPage>
+    )
 
   const sportData = outcome.snapshot.sports[sportKey]
 
@@ -191,11 +189,7 @@ function Sport() {
           <option value="active">Active profile only</option>
         </NativeSelect>
       </div>
-      <ContestSection
-        sportData={sportData}
-        vipFilterMode={vipFilterMode}
-        activeProfileRules={activeProfile.rules}
-      />
+      <ContestSection sportData={sportData} vipFilterMode={vipFilterMode} activeProfileRules={activeProfile.rules} />
     </DataPage>
   )
 }

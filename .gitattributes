@@ -1,0 +1,11 @@
+# Token budget: see docs/WORKFLOW.md#token-budget.
+# Files git should treat as generated: the token budget check skips them, and
+# GitHub collapses them in diffs.
+package-lock.json linguist-generated
+# Copied from the producer by `npm run contract:sync`.
+contract/** linguist-generated
+src/lib/generated/** linguist-generated
+# Producer-emitted mock data (`npm run fixture:refresh`); PRODUCER_FIXTURE.md stays authored.
+public/mock/latest.json linguist-generated
+public/mock/manifest/** linguist-generated
+public/mock/snapshots/** linguist-generated

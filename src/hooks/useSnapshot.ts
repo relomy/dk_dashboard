@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchJson } from '../lib/api'
 import { interpretSnapshot, isSupportedSnapshot, unsupportedVersion } from '../lib/interpretedSnapshot'
+import { SNAPSHOT_POLL_MS } from '../lib/pollInterval'
 import type { LatestResponse, Snapshot } from '../lib/types'
 
 /** What a caller sees of a snapshot: exactly one of these. */
@@ -20,7 +21,7 @@ const latestPointerOptions = queryOptions({
   queryKey: ['latest'],
   queryFn: () => fetchJson<LatestResponse>('/api/latest'),
   staleTime: 60_000,
-  refetchInterval: 300_000,
+  refetchInterval: SNAPSHOT_POLL_MS,
 })
 
 /** The pointer fields callers use. */

@@ -93,7 +93,11 @@ describe('useLatestSnapshot', () => {
 
     expect(api.requests.filter((request) => request === '/api/latest')).toHaveLength(2)
     await waitFor(() =>
-      expect(result.current).toMatchObject({ kind: 'ready', latestPath: 'snapshots/b.json', snapshot: { marker: 'b' } }),
+      expect(result.current).toMatchObject({
+        kind: 'ready',
+        latestPath: 'snapshots/b.json',
+        snapshot: { marker: 'b' },
+      }),
     )
   })
 

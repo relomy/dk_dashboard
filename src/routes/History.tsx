@@ -259,7 +259,11 @@ function History() {
   }
 
   if (snapshot.kind === 'unsupported') {
-    return <DataPage title="History"><p>{unsupportedSnapshotMessage(snapshot.version)}</p></DataPage>
+    return (
+      <DataPage title="History">
+        <p>{unsupportedSnapshotMessage(snapshot.version)}</p>
+      </DataPage>
+    )
   }
 
   return (
@@ -271,11 +275,7 @@ function History() {
         </Button>
       }
     >
-      <SnapshotOverview
-        snapshot={snapshot.snapshot}
-        vipFilterMode="all"
-        activeProfileRules={activeProfile.rules}
-      />
+      <SnapshotOverview snapshot={snapshot.snapshot} vipFilterMode="all" activeProfileRules={activeProfile.rules} />
     </DataPage>
   )
 }

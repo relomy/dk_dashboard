@@ -10,21 +10,32 @@ import { asSupportedSnapshot } from './supportedSnapshot'
  * hand-written invariants on what the Live view would show.
  *
  * - Add an input: add a glob below. Every captured prod fixture in `public/mock/snapshots/`
- *   (provenance in public/mock/PRODUCER_FIXTURE.md) and every producer golden envelope in
+ *   (provenance in public/mock/PRODUCER_FIXTURE.md), every snapshot a failing prod check captured in
+ *   `contract/prod-fixtures/snapshots/` (same provenance file), and every producer golden envelope in
  *   `contract/goldens/` (synced at the pin in contract/producer-pin.json, `npm run contract:sync`)
  *   is already an input.
  * - Add an invariant: add an entry to INVARIANTS in src/lib/liveInvariants.ts (shared with the prod check).
  * - Every field an input emits must be read by the Live model or listed, with its reason, in
  *   src/lib/liveUnreadAllowlist.json (the unread-field detector, src/lib/unreadPaths.ts).
  */
-const GOLDENS: Record<string, unknown> = import.meta.glob('../../../contract/goldens/*.json', { eager: true, import: 'default' })
+const GOLDENS: Record<string, unknown> = import.meta.glob('../../../contract/goldens/*.json', {
+  eager: true,
+  import: 'default',
+})
+const PROD_FIXTURES: Record<string, unknown> = import.meta.glob('../../../contract/prod-fixtures/snapshots/*.json', {
+  eager: true,
+  import: 'default',
+})
 const INPUTS: Record<string, unknown> = {
   ...import.meta.glob('../../../public/mock/snapshots/*.json', { eager: true, import: 'default' }),
+  ...PROD_FIXTURES,
   ...GOLDENS,
 }
 
 function casesOf(): ContractCase[] {
-  return Object.entries(INPUTS).flatMap(([path, raw]) => contractCasesOf(path.split('/').pop() ?? path, asSupportedSnapshot(raw)))
+  return Object.entries(INPUTS).flatMap(([path, raw]) =>
+    contractCasesOf(path.split('/').pop() ?? path, asSupportedSnapshot(raw)),
+  )
 }
 
 const CASES = casesOf()
@@ -40,6 +51,19 @@ it('runs on every producer golden envelope', () => {
   for (const golden of goldens) {
     expect(inputs, golden).toContain(golden)
   }
+})
+
+it('runs on every prod fixture from a failing prod check', () => {
+  const inputs = new Set(CASES.map(({ input }) => input))
+  for (const path of Object.keys(PROD_FIXTURES)) {
+    expect(inputs, path).toContain(path.split('/').pop())
+  }
+})
+
+it('carries the producer completion time into the Live model', () => {
+  const completed = CASES.find(({ contest }) => contest?.completed_at)
+  if (!completed?.contest?.completed_at) throw new Error('Expected a producer fixture with completed_at')
+  expect(modelOf(completed).contest.completedAt).toBe(completed.contest.completed_at)
 })
 
 it('allowlists only fields some input still emits and the Live model leaves unread', () => {

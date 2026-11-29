@@ -68,17 +68,22 @@ it('shows snapshot age and per-sport status from latest+snapshot', async () => {
 })
 
 function stubUnsupported(version: unknown) {
-  const envelope: Record<string, unknown> = { snapshot_at: '2026-10-03T20:48:31Z', generated_at: '2026-10-03T20:48:31Z', sports: {} }
+  const envelope: Record<string, unknown> = {
+    snapshot_at: '2026-10-03T20:48:31Z',
+    generated_at: '2026-10-03T20:48:31Z',
+    sports: {},
+  }
   if (version !== undefined) envelope.schema_version = version
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) =>
-      new Response(
-        JSON.stringify(
-          String(input).includes('/api/latest') ? { latest_snapshot_path: 'snapshots/old.json' } : envelope,
+    vi.fn(
+      async (input: RequestInfo | URL) =>
+        new Response(
+          JSON.stringify(
+            String(input).includes('/api/latest') ? { latest_snapshot_path: 'snapshots/old.json' } : envelope,
+          ),
+          { status: 200 },
         ),
-        { status: 200 },
-      ),
     ),
   )
 }

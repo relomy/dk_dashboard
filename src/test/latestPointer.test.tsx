@@ -40,7 +40,9 @@ function fakeApi(pointer: () => Response = () => json(pointerBody)) {
 
 function wrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  return ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
 }
 
 describe('useLatestPointer', () => {

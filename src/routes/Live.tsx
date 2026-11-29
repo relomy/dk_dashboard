@@ -1,11 +1,11 @@
-import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CommandCenter from '../components/live/CommandCenter'
 import PageMessage from '../components/PageMessage'
 import { useRememberSport } from '../hooks/useRememberSport'
+import { useLiveModel } from '../hooks/useLiveModel'
 import { useLatestSnapshot } from '../hooks/useSnapshot'
 import { unsupportedSnapshotMessage } from '../lib/interpretedSnapshot'
-import { buildLiveModel, type LiveNotRenderableReason } from '../lib/liveModel'
+import type { LiveNotRenderableReason } from '../lib/liveModel'
 
 function AllContestsLink({ sportKey, sportLabel }: { sportKey: string; sportLabel: string }) {
   return (
@@ -17,7 +17,15 @@ function AllContestsLink({ sportKey, sportLabel }: { sportKey: string; sportLabe
   )
 }
 
-function NotRenderable({ reason, sportKey, sportLabel }: { reason: LiveNotRenderableReason; sportKey: string; sportLabel: string }) {
+function NotRenderable({
+  reason,
+  sportKey,
+  sportLabel,
+}: {
+  reason: LiveNotRenderableReason
+  sportKey: string
+  sportLabel: string
+}) {
   switch (reason.kind) {
     case 'sport-missing':
       return <p>This snapshot has no {sportLabel} data.</p>
@@ -41,14 +49,11 @@ function NotRenderable({ reason, sportKey, sportLabel }: { reason: LiveNotRender
 function Live() {
   const { sport } = useParams()
   const outcome = useLatestSnapshot()
-  const snapshot = outcome.kind === 'ready' ? outcome.snapshot : null
+  const snapshot = outcome.kind === 'ready' ? outcome.snapshot : undefined
 
   const sportKey = sport?.toLowerCase()
   useRememberSport(sportKey)
-  const result = useMemo(
-    () => (snapshot && sportKey ? buildLiveModel(snapshot, sportKey) : null),
-    [snapshot, sportKey],
-  )
+  const result = useLiveModel(snapshot, sportKey)
 
   if (!sport || !sportKey) {
     return <PageMessage>No sport selected.</PageMessage>
