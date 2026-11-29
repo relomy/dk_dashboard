@@ -51,3 +51,13 @@ export function formatAge(thenIso: string, nowIso: string): string | null {
   if (hours < 24) return `${hours}h ago`
   return `${Math.floor(hours / 24)}d ago`
 }
+
+/** A duration in its largest two units, for example "3h 12m" or "45s". */
+export function formatAgeValue(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) return 'Unknown'
+  const value = Math.max(0, Math.floor(seconds))
+  if (value < 60) return `${value}s`
+  if (value < 3_600) return `${Math.floor(value / 60)}m ${value % 60}s`
+  if (value < 86_400) return `${Math.floor(value / 3_600)}h ${Math.floor((value % 3_600) / 60)}m`
+  return `${Math.floor(value / 86_400)}d ${Math.floor((value % 86_400) / 3_600)}h`
+}
