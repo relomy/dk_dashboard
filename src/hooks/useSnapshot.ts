@@ -11,10 +11,14 @@ export type SnapshotOutcome =
   | { kind: 'unsupported'; version: string }
   | { kind: 'ready'; snapshot: Snapshot }
 
-/** What the Latest reader adds to a ready snapshot: the path the pointer names, and a way to re-read the pointer. */
+/** What the Latest reader adds to a ready snapshot: the pointer's path, a way to re-read it, and a failed re-read. */
 export type LatestSnapshotOutcome =
   | Exclude<SnapshotOutcome, { kind: 'ready' }>
-  | (Extract<SnapshotOutcome, { kind: 'ready' }> & { latestPath: string; refresh: () => Promise<unknown> })
+  | (Extract<SnapshotOutcome, { kind: 'ready' }> & {
+      latestPath: string
+      refresh: () => Promise<unknown>
+      refreshError: Error | null
+    })
 
 /** The Latest pointer refreshes on its own schedule. Module-private: read it through `useLatestPointer`. */
 const latestPointerOptions = queryOptions({
@@ -115,8 +119,8 @@ export function useSnapshotAt(
 /**
  * The snapshot the Latest pointer names. The previous snapshot stays `ready` while the next one downloads,
  * and when re-reading the pointer fails.
- * A ready outcome also carries `latestPath` (what the pointer names now) and `refresh` (re-read the
- * pointer; a new path then loads its snapshot).
+ * A ready outcome also carries `latestPath` (what the pointer names now), `refresh` (re-read the
+ * pointer; a new path then loads its snapshot) and `refreshError` (the last re-read failed; null once one succeeds).
  */
 export function useLatestSnapshot(): LatestSnapshotOutcome {
   const queryClient = useQueryClient()
@@ -133,5 +137,5 @@ export function useLatestSnapshot(): LatestSnapshotOutcome {
   }
   if (outcome.kind !== 'ready') return outcome
   const refresh = () => queryClient.refetchQueries({ queryKey: latestPointerOptions.queryKey, exact: true })
-  return { ...outcome, latestPath: path, refresh }
+  return { ...outcome, latestPath: path, refresh, refreshError: error }
 }

@@ -134,3 +134,31 @@ it('refreshes by re-requesting the Latest pointer, not by re-downloading an unch
   await waitFor(() => expect(count('/api/latest')).toBe(2))
   expect(count('/api/snapshot')).toBe(1)
 })
+
+it('says a failed Refresh failed while keeping the cached data, and clears it once a Refresh succeeds', async () => {
+  let latestStatus = 200
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/api/latest')
+        ? new Response(JSON.stringify({ latest_snapshot_path: 'snapshots/old.json' }), { status: latestStatus })
+        : new Response(JSON.stringify(buildHealthFixture()), { status: 200 }),
+    ),
+  )
+  renderHealth()
+  await screen.findByText(/snapshot age/i)
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+
+  latestStatus = 500
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Refresh failed: Request failed (500)')
+  expect(screen.getByText('snapshots/old.json')).toBeInTheDocument()
+  expect(screen.getByRole('table')).toBeInTheDocument()
+
+  latestStatus = 200
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+
+  await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument())
+  expect(screen.getByText('snapshots/old.json')).toBeInTheDocument()
+})

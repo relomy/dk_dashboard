@@ -77,6 +77,12 @@ function Health() {
         </Button>
       }
     >
+      {outcome.refreshError ? (
+        <p role="status" className="rounded-md border border-border bg-muted px-3 py-1.5 text-xs text-muted-foreground">
+          Refresh failed: {outcome.refreshError.message}
+        </p>
+      ) : null}
+
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="card-surface flex flex-col gap-1 p-4">
           <p className="text-xs text-muted-foreground">Snapshot age</p>
