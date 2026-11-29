@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import snapshotFixture from '../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json'
 import Health from '../routes/Health'
 import type { Snapshot } from '../lib/types'
-import { SNAPSHOT_STALE_AFTER_SECONDS } from '../routes/Health'
+import { SNAPSHOT_STALE_AFTER_SECONDS } from '../lib/pollInterval'
 
 afterEach(() => {
   cleanup()
@@ -78,7 +78,8 @@ it('marks a snapshot older than the threshold stale while retaining generation-t
   const healthFixture = buildHealthFixture()
   const now = Date.parse('2026-10-04T12:00:00Z')
   vi.spyOn(Date, 'now').mockReturnValue(now)
-  healthFixture.generated_at = new Date(now - (SNAPSHOT_STALE_AFTER_SECONDS + 1) * 1000).toISOString()
+  healthFixture.generated_at = new Date(now - 16 * 60 * 1000).toISOString()
+  healthFixture.sports.golf.contests[0].state = 'live'
   vi.stubGlobal(
     'fetch',
     vi.fn(
@@ -98,6 +99,35 @@ it('marks a snapshot older than the threshold stale while retaining generation-t
   expect(screen.getByText('Sport statuses are as of snapshot generation.')).toBeInTheDocument()
   expect(within(screen.getByRole('table')).getAllByText('Fresh').length).toBeGreaterThan(0)
 })
+
+it.each(['completed', 'empty'] as const)(
+  'does not mark a three-hour-old snapshot stale with %s contests',
+  async (state) => {
+    const healthFixture = buildHealthFixture()
+    const now = Date.parse('2026-10-04T12:00:00Z')
+    vi.spyOn(Date, 'now').mockReturnValue(now)
+    healthFixture.generated_at = new Date(now - 3 * 60 * 60 * 1000).toISOString()
+    for (const sport of Object.values(healthFixture.sports)) {
+      if (state === 'empty') sport.contests = []
+      else for (const contest of sport.contests) contest.state = state
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async (input: RequestInfo | URL) =>
+          new Response(
+            JSON.stringify(
+              String(input).includes('/api/latest') ? { latest_snapshot_path: 'snapshots/live.json' } : healthFixture,
+            ),
+            { status: 200 },
+          ),
+      ),
+    )
+    renderHealth()
+    expect(await screen.findByText('3h 0m')).toBeInTheDocument()
+    expect(screen.queryByText('Snapshot is stale')).not.toBeInTheDocument()
+  },
+)
 
 function stubUnsupported(version: unknown) {
   const envelope: Record<string, unknown> = {

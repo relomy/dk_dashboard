@@ -8,9 +8,7 @@ import StatusPill from '../components/StatusPill'
 import { useHealth } from '../hooks/useHealth'
 import { unsupportedSnapshotMessage } from '../lib/interpretedSnapshot'
 import { statusLabel, statusTone } from '../lib/sportStatus'
-import { SNAPSHOT_POLL_MS } from '../lib/pollInterval'
-
-export const SNAPSHOT_STALE_AFTER_SECONDS = (SNAPSHOT_POLL_MS * 3) / 1000
+import { SNAPSHOT_STALE_AFTER_SECONDS } from '../lib/pollInterval'
 
 const headCell = 'h-8 text-xs text-muted-foreground'
 
@@ -31,7 +29,11 @@ function Health() {
     () => sports.filter((sport) => sport.status === 'stale' || sport.status === 'error'),
     [sports],
   )
-  const snapshotIsStale = snapshotAgeSeconds !== null && snapshotAgeSeconds > SNAPSHOT_STALE_AFTER_SECONDS
+  const snapshotIsStale =
+    snapshotAgeSeconds !== null &&
+    snapshotAgeSeconds > SNAPSHOT_STALE_AFTER_SECONDS &&
+    outcome.kind === 'ready' &&
+    Object.values(outcome.snapshot.sports).some((sport) => sport.contests.some((contest) => contest.state === 'live'))
 
   if (outcome.kind === 'loading') {
     return (
@@ -78,14 +80,12 @@ function Health() {
         <div
           className={cn(
             'card-surface flex flex-col gap-1 p-4',
-            snapshotIsStale && 'border-non-cashing-border bg-non-cashing-muted/30',
+            snapshotIsStale && `${statusTone.stale.border} ${statusTone.stale.badge}`,
           )}
         >
           <p className="text-xs text-muted-foreground">Snapshot age</p>
           <p className="font-mono text-3xl font-semibold tabular-nums">{formatAgeValue(snapshotAgeSeconds)}</p>
-          {snapshotIsStale ? (
-            <p className="text-sm font-medium text-non-cashing-foreground">Snapshot is stale</p>
-          ) : null}
+          {snapshotIsStale ? <p className="text-sm font-medium text-cash-line">Snapshot is stale</p> : null}
           <p className="font-mono text-xs text-muted-foreground tabular-nums">
             {snapshotAgeSeconds ?? 'unknown'} seconds since snapshot generation
           </p>
