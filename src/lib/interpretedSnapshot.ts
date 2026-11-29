@@ -20,9 +20,11 @@ export function isSupportedSnapshot(snapshot: InterpretedSnapshot): snapshot is 
   return snapshot.schema_version === SUPPORTED_SCHEMA_VERSION
 }
 
-/** The schema version to report for an unsupported snapshot; a missing one is 'unknown'. */
+/** The schema version to report for an unsupported snapshot; a missing or malformed one is 'unknown'. */
 export function unsupportedVersion(snapshot: InterpretedSnapshot): string {
-  return String(snapshot.schema_version ?? 'unknown')
+  const version = snapshot.schema_version
+  if (typeof version === 'number' || (typeof version === 'string' && version.trim())) return String(version)
+  return 'unknown'
 }
 
 /** The one message every page shows for an unsupported snapshot. */

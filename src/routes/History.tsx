@@ -20,7 +20,7 @@ function History() {
   const [sportFilter, setSportFilter] = useState('all')
   const [stateFilter, setStateFilter] = useState('all')
 
-  const { timestamp, manifestPath, manifestQuery, snapshotPath, snapshot, refetchSnapshot, snapshotNotFound } =
+  const { timestamp, manifestPath, manifestQuery, snapshotPath, snapshotOutcome, refetchSnapshot, snapshotNotFound } =
     useHistorySnapshot(timestampParam)
   const timeline = useHistoryTimeline(!timestampParam)
 
@@ -218,7 +218,7 @@ function History() {
     )
   }
 
-  if (manifestQuery.isLoading || (Boolean(snapshotPath) && snapshot.kind === 'loading')) {
+  if (manifestQuery.isLoading || (Boolean(snapshotPath) && snapshotOutcome.kind === 'loading')) {
     return (
       <DataPage>
         <p className="text-muted-foreground">Loading historical snapshot...</p>
@@ -226,12 +226,12 @@ function History() {
     )
   }
 
-  if (manifestQuery.error || snapshot.kind === 'error') {
+  if (manifestQuery.error || snapshotOutcome.kind === 'error') {
     const message =
       manifestQuery.error instanceof Error
         ? manifestQuery.error.message
-        : snapshot.kind === 'error'
-          ? snapshot.error.message
+        : snapshotOutcome.kind === 'error'
+          ? snapshotOutcome.error.message
           : 'Unable to load historical snapshot.'
 
     return (
@@ -250,7 +250,7 @@ function History() {
     )
   }
 
-  if (snapshot.kind === 'loading') {
+  if (snapshotOutcome.kind === 'loading') {
     return (
       <DataPage>
         <p className="text-muted-foreground">Snapshot not available.</p>
@@ -258,10 +258,10 @@ function History() {
     )
   }
 
-  if (snapshot.kind === 'unsupported') {
+  if (snapshotOutcome.kind === 'unsupported') {
     return (
       <DataPage title="History">
-        <p>{unsupportedSnapshotMessage(snapshot.version)}</p>
+        <p>{unsupportedSnapshotMessage(snapshotOutcome.version)}</p>
       </DataPage>
     )
   }
@@ -275,7 +275,11 @@ function History() {
         </Button>
       }
     >
-      <SnapshotOverview snapshot={snapshot.snapshot} vipFilterMode="all" activeProfileRules={activeProfile.rules} />
+      <SnapshotOverview
+        snapshot={snapshotOutcome.snapshot}
+        vipFilterMode="all"
+        activeProfileRules={activeProfile.rules}
+      />
     </DataPage>
   )
 }

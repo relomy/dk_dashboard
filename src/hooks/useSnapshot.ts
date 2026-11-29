@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchJson } from '../lib/api'
 import { interpretSnapshot, isSupportedSnapshot, unsupportedVersion } from '../lib/interpretedSnapshot'
 import { SNAPSHOT_POLL_MS } from '../lib/pollInterval'
@@ -19,7 +19,7 @@ export type LatestSnapshotOutcome =
 /** The Latest pointer refreshes on its own schedule. Module-private: read it through `useLatestPointer`. */
 const latestPointerOptions = queryOptions({
   queryKey: ['latest'],
-  queryFn: () => fetchJson<LatestResponse>('/api/latest'),
+  queryFn: () => fetchJson<LatestResponse | null>('/api/latest'),
   staleTime: 60_000,
   refetchInterval: SNAPSHOT_POLL_MS,
 })
@@ -32,7 +32,7 @@ export type LatestPointer = Pick<
 
 // Any code reading the Latest pointer must go through this hook, so its key and timing live in one place.
 export function useLatestPointer({ enabled }: { enabled: boolean }): {
-  pointer: LatestPointer | undefined
+  pointer: LatestPointer | null | undefined
   isLoading: boolean
   error: Error | null
 } {
@@ -50,13 +50,14 @@ export function useLatestPointer({ enabled }: { enabled: boolean }): {
   }
 }
 
-/** One snapshot path: fetched and interpreted once, shared by every page that reads it. */
+/** All observers of a snapshot path share its cached interpretation. */
 function snapshotOptions(path: string | undefined) {
   return queryOptions({
     queryKey: ['snapshot', path],
-    enabled: Boolean(path),
-    queryFn: () => fetchJson<unknown>(`/api/snapshot?path=${encodeURIComponent(path!)}`).then(interpretSnapshot),
-    // A snapshot path is never rewritten (ADR-0001), so a loaded one can't go stale: a new path is a new key.
+    queryFn: path
+      ? () => fetchJson<unknown>(`/api/snapshot?path=${encodeURIComponent(path)}`).then(interpretSnapshot)
+      : skipToken,
+    // A loaded Latest path is immutable (ADR-0001). History opts into re-checking it.
     // Preserve the interpreter's root identity and raw provenance on explicit refetches.
     structuralSharing: false,
     staleTime: Infinity,
@@ -95,8 +96,11 @@ export function useSnapshotAt(
     ...snapshotOptions(path),
     ...retentionOptions[retention],
   })
-  const refetch = () => query.refetch()
-  if (query.error) return { outcome: errorOutcome(query.error), refetch }
+  const { refetch } = query
+  // History reports its failed re-check. Latest can still show the cached immutable snapshot.
+  if (query.error && (retention === 'history' || !query.data)) {
+    return { outcome: errorOutcome(query.error), refetch }
+  }
   if (query.data) {
     return {
       outcome: isSupportedSnapshot(query.data)
@@ -116,12 +120,16 @@ export function useSnapshotAt(
 export function useLatestSnapshot(): LatestSnapshotOutcome {
   const queryClient = useQueryClient()
   const { pointer, error } = useLatestPointer({ enabled: true })
-  const path = pointer?.latest_snapshot_path
+  const pointerPath = pointer?.latest_snapshot_path
+  const path = typeof pointerPath === 'string' ? pointerPath : undefined
   const { outcome } = useSnapshotAt(path, 'latest')
 
   if (error) return errorOutcome(error)
-  if (pointer && !path) return errorOutcome(new Error('Snapshot not available.'))
+  if (!path) {
+    if (pointer === undefined) return { kind: 'loading' }
+    return errorOutcome(new Error('Snapshot not available.'))
+  }
   if (outcome.kind !== 'ready') return outcome
-  const refresh = () => queryClient.refetchQueries({ queryKey: latestPointerOptions.queryKey })
-  return { ...outcome, latestPath: path!, refresh }
+  const refresh = () => queryClient.refetchQueries({ queryKey: latestPointerOptions.queryKey, exact: true })
+  return { ...outcome, latestPath: path, refresh }
 }

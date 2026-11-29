@@ -17,7 +17,7 @@ export function useHistorySnapshot(timestampParam?: string) {
   })
 
   const snapshotPath = manifestQuery.data?.snapshots?.find((item) => item.snapshot_at === timestamp)?.path
-  const { outcome: snapshot, refetch: refetchSnapshot } = useSnapshotAt(snapshotPath, 'history')
+  const { outcome: snapshotOutcome, refetch: refetchSnapshot } = useSnapshotAt(snapshotPath, 'history')
 
   const snapshotNotFound = Boolean(timestamp) && Boolean(manifestQuery.data) && !snapshotPath
 
@@ -26,7 +26,7 @@ export function useHistorySnapshot(timestampParam?: string) {
     manifestPath,
     manifestQuery,
     snapshotPath,
-    snapshot,
+    snapshotOutcome,
     refetchSnapshot,
     snapshotNotFound,
   }

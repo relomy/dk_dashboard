@@ -109,6 +109,19 @@ describe('useLatestSnapshot', () => {
     expect(result.current).toMatchObject({ kind: 'error', error: { message: 'Request failed (500)' } })
   })
 
+  it.each([{}, null, { latest_snapshot_path: '' }, { latest_snapshot_path: 42 }])(
+    'reports an unavailable Snapshot for a pointer without a usable path (%j)',
+    async (pointer) => {
+      const api = fakeApi({ pointer: () => json(pointer) })
+      const { result } = mount()
+
+      await waitFor(() =>
+        expect(result.current).toMatchObject({ kind: 'error', error: { message: 'Snapshot not available.' } }),
+      )
+      expect(api.requests).toEqual(['/api/latest'])
+    },
+  )
+
   it('is an error when the snapshot cannot be fetched', async () => {
     fakeApi({ snapshots: { 'snapshots/a.json': () => json({}, 404) } })
     const { result } = mount()
@@ -131,6 +144,13 @@ describe('useLatestSnapshot', () => {
 
     await waitFor(() => expect(result.current.kind).toBe('unsupported'))
     expect(result.current).toEqual({ kind: 'unsupported', version: 'unknown' })
+  })
+
+  it('is unsupported when the schema version is a malformed object', async () => {
+    fakeApi({ snapshots: { 'snapshots/a.json': () => json(snapshot({ toString: null })) } })
+    const { result } = mount()
+
+    await waitFor(() => expect(result.current).toEqual({ kind: 'unsupported', version: 'unknown' }))
   })
 
   it('stays ready with the previous snapshot while the next path downloads', async () => {
@@ -254,6 +274,36 @@ describe('useSnapshotAt', () => {
       expect(result.current.history.outcome.kind).toBe('ready')
     })
     expect(api.requests).toEqual(['snapshots/a.json'])
+  })
+
+  it('keeps Latest ready when History fails to refetch their shared Snapshot', async () => {
+    let response = () => json(snapshot(3))
+    fakeApi({ snapshots: { 'snapshots/a.json': () => response() } })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const { result } = renderHook(
+      () => ({
+        latest: useLatestSnapshot(),
+        history: useSnapshotAt('snapshots/a.json', 'history'),
+      }),
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.latest.kind).toBe('ready'))
+
+    response = () => json({}, 500)
+    await act(async () => {
+      await result.current.history.refetch()
+    })
+
+    await waitFor(() =>
+      expect(result.current.history.outcome).toMatchObject({
+        kind: 'error',
+        error: { message: 'Request failed (500)' },
+      }),
+    )
+    expect(result.current.latest).toMatchObject({ kind: 'ready', snapshot: { marker: 'a' } })
   })
 
   describe('re-checking once stale', () => {
