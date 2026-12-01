@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,17 +8,17 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { useProfiles } from '../context/ProfileContext'
-import { useAuth } from '../hooks/useAuth'
+} from "@/components/ui/dropdown-menu";
+import { useProfiles } from "../context/ProfileContext";
+import { useAuth } from "../hooks/useAuth";
 
-const roleLabel = { owner: 'Owner', friend: 'Friend' } as const
+const roleLabel = { owner: "Owner", friend: "Friend" } as const;
 
 /** `allContestsSport` is the sport "All contests" opens; null when the snapshot has no sports. */
 function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
-  const { profiles, activeProfileId, setActiveProfileId } = useProfiles()
-  const { user, logout } = useAuth()
-  const initials = (user?.username ?? '?').slice(0, 2).toUpperCase()
+  const { profiles, activeProfileId, setActiveProfileId } = useProfiles();
+  const { user, logout } = useAuth();
+  const initials = (user?.username ?? "?").slice(0, 2).toUpperCase();
 
   return (
     <DropdownMenu>
@@ -40,8 +40,13 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
             <DropdownMenuSeparator />
           </>
         ) : null}
-        <DropdownMenuLabel className="text-xs text-muted-foreground">Profile</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={activeProfileId} onValueChange={setActiveProfileId}>
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          Profile
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={activeProfileId}
+          onValueChange={setActiveProfileId}
+        >
           {profiles.map((profile) => (
             <DropdownMenuRadioItem key={profile.id} value={profile.id}>
               {profile.name}
@@ -65,7 +70,7 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
         <DropdownMenuItem asChild>
           <Link to="/settings">Settings</Link>
         </DropdownMenuItem>
-        {user?.role === 'owner' ? (
+        {user?.role === "owner" ? (
           <DropdownMenuItem asChild>
             <Link to="/admin/users">Admin</Link>
           </DropdownMenuItem>
@@ -73,14 +78,14 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {
-            void logout()
+            void logout();
           }}
         >
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
 
-export default UserMenu
+export default UserMenu;

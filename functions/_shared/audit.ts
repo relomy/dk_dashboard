@@ -1,19 +1,22 @@
 interface D1Like {
-  prepare: D1Database['prepare']
+  prepare: D1Database["prepare"];
 }
 
 export interface AuditRecordWrite {
-  id: string
-  actorUserId: string | null
-  action: string
-  targetUserId: string | null
-  metadataJson: string | null
-  ipHash: string | null
-  userAgent: string | null
-  createdAt: string
+  id: string;
+  actorUserId: string | null;
+  action: string;
+  targetUserId: string | null;
+  metadataJson: string | null;
+  ipHash: string | null;
+  userAgent: string | null;
+  createdAt: string;
 }
 
-export async function writeAuditEvent(db: D1Like, record: AuditRecordWrite): Promise<void> {
+export async function writeAuditEvent(
+  db: D1Like,
+  record: AuditRecordWrite,
+): Promise<void> {
   await db
     .prepare(
       `INSERT INTO auth_audit_log (
@@ -30,5 +33,5 @@ export async function writeAuditEvent(db: D1Like, record: AuditRecordWrite): Pro
       record.userAgent,
       record.createdAt,
     )
-    .run()
+    .run();
 }

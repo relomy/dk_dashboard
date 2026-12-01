@@ -1,63 +1,66 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import AuthLayout, { AuthLoading } from '../components/AuthLayout'
-import { AuthApiError } from '../lib/authApi'
-import { useAuth } from '../hooks/useAuth'
+import { useState, type FormEvent } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import AuthLayout, { AuthLoading } from "../components/AuthLayout";
+import { AuthApiError } from "../lib/authApi";
+import { useAuth } from "../hooks/useAuth";
 
 function ChangePassword() {
-  const navigate = useNavigate()
-  const { status, user, changePassword, logout } = useAuth()
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const navigate = useNavigate();
+  const { status, user, changePassword, logout } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  if (status === 'loading') {
-    return <AuthLoading />
+  if (status === "loading") {
+    return <AuthLoading />;
   }
 
-  if (status !== 'authenticated' || !user) {
-    return <Navigate to="/login" replace />
+  if (status !== "authenticated" || !user) {
+    return <Navigate to="/login" replace />;
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
     if (newPassword.length < 12) {
-      setError('New password must be at least 12 characters.')
-      return
+      setError("New password must be at least 12 characters.");
+      return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
+      setError("Passwords do not match.");
+      return;
     }
 
-    setSaving(true)
-    setError(null)
+    setSaving(true);
+    setError(null);
     try {
-      await changePassword(user.must_change_password ? undefined : currentPassword, newPassword)
-      navigate('/', { replace: true })
+      await changePassword(
+        user.must_change_password ? undefined : currentPassword,
+        newPassword,
+      );
+      navigate("/", { replace: true });
     } catch (changeError) {
       if (changeError instanceof AuthApiError) {
-        setError(changeError.message)
+        setError(changeError.message);
       } else {
-        setError('Unable to change password.')
+        setError("Unable to change password.");
       }
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   return (
     <AuthLayout
       title="Change password"
       description={
         user.must_change_password
-          ? 'Your temporary password must be changed before continuing.'
-          : 'Update your password for this account.'
+          ? "Your temporary password must be changed before continuing."
+          : "Update your password for this account."
       }
     >
       <form onSubmit={submit} className="grid gap-4">
@@ -106,14 +109,14 @@ function ChangePassword() {
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" size="lg" disabled={saving}>
-            {saving ? 'Saving...' : 'Save password'}
+            {saving ? "Saving..." : "Save password"}
           </Button>
           <Button
             type="button"
             variant="outline"
             size="lg"
             onClick={() => {
-              void logout()
+              void logout();
             }}
           >
             Sign out
@@ -121,7 +124,7 @@ function ChangePassword() {
         </div>
       </form>
     </AuthLayout>
-  )
+  );
 }
 
-export default ChangePassword
+export default ChangePassword;

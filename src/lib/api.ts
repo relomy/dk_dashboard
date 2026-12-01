@@ -1,19 +1,19 @@
-import { config } from './env'
-import type { LatestResponse } from './types'
+import { config } from "./env";
+import type { LatestResponse } from "./types";
 
 export class ApiError extends Error {
-  status: number
+  status: number;
 
   constructor(message: string, status: number) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
   }
 }
 
 interface RequestOptions {
-  retries?: number
-  timeoutMs?: number
+  retries?: number;
+  timeoutMs?: number;
 }
 
 export function createMockLatestSnapshotOnlyResponse(
@@ -26,89 +26,96 @@ export function createMockLatestSnapshotOnlyResponse(
     generated_at: nowIso,
     available_sports: [],
     // Empty path indicates history manifests are intentionally unavailable in this mode.
-    manifest_today_path: '',
-  }
+    manifest_today_path: "",
+  };
 }
 
-export function buildApiUrl(path: string, opts?: { useMock?: boolean }): string {
-  const useMock = opts?.useMock ?? config.useMock
+export function buildApiUrl(
+  path: string,
+  opts?: { useMock?: boolean },
+): string {
+  const useMock = opts?.useMock ?? config.useMock;
   const withBase = (target: string): string => {
     if (!config.apiBaseUrl) {
-      return target
+      return target;
     }
-    return `${config.apiBaseUrl.replace(/\/$/, '')}${target}`
+    return `${config.apiBaseUrl.replace(/\/$/, "")}${target}`;
+  };
+
+  if (useMock && path === "/api/latest") {
+    return withBase("/mock/latest.json");
   }
 
-  if (useMock && path === '/api/latest') {
-    return withBase('/mock/latest.json')
-  }
-
-  if (useMock && path.startsWith('/api/snapshot?path=')) {
-    const url = new URL(path, 'http://local.dev')
-    const snapshotPath = url.searchParams.get('path')
+  if (useMock && path.startsWith("/api/snapshot?path=")) {
+    const url = new URL(path, "http://local.dev");
+    const snapshotPath = url.searchParams.get("path");
 
     if (snapshotPath) {
-      return withBase(`/mock/${snapshotPath}`)
+      return withBase(`/mock/${snapshotPath}`);
     }
   }
 
-  if (useMock && path.startsWith('/api/')) {
-    return withBase(path.replace('/api/', '/mock/'))
+  if (useMock && path.startsWith("/api/")) {
+    return withBase(path.replace("/api/", "/mock/"));
   }
 
-  return withBase(path)
+  return withBase(path);
 }
 
-export async function fetchJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  if (config.useMock && config.mockSnapshotOnly && path === '/api/latest') {
-    return createMockLatestSnapshotOnlyResponse(config.mockSnapshotPath) as T
+export async function fetchJson<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  if (config.useMock && config.mockSnapshotOnly && path === "/api/latest") {
+    return createMockLatestSnapshotOnlyResponse(config.mockSnapshotPath) as T;
   }
 
-  const retries = options.retries ?? 1
-  const timeoutMs = options.timeoutMs ?? 10_000
+  const retries = options.retries ?? 1;
+  const timeoutMs = options.timeoutMs ?? 10_000;
 
-  let lastError: unknown
+  let lastError: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const response = await fetch(buildApiUrl(path), {
-        credentials: 'include',
+        credentials: "include",
         signal: controller.signal,
-      })
+      });
 
       if (!response.ok) {
-        const isAuthError = response.status === 401 || response.status === 403
+        const isAuthError = response.status === 401 || response.status === 403;
         const message = isAuthError
-          ? 'Authentication required. Please sign in and try again.'
-          : `Request failed (${response.status})`
-        throw new ApiError(message, response.status)
+          ? "Authentication required. Please sign in and try again."
+          : `Request failed (${response.status})`;
+        throw new ApiError(message, response.status);
       }
 
-      return (await response.json()) as T
+      return (await response.json()) as T;
     } catch (error) {
-      lastError = error
+      lastError = error;
 
-      const isApiError = error instanceof ApiError
-      const isAuthError = isApiError && (error.status === 401 || error.status === 403)
+      const isApiError = error instanceof ApiError;
+      const isAuthError =
+        isApiError && (error.status === 401 || error.status === 403);
 
       if (isAuthError || attempt >= retries) {
-        break
+        break;
       }
     } finally {
-      clearTimeout(timeoutId)
+      clearTimeout(timeoutId);
     }
   }
 
   if (lastError instanceof ApiError) {
-    throw lastError
+    throw lastError;
   }
 
-  if (lastError instanceof Error && lastError.name === 'AbortError') {
-    throw new Error('Request timed out. Please try again.')
+  if (lastError instanceof Error && lastError.name === "AbortError") {
+    throw new Error("Request timed out. Please try again.");
   }
 
-  throw new Error('Network error. Please try again.')
+  throw new Error("Network error. Please try again.");
 }

@@ -1,110 +1,113 @@
 export interface ProfileMatchRules {
-  contains?: string
-  exact?: string
-  username?: string
+  contains?: string;
+  exact?: string;
+  username?: string;
 }
 
 export interface Profile {
-  id: string
-  name: string
-  rules: ProfileMatchRules
+  id: string;
+  name: string;
+  rules: ProfileMatchRules;
 }
 
-const PROFILES_KEY = 'dk_dashboard_profiles'
-const ACTIVE_PROFILE_KEY = 'dk_dashboard_active_profile_id'
+const PROFILES_KEY = "dk_dashboard_profiles";
+const ACTIVE_PROFILE_KEY = "dk_dashboard_active_profile_id";
 
-const fallbackStore = new Map<string, string>()
+const fallbackStore = new Map<string, string>();
 
 function getStorage(): Storage | null {
-  const candidate = globalThis.localStorage as Storage | undefined
+  const candidate = globalThis.localStorage as Storage | undefined;
   if (
     candidate &&
-    typeof candidate.getItem === 'function' &&
-    typeof candidate.setItem === 'function' &&
-    typeof candidate.removeItem === 'function'
+    typeof candidate.getItem === "function" &&
+    typeof candidate.setItem === "function" &&
+    typeof candidate.removeItem === "function"
   ) {
-    return candidate
+    return candidate;
   }
 
-  return null
+  return null;
 }
 
 function getItem(key: string): string | null {
-  const storage = getStorage()
+  const storage = getStorage();
   if (storage) {
-    return storage.getItem(key)
+    return storage.getItem(key);
   }
 
-  return fallbackStore.get(key) ?? null
+  return fallbackStore.get(key) ?? null;
 }
 
 function setItem(key: string, value: string): void {
-  const storage = getStorage()
+  const storage = getStorage();
   if (storage) {
-    storage.setItem(key, value)
-    return
+    storage.setItem(key, value);
+    return;
   }
 
-  fallbackStore.set(key, value)
+  fallbackStore.set(key, value);
 }
 
 function removeItem(key: string): void {
-  const storage = getStorage()
+  const storage = getStorage();
   if (storage) {
-    storage.removeItem(key)
-    return
+    storage.removeItem(key);
+    return;
   }
 
-  fallbackStore.delete(key)
+  fallbackStore.delete(key);
 }
 
 export function createDefaultProfile(): Profile {
   return {
-    id: 'me',
-    name: 'Me',
+    id: "me",
+    name: "Me",
     rules: {},
-  }
+  };
 }
 
 export function createProfileId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
   }
 
-  return `profile_${Date.now()}_${Math.random().toString(16).slice(2)}`
+  return `profile_${Date.now()}_${Math.random().toString(16).slice(2)}`;
 }
 
 export function loadProfiles(): Profile[] {
-  const raw = getItem(PROFILES_KEY)
+  const raw = getItem(PROFILES_KEY);
   if (!raw) {
-    return [createDefaultProfile()]
+    return [createDefaultProfile()];
   }
 
   try {
-    const parsed = JSON.parse(raw) as Profile[]
+    const parsed = JSON.parse(raw) as Profile[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      return [createDefaultProfile()]
+      return [createDefaultProfile()];
     }
 
-    return parsed
+    return parsed;
   } catch {
-    return [createDefaultProfile()]
+    return [createDefaultProfile()];
   }
 }
 
 export function saveProfiles(profiles: Profile[]): void {
-  setItem(PROFILES_KEY, JSON.stringify(profiles))
+  setItem(PROFILES_KEY, JSON.stringify(profiles));
 }
 
 export function loadActiveProfileId(): string | null {
-  return getItem(ACTIVE_PROFILE_KEY)
+  return getItem(ACTIVE_PROFILE_KEY);
 }
 
 export function saveActiveProfileId(profileId: string): void {
-  setItem(ACTIVE_PROFILE_KEY, profileId)
+  setItem(ACTIVE_PROFILE_KEY, profileId);
 }
 
 export function clearProfileData(): void {
-  removeItem(PROFILES_KEY)
-  removeItem(ACTIVE_PROFILE_KEY)
+  removeItem(PROFILES_KEY);
+  removeItem(ACTIVE_PROFILE_KEY);
 }

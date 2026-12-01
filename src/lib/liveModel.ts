@@ -1,17 +1,23 @@
-import { normalizeContestState } from './contestDisplay'
-import type { LiveSnapshot, LiveSport as SportSnapshot } from './interpretedSnapshot'
-import type { LiveModelResult, LiveNotRenderableReason } from './liveModelTypes'
-import { buildPool, buildTotalOwnership, indexPool } from './livePlayers'
+import { normalizeContestState } from "./contestDisplay";
+import type {
+  LiveSnapshot,
+  LiveSport as SportSnapshot,
+} from "./interpretedSnapshot";
+import type {
+  LiveModelResult,
+  LiveNotRenderableReason,
+} from "./liveModelTypes";
+import { buildPool, buildTotalOwnership, indexPool } from "./livePlayers";
 import {
   buildFieldRemaining,
   buildNonCashing,
   buildOwnershipLeaders,
   buildStandings,
   buildThreat,
-} from './liveSections'
-import { buildTrains } from './liveTrains'
-import { buildVips } from './liveVips'
-import { numberOrNull } from './playerPool'
+} from "./liveSections";
+import { buildTrains } from "./liveTrains";
+import { buildVips } from "./liveVips";
+import { numberOrNull } from "./playerPool";
 
 export type {
   GameStatus,
@@ -40,50 +46,61 @@ export type {
   LiveVipLeverage,
   LiveVipTrainOverlap,
   Section,
-} from './liveModelTypes'
-export type { PlayerRef } from './livePlayers'
-export { classifyGameStatus, isSamePlayer, LOCKED_SLOT_DETAIL } from './livePlayers'
-export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from './liveTrains'
+} from "./liveModelTypes";
+export type { PlayerRef } from "./livePlayers";
+export {
+  classifyGameStatus,
+  isSamePlayer,
+  LOCKED_SLOT_DETAIL,
+} from "./livePlayers";
+export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {
-  return { kind: 'not-renderable', reason }
+  return { kind: "not-renderable", reason };
 }
 
 /** Match the configured primary contest by key, then by id. */
-export function resolvePrimaryContest<T extends { contest_key: string; contest_id: string }>(
+export function resolvePrimaryContest<
+  T extends { contest_key: string; contest_id: string },
+>(
   contests: T[],
-  configured: NonNullable<SportSnapshot['primary_contest']>,
+  configured: NonNullable<SportSnapshot["primary_contest"]>,
 ): T | null {
   return (
-    contests.find((contest) => contest.contest_key === configured.contest_key) ??
+    contests.find(
+      (contest) => contest.contest_key === configured.contest_key,
+    ) ??
     contests.find((contest) => contest.contest_id === configured.contest_id) ??
     null
-  )
+  );
 }
 
 /** The Live model of one sport. Takes a supported snapshot only: the snapshot module's gate has already run. */
-export function buildLiveModel(snapshot: LiveSnapshot, sportKey: string): LiveModelResult {
-  const sportData = snapshot.sports[sportKey]
+export function buildLiveModel(
+  snapshot: LiveSnapshot,
+  sportKey: string,
+): LiveModelResult {
+  const sportData = snapshot.sports[sportKey];
   if (!sportData) {
-    return notRenderable({ kind: 'sport-missing' })
+    return notRenderable({ kind: "sport-missing" });
   }
-  const configured = sportData.primary_contest
+  const configured = sportData.primary_contest;
   if (!configured) {
-    return notRenderable({ kind: 'no-primary-contest' })
+    return notRenderable({ kind: "no-primary-contest" });
   }
-  const contest = resolvePrimaryContest(sportData.contests, configured)
+  const contest = resolvePrimaryContest(sportData.contests, configured);
   if (!contest) {
-    return notRenderable({ kind: 'primary-contest-missing' })
+    return notRenderable({ kind: "primary-contest-missing" });
   }
-  const cashLine = contest.live_metrics?.cash_line
-  const standings = buildStandings(contest)
+  const cashLine = contest.live_metrics?.cash_line;
+  const standings = buildStandings(contest);
   const pool = {
     byName: indexPool(sportData.players, (player) => player.name),
     byKey: indexPool(sportData.players, (player) => player.player_key),
-  }
-  const trains = buildTrains(contest, pool.byName, standings)
+  };
+  const trains = buildTrains(contest, pool.byName, standings);
   return {
-    kind: 'ready',
+    kind: "ready",
     model: {
       sport: sportKey,
       snapshotAt: snapshot.snapshot_at,
@@ -94,7 +111,10 @@ export function buildLiveModel(snapshot: LiveSnapshot, sportKey: string): LiveMo
         completedAt: contest.completed_at || null,
       },
       fieldSize: numberOrNull(contest.max_entries),
-      cashLine: { points: numberOrNull(cashLine?.points_cutoff), rank: numberOrNull(cashLine?.rank_cutoff) },
+      cashLine: {
+        points: numberOrNull(cashLine?.points_cutoff),
+        rank: numberOrNull(cashLine?.rank_cutoff),
+      },
       vips: buildVips(contest, trains, pool),
       pool: buildPool(sportData, contest),
       totalOwnership: buildTotalOwnership(sportData.players),
@@ -105,5 +125,5 @@ export function buildLiveModel(snapshot: LiveSnapshot, sportKey: string): LiveMo
       nonCashing: buildNonCashing(contest),
       threat: buildThreat(contest),
     },
-  }
+  };
 }

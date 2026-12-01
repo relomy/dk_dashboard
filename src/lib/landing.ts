@@ -1,20 +1,20 @@
-import { resolvePrimaryContest } from './liveModel'
-import type { Snapshot } from './types'
+import { resolvePrimaryContest } from "./liveModel";
+import type { Snapshot } from "./types";
 
-const LAST_SPORT_KEY = 'dk_dashboard_last_sport'
+const LAST_SPORT_KEY = "dk_dashboard_last_sport";
 
 /** The sport last shown on Live, or null when nothing is remembered or storage is unavailable. */
 export function readLastViewedSport(): string | null {
   try {
-    return globalThis.localStorage.getItem(LAST_SPORT_KEY) || null
+    return globalThis.localStorage.getItem(LAST_SPORT_KEY) || null;
   } catch {
-    return null
+    return null;
   }
 }
 
 export function writeLastViewedSport(sport: string): void {
   try {
-    globalThis.localStorage.setItem(LAST_SPORT_KEY, sport)
+    globalThis.localStorage.setItem(LAST_SPORT_KEY, sport);
   } catch {
     // Storage can be blocked (private windows, site data off); landing just falls back.
   }
@@ -22,30 +22,33 @@ export function writeLastViewedSport(sport: string): void {
 
 /** The sport's primary contest, or null when none is configured or it is absent from the snapshot. */
 function primaryContestOf(snapshot: Snapshot, sport: string) {
-  const { primary_contest: configured, contests } = snapshot.sports[sport]
-  return configured ? resolvePrimaryContest(contests, configured) : null
+  const { primary_contest: configured, contests } = snapshot.sports[sport];
+  return configured ? resolvePrimaryContest(contests, configured) : null;
 }
 
 /** Epoch milliseconds of an ISO-8601 timestamp; missing or unparseable values are the oldest possible. */
 function timestampAt(iso: string | null | undefined): number {
-  const parsed = iso ? Date.parse(iso) : Number.NaN
-  return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed
+  const parsed = iso ? Date.parse(iso) : Number.NaN;
+  return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
 }
 
 /** The sport whose primary contest completed last; the first sport wins a tie. Null when none completed. */
-function findLatestCompletedSport(snapshot: Snapshot, sports: string[]): string | null {
-  let latestSport: string | null = null
-  let latestCompletion = Number.NEGATIVE_INFINITY
+function findLatestCompletedSport(
+  snapshot: Snapshot,
+  sports: string[],
+): string | null {
+  let latestSport: string | null = null;
+  let latestCompletion = Number.NEGATIVE_INFINITY;
   for (const sport of sports) {
-    const contest = primaryContestOf(snapshot, sport)
-    if (contest?.state !== 'completed') continue
-    const completion = timestampAt(contest.completed_at ?? contest.start_time)
+    const contest = primaryContestOf(snapshot, sport);
+    if (contest?.state !== "completed") continue;
+    const completion = timestampAt(contest.completed_at ?? contest.start_time);
     if (latestSport === null || completion > latestCompletion) {
-      latestSport = sport
-      latestCompletion = completion
+      latestSport = sport;
+      latestCompletion = completion;
     }
   }
-  return latestSport
+  return latestSport;
 }
 
 /**
@@ -53,16 +56,21 @@ function findLatestCompletedSport(snapshot: Snapshot, sports: string[]): string 
  * primary contest completed most recently, then the last-viewed sport if the snapshot still has it, then
  * the first sport. Cancelled contests never count as completed. Null only when the snapshot has no sports.
  */
-export function chooseLandingSport(snapshot: Snapshot, lastViewed: string | null): string | null {
-  const sports = Object.keys(snapshot.sports)
+export function chooseLandingSport(
+  snapshot: Snapshot,
+  lastViewed: string | null,
+): string | null {
+  const sports = Object.keys(snapshot.sports);
 
-  const liveSport = sports.find((sport) => primaryContestOf(snapshot, sport)?.state === 'live')
-  if (liveSport) return liveSport
+  const liveSport = sports.find(
+    (sport) => primaryContestOf(snapshot, sport)?.state === "live",
+  );
+  if (liveSport) return liveSport;
 
-  const latestCompletedSport = findLatestCompletedSport(snapshot, sports)
-  if (latestCompletedSport) return latestCompletedSport
+  const latestCompletedSport = findLatestCompletedSport(snapshot, sports);
+  if (latestCompletedSport) return latestCompletedSport;
 
-  if (lastViewed && sports.includes(lastViewed)) return lastViewed
+  if (lastViewed && sports.includes(lastViewed)) return lastViewed;
 
-  return sports[0] ?? null
+  return sports[0] ?? null;
 }

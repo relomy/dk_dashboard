@@ -1,18 +1,27 @@
-import { Link } from 'react-router-dom'
-import { cn } from '@/lib/utils'
-import { formatPmr, formatPoints, formatRank, formatSigned } from '../../lib/format'
-import type { LiveModel, LiveVip, LiveVipTrainOverlap } from '../../lib/liveModel'
-import { lineupOwnershipHint } from '../../lib/livePresentation'
-import { formatOwnership } from '../../lib/playerPool'
-import CashMeter from './CashMeter'
-import LineupGroups from './LineupGroups'
-import { Stat, VipAvatar } from './atoms'
-import ViewLink from './ViewLink'
+import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import {
+  formatPmr,
+  formatPoints,
+  formatRank,
+  formatSigned,
+} from "../../lib/format";
+import type {
+  LiveModel,
+  LiveVip,
+  LiveVipTrainOverlap,
+} from "../../lib/liveModel";
+import { lineupOwnershipHint } from "../../lib/livePresentation";
+import { formatOwnership } from "../../lib/playerPool";
+import CashMeter from "./CashMeter";
+import LineupGroups from "./LineupGroups";
+import { Stat, VipAvatar } from "./atoms";
+import ViewLink from "./ViewLink";
 
 /** Green when the VIP is cashing, red when not; neutral when the distance is missing. */
 function distanceTone(vip: LiveVip): string | undefined {
-  if (vip.distanceToCash.points === null) return 'text-muted-foreground'
-  return vip.cashing ? 'text-cashing' : 'text-non-cashing'
+  if (vip.distanceToCash.points === null) return "text-muted-foreground";
+  return vip.cashing ? "text-cashing" : "text-non-cashing";
 }
 
 /** The rail's VIP rows: avatar, "#rank · PMR" and the signed distance to cash, each linking to that VIP. */
@@ -21,28 +30,41 @@ export function VipRailRows({
   activeKey,
   hrefFor,
 }: {
-  vips: LiveVip[]
-  activeKey: string | null
-  hrefFor: (vip: LiveVip) => string
+  vips: LiveVip[];
+  activeKey: string | null;
+  hrefFor: (vip: LiveVip) => string;
 }) {
   return (
     <>
       {vips.map((vip, index) => (
-        <ViewLink key={vip.key} search={hrefFor(vip)} active={vip.key === activeKey} variant="rail">
-          <VipAvatar name={vip.name} index={index} className="size-7 rounded-md text-[10px]" />
+        <ViewLink
+          key={vip.key}
+          search={hrefFor(vip)}
+          active={vip.key === activeKey}
+          variant="rail"
+        >
+          <VipAvatar
+            name={vip.name}
+            index={index}
+            className="size-7 rounded-md text-[10px]"
+          />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{vip.name}</span>
+            <span className="block truncate text-sm font-medium">
+              {vip.name}
+            </span>
             <span className="block font-mono text-[11px] text-muted-foreground">
               {formatRank(vip.rank)} · {formatPmr(vip.pmr)} PMR
             </span>
           </span>
-          <span className={cn('font-mono text-xs tabular-nums', distanceTone(vip))}>
+          <span
+            className={cn("font-mono text-xs tabular-nums", distanceTone(vip))}
+          >
             {formatSigned(vip.distanceToCash.points)}
           </span>
         </ViewLink>
       ))}
     </>
-  )
+  );
 }
 
 /** The phone's chip row for switching between VIPs. */
@@ -51,12 +73,15 @@ export function VipChips({
   activeKey,
   hrefFor,
 }: {
-  vips: LiveVip[]
-  activeKey: string
-  hrefFor: (vip: LiveVip) => string
+  vips: LiveVip[];
+  activeKey: string;
+  hrefFor: (vip: LiveVip) => string;
 }) {
   return (
-    <nav aria-label="VIPs" className="-mx-3 -mt-1 mb-4 flex gap-2 overflow-x-auto px-3 py-1">
+    <nav
+      aria-label="VIPs"
+      className="-mx-3 -mt-1 mb-4 flex gap-2 overflow-x-auto px-3 py-1"
+    >
       {vips.map((vip, index) => (
         <ViewLink
           key={vip.key}
@@ -65,13 +90,19 @@ export function VipChips({
           variant="chip"
           className="pr-3 pl-1"
         >
-          <VipAvatar name={vip.name} index={index} className="size-5 rounded-full text-[9px]" />
+          <VipAvatar
+            name={vip.name}
+            index={index}
+            className="size-5 rounded-full text-[9px]"
+          />
           {vip.name}
-          <span className={cn('font-mono', distanceTone(vip))}>{formatRank(vip.rank)}</span>
+          <span className={cn("font-mono", distanceTone(vip))}>
+            {formatRank(vip.rank)}
+          </span>
         </ViewLink>
       ))}
     </nav>
-  )
+  );
 }
 
 /** The focused VIP: standing and lineup stats, the cash-line meter, and the lineup grouped by game status. */
@@ -80,12 +111,12 @@ export function VipView({
   vip,
   trainHref,
 }: {
-  model: LiveModel
-  vip: LiveVip
+  model: LiveModel;
+  vip: LiveVip;
   /** The `search` of a link to a Train. */
-  trainHref: (trainId: string) => string
+  trainHref: (trainId: string) => string;
 }) {
-  const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players.length)
+  const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players.length);
   return (
     <>
       <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
@@ -101,41 +132,62 @@ export function VipView({
         <Stat
           label="Points"
           value={formatPoints(vip.points)}
-          sub={vip.projectedPoints === null ? undefined : `proj ${formatPoints(vip.projectedPoints)}`}
+          sub={
+            vip.projectedPoints === null
+              ? undefined
+              : `proj ${formatPoints(vip.projectedPoints)}`
+          }
         />
         <Stat
           label="vs cash"
           value={formatSigned(vip.distanceToCash.points)}
           tone={distanceTone(vip)}
-          sub={vip.cashing ? 'cashing' : 'not cashing'}
+          sub={vip.cashing ? "cashing" : "not cashing"}
         />
         <Stat
           label="PMR"
           value={formatPmr(vip.pmr)}
           sub={
             vip.ownershipRemainingPct === null
-              ? 'own remaining unavailable'
+              ? "own remaining unavailable"
               : `${formatOwnership(vip.ownershipRemainingPct)} own remaining`
           }
         />
-        <Stat label="Lineup own" value={formatOwnership(vip.lineupOwnershipPct)} sub={hint ?? 'unavailable'} />
+        <Stat
+          label="Lineup own"
+          value={formatOwnership(vip.lineupOwnershipPct)}
+          sub={hint ?? "unavailable"}
+        />
       </div>
 
       <CashMeter model={model} focusedKey={vip.key} />
 
-      {vip.trainOverlap ? <TrainNotice overlap={vip.trainOverlap} href={trainHref(vip.trainOverlap.trainId)} /> : null}
+      {vip.trainOverlap ? (
+        <TrainNotice
+          overlap={vip.trainOverlap}
+          href={trainHref(vip.trainOverlap.trainId)}
+        />
+      ) : null}
 
       {vip.players.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">No lineup players are available for this VIP.</p>
+        <p className="mt-6 text-sm text-muted-foreground">
+          No lineup players are available for this VIP.
+        </p>
       ) : (
         <LineupGroups players={vip.players} />
       )}
     </>
-  )
+  );
 }
 
 /** Points at the Train whose lineup this VIP's lineup shares the most players with. */
-function TrainNotice({ overlap, href }: { overlap: LiveVipTrainOverlap; href: string }) {
+function TrainNotice({
+  overlap,
+  href,
+}: {
+  overlap: LiveVipTrainOverlap;
+  href: string;
+}) {
   return (
     <Link
       to={{ search: href }}
@@ -148,9 +200,13 @@ function TrainNotice({ overlap, href }: { overlap: LiveVipTrainOverlap; href: st
         view →
       </span>
     </Link>
-  )
+  );
 }
 
 export function NoVips() {
-  return <p className="text-sm text-muted-foreground">No VIPs are tracked in this contest.</p>
+  return (
+    <p className="text-sm text-muted-foreground">
+      No VIPs are tracked in this contest.
+    </p>
+  );
 }

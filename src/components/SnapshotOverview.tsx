@@ -1,21 +1,28 @@
-import { useMemo, useRef } from 'react'
-import type { RefObject } from 'react'
-import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { contestStates, formatContestState, groupContestsByState } from '../lib/contestDisplay'
-import type { ProfileMatchRules } from '../lib/profiles'
-import type { ContestState, Snapshot, SportSnapshot } from '../lib/types'
-import { filterVipLineups } from '../lib/vipMatcher'
-import ContestCard from './ContestCard'
-import StatusPill from './StatusPill'
+import { useMemo, useRef } from "react";
+import type { RefObject } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import {
+  contestStates,
+  formatContestState,
+  groupContestsByState,
+} from "../lib/contestDisplay";
+import type { ProfileMatchRules } from "../lib/profiles";
+import type { ContestState, Snapshot, SportSnapshot } from "../lib/types";
+import { filterVipLineups } from "../lib/vipMatcher";
+import ContestCard from "./ContestCard";
+import StatusPill from "./StatusPill";
 
 interface SnapshotOverviewProps {
-  snapshot: Snapshot
-  vipFilterMode: 'all' | 'active'
-  activeProfileRules: ProfileMatchRules
+  snapshot: Snapshot;
+  vipFilterMode: "all" | "active";
+  activeProfileRules: ProfileMatchRules;
 }
 
-const orderedStates: ContestState[] = ['live', ...contestStates.filter((state) => state !== 'live')]
+const orderedStates: ContestState[] = [
+  "live",
+  ...contestStates.filter((state) => state !== "live"),
+];
 
 function SportSection({
   sport,
@@ -23,46 +30,55 @@ function SportSection({
   vipFilterMode,
   activeProfileRules,
 }: {
-  sport: string
-  data: SportSnapshot
-  vipFilterMode: 'all' | 'active'
-  activeProfileRules: ProfileMatchRules
+  sport: string;
+  data: SportSnapshot;
+  vipFilterMode: "all" | "active";
+  activeProfileRules: ProfileMatchRules;
 }) {
-  const grouped = useMemo(() => groupContestsByState(data.contests), [data.contests])
-  const liveRef = useRef<HTMLElement | null>(null)
-  const upcomingRef = useRef<HTMLDetailsElement | null>(null)
-  const completedRef = useRef<HTMLDetailsElement | null>(null)
-  const cancelledRef = useRef<HTMLDetailsElement | null>(null)
-  const unknownRef = useRef<HTMLDetailsElement | null>(null)
+  const grouped = useMemo(
+    () => groupContestsByState(data.contests),
+    [data.contests],
+  );
+  const liveRef = useRef<HTMLElement | null>(null);
+  const upcomingRef = useRef<HTMLDetailsElement | null>(null);
+  const completedRef = useRef<HTMLDetailsElement | null>(null);
+  const cancelledRef = useRef<HTMLDetailsElement | null>(null);
+  const unknownRef = useRef<HTMLDetailsElement | null>(null);
 
-  const firstNonLiveState = orderedStates.find((state) => state !== 'live' && grouped[state].length > 0)
+  const firstNonLiveState = orderedStates.find(
+    (state) => state !== "live" && grouped[state].length > 0,
+  );
 
-  const detailsRefByState: Partial<Record<ContestState, RefObject<HTMLDetailsElement | null>>> = {
+  const detailsRefByState: Partial<
+    Record<ContestState, RefObject<HTMLDetailsElement | null>>
+  > = {
     upcoming: upcomingRef,
     completed: completedRef,
     cancelled: cancelledRef,
     unknown: unknownRef,
-  }
+  };
 
   const jumpToState = (state: ContestState) => {
-    if (state === 'live') {
-      liveRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-      return
+    if (state === "live") {
+      liveRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
     }
 
-    const detailsRef = detailsRefByState[state]
+    const detailsRef = detailsRefByState[state];
     if (!detailsRef?.current) {
-      return
+      return;
     }
 
-    detailsRef.current.open = true
-    detailsRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
+    detailsRef.current.open = true;
+    detailsRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   return (
     <article className="card-surface flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-base font-semibold">{sport.toUpperCase()}</h2>
+        <h2 className="font-mono text-base font-semibold">
+          {sport.toUpperCase()}
+        </h2>
         <div className="flex items-center gap-3">
           <StatusPill status={data.status} />
           <Link
@@ -92,12 +108,18 @@ function SportSection({
 
       {grouped.live.length > 0 ? (
         <section ref={liveRef} className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Live Contests</h3>
+          <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Live Contests
+          </h3>
           {grouped.live.map((contest, contestIndex) => (
             <ContestCard
               key={contest.contest_key || `live-${contestIndex}`}
               contest={contest}
-              lineups={filterVipLineups(contest.vip_lineups, activeProfileRules, vipFilterMode)}
+              lineups={filterVipLineups(
+                contest.vip_lineups,
+                activeProfileRules,
+                vipFilterMode,
+              )}
               wholeDollars
             />
           ))}
@@ -107,11 +129,11 @@ function SportSection({
       )}
 
       {orderedStates
-        .filter((state) => state !== 'live')
+        .filter((state) => state !== "live")
         .map((state) => {
-          const contests = grouped[state]
+          const contests = grouped[state];
           if (contests.length === 0) {
-            return null
+            return null;
           }
 
           return (
@@ -129,13 +151,17 @@ function SportSection({
                   <ContestCard
                     key={contest.contest_key || `${state}-${contestIndex}`}
                     contest={contest}
-                    lineups={filterVipLineups(contest.vip_lineups, activeProfileRules, vipFilterMode)}
+                    lineups={filterVipLineups(
+                      contest.vip_lineups,
+                      activeProfileRules,
+                      vipFilterMode,
+                    )}
                     wholeDollars
                   />
                 ))}
               </div>
             </details>
-          )
+          );
         })}
 
       <details>
@@ -148,11 +174,15 @@ function SportSection({
         </div>
       </details>
     </article>
-  )
+  );
 }
 
 /** A snapshot's sports with their contests and VIP lineups, for the History snapshot view. */
-function SnapshotOverview({ snapshot, vipFilterMode, activeProfileRules }: SnapshotOverviewProps) {
+function SnapshotOverview({
+  snapshot,
+  vipFilterMode,
+  activeProfileRules,
+}: SnapshotOverviewProps) {
   return (
     <>
       <p className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -170,7 +200,7 @@ function SnapshotOverview({ snapshot, vipFilterMode, activeProfileRules }: Snaps
         ))}
       </div>
     </>
-  )
+  );
 }
 
-export default SnapshotOverview
+export default SnapshotOverview;

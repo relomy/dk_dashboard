@@ -1,48 +1,48 @@
-import { expect, test } from 'vitest'
-import v3Fixture from '../../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json'
-import { isEnvelopeSnapshot } from '../snapshotContract'
+import { expect, test } from "vitest";
+import v3Fixture from "../../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json";
+import { isEnvelopeSnapshot } from "../snapshotContract";
 
-test('accepts envelope fixture shape and rejects legacy raw fixture shape', () => {
+test("accepts envelope fixture shape and rejects legacy raw fixture shape", () => {
   const rawShape = {
     schema_version: 3,
-    snapshot_at: '2026-02-21T00:00:00Z',
-    generated_at: '2026-02-21T00:00:00Z',
+    snapshot_at: "2026-02-21T00:00:00Z",
+    generated_at: "2026-02-21T00:00:00Z",
     contest: {},
     selection: {},
     standings: [],
     vip_lineups: [],
-  }
+  };
 
-  expect(isEnvelopeSnapshot(rawShape)).toBe(false)
-  expect(isEnvelopeSnapshot(v3Fixture)).toBe(true)
-})
+  expect(isEnvelopeSnapshot(rawShape)).toBe(false);
+  expect(isEnvelopeSnapshot(v3Fixture)).toBe(true);
+});
 
-test('rejects malformed envelope sport payloads', () => {
+test("rejects malformed envelope sport payloads", () => {
   const missingPlayers = {
     schema_version: 3,
-    snapshot_at: '2026-02-21T00:00:00Z',
-    generated_at: '2026-02-21T00:00:00Z',
+    snapshot_at: "2026-02-21T00:00:00Z",
+    generated_at: "2026-02-21T00:00:00Z",
     sports: {
       nba: {
-        status: 'ok',
-        updated_at: '2026-02-21T00:00:00Z',
+        status: "ok",
+        updated_at: "2026-02-21T00:00:00Z",
         contests: [],
       },
     },
-  }
+  };
   const missingContests = {
     schema_version: 3,
-    snapshot_at: '2026-02-21T00:00:00Z',
-    generated_at: '2026-02-21T00:00:00Z',
+    snapshot_at: "2026-02-21T00:00:00Z",
+    generated_at: "2026-02-21T00:00:00Z",
     sports: {
       nba: {
-        status: 'ok',
-        updated_at: '2026-02-21T00:00:00Z',
+        status: "ok",
+        updated_at: "2026-02-21T00:00:00Z",
         players: [],
       },
     },
-  }
+  };
 
-  expect(isEnvelopeSnapshot(missingPlayers)).toBe(false)
-  expect(isEnvelopeSnapshot(missingContests)).toBe(false)
-})
+  expect(isEnvelopeSnapshot(missingPlayers)).toBe(false);
+  expect(isEnvelopeSnapshot(missingContests)).toBe(false);
+});

@@ -1,72 +1,81 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
-import DataPage from '../components/DataPage'
-import SnapshotOverview from '../components/SnapshotOverview'
-import StatusPill from '../components/StatusPill'
-import { useProfiles } from '../context/ProfileContext'
-import { useHistorySnapshot } from '../hooks/useHistorySnapshot'
-import { useHistoryTimeline } from '../hooks/useHistoryTimeline'
-import { unsupportedSnapshotMessage } from '../lib/interpretedSnapshot'
-import { config } from '../lib/env'
-import { formatHistoryTimestampForUrl } from '../lib/time'
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import DataPage from "../components/DataPage";
+import SnapshotOverview from "../components/SnapshotOverview";
+import StatusPill from "../components/StatusPill";
+import { useProfiles } from "../context/ProfileContext";
+import { useHistorySnapshot } from "../hooks/useHistorySnapshot";
+import { useHistoryTimeline } from "../hooks/useHistoryTimeline";
+import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
+import { config } from "../lib/env";
+import { formatHistoryTimestampForUrl } from "../lib/time";
 
 function History() {
-  const navigate = useNavigate()
-  const { activeProfile } = useProfiles()
-  const { timestamp: timestampParam } = useParams()
-  const [sportFilter, setSportFilter] = useState('all')
-  const [stateFilter, setStateFilter] = useState('all')
+  const navigate = useNavigate();
+  const { activeProfile } = useProfiles();
+  const { timestamp: timestampParam } = useParams();
+  const [sportFilter, setSportFilter] = useState("all");
+  const [stateFilter, setStateFilter] = useState("all");
 
-  const { timestamp, manifestPath, manifestQuery, snapshotPath, snapshotOutcome, refetchSnapshot, snapshotNotFound } =
-    useHistorySnapshot(timestampParam)
-  const timeline = useHistoryTimeline(!timestampParam)
+  const {
+    timestamp,
+    manifestPath,
+    manifestQuery,
+    snapshotPath,
+    snapshotOutcome,
+    refetchSnapshot,
+    snapshotNotFound,
+  } = useHistorySnapshot(timestampParam);
+  const timeline = useHistoryTimeline(!timestampParam);
 
   const availableSports = useMemo(() => {
-    const values = new Set<string>()
+    const values = new Set<string>();
     for (const item of timeline.snapshots) {
       for (const sport of item.sports_present) {
-        values.add(sport)
+        values.add(sport);
       }
       for (const sport of Object.keys(item.sports_status ?? {})) {
-        values.add(sport)
+        values.add(sport);
       }
     }
-    return Array.from(values).sort()
-  }, [timeline.snapshots])
+    return Array.from(values).sort();
+  }, [timeline.snapshots]);
 
   const availableStates = useMemo(() => {
-    const values = new Set<string>()
+    const values = new Set<string>();
     for (const item of timeline.snapshots) {
       for (const state of Object.keys(item.state_counts ?? {})) {
-        values.add(state)
+        values.add(state);
       }
     }
-    return Array.from(values).sort()
-  }, [timeline.snapshots])
+    return Array.from(values).sort();
+  }, [timeline.snapshots]);
 
   const filteredSnapshots = useMemo(() => {
     return timeline.snapshots.filter((item) => {
-      if (sportFilter !== 'all') {
-        const inSportsPresent = item.sports_present.includes(sportFilter)
-        const inStatus = Boolean(item.sports_status?.[sportFilter])
+      if (sportFilter !== "all") {
+        const inSportsPresent = item.sports_present.includes(sportFilter);
+        const inStatus = Boolean(item.sports_status?.[sportFilter]);
         if (!inSportsPresent && !inStatus) {
-          return false
+          return false;
         }
       }
 
-      if (stateFilter !== 'all') {
-        const count = item.state_counts?.[stateFilter as keyof typeof item.state_counts] ?? 0
+      if (stateFilter !== "all") {
+        const count =
+          item.state_counts?.[stateFilter as keyof typeof item.state_counts] ??
+          0;
         if (!count) {
-          return false
+          return false;
         }
       }
 
-      return true
-    })
-  }, [timeline.snapshots, sportFilter, stateFilter])
+      return true;
+    });
+  }, [timeline.snapshots, sportFilter, stateFilter]);
 
   if (!timestampParam) {
     if (config.useMock && config.mockSnapshotOnly) {
@@ -74,7 +83,7 @@ function History() {
         <DataPage title="History">
           <p>History requires manifest files.</p>
         </DataPage>
-      )
+      );
     }
 
     if (timeline.latest.isLoading || timeline.todayManifestQuery.isLoading) {
@@ -82,7 +91,7 @@ function History() {
         <DataPage>
           <p className="text-muted-foreground">Loading history timeline...</p>
         </DataPage>
-      )
+      );
     }
 
     if (timeline.latest.error || timeline.todayManifestQuery.error) {
@@ -91,13 +100,15 @@ function History() {
           ? timeline.latest.error.message
           : timeline.todayManifestQuery.error instanceof Error
             ? timeline.todayManifestQuery.error.message
-            : 'Unable to load timeline.'
+            : "Unable to load timeline.";
 
       return (
         <DataPage title="History">
-          <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">{message}</p>
+          <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
+            {message}
+          </p>
         </DataPage>
-      )
+      );
     }
 
     return (
@@ -111,9 +122,11 @@ function History() {
               size="sm"
               onClick={() => {
                 if (!timeline.latest.snapshotAt) {
-                  return
+                  return;
                 }
-                navigate(`/history/${formatHistoryTimestampForUrl(timeline.latest.snapshotAt)}`)
+                navigate(
+                  `/history/${formatHistoryTimestampForUrl(timeline.latest.snapshotAt)}`,
+                );
               }}
             >
               Jump to latest
@@ -133,7 +146,10 @@ function History() {
       >
         <div className="flex flex-wrap gap-3">
           <div className="grid w-fit min-w-36 gap-1">
-            <Label htmlFor="history-sport-filter" className="text-xs font-normal text-muted-foreground">
+            <Label
+              htmlFor="history-sport-filter"
+              className="text-xs font-normal text-muted-foreground"
+            >
               Sport filter
             </Label>
             <NativeSelect
@@ -150,7 +166,10 @@ function History() {
             </NativeSelect>
           </div>
           <div className="grid w-fit min-w-36 gap-1">
-            <Label htmlFor="history-state-filter" className="text-xs font-normal text-muted-foreground">
+            <Label
+              htmlFor="history-state-filter"
+              className="text-xs font-normal text-muted-foreground"
+            >
               State filter
             </Label>
             <NativeSelect
@@ -169,9 +188,14 @@ function History() {
         </div>
 
         {filteredSnapshots.length === 0 ? (
-          <p className="text-muted-foreground">No snapshots match these filters.</p>
+          <p className="text-muted-foreground">
+            No snapshots match these filters.
+          </p>
         ) : (
-          <ul aria-label="Snapshots" className="card-surface divide-y overflow-hidden">
+          <ul
+            aria-label="Snapshots"
+            className="card-surface divide-y overflow-hidden"
+          >
             {filteredSnapshots.map((item) => (
               <li
                 key={item.snapshot_at}
@@ -184,30 +208,35 @@ function History() {
                   {new Date(item.snapshot_at).toLocaleString()}
                 </Link>
                 <p className="font-mono text-xs text-muted-foreground">
-                  Sports: {item.sports_present.join(', ') || '-'}
+                  Sports: {item.sports_present.join(", ") || "-"}
                 </p>
-                <ul aria-label="Sport status" className="flex flex-wrap gap-x-4 gap-y-1">
-                  {Object.entries(item.sports_status ?? {}).map(([sport, details]) => (
-                    <li
-                      key={`${item.snapshot_at}-${sport}`}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs"
-                    >
-                      {sport}: <StatusPill status={details.status} />
-                    </li>
-                  ))}
+                <ul
+                  aria-label="Sport status"
+                  className="flex flex-wrap gap-x-4 gap-y-1"
+                >
+                  {Object.entries(item.sports_status ?? {}).map(
+                    ([sport, details]) => (
+                      <li
+                        key={`${item.snapshot_at}-${sport}`}
+                        className="inline-flex items-center gap-1.5 font-mono text-xs"
+                      >
+                        {sport}: <StatusPill status={details.status} />
+                      </li>
+                    ),
+                  )}
                 </ul>
                 <p className="font-mono text-xs text-muted-foreground tabular-nums">
-                  Contest counts:{' '}
+                  Contest counts:{" "}
                   {Object.entries(item.contest_counts_by_sport ?? {})
                     .map(([sport, count]) => `${sport} ${count}`)
-                    .join(', ') || '-'}
+                    .join(", ") || "-"}
                 </p>
               </li>
             ))}
           </ul>
         )}
       </DataPage>
-    )
+    );
   }
 
   if (config.useMock && config.mockSnapshotOnly) {
@@ -215,62 +244,74 @@ function History() {
       <DataPage title="History">
         <p>History requires manifest files.</p>
       </DataPage>
-    )
+    );
   }
 
-  if (manifestQuery.isLoading || (Boolean(snapshotPath) && snapshotOutcome.kind === 'loading')) {
+  if (
+    manifestQuery.isLoading ||
+    (Boolean(snapshotPath) && snapshotOutcome.kind === "loading")
+  ) {
     return (
       <DataPage>
         <p className="text-muted-foreground">Loading historical snapshot...</p>
       </DataPage>
-    )
+    );
   }
 
-  if (manifestQuery.error || snapshotOutcome.kind === 'error') {
+  if (manifestQuery.error || snapshotOutcome.kind === "error") {
     const message =
       manifestQuery.error instanceof Error
         ? manifestQuery.error.message
-        : snapshotOutcome.kind === 'error'
+        : snapshotOutcome.kind === "error"
           ? snapshotOutcome.error.message
-          : 'Unable to load historical snapshot.'
+          : "Unable to load historical snapshot.";
 
     return (
       <DataPage title="History">
-        <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">{message}</p>
+        <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
+          {message}
+        </p>
       </DataPage>
-    )
+    );
   }
 
   if (snapshotNotFound) {
     return (
       <DataPage title="History">
         <p>Snapshot not found for {timestamp}.</p>
-        <p className="font-mono text-xs break-all text-muted-foreground">Manifest checked: {manifestPath}</p>
+        <p className="font-mono text-xs break-all text-muted-foreground">
+          Manifest checked: {manifestPath}
+        </p>
       </DataPage>
-    )
+    );
   }
 
-  if (snapshotOutcome.kind === 'loading') {
+  if (snapshotOutcome.kind === "loading") {
     return (
       <DataPage>
         <p className="text-muted-foreground">Snapshot not available.</p>
       </DataPage>
-    )
+    );
   }
 
-  if (snapshotOutcome.kind === 'unsupported') {
+  if (snapshotOutcome.kind === "unsupported") {
     return (
       <DataPage title="History">
         <p>{unsupportedSnapshotMessage(snapshotOutcome.version)}</p>
       </DataPage>
-    )
+    );
   }
 
   return (
     <DataPage
       title="History"
       actions={
-        <Button type="button" variant="outline" size="sm" onClick={() => refetchSnapshot()}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => refetchSnapshot()}
+        >
           Refresh
         </Button>
       }
@@ -281,7 +322,7 @@ function History() {
         activeProfileRules={activeProfile.rules}
       />
     </DataPage>
-  )
+  );
 }
 
-export default History
+export default History;

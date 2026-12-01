@@ -1,67 +1,85 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { changePassword, fetchCurrentUser, login as loginRequest, logout as logoutRequest } from '../lib/authApi'
-import type { AuthUser } from '../lib/types'
-import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  changePassword,
+  fetchCurrentUser,
+  login as loginRequest,
+  logout as logoutRequest,
+} from "../lib/authApi";
+import type { AuthUser } from "../lib/types";
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthStatus,
+} from "./AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>('loading')
-  const [user, setUser] = useState<AuthUser | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    setStatus('loading')
-    setError(null)
+    setStatus("loading");
+    setError(null);
     try {
-      const currentUser = await fetchCurrentUser()
+      const currentUser = await fetchCurrentUser();
       if (!currentUser) {
-        setUser(null)
-        setStatus('unauthenticated')
-        return
+        setUser(null);
+        setStatus("unauthenticated");
+        return;
       }
-      setUser(currentUser)
-      setStatus('authenticated')
+      setUser(currentUser);
+      setStatus("authenticated");
     } catch (refreshError) {
-      const message = refreshError instanceof Error ? refreshError.message : 'Unable to load session.'
-      setError(message)
-      setUser(null)
-      setStatus('unauthenticated')
+      const message =
+        refreshError instanceof Error
+          ? refreshError.message
+          : "Unable to load session.";
+      setError(message);
+      setUser(null);
+      setStatus("unauthenticated");
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    void refresh();
+  }, [refresh]);
 
   const login = useCallback(async (username: string, password: string) => {
-    setError(null)
-    const nextUser = await loginRequest({ username, password })
-    setUser(nextUser)
-    setStatus('authenticated')
-  }, [])
+    setError(null);
+    const nextUser = await loginRequest({ username, password });
+    setUser(nextUser);
+    setStatus("authenticated");
+  }, []);
 
   const logout = useCallback(async () => {
-    setError(null)
+    setError(null);
     try {
-      await logoutRequest()
+      await logoutRequest();
     } catch {
       // Signing out should clear local state even when the backend session is already gone.
     } finally {
-      setUser(null)
-      setStatus('unauthenticated')
+      setUser(null);
+      setStatus("unauthenticated");
     }
-  }, [])
+  }, []);
 
   const updatePassword = useCallback(
     async (currentPassword: string | undefined, nextPassword: string) => {
-      setError(null)
+      setError(null);
       await changePassword({
         currentPassword,
         newPassword: nextPassword,
-      })
-      await refresh()
+      });
+      await refresh();
     },
     [refresh],
-  )
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -74,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
     }),
     [status, user, error, login, logout, updatePassword, refresh],
-  )
+  );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
