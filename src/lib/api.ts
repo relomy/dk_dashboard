@@ -80,6 +80,7 @@ export async function fetchJson<T>(
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Retry only after the previous request has failed.
       const response = await fetch(buildApiUrl(path), {
         credentials: "include",
         signal: controller.signal,
@@ -93,6 +94,7 @@ export async function fetchJson<T>(
         throw new ApiError(message, response.status);
       }
 
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Read the successful response before returning.
       return (await response.json()) as T;
     } catch (error) {
       lastError = error;

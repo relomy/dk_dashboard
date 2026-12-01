@@ -102,6 +102,7 @@ describe("hot and cold markers", () => {
       "/live/nfl?view=vips",
       "/live/nfl?view=trains",
     ]) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Check each route before mounting the next one.
       await renderLive(snapshot, path);
       expect(document.body.textContent).not.toMatch(/🔥|❄️/);
       expect(

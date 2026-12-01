@@ -13,12 +13,12 @@ import {
 } from "./shiftsTestKit";
 import { createShiftsFeed, type ShiftsStorage } from "../shifts";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 function otherSlate(snapshot: any) {
   snapshot.sports.cfb.contests[0].name = "Tomorrow Slate";
   snapshot.sports.cfb.contests[0].start_time = "2099-01-01T00:00:00Z";
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 const throwingStorage: ShiftsStorage = {
   getItem: () => {
@@ -32,7 +32,7 @@ const throwingStorage: ShiftsStorage = {
   },
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 function withoutVip(name: string) {
   return (snapshot: any) => {
     const contest = snapshot.sports.nfl.contests[0];
@@ -41,7 +41,7 @@ function withoutVip(name: string) {
     );
   };
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 describe("first build", () => {
   it("seeds from the Live model and returns an empty feed", () => {

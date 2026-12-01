@@ -12,7 +12,7 @@ export function useHealth() {
 
     const generatedAtMs = new Date(snapshot.generated_at).getTime();
     // The age is intentionally sampled once per snapshot (and on mount), not on every render.
-    // eslint-disable-next-line react-hooks/purity
+    // eslint-disable-next-line react-hooks/purity -- This callback captures the current time for each health query.
     const nowMs = Date.now();
 
     if (Number.isNaN(generatedAtMs)) {

@@ -51,7 +51,7 @@ function useSportState<T>(
               : update,
         };
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- The setter keeps its identity for the same sport.
     [sport],
   );
   return [value, set];
@@ -136,7 +136,7 @@ export function useShiftsTimeline(sport: string) {
       });
       return { ok };
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- The query key is derived from sport.
     [queryClient, sport],
   );
   /**
@@ -197,7 +197,7 @@ export function useShiftsTimeline(sport: string) {
       stop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- The query key and refresh setter follow sport.
   }, [ready, completed, queryClient, sport]);
   const [more, setMore] = useSportState<LoadMoreState>(sport, idle);
   const loadKey = JSON.stringify(queryKey);
@@ -217,7 +217,7 @@ export function useShiftsTimeline(sport: string) {
           : prev,
       ),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- The setter follows the sport encoded in loadKey.
   }, [queryClient, loadKey]);
   /** Loads the next page further back and swaps the longer Timeline in; a failure leaves the rail as it was. */
   const loadMore = useCallback(async () => {
@@ -269,7 +269,7 @@ export function useShiftsTimeline(sport: string) {
     })();
     running.set(loadKey, load);
     await load;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- The query key is already represented by loadKey.
   }, [queryClient, loadKey, setMore]);
   return {
     opening: query.data,

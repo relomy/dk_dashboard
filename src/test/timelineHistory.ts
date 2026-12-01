@@ -6,7 +6,7 @@ import type {
   ManifestSnapshotSummary,
 } from "../lib/types";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export type Json = any;
 
 const MINUTE = 5;
@@ -123,4 +123,4 @@ export function stubHistory(options: StubOptions = {}) {
   };
   return { history, calls, publish, manifest, latest };
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */

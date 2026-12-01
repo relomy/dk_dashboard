@@ -18,11 +18,13 @@ async function fetchText(url: string): Promise<string> {
     : undefined;
   if (token) headers.Authorization = `Bearer ${token}`;
   for (let attempt = 1; ; attempt++) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Each retry depends on the previous response.
     const response = await fetch(url, { headers });
     if (response.ok) return response.text();
     if (attempt >= ATTEMPTS || !RETRY_STATUSES.has(response.status)) {
       throw new Error(`GET ${url} failed: HTTP ${response.status}`);
     }
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Wait for the backoff before retrying.
     await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
   }
 }

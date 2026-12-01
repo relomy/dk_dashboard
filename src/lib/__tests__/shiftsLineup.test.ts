@@ -22,7 +22,7 @@ import {
   type VipShiftItem,
 } from "../shifts";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 const BROWN = "nfl:chase-brown:cin:6100:rb";
 const WILSON = "nfl:garrett-wilson:nyj:6800:wr";
 const WASHINGTON = "nfl:parker-washington:jax:6500:wr";
@@ -32,7 +32,7 @@ const RAMS = "nfl:rams:lar:2600:dst";
 function empireModel(edit: (snapshot: any) => void = () => {}): LiveModel {
   return nflModel({ EmpireMaker2: { rank: 506 } }, edit);
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 describe("lineup diff", () => {
   it("lists every slot of the lineup, the scoring player first with its own points move", () => {

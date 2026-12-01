@@ -11,7 +11,7 @@ import {
 import nflSnapshot from "../../../public/mock/snapshots/live-2026-10-04T18-41-34Z.json";
 import { asSupportedSnapshot } from "./supportedSnapshot";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export function modelOf(
   sport: string,
   mutate: (snapshot: any) => void = () => {},
@@ -23,7 +23,7 @@ export function modelOf(
     throw new Error(`Expected a renderable model, got ${result.reason.kind}`);
   return result.model;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 export function memoryStorage(
   initial: Record<string, string> = {},
@@ -50,7 +50,7 @@ export function expectQuiet(feed: ReturnType<typeof feedOver>) {
   expect(feed.awaySummary()).toBeNull();
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export interface Standing {
   rank?: number;
   pts?: number;
@@ -84,7 +84,7 @@ export function nflModel(
     throw new Error(`Expected a renderable model, got ${result.reason.kind}`);
   return result.model;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 export const KEY = {
   empire: "5275499864",
@@ -110,7 +110,7 @@ export function vipItems(feed: ReturnType<typeof createShiftsFeed>) {
     .filter((item): item is VipShiftItem => item.kind === "vip");
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export const LAWRENCE = "nfl:trevor-lawrence:jax:5900:qb";
 export const HIGBEE = "nfl:tyler-higbee:lar:3100:te";
 
@@ -132,9 +132,9 @@ export function lineupOf(snapshot: any, name: string): any[] {
   ).players_live;
 }
 
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export function cashLine(points: number, rank: number) {
   return (snapshot: any) => {
     const line = snapshot.sports.nfl.contests[0].live_metrics.cash_line;
@@ -142,7 +142,7 @@ export function cashLine(points: number, rank: number) {
     line.rank_cutoff = rank;
   };
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 // The seeded Seen mark has EmpireMaker2 just outside cashing (-0.3 points); the line is 31.24 points at rank 500.
 export const INSIDE = { distancePoints: 0.5 };
@@ -150,8 +150,8 @@ export const OUTSIDE = { distancePoints: -0.5 };
 
 export const MINUTE = 60_000;
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export function completed(snapshot: any) {
   snapshot.sports.nfl.contests[0].state = "completed";
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */

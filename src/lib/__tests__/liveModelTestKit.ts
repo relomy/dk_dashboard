@@ -7,7 +7,7 @@ import { asSupportedSnapshot } from "./supportedSnapshot";
 export const VIP_KEY = "5067365318";
 export const VIP_NAME = "cglenn91";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export type Json = any;
 
 export function load(): Json {
@@ -32,7 +32,7 @@ export function addVip(
   contestOf(snapshot, sport).vip_lineups = [vip];
   return vip;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 export function build(snapshot: unknown, sport = "cfb") {
   return buildLiveModel(asSupportedSnapshot(snapshot), sport);

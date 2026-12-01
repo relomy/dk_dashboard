@@ -19,7 +19,7 @@ import Live from "../routes/Live";
 const SNAPSHOT_PATH = "snapshots/live-2026-10-04T18-41-34Z.json";
 export const SPORT = "nfl";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export type Json = any;
 
 export function load(): Json {
@@ -137,7 +137,7 @@ export function vipOf(
   return vip;
 }
 
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/* oxlint-enable typescript/no-explicit-any */
 
 /** Makes `useIsPhone` report a phone-width screen. */
 export function stubPhone() {

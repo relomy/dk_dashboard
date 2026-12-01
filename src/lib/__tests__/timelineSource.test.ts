@@ -361,6 +361,7 @@ describe("the Timeline source", () => {
           slots: Array.from({ length: 100 }, (_, i) => i),
         });
         let opened = ready(await sourceOf(history).open("nfl"));
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Each page provides the next loader.
         while (opened.loadMore) opened = ready(await opened.loadMore());
         expect(opened.range).toEqual({
           loaded: TIMELINE_CAP,
@@ -381,6 +382,7 @@ describe("the Timeline source", () => {
           stale: slots.slice(40, 70),
         });
         let opened = ready(await sourceOf(history).open("nfl"));
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Each page provides the next loader.
         while (opened.loadMore) opened = ready(await opened.loadMore());
         expect(opened.range.reach).toBe("cap");
         expect(opened.range.loaded).toBe(TIMELINE_CAP);

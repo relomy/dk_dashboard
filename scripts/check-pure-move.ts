@@ -175,6 +175,7 @@ async function checkCode(): Promise<boolean> {
     for (const [rev, sign] of [[mergeBase, -1] as const, [head, 1] as const]) {
       const text = show(rev, file);
       if (text === null) continue;
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Format and count one file at a time.
       const flat = await format(text, {
         filepath: file,
         printWidth: 1e6,

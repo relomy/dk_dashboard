@@ -92,6 +92,7 @@ describe("the producer snapshot", () => {
       "/live/nfl?view=trains",
       "/live/nfl?view=leverage",
     ]) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Check each route before mounting the next one.
       await renderLive(snapshot, path);
       expectNoDeveloperDetails();
       cleanup();

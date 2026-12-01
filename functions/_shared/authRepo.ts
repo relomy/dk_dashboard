@@ -180,6 +180,7 @@ export async function pruneSessionsToLimit(
 
   const toRevoke = rows.slice(0, overflow);
   for (const row of toRevoke) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Apply session revocations in sequence.
     await revokeSessionById(db, row.id, revokedAt);
   }
 

@@ -63,6 +63,7 @@ export async function syncContract(
   const goldenNames = await source.listGoldens(commit);
   const goldens = new Map<string, string>();
   for (const name of goldenNames)
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Read golden fixtures from the producer in order.
     goldens.set(name, await source.readGolden(commit, name));
   const types = await generateSnapshotTypes(schema);
 

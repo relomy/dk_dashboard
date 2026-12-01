@@ -31,9 +31,11 @@ describe("the fetch limiter", () => {
       const waiter = run(task(Promise.resolve()));
       release();
       const barger = (async () => {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Advance one microtask per iteration.
         for (let i = 0; i < delay; i += 1) await Promise.resolve();
         await run(task(Promise.resolve()));
       })();
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Finish this concurrency scenario before starting the next.
       await Promise.all([first, waiter, barger]);
       expect(peak, `delay ${delay}`).toBe(1);
     }
