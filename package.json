@@ -20,8 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint --deny-warnings . && eslint .",
-    "format": "prettier --write \"{src,functions,scripts}/**/*.{ts,tsx}\"",
-    "format:check": "prettier --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format": "oxfmt \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -56,6 +56,7 @@
     "jsdom": "^28.0.0",
     "json-schema-to-typescript": "^16.0.0",
     "lint-staged": "^17.6.0",
+    "oxfmt": "0.81.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
     "prettier": "3.10.0",
@@ -74,11 +75,10 @@
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "prettier --write",
+      "oxfmt --no-error-on-unmatched-pattern",
       "oxlint --fix --deny-warnings --no-error-on-unmatched-pattern",
       "eslint --fix",
       "vitest related --run --passWithNoTests"
     ]
-  },
-  "prettier": "ts-standard/prettier.json"
+  }
 }

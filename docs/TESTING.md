@@ -10,7 +10,7 @@
 Before claiming completion:
 
 1. For behavior changes, run tests covering the changed behavior with `npm test` or a narrower Vitest command. Documentation-only changes may skip tests.
-2. For source changes, run `npm run lint` and `npm run format:check`. `npm run format` applies formatting; it is not the check. For documentation changes, run `npx prettier --check` on the changed Markdown files.
+2. For source changes, run `npm run lint` and `npm run format:check`. `npm run format` applies Oxfmt formatting. For documentation changes, run `npx oxfmt --check` on the changed Markdown files.
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
@@ -18,6 +18,11 @@ Before claiming completion:
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
 ## TypeScript tooling
+
+- Oxfmt formats dashboard TypeScript in CI and in the staged-file hook. The
+  local config keeps the existing file scope and excludes generated types.
+  The pure-move checker still uses Prettier to normalize changed lines at a
+  width beyond Oxfmt's supported maximum.
 
 - The lockfile pins the Git-tagged `ts-standard` release. When bumping the tag,
   update its exact peer versions together and verify a clean Node 22 install.
