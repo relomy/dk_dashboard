@@ -14,7 +14,8 @@ export type LiveNotRenderableReason =
  * The discriminant is `availability`, not `status`: Status means data freshness (GLOSSARY.md).
  */
 export type Section<T> =
-  { availability: "unavailable" } | { availability: "available"; data: T };
+  | { availability: "unavailable" }
+  | { availability: "available"; data: T };
 
 export interface LiveContestHeader {
   name: string;
