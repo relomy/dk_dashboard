@@ -21,9 +21,12 @@ Completion criterion: all applicable checks have passed, or each failure and its
 
 - The lockfile pins the Git-tagged `ts-standard` release. When bumping the tag,
   update its exact peer versions together and verify a clean Node 22 install.
-- Oxlint runs the shared rules for TypeScript. ESLint handles React Hooks and
-  Vite Refresh, including the existing shadcn primitive exemption. The shared
-  typed unsafe rules apply to `.ts` files.
+- Oxlint runs the shared TypeScript rules plus local Rules of Hooks, Exhaustive
+  Deps, and Vite Fast Refresh checks. Exhaustive Deps blocks lint. The Fast
+  Refresh check exempts shadcn primitives, which export variant helpers alongside
+  components. ESLint still runs the remaining React Hooks recommended rules.
+  The shared typed unsafe rules apply to `.ts` files. Review the React category
+  defaults when bumping Oxlint so the local rule scope stays intentional.
 - Typed lint uses the app, Vite, Functions, and scripts TypeScript projects.
   The Functions lint project includes tests with Node and Worker types.
   `npm run check:functions` checks production Functions separately.

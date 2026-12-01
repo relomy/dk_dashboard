@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components -- a test helper, never hot-reloaded */
+/* oxlint-disable react/only-export-components -- a test helper, never hot-reloaded */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
