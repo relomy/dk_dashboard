@@ -1,66 +1,66 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import AppShell from './components/AppShell'
-import { AuthLoading } from './components/AuthLayout'
-import ErrorBoundary from './components/ErrorBoundary'
-import { AuthProvider } from './context/AuthProvider'
-import { ProfileProvider } from './context/ProfileProvider'
-import { useAuth } from './hooks/useAuth'
-import AdminUsers from './routes/AdminUsers'
-import ChangePassword from './routes/ChangePassword'
-import DesignSystem from './routes/DesignSystem'
-import Health from './routes/Health'
-import History from './routes/History'
-import Landing from './routes/Landing'
-import Live from './routes/Live'
-import Login from './routes/Login'
-import Settings from './routes/Settings'
-import Shifts, { ShiftsSummary, ShiftsTimeline } from './routes/Shifts'
-import Sport from './routes/Sport'
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import AppShell from "./components/AppShell";
+import { AuthLoading } from "./components/AuthLayout";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { AuthProvider } from "./context/AuthProvider";
+import { ProfileProvider } from "./context/ProfileProvider";
+import { useAuth } from "./hooks/useAuth";
+import AdminUsers from "./routes/AdminUsers";
+import ChangePassword from "./routes/ChangePassword";
+import DesignSystem from "./routes/DesignSystem";
+import Health from "./routes/Health";
+import History from "./routes/History";
+import Landing from "./routes/Landing";
+import Live from "./routes/Live";
+import Login from "./routes/Login";
+import Settings from "./routes/Settings";
+import Shifts, { ShiftsSummary, ShiftsTimeline } from "./routes/Shifts";
+import Sport from "./routes/Sport";
 
 function RequireAuthenticatedLayout() {
-  const location = useLocation()
-  const { status, user } = useAuth()
+  const location = useLocation();
+  const { status, user } = useAuth();
 
-  if (status === 'loading') {
-    return <AuthLoading />
+  if (status === "loading") {
+    return <AuthLoading />;
   }
 
-  if (status !== 'authenticated' || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (status !== "authenticated" || !user) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
-  if (user.must_change_password && location.pathname !== '/change-password') {
-    return <Navigate to="/change-password" replace />
+  if (user.must_change_password && location.pathname !== "/change-password") {
+    return <Navigate to="/change-password" replace />;
   }
 
-  return <AppShell />
+  return <AppShell />;
 }
 
 function LiveRoute() {
-  const location = useLocation()
+  const location = useLocation();
   return (
     <ErrorBoundary key={location.pathname} label="Live">
       <Live />
     </ErrorBoundary>
-  )
+  );
 }
 
 function RequireOwner() {
-  const { status, user } = useAuth()
+  const { status, user } = useAuth();
 
-  if (status === 'loading') {
-    return <AuthLoading />
+  if (status === "loading") {
+    return <AuthLoading />;
   }
 
-  if (status !== 'authenticated' || !user) {
-    return <Navigate to="/login" replace />
+  if (status !== "authenticated" || !user) {
+    return <Navigate to="/login" replace />;
   }
 
-  if (user.role !== 'owner') {
-    return <Navigate to="/" replace />
+  if (user.role !== "owner") {
+    return <Navigate to="/" replace />;
   }
 
-  return <Outlet />
+  return <Outlet />;
 }
 
 function App() {
@@ -72,7 +72,9 @@ function App() {
           <Route path="/change-password" element={<ChangePassword />} />
 
           <Route element={<RequireAuthenticatedLayout />}>
-            {import.meta.env.DEV ? <Route path="/dev/ui" element={<DesignSystem />} /> : null}
+            {import.meta.env.DEV ? (
+              <Route path="/dev/ui" element={<DesignSystem />} />
+            ) : null}
             <Route index element={<Landing />} />
             <Route path="/latest" element={<Navigate to="/" replace />} />
             <Route path="/live/:sport" element={<LiveRoute />} />
@@ -93,7 +95,7 @@ function App() {
         </Routes>
       </ProfileProvider>
     </AuthProvider>
-  )
+  );
 }
 
-export default App
+export default App;

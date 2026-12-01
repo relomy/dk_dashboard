@@ -17,6 +17,22 @@ Before claiming completion:
 
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
+## TypeScript tooling
+
+- The lockfile pins the Git-tagged `ts-standard` release. When bumping the tag,
+  update its exact peer versions together and verify a clean Node 22 install.
+- Oxlint runs the shared TypeScript rules plus local Rules of Hooks, Exhaustive
+  Deps, and Vite Fast Refresh checks. Exhaustive Deps blocks lint. The Fast
+  Refresh check exempts shadcn primitives, which export variant helpers alongside
+  components. ESLint still runs the remaining React Hooks recommended rules.
+  The shared typed unsafe rules apply to `.ts` files. Review the React category
+  defaults when bumping Oxlint so the local rule scope stays intentional.
+- Typed lint uses the app, Vite, Functions, and scripts TypeScript projects.
+  The Functions lint project includes tests with Node and Worker types.
+  `npm run check:functions` checks production Functions separately.
+- The compiler projects retain the dashboard's existing indexed-access
+  behavior. Enabling the shared stricter setting requires a separate migration.
+
 ## Prod check
 
 `npm run prod:check -- [<sport>...] [snapshots/live-<timestamp>.json]` runs the Live contract test's invariants (`src/lib/liveInvariants.ts`) and unread-field detector (`src/lib/liveUnreadPaths.ts`, allowlist in `src/lib/liveUnreadAllowlist.json`) against a real prod snapshot. It checks every sport in the snapshot unless you name some, and defaults to the latest snapshot (the one `latest.json` points at); pass a snapshot key to check that snapshot instead.

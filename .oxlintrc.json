@@ -1,0 +1,802 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": [
+    "./node_modules/ts-standard/oxlintrc.json"
+  ],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "import",
+    "node",
+    "oxc",
+    "react"
+  ],
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "src/lib/generated/**",
+    "**/*.{js,jsx,mjs,cjs,mts,cts}"
+  ],
+  "rules": {
+    "react/capitalized-calls": "off",
+    "react/error-boundaries": "off",
+    "react/exhaustive-deps": "error",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/forward-ref-uses-ref": "off",
+    "react/globals": "off",
+    "react/hooks": "off",
+    "react/iframe-missing-sandbox": "off",
+    "react/immutability": "off",
+    "react/incompatible-library": "off",
+    "react/jsx-key": "off",
+    "react/jsx-no-comment-textnodes": "off",
+    "react/jsx-no-constructed-context-values": "off",
+    "react/jsx-no-duplicate-props": "off",
+    "react/jsx-no-script-url": "off",
+    "react/jsx-no-undef": "off",
+    "react/jsx-props-no-spread-multi": "off",
+    "react/memo-dependencies": "off",
+    "react/no-array-index-key": "off",
+    "react/no-children-prop": "off",
+    "react/no-danger-with-children": "off",
+    "react/no-deriving-state-in-effects": "off",
+    "react/no-did-mount-set-state": "off",
+    "react/no-did-update-set-state": "off",
+    "react/no-direct-mutation-state": "off",
+    "react/no-find-dom-node": "off",
+    "react/no-is-mounted": "off",
+    "react/no-namespace": "off",
+    "react/no-object-type-as-default-prop": "off",
+    "react/no-render-return-value": "off",
+    "react/no-string-refs": "off",
+    "react/no-this-in-sfc": "off",
+    "react/no-unsafe": "off",
+    "react/no-unstable-nested-components": "off",
+    "react/no-will-update-set-state": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/purity": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/set-state-in-render": "off",
+    "react/static-components": "off",
+    "react/style-prop-object": "off",
+    "react/use-memo": "off",
+    "react/void-dom-elements-no-children": "off",
+    "react/void-use-memo": "off",
+    "react/rules-of-hooks": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.tsx"],
+      "rules": {
+        "react/only-export-components": ["error", {"allowConstantExport": true}]
+      }
+    },
+    {
+      "files": ["src/components/ui/**/*.tsx"],
+      "rules": {"react/only-export-components": "off"}
+    },
+    {
+      "files": [
+        "src/test/useSnapshot.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 511
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/live/LeveragePanel.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 338
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/shiftsDiff.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 303
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "functions/api/auth/__tests__/login.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 303
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/shifts.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 304
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/shifts/StepCard.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 306
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/shifts/TimelineRail.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 309
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/history-route.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 311
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/sport-route.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 315
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/shiftsVisits.test.ts",
+        "src/test/live-vip-lineup.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 317
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/shiftsTimeline.test.ts",
+        "src/lib/authApi.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 380
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/shifts/ShiftCard.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 321
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/live-vip.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 326
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/routes/History.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 329
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-route.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 330
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-timeline-live.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 335
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "scripts/fixtures/lib/trimSnapshot.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 337
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/live-train.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 339
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/shiftsFeed.test.ts",
+        "src/test/useShiftsTimeline.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 347
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/landing-route.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 409
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-timeline-filters.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 362
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/live/CommandCenter.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 365
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelResults.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 364
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/live-train-states.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 367
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/routes/AdminUsers.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 369
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-recording.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 380
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-banner.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 378
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "scripts/prod-check/lib/prodCheck.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 387
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "functions/api/__tests__/snapshot.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 389
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/live-route-leverage.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 510
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/live/PlayersView.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 442
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelTrains.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 446
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelVipCard.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 449
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/shiftsLineup.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 453
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/timelineSource.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 473
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/live-players.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 479
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/shiftsCash.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 485
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/timelineSource.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 494
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/shifts-timeline-tab.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 515
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/test/timeline-rail.test.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 533
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "scripts/prod-check/__tests__/prodCheck.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 587
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelBoard.test.ts"
+      ],
+      "rules": {
+        "eslint/max-lines": [
+          "error",
+          {
+            "max": 625
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/liveInvariants.ts",
+        "src/lib/shifts.ts",
+        "src/test/liveHarness.tsx"
+      ],
+      "rules": {
+        "eslint/no-shadow": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/lib/githubCommitOrder.ts",
+        "scripts/lib/r2S3Source.ts"
+      ],
+      "rules": {
+        "eslint/preserve-caught-error": "off"
+      }
+    },
+    {
+      "files": [
+        "src/lib/types.ts"
+      ],
+      "rules": {
+        "import/no-duplicates": "off"
+      }
+    },
+    {
+      "files": [
+        "src/main.tsx",
+        "src/test/setup.ts"
+      ],
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelVipCard.test.ts"
+      ],
+      "rules": {
+        "oxc/approx-constant": "off"
+      }
+    },
+    {
+      "files": [
+        "src/lib/livePlayers.ts",
+        "src/lib/shifts.ts",
+        "src/lib/shiftsDiff.ts",
+        "src/lib/shiftsTimeline.ts",
+        "src/test/liveHarness.tsx",
+        "src/test/shifts-banner.test.tsx"
+      ],
+      "rules": {
+        "oxc/no-map-spread": "off"
+      }
+    },
+    {
+      "files": [
+        "functions/api/snapshot.ts",
+        "scripts/prod-check/__tests__/prodCheck.test.ts",
+        "src/lib/__tests__/landing.test.ts",
+        "src/lib/__tests__/unreadPaths.test.ts",
+        "src/lib/interpretedSnapshot.ts",
+        "src/test/fixtures-v3.test.ts",
+        "src/test/health-route.test.tsx",
+        "src/test/history-route.test.tsx",
+        "src/test/landing-route.test.tsx",
+        "src/test/shifts-entry.test.tsx",
+        "src/test/sport-route.test.tsx"
+      ],
+      "rules": {
+        "quality/no-chained-type-assertions": "off"
+      }
+    },
+    {
+      "files": [
+        "src/hooks/useLiveModel.ts",
+        "src/lib/interpretedSnapshot.ts"
+      ],
+      "rules": {
+        "quality/no-object-parameters": "off"
+      }
+    },
+    {
+      "files": [
+        "src/lib/unreadPaths.ts"
+      ],
+      "rules": {
+        "quality/no-reflect-get": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/__tests__/checkTokenBudget.test.ts",
+        "scripts/contract/lib/syncContract.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-argument": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/contract/__tests__/githubProducerSource.test.ts",
+        "src/lib/__tests__/liveModelBoard.test.ts",
+        "src/lib/__tests__/liveModelResults.test.ts",
+        "src/lib/__tests__/liveModelTestKit.ts",
+        "src/lib/__tests__/liveModelTrains.test.ts",
+        "src/lib/__tests__/liveModelVipCard.test.ts",
+        "src/lib/__tests__/shiftsCash.test.ts",
+        "src/lib/__tests__/shiftsFeed.test.ts",
+        "src/lib/__tests__/shiftsTestKit.ts",
+        "src/lib/__tests__/shiftsTimeline.test.ts",
+        "src/test/timelineHistory.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/__tests__/checkTokenBudget.test.ts",
+        "scripts/contract/__tests__/githubProducerSource.test.ts",
+        "src/lib/__tests__/liveModelBoard.test.ts",
+        "src/lib/__tests__/liveModelResults.test.ts",
+        "src/lib/__tests__/liveModelTrains.test.ts",
+        "src/lib/__tests__/liveModelVipCard.test.ts",
+        "src/lib/__tests__/shiftsCash.test.ts",
+        "src/lib/__tests__/shiftsFeed.test.ts",
+        "src/lib/__tests__/shiftsTestKit.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-call": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/__tests__/checkTokenBudget.test.ts",
+        "src/lib/__tests__/liveModelBoard.test.ts",
+        "src/lib/__tests__/liveModelResults.test.ts",
+        "src/lib/__tests__/liveModelTestKit.ts",
+        "src/lib/__tests__/liveModelTrains.test.ts",
+        "src/lib/__tests__/liveModelVipCard.test.ts",
+        "src/lib/__tests__/shiftsCash.test.ts",
+        "src/lib/__tests__/shiftsFeed.test.ts",
+        "src/lib/__tests__/shiftsTestKit.ts",
+        "src/lib/__tests__/shiftsVisits.test.ts",
+        "src/lib/__tests__/timelineSource.test.ts",
+        "src/lib/__tests__/timelineSourceRefresh.test.ts",
+        "src/lib/__tests__/timelineSourceWindow.test.ts",
+        "src/test/timelineHistory.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-member-access": "off"
+      }
+    },
+    {
+      "files": [
+        "src/lib/__tests__/liveModelBoard.test.ts",
+        "src/lib/__tests__/liveModelTrains.test.ts",
+        "src/lib/__tests__/shiftsFeed.test.ts",
+        "src/lib/__tests__/shiftsTestKit.ts",
+        "src/test/timelineHistory.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
+}

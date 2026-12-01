@@ -1,80 +1,112 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { Radar, Star, Table2, TrainFront, type LucideIcon } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { useIsPhone } from '../../hooks/useMediaQuery'
-import { formatAge, formatPoints } from '../../lib/format'
-import type { LiveModel, LiveTrain, LiveVip } from '../../lib/liveModel'
-import TopBarSlot from '../TopBarSlot'
-import LeveragePanel, { type LeverageFocus } from './LeveragePanel'
-import { railTrains, resolveFocusedTrain, resolveFocusedVip, useLiveView, type LiveView } from './liveView'
-import PlayersView from './PlayersView'
-import { NoTrains, TrainChips, TrainRailRows, TrainView } from './TrainView'
-import { NoVips, VipChips, VipRailRows, VipView } from './VipView'
-import ViewLink from './ViewLink'
+import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Radar, Star, Table2, TrainFront, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useIsPhone } from "../../hooks/useMediaQuery";
+import { formatAge, formatPoints } from "../../lib/format";
+import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
+import TopBarSlot from "../TopBarSlot";
+import LeveragePanel, { type LeverageFocus } from "./LeveragePanel";
+import {
+  railTrains,
+  resolveFocusedTrain,
+  resolveFocusedVip,
+  useLiveView,
+  type LiveView,
+} from "./liveView";
+import PlayersView from "./PlayersView";
+import { NoTrains, TrainChips, TrainRailRows, TrainView } from "./TrainView";
+import { NoVips, VipChips, VipRailRows, VipView } from "./VipView";
+import ViewLink from "./ViewLink";
 
 function formatSnapshotTime(iso: string): string {
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 /**
  * Height of the Final marker, published as a CSS variable on the page root so the marker and the grid's
  * viewport-height calc read the same value. Zero when no marker shows.
  */
-const FINAL_MARKER_HEIGHT = '2.25rem'
+const FINAL_MARKER_HEIGHT = "2.25rem";
 
 /**
  * Marks a completed contest as Final, showing its completion time when present and its start time otherwise.
  * Its age is measured from the snapshot's time (the current time when the snapshot's is unusable). Other
  * states, cancelled included, show nothing.
  */
-function FinalMarker({ contest, snapshotAt }: { contest: LiveModel['contest']; snapshotAt: string }) {
-  if (contest.state !== 'completed') return null
-  const finishTime = contest.completedAt ?? contest.startTime
-  const label = contest.completedAt ? 'Finished' : 'Started'
-  const finishDate = finishTime ? new Date(finishTime) : null
-  const age = finishTime ? (formatAge(finishTime, snapshotAt) ?? formatAge(finishTime, new Date().toISOString())) : null
+function FinalMarker({
+  contest,
+  snapshotAt,
+}: {
+  contest: LiveModel["contest"];
+  snapshotAt: string;
+}) {
+  if (contest.state !== "completed") return null;
+  const finishTime = contest.completedAt ?? contest.startTime;
+  const label = contest.completedAt ? "Finished" : "Started";
+  const finishDate = finishTime ? new Date(finishTime) : null;
+  const age = finishTime
+    ? (formatAge(finishTime, snapshotAt) ??
+      formatAge(finishTime, new Date().toISOString()))
+    : null;
   return (
     <div
       role="group"
       aria-label="Contest state"
       className="flex min-h-[var(--final-marker-height)] items-center gap-2 border-b px-4 text-xs"
     >
-      <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-semibold tracking-widest uppercase">Final</span>
+      <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-semibold tracking-widest uppercase">
+        Final
+      </span>
       {finishTime ? (
         <span className="text-muted-foreground">
-          {label}{' '}
+          {label}{" "}
           <time dateTime={finishTime}>
             {finishDate && !Number.isNaN(finishDate.getTime())
-              ? finishDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+              ? finishDate.toLocaleString([], {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })
               : finishTime}
           </time>
           {age ? <> · {age}</> : null}
         </span>
       ) : null}
     </div>
-  )
+  );
 }
 
 /** The cash line and snapshot time, rendered into the app shell's top bar. */
 function TopBarReadout({ model }: { model: LiveModel }) {
   return (
     <>
-      <span className="hidden max-w-xs truncate text-muted-foreground xl:block">{model.contest.name}</span>
+      <span className="hidden max-w-xs truncate text-muted-foreground xl:block">
+        {model.contest.name}
+      </span>
       <span className="font-mono whitespace-nowrap text-muted-foreground">
-        CASH <span className="text-cash-line">{formatPoints(model.cashLine.points)}</span>
+        CASH{" "}
+        <span className="text-cash-line">
+          {formatPoints(model.cashLine.points)}
+        </span>
         {/* Phones show the cash line only: the snapshot time does not fit beside the sport tabs at 375px. */}
         <span className="hidden sm:inline">
-          {model.cashLine.rank === null ? null : <> · TOP {model.cashLine.rank}</>}
-          {' · '}
-          <time dateTime={model.snapshotAt} title={`Snapshot at ${new Date(model.snapshotAt).toLocaleString()}`}>
+          {model.cashLine.rank === null ? null : (
+            <> · TOP {model.cashLine.rank}</>
+          )}
+          {" · "}
+          <time
+            dateTime={model.snapshotAt}
+            title={`Snapshot at ${new Date(model.snapshotAt).toLocaleString()}`}
+          >
             {formatSnapshotTime(model.snapshotAt)}
           </time>
         </span>
       </span>
     </>
-  )
+  );
 }
 
 function RailLink({
@@ -84,11 +116,11 @@ function RailLink({
   label,
   detail,
 }: {
-  to: string
-  active: boolean
-  icon: LucideIcon
-  label: string
-  detail: string
+  to: string;
+  active: boolean;
+  icon: LucideIcon;
+  label: string;
+  detail: string;
 }) {
   return (
     <ViewLink search={to} active={active} variant="rail">
@@ -97,10 +129,12 @@ function RailLink({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{label}</span>
-        <span className="block font-mono text-[11px] text-muted-foreground">{detail}</span>
+        <span className="block font-mono text-[11px] text-muted-foreground">
+          {detail}
+        </span>
       </span>
     </ViewLink>
-  )
+  );
 }
 
 function RailHeading({ children }: { children: ReactNode }) {
@@ -108,17 +142,23 @@ function RailHeading({ children }: { children: ReactNode }) {
     <div className="px-2 pt-3 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
       {children}
     </div>
-  )
+  );
 }
 
 const TABS: Array<{ view: LiveView; label: string; icon: LucideIcon }> = [
-  { view: 'players', label: 'Players', icon: Table2 },
-  { view: 'vips', label: 'VIPs', icon: Star },
-  { view: 'trains', label: 'Trains', icon: TrainFront },
-  { view: 'leverage', label: 'Leverage', icon: Radar },
-]
+  { view: "players", label: "Players", icon: Table2 },
+  { view: "vips", label: "VIPs", icon: Star },
+  { view: "trains", label: "Trains", icon: TrainFront },
+  { view: "leverage", label: "Leverage", icon: Radar },
+];
 
-function PhoneTabBar({ view, searchFor }: { view: LiveView; searchFor: (view: LiveView) => string }) {
+function PhoneTabBar({
+  view,
+  searchFor,
+}: {
+  view: LiveView;
+  searchFor: (view: LiveView) => string;
+}) {
   return (
     <nav
       aria-label="Live tabs"
@@ -128,11 +168,11 @@ function PhoneTabBar({ view, searchFor }: { view: LiveView; searchFor: (view: Li
         <Link
           key={tab}
           to={{ search: searchFor(tab) }}
-          aria-current={view === tab ? 'page' : undefined}
+          aria-current={view === tab ? "page" : undefined}
           className={cn(
             // The bar sits on the screen's bottom edge, so the focus ring is drawn inside.
-            'flex flex-col items-center gap-0.5 py-2 text-[11px] [--focus-offset:-2px]',
-            view === tab ? 'text-cashing' : 'text-muted-foreground',
+            "flex flex-col items-center gap-0.5 py-2 text-[11px] [--focus-offset:-2px]",
+            view === tab ? "text-cashing" : "text-muted-foreground",
           )}
         >
           <Icon className="size-5" aria-hidden="true" />
@@ -140,7 +180,7 @@ function PhoneTabBar({ view, searchFor }: { view: LiveView; searchFor: (view: Li
         </Link>
       ))}
     </nav>
-  )
+  );
 }
 
 /**
@@ -148,54 +188,95 @@ function PhoneTabBar({ view, searchFor }: { view: LiveView; searchFor: (view: Li
  * the main area, and the view (and focused VIP or Train) lives in the URL. Players is the default.
  * The Leverage panel sits beside (desktop) or below (tablet) the main area, and is its own tab on phones.
  */
-function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode }) {
-  const isPhone = useIsPhone()
-  const { view, vipKey, trainId, searchFor } = useLiveView()
-  const trainRows = model.trains.availability === 'available' ? model.trains.data.rows : null
-  const focusedVip = resolveFocusedVip(model.vips, vipKey)
-  const focusedTrain = trainRows ? resolveFocusedTrain(trainRows, trainId) : null
-  const listedTrains = trainRows ? railTrains(trainRows, focusedTrain) : []
-  const vipHref = (vip: LiveVip) => searchFor('vips', { vip: vip.key })
-  const trainHref = (train: LiveTrain) => searchFor('trains', { train: train.id })
+function CommandCenter({
+  model,
+  title,
+}: {
+  model: LiveModel;
+  title: ReactNode;
+}) {
+  const isPhone = useIsPhone();
+  const { view, vipKey, trainId, searchFor } = useLiveView();
+  const trainRows =
+    model.trains.availability === "available" ? model.trains.data.rows : null;
+  const focusedVip = resolveFocusedVip(model.vips, vipKey);
+  const focusedTrain = trainRows
+    ? resolveFocusedTrain(trainRows, trainId)
+    : null;
+  const listedTrains = trainRows ? railTrains(trainRows, focusedTrain) : [];
+  const vipHref = (vip: LiveVip) => searchFor("vips", { vip: vip.key });
+  const trainHref = (train: LiveTrain) =>
+    searchFor("trains", { train: train.id });
   // HAVE/FADE follow the focused Train on the Trains view and the focused VIP (the URL's, else the first) everywhere else.
   const leverageFocus: LeverageFocus | null =
-    view === 'trains' && focusedTrain
-      ? { label: `×${focusedTrain.entries} train`, vipKey: null, lineup: focusedTrain.players }
+    view === "trains" && focusedTrain
+      ? {
+          label: `×${focusedTrain.entries} train`,
+          vipKey: null,
+          lineup: focusedTrain.players,
+        }
       : focusedVip
-        ? { label: focusedVip.name, vipKey: focusedVip.key, lineup: focusedVip.players }
-        : null
-  const leveragePanel = <LeveragePanel model={model} focus={leverageFocus} />
+        ? {
+            label: focusedVip.name,
+            vipKey: focusedVip.key,
+            lineup: focusedVip.players,
+          }
+        : null;
+  const leveragePanel = <LeveragePanel model={model} focus={leverageFocus} />;
 
   const main =
-    view === 'vips' ? (
+    view === "vips" ? (
       focusedVip ? (
         <>
-          {isPhone ? <VipChips vips={model.vips} activeKey={focusedVip.key} hrefFor={vipHref} /> : null}
-          <VipView model={model} vip={focusedVip} trainHref={(id) => searchFor('trains', { train: id })} />
+          {isPhone ? (
+            <VipChips
+              vips={model.vips}
+              activeKey={focusedVip.key}
+              hrefFor={vipHref}
+            />
+          ) : null}
+          <VipView
+            model={model}
+            vip={focusedVip}
+            trainHref={(id) => searchFor("trains", { train: id })}
+          />
         </>
       ) : (
         <NoVips />
       )
-    ) : view === 'trains' ? (
+    ) : view === "trains" ? (
       focusedTrain ? (
         <>
-          {isPhone ? <TrainChips trains={listedTrains} activeId={focusedTrain.id} hrefFor={trainHref} /> : null}
+          {isPhone ? (
+            <TrainChips
+              trains={listedTrains}
+              activeId={focusedTrain.id}
+              hrefFor={trainHref}
+            />
+          ) : null}
           <TrainView model={model} train={focusedTrain} />
         </>
       ) : (
         <NoTrains unavailable={trainRows === null} />
       )
-    ) : view === 'leverage' ? (
+    ) : view === "leverage" ? (
       leveragePanel
     ) : (
-      <PlayersView model={model} isPhone={isPhone} vipHref={(key) => searchFor('vips', { vip: key })} />
-    )
+      <PlayersView
+        model={model}
+        isPhone={isPhone}
+        vipHref={(key) => searchFor("vips", { vip: key })}
+      />
+    );
 
   return (
     <div
-      className={cn('min-h-[calc(100vh-37px)]', isPhone && 'pb-20')}
+      className={cn("min-h-[calc(100vh-37px)]", isPhone && "pb-20")}
       style={
-        { '--final-marker-height': model.contest.state === 'completed' ? FINAL_MARKER_HEIGHT : '0px' } as CSSProperties
+        {
+          "--final-marker-height":
+            model.contest.state === "completed" ? FINAL_MARKER_HEIGHT : "0px",
+        } as CSSProperties
       }
     >
       <h1 className="sr-only">{title}</h1>
@@ -206,24 +287,27 @@ function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode })
 
       <div
         className={cn(
-          'grid md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_320px]',
+          "grid md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_320px]",
           // The Final marker sits above the grid, so the grid gives up its height (0px when there is no marker).
-          'xl:h-[calc(100vh-37px-var(--final-marker-height))]',
+          "xl:h-[calc(100vh-37px-var(--final-marker-height))]",
         )}
       >
         {isPhone ? null : (
-          <nav aria-label="Live views" className="flex flex-col gap-1 border-r p-2 xl:overflow-y-auto">
+          <nav
+            aria-label="Live views"
+            className="flex flex-col gap-1 border-r p-2 xl:overflow-y-auto"
+          >
             <RailLink
-              to={searchFor('players')}
-              active={view === 'players'}
+              to={searchFor("players")}
+              active={view === "players"}
               icon={Table2}
               label="Players"
               detail={`${model.pool.length} · ownership`}
             />
             {model.vips.length === 0 ? (
               <RailLink
-                to={searchFor('vips')}
-                active={view === 'vips'}
+                to={searchFor("vips")}
+                active={view === "vips"}
                 icon={Star}
                 label="VIPs"
                 detail="none tracked"
@@ -233,7 +317,7 @@ function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode })
                 <RailHeading>VIPs</RailHeading>
                 <VipRailRows
                   vips={model.vips}
-                  activeKey={view === 'vips' ? (focusedVip?.key ?? null) : null}
+                  activeKey={view === "vips" ? (focusedVip?.key ?? null) : null}
                   hrefFor={vipHref}
                 />
               </>
@@ -243,17 +327,17 @@ function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode })
                 <RailHeading>Trains</RailHeading>
                 <TrainRailRows
                   trains={listedTrains}
-                  activeId={view === 'trains' ? focusedTrain.id : null}
+                  activeId={view === "trains" ? focusedTrain.id : null}
                   hrefFor={trainHref}
                 />
               </>
             ) : (
               <RailLink
-                to={searchFor('trains')}
-                active={view === 'trains'}
+                to={searchFor("trains")}
+                active={view === "trains"}
                 icon={TrainFront}
                 label="Trains"
-                detail={trainRows === null ? 'unavailable' : 'none'}
+                detail={trainRows === null ? "unavailable" : "none"}
               />
             )}
           </nav>
@@ -261,7 +345,7 @@ function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode })
 
         <div className="min-w-0 p-3 md:p-6 xl:overflow-y-auto">{main}</div>
 
-        {isPhone || view === 'leverage' ? null : (
+        {isPhone || view === "leverage" ? null : (
           <aside
             aria-label="Leverage"
             className="min-w-0 border-t p-4 md:col-span-2 xl:col-span-1 xl:overflow-y-auto xl:border-t-0 xl:border-l"
@@ -271,9 +355,11 @@ function CommandCenter({ model, title }: { model: LiveModel; title: ReactNode })
         )}
       </div>
 
-      {isPhone ? <PhoneTabBar view={view} searchFor={(tab) => searchFor(tab)} /> : null}
+      {isPhone ? (
+        <PhoneTabBar view={view} searchFor={(tab) => searchFor(tab)} />
+      ) : null}
     </div>
-  )
+  );
 }
 
-export default CommandCenter
+export default CommandCenter;

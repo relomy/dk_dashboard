@@ -1,66 +1,77 @@
 interface D1Like {
-  prepare: D1Database['prepare']
+  prepare: D1Database["prepare"];
 }
 
 export interface UserWriteRecord {
-  id: string
-  username: string
-  passwordHash: string
-  role: 'owner' | 'friend'
-  isActive: boolean
-  mustChangePassword: boolean
-  tempPasswordExpiresAt: string | null
-  createdAt: string
-  updatedAt: string
+  id: string;
+  username: string;
+  passwordHash: string;
+  role: "owner" | "friend";
+  isActive: boolean;
+  mustChangePassword: boolean;
+  tempPasswordExpiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface UserRecord {
-  id: string
-  username: string
-  password_hash: string
-  role: 'owner' | 'friend'
-  is_active: number
-  must_change_password: number
-  temp_password_expires_at: string | null
-  created_at: string
-  updated_at: string
-  last_login_at: string | null
+  id: string;
+  username: string;
+  password_hash: string;
+  role: "owner" | "friend";
+  is_active: number;
+  must_change_password: number;
+  temp_password_expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+  last_login_at: string | null;
 }
 
 export interface SessionWriteRecord {
-  id: string
-  userId: string
-  tokenHash: string
-  expiresAt: string
-  createdAt: string
-  rotatedFromSessionId: string | null
-  ipHash: string | null
-  userAgent: string | null
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+  createdAt: string;
+  rotatedFromSessionId: string | null;
+  ipHash: string | null;
+  userAgent: string | null;
 }
 
 async function run(db: D1Like, sql: string, args: unknown[]): Promise<void> {
   await db
     .prepare(sql)
     .bind(...args)
-    .run()
+    .run();
 }
 
-async function all<T extends object>(db: D1Like, sql: string, args: unknown[]): Promise<T[]> {
+async function all<T extends object>(
+  db: D1Like,
+  sql: string,
+  args: unknown[],
+): Promise<T[]> {
   const result = await db
     .prepare(sql)
     .bind(...args)
-    .all<T>()
-  return result.results
+    .all<T>();
+  return result.results;
 }
 
-async function first<T extends object>(db: D1Like, sql: string, args: unknown[]): Promise<T | null> {
+async function first<T extends object>(
+  db: D1Like,
+  sql: string,
+  args: unknown[],
+): Promise<T | null> {
   return db
     .prepare(sql)
     .bind(...args)
-    .first<T>()
+    .first<T>();
 }
 
-export async function createUser(db: D1Like, record: UserWriteRecord): Promise<void> {
+export async function createUser(
+  db: D1Like,
+  record: UserWriteRecord,
+): Promise<void> {
   await run(
     db,
     `INSERT INTO users (
@@ -77,14 +88,22 @@ export async function createUser(db: D1Like, record: UserWriteRecord): Promise<v
       record.createdAt,
       record.updatedAt,
     ],
-  )
+  );
 }
 
-export async function findUserByUsername(db: D1Like, username: string): Promise<UserRecord | null> {
-  return first<UserRecord>(db, 'SELECT * FROM users WHERE username = ?', [username])
+export async function findUserByUsername(
+  db: D1Like,
+  username: string,
+): Promise<UserRecord | null> {
+  return first<UserRecord>(db, "SELECT * FROM users WHERE username = ?", [
+    username,
+  ]);
 }
 
-export async function insertSession(db: D1Like, record: SessionWriteRecord): Promise<void> {
+export async function insertSession(
+  db: D1Like,
+  record: SessionWriteRecord,
+): Promise<void> {
   await run(
     db,
     `INSERT INTO sessions (
@@ -100,27 +119,43 @@ export async function insertSession(db: D1Like, record: SessionWriteRecord): Pro
       record.ipHash,
       record.userAgent,
     ],
-  )
+  );
 }
 
-export async function revokeSessionById(db: D1Like, sessionId: string, revokedAt: string): Promise<void> {
-  await run(db, 'UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', [revokedAt, sessionId])
+export async function revokeSessionById(
+  db: D1Like,
+  sessionId: string,
+  revokedAt: string,
+): Promise<void> {
+  await run(
+    db,
+    "UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL",
+    [revokedAt, sessionId],
+  );
 }
 
-export async function revokeAllSessionsForUser(db: D1Like, userId: string, revokedAt: string): Promise<void> {
-  await run(db, 'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', [revokedAt, userId])
+export async function revokeAllSessionsForUser(
+  db: D1Like,
+  userId: string,
+  revokedAt: string,
+): Promise<void> {
+  await run(
+    db,
+    "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+    [revokedAt, userId],
+  );
 }
 
 export async function rotateSession(
   db: D1Like,
   params: {
-    oldSessionId: string
-    revokedAt: string
-    nextSession: SessionWriteRecord
+    oldSessionId: string;
+    revokedAt: string;
+    nextSession: SessionWriteRecord;
   },
 ): Promise<void> {
-  await revokeSessionById(db, params.oldSessionId, params.revokedAt)
-  await insertSession(db, params.nextSession)
+  await revokeSessionById(db, params.oldSessionId, params.revokedAt);
+  await insertSession(db, params.nextSession);
 }
 
 export async function pruneSessionsToLimit(
@@ -136,17 +171,18 @@ export async function pruneSessionsToLimit(
      WHERE user_id = ? AND revoked_at IS NULL
      ORDER BY created_at ASC`,
     [userId],
-  )
+  );
 
-  const overflow = rows.length - limit
+  const overflow = rows.length - limit;
   if (overflow <= 0) {
-    return 0
+    return 0;
   }
 
-  const toRevoke = rows.slice(0, overflow)
+  const toRevoke = rows.slice(0, overflow);
   for (const row of toRevoke) {
-    await revokeSessionById(db, row.id, revokedAt)
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Apply session revocations in sequence.
+    await revokeSessionById(db, row.id, revokedAt);
   }
 
-  return toRevoke.length
+  return toRevoke.length;
 }

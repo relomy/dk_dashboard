@@ -1,26 +1,29 @@
 /** Shown in place of a value the snapshot does not provide. */
-export const DASH = '—'
+export const DASH = "—";
 
-function formatFixed(value: number | null | undefined, decimals: number): string {
+function formatFixed(
+  value: number | null | undefined,
+  decimals: number,
+): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return DASH
+    return DASH;
   }
-  return value.toFixed(decimals)
+  return value.toFixed(decimals);
 }
 
 /** A contest rank: "#12", or a dash when missing. */
 export function formatRank(rank: number | null): string {
-  return rank === null ? DASH : `#${rank}`
+  return rank === null ? DASH : `#${rank}`;
 }
 
 /** Fantasy points, to 2 decimals. */
 export function formatPoints(value: number | null | undefined): string {
-  return formatFixed(value, 2)
+  return formatFixed(value, 2);
 }
 
 /** Player minutes remaining (PMR), to 1 decimal. */
 export function formatPmr(value: number | null | undefined): string {
-  return formatFixed(value, 1)
+  return formatFixed(value, 1);
 }
 
 /**
@@ -29,11 +32,11 @@ export function formatPmr(value: number | null | undefined): string {
  */
 export function formatSigned(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return DASH
+    return DASH;
   }
-  const rounded = Math.round(value * 100) / 100
-  const text = String(Math.abs(rounded))
-  return rounded < 0 ? `−${text}` : `+${text}`
+  const rounded = Math.round(value * 100) / 100;
+  const text = String(Math.abs(rounded));
+  return rounded < 0 ? `−${text}` : `+${text}`;
 }
 
 /**
@@ -41,23 +44,24 @@ export function formatSigned(value: number | null | undefined): string {
  * Null when either timestamp is unparseable. A `thenIso` after `nowIso` reads "just now".
  */
 export function formatAge(thenIso: string, nowIso: string): string | null {
-  const then = Date.parse(thenIso)
-  const now = Date.parse(nowIso)
-  if (Number.isNaN(then) || Number.isNaN(now)) return null
-  const minutes = Math.floor(Math.max(0, now - then) / 60_000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  const then = Date.parse(thenIso);
+  const now = Date.parse(nowIso);
+  if (Number.isNaN(then) || Number.isNaN(now)) return null;
+  const minutes = Math.floor(Math.max(0, now - then) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
 }
 
 /** A duration in its largest two units, for example "3h 12m" or "45s". */
 export function formatAgeValue(seconds: number | null): string {
-  if (seconds === null || !Number.isFinite(seconds)) return 'Unknown'
-  const value = Math.max(0, Math.floor(seconds))
-  if (value < 60) return `${value}s`
-  if (value < 3_600) return `${Math.floor(value / 60)}m ${value % 60}s`
-  if (value < 86_400) return `${Math.floor(value / 3_600)}h ${Math.floor((value % 3_600) / 60)}m`
-  return `${Math.floor(value / 86_400)}d ${Math.floor((value % 86_400) / 3_600)}h`
+  if (seconds === null || !Number.isFinite(seconds)) return "Unknown";
+  const value = Math.max(0, Math.floor(seconds));
+  if (value < 60) return `${value}s`;
+  if (value < 3_600) return `${Math.floor(value / 60)}m ${value % 60}s`;
+  if (value < 86_400)
+    return `${Math.floor(value / 3_600)}h ${Math.floor((value % 3_600) / 60)}m`;
+  return `${Math.floor(value / 86_400)}d ${Math.floor((value % 86_400) / 3_600)}h`;
 }

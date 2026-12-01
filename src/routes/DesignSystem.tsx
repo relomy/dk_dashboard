@@ -1,7 +1,7 @@
-import { MoreHorizontal } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { MoreHorizontal } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,39 +9,52 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { NativeSelect } from '@/components/ui/native-select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const
+const BUTTON_VARIANTS = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+] as const;
 
 // Class names are written out in full so Tailwind can see them.
 const MEANING_SWATCHES: Array<{ label: string; className: string }> = [
-  { label: 'cashing', className: 'bg-cashing' },
-  { label: 'non-cashing', className: 'bg-non-cashing' },
-  { label: 'cash line', className: 'bg-cash-line' },
-  { label: 'own 1', className: 'bg-own-1' },
-  { label: 'own 2', className: 'bg-own-2' },
-  { label: 'own 3', className: 'bg-own-3' },
-  { label: 'own 4', className: 'bg-own-4' },
-  { label: 'own 5', className: 'bg-own-5' },
-  { label: 'value great', className: 'bg-value-great-bg text-value-great' },
-  { label: 'value good', className: 'bg-value-good-bg text-value-good' },
-  { label: 'value mid', className: 'bg-value-mid-bg text-value-mid' },
-  { label: 'value poor', className: 'bg-value-poor-bg text-value-poor' },
-  { label: 'vip 1', className: 'bg-vip-1' },
-  { label: 'vip 2', className: 'bg-vip-2' },
-  { label: 'vip 3', className: 'bg-vip-3' },
-  { label: 'vip 4', className: 'bg-vip-4' },
-  { label: 'vip 5', className: 'bg-vip-5' },
-  { label: 'vip 6', className: 'bg-vip-6' },
-  { label: 'pre-game', className: 'bg-game-pre-game text-background' },
-  { label: 'in progress', className: 'bg-game-in-progress text-background' },
-  { label: 'final', className: 'bg-game-final' },
-  { label: 'focus', className: 'bg-focus text-background' },
-]
+  { label: "cashing", className: "bg-cashing" },
+  { label: "non-cashing", className: "bg-non-cashing" },
+  { label: "cash line", className: "bg-cash-line" },
+  { label: "own 1", className: "bg-own-1" },
+  { label: "own 2", className: "bg-own-2" },
+  { label: "own 3", className: "bg-own-3" },
+  { label: "own 4", className: "bg-own-4" },
+  { label: "own 5", className: "bg-own-5" },
+  { label: "value great", className: "bg-value-great-bg text-value-great" },
+  { label: "value good", className: "bg-value-good-bg text-value-good" },
+  { label: "value mid", className: "bg-value-mid-bg text-value-mid" },
+  { label: "value poor", className: "bg-value-poor-bg text-value-poor" },
+  { label: "vip 1", className: "bg-vip-1" },
+  { label: "vip 2", className: "bg-vip-2" },
+  { label: "vip 3", className: "bg-vip-3" },
+  { label: "vip 4", className: "bg-vip-4" },
+  { label: "vip 5", className: "bg-vip-5" },
+  { label: "vip 6", className: "bg-vip-6" },
+  { label: "pre-game", className: "bg-game-pre-game text-background" },
+  { label: "in progress", className: "bg-game-in-progress text-background" },
+  { label: "final", className: "bg-game-final" },
+  { label: "focus", className: "bg-focus text-background" },
+];
 
 /**
  * Development-only gallery of the design system (mounted at /dev/ui only when
@@ -66,10 +79,15 @@ export default function DesignSystem() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Meaning colors</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Meaning colors
+        </h2>
         <div className="flex flex-wrap gap-2">
           {MEANING_SWATCHES.map(({ label, className }) => (
-            <span key={label} className={`rounded px-2 py-1 font-mono text-xs tabular-nums ${className}`}>
+            <span
+              key={label}
+              className={`rounded px-2 py-1 font-mono text-xs tabular-nums ${className}`}
+            >
               {label}
             </span>
           ))}
@@ -77,7 +95,9 @@ export default function DesignSystem() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Menu (portaled)</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Menu (portaled)
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -91,7 +111,9 @@ export default function DesignSystem() {
               <DropdownMenuSeparator />
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuItem>History</DropdownMenuItem>
-              <DropdownMenuItem variant="destructive">Sign out</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive">
+                Sign out
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -133,7 +155,9 @@ export default function DesignSystem() {
               <TableBody>
                 <TableRow>
                   <TableCell>Ashton Daniels</TableCell>
-                  <TableCell className="text-right tabular-nums">12.4%</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    12.4%
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -141,5 +165,5 @@ export default function DesignSystem() {
         </Card>
       </section>
     </div>
-  )
+  );
 }

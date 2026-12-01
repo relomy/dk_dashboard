@@ -1,90 +1,119 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from '../App'
-import { load } from './liveHarness'
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { load } from "./liveHarness";
 
 afterEach(() => {
-  vi.unstubAllGlobals()
-  cleanup()
-})
+  vi.unstubAllGlobals();
+  cleanup();
+});
 
-function renderApp(role: 'owner' | 'friend', path: string, latestStatus: () => number = () => 200) {
+function renderApp(
+  role: "owner" | "friend",
+  path: string,
+  latestStatus: () => number = () => 200,
+) {
   vi.stubGlobal(
-    'fetch',
+    "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input)
-      if (url.includes('/api/auth/me')) {
-        return new Response(
-          JSON.stringify({ user: { id: 'u1', username: 'dana', role, must_change_password: false } }),
-          { status: 200 },
-        )
-      }
-      if (url.includes('/api/latest')) {
+      const url = String(input);
+      if (url.includes("/api/auth/me")) {
         return new Response(
           JSON.stringify({
-            latest_snapshot_path: 'snapshots/live.json',
-            snapshot_at: '2026-10-04T18:41:34Z',
-            generated_at: '2026-10-04T18:41:34Z',
-            available_sports: ['golf', 'nfl'],
-            manifest_today_path: 'manifest/2026-10-04.json',
+            user: {
+              id: "u1",
+              username: "dana",
+              role,
+              must_change_password: false,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/api/latest")) {
+        return new Response(
+          JSON.stringify({
+            latest_snapshot_path: "snapshots/live.json",
+            snapshot_at: "2026-10-04T18:41:34Z",
+            generated_at: "2026-10-04T18:41:34Z",
+            available_sports: ["golf", "nfl"],
+            manifest_today_path: "manifest/2026-10-04.json",
           }),
           { status: latestStatus() },
-        )
+        );
       }
-      if (url.includes('/api/snapshot')) return new Response(JSON.stringify(load()), { status: 200 })
-      return new Response(JSON.stringify({ error: { code: 'not_found', message: 'Not found' } }), { status: 404 })
+      if (url.includes("/api/snapshot"))
+        return new Response(JSON.stringify(load()), { status: 200 });
+      return new Response(
+        JSON.stringify({ error: { code: "not_found", message: "Not found" } }),
+        { status: 404 },
+      );
     }),
-  )
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  );
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
-  )
-  return client
+  );
+  return client;
 }
 
-describe('/shifts/:sport', () => {
-  it('shows the Shifts page to an owner inside the app shell', async () => {
-    renderApp('owner', '/shifts/nfl')
-    expect(await screen.findByRole('heading', { name: 'Shifts' })).toBeTruthy()
-    expect(screen.getByText('DK/LIVE')).toBeTruthy()
-    expect(await screen.findByText(/nothing has moved since you last looked/i)).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeTruthy()
-  })
+describe("/shifts/:sport", () => {
+  it("shows the Shifts page to an owner inside the app shell", async () => {
+    renderApp("owner", "/shifts/nfl");
+    expect(await screen.findByRole("heading", { name: "Shifts" })).toBeTruthy();
+    expect(screen.getByText("DK/LIVE")).toBeTruthy();
+    expect(
+      await screen.findByText(/nothing has moved since you last looked/i),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("tab", { name: "Summary", selected: true }),
+    ).toBeTruthy();
+  });
 
-  it('shows the Shifts page to a friend inside the app shell', async () => {
-    renderApp('friend', '/shifts/nfl')
-    expect(await screen.findByRole('heading', { name: 'Shifts' })).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeTruthy()
-  })
+  it("shows the Shifts page to a friend inside the app shell", async () => {
+    renderApp("friend", "/shifts/nfl");
+    expect(await screen.findByRole("heading", { name: "Shifts" })).toBeTruthy();
+    expect(
+      screen.getByRole("tab", { name: "Summary", selected: true }),
+    ).toBeTruthy();
+  });
 
-  it('keeps the Shifts page and the shell when a later Latest pointer refetch fails', async () => {
-    let status = 200
-    const client = renderApp('owner', '/shifts/nfl', () => status)
-    await screen.findByText(/nothing has moved since you last looked/i)
-    expect(screen.getByRole('link', { name: /golf/i })).toBeInTheDocument()
+  it("keeps the Shifts page and the shell when a later Latest pointer refetch fails", async () => {
+    let status = 200;
+    const client = renderApp("owner", "/shifts/nfl", () => status);
+    await screen.findByText(/nothing has moved since you last looked/i);
+    expect(screen.getByRole("link", { name: /golf/i })).toBeInTheDocument();
 
-    status = 500
+    status = 500;
     await act(async () => {
-      await client.refetchQueries({ queryKey: ['latest'] })
-    })
+      await client.refetchQueries({ queryKey: ["latest"] });
+    });
     // react-query notifies observers on a timer, so let the failed state reach the screen before asserting.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
-    expect(client.getQueryState(['latest'])?.status).toBe('error')
-    expect(screen.getByRole('heading', { name: 'Shifts' })).toBeInTheDocument()
-    expect(screen.getByText(/nothing has moved since you last looked/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /golf/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /^Shifts, \d+ unseen$/ })).toBeInTheDocument()
-  })
+    expect(client.getQueryState(["latest"])?.status).toBe("error");
+    expect(screen.getByRole("heading", { name: "Shifts" })).toBeInTheDocument();
+    expect(
+      screen.getByText(/nothing has moved since you last looked/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /golf/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /^Shifts, \d+ unseen$/ }),
+    ).toBeInTheDocument();
+  });
 
-  it('opens the Timeline tab for a friend at its own address', async () => {
-    renderApp('friend', '/shifts/nfl/timeline')
-    expect(await screen.findByRole('tab', { name: 'Timeline', selected: true })).toBeTruthy()
-  })
-})
+  it("opens the Timeline tab for a friend at its own address", async () => {
+    renderApp("friend", "/shifts/nfl/timeline");
+    expect(
+      await screen.findByRole("tab", { name: "Timeline", selected: true }),
+    ).toBeTruthy();
+  });
+});

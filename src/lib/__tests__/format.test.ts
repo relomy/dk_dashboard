@@ -1,43 +1,43 @@
-import { describe, expect, it } from 'vitest'
-import { formatAge, formatAgeValue } from '../format'
+import { describe, expect, it } from "vitest";
+import { formatAge, formatAgeValue } from "../format";
 
-const NOW = '2026-10-04T12:00:00Z'
+const NOW = "2026-10-04T12:00:00Z";
 
-describe('formatAge', () => {
+describe("formatAge", () => {
   it.each([
-    ['2026-10-04T11:59:30Z', 'just now'],
-    ['2026-10-04T11:59:00Z', '1m ago'],
-    ['2026-10-04T11:01:00Z', '59m ago'],
-    ['2026-10-04T11:00:00Z', '1h ago'],
-    ['2026-10-03T12:01:00Z', '23h ago'],
-    ['2026-10-03T12:00:00Z', '1d ago'],
-    ['2026-10-01T12:00:00Z', '3d ago'],
-    ['2026-10-04T12:05:00Z', 'just now'],
-  ])('reads %s as %s', (then, expected) => {
-    expect(formatAge(then, NOW)).toBe(expected)
-  })
+    ["2026-10-04T11:59:30Z", "just now"],
+    ["2026-10-04T11:59:00Z", "1m ago"],
+    ["2026-10-04T11:01:00Z", "59m ago"],
+    ["2026-10-04T11:00:00Z", "1h ago"],
+    ["2026-10-03T12:01:00Z", "23h ago"],
+    ["2026-10-03T12:00:00Z", "1d ago"],
+    ["2026-10-01T12:00:00Z", "3d ago"],
+    ["2026-10-04T12:05:00Z", "just now"],
+  ])("reads %s as %s", (then, expected) => {
+    expect(formatAge(then, NOW)).toBe(expected);
+  });
 
   it.each([
-    ['not a date', NOW],
-    ['', NOW],
-    [NOW, 'not a date'],
-  ])('returns null for unparseable input (%j, %j)', (then, now) => {
-    expect(formatAge(then, now)).toBeNull()
-  })
-})
+    ["not a date", NOW],
+    ["", NOW],
+    [NOW, "not a date"],
+  ])("returns null for unparseable input (%j, %j)", (then, now) => {
+    expect(formatAge(then, now)).toBeNull();
+  });
+});
 
-describe('formatAgeValue', () => {
+describe("formatAgeValue", () => {
   it.each([
-    [45, '45s'],
-    [60, '1m 0s'],
-    [3_599, '59m 59s'],
-    [3_600, '1h 0m'],
-    [11_520, '3h 12m'],
-    [86_399, '23h 59m'],
-    [86_400, '1d 0h'],
-    [4_896_000, '56d 16h'],
-    [null, 'Unknown'],
-  ])('formats %s seconds as %s', (seconds, expected) => {
-    expect(formatAgeValue(seconds)).toBe(expected)
-  })
-})
+    [45, "45s"],
+    [60, "1m 0s"],
+    [3_599, "59m 59s"],
+    [3_600, "1h 0m"],
+    [11_520, "3h 12m"],
+    [86_399, "23h 59m"],
+    [86_400, "1d 0h"],
+    [4_896_000, "56d 16h"],
+    [null, "Unknown"],
+  ])("formats %s seconds as %s", (seconds, expected) => {
+    expect(formatAgeValue(seconds)).toBe(expected);
+  });
+});
