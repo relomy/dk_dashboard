@@ -25,7 +25,11 @@ export type {
 } from "./generated/snapshot";
 /** Dashboard display groups; producer state strings remain open. */
 export type ContestState =
-  "upcoming" | "live" | "completed" | "cancelled" | "unknown";
+  | "upcoming"
+  | "live"
+  | "completed"
+  | "cancelled"
+  | "unknown";
 /** Base pool fields remain open upstream; declared Scorecard fields come from the producer. */
 export interface Player extends SportPlayer {
   player_key?: string;

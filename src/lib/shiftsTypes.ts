@@ -11,7 +11,11 @@ export type ShiftPriority = "high" | "normal";
 
 /** The five kinds of change an item can carry: what a kind filter chooses between. */
 export type ShiftPart =
-  "rank-points" | "player-events" | "cash-line" | "crossings" | "contest-state";
+  | "rank-points"
+  | "player-events"
+  | "cash-line"
+  | "crossings"
+  | "contest-state";
 
 interface ShiftItemBase {
   id: string;
