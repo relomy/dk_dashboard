@@ -15,6 +15,7 @@ import StatusPill from "../components/StatusPill";
 import { useHealth } from "../hooks/useHealth";
 import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import { statusLabel, statusTone } from "../lib/sportStatus";
+import { hasLiveContest } from "../lib/snapshotStatus";
 import { SNAPSHOT_STALE_AFTER_SECONDS } from "../lib/pollInterval";
 
 const headCell = "h-8 text-xs text-muted-foreground";
@@ -43,9 +44,7 @@ function Health() {
     outcome.kind === "ready" &&
     snapshotAgeSeconds !== null &&
     snapshotAgeSeconds >= SNAPSHOT_STALE_AFTER_SECONDS &&
-    Object.values(outcome.snapshot.sports).some((sport) =>
-      sport.contests.some((contest) => contest.state === "live"),
-    );
+    Object.values(outcome.snapshot.sports).some(hasLiveContest);
 
   if (outcome.kind === "loading") {
     return (

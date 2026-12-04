@@ -1,6 +1,10 @@
 import { SNAPSHOT_STALE_AFTER_MS } from "./pollInterval";
 import type { SportSnapshot, SportStatus } from "./types";
 
+export function hasLiveContest(sport: SportSnapshot): boolean {
+  return sport.contests.some((contest) => contest.state === "live");
+}
+
 export function sportStatus(
   sport: SportSnapshot,
   snapshotAt: string,
@@ -8,12 +12,9 @@ export function sportStatus(
 ): SportStatus {
   if (sport.status === "error") return "error";
   const timestamp = Date.parse(snapshotAt);
-  const hasLiveContest = sport.contests.some(
-    (contest) => contest.state === "live",
-  );
   if (
     sport.status === "stale" ||
-    (hasLiveContest &&
+    (hasLiveContest(sport) &&
       Number.isFinite(timestamp) &&
       now - timestamp >= SNAPSHOT_STALE_AFTER_MS)
   ) {
@@ -29,7 +30,6 @@ export function snapshotHasLiveStaleSport(
 ): boolean {
   return Object.values(sports).some(
     (sport) =>
-      sportStatus(sport, snapshotAt, now) === "stale" &&
-      sport.contests.some((contest) => contest.state === "live"),
+      sportStatus(sport, snapshotAt, now) === "stale" && hasLiveContest(sport),
   );
 }

@@ -98,6 +98,7 @@ it("marks live sports stale when the snapshot exceeds the threshold", async () =
   vi.spyOn(Date, "now").mockReturnValue(now);
   healthFixture.generated_at = new Date(now - 21 * 60 * 1000).toISOString();
   healthFixture.snapshot_at = new Date(now - 21 * 60 * 1000).toISOString();
+  healthFixture.sports.golf.status = "ok";
   healthFixture.sports.golf.contests[0].state = "live";
   vi.stubGlobal(
     "fetch",
@@ -123,8 +124,8 @@ it("marks live sports stale when the snapshot exceeds the threshold", async () =
     ),
   ).toBeInTheDocument();
   expect(
-    within(screen.getByRole("table")).getAllByText("Stale").length,
-  ).toBeGreaterThan(0);
+    within(screen.getByRole("row", { name: /golf/i })).getByText("Stale"),
+  ).toBeInTheDocument();
 });
 
 it.each(["completed", "empty"] as const)(
