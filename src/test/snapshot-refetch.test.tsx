@@ -104,7 +104,10 @@ beforeEach(() => {
     setItem: (key: string, value: string) => void store.set(key, value),
     removeItem: (key: string) => void store.delete(key),
   });
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    now: new Date(snapshot.snapshot_at),
+  });
   stubApi();
 });
 
@@ -174,8 +177,11 @@ it("shows Sport the snapshot Live has polled to, not an older one still in the c
 it("lands on a sport from the snapshot Live has polled to, not an older one still in the cache", async () => {
   const current = structuredClone(snapshot) as {
     sports: Record<string, unknown>;
+    snapshot_at: string;
   };
   delete current.sports.golf;
+  current.snapshot_at = new Date(Date.now()).toISOString();
+  (current.sports.nfl as { status: string }).status = "ok";
   served["snapshots/second.json"] = current;
   const client = await pollLiveToSecondSnapshot();
   // Live remembers the sport it showed, which would decide the landing; start from a visitor with no memory.

@@ -7,6 +7,7 @@ import App from "../App";
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -71,7 +72,14 @@ export function stubApi(
   );
 }
 
-export function renderApp(path: string) {
+export function renderApp(path: string, now?: number) {
+  if (now === undefined) {
+    vi.spyOn(Date, "now").mockReturnValue(
+      Date.parse("2026-10-03T20:48:31Z") + 60_000,
+    );
+  } else {
+    vi.setSystemTime(now);
+  }
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
