@@ -333,19 +333,6 @@
     },
     {
       "files": [
-        "src/test/landing-route.test.tsx"
-      ],
-      "rules": {
-        "eslint/max-lines": [
-          "error",
-          {
-            "max": 409
-          }
-        ]
-      }
-    },
-    {
-      "files": [
         "src/test/shifts-timeline-filters.test.tsx"
       ],
       "rules": {
@@ -697,7 +684,8 @@
         "src/test/fixtures-v3.test.ts",
         "src/test/health-route.test.tsx",
         "src/test/history-route.test.tsx",
-        "src/test/landing-route.test.tsx",
+        "src/test/landing-route-sport.test.tsx",
+        "src/test/landingRouteTestKit.tsx",
         "src/test/shifts-entry.test.tsx",
         "src/test/sport-route.test.tsx"
       ],
