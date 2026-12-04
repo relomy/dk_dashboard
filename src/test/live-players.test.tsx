@@ -142,9 +142,11 @@ describe('Players view', () => {
 
     fireEvent.change(search, { target: { value: 'lawrence' } })
     expect(within(playersTable()).getAllByRole('row').slice(1)).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: /^players \(1\)$/i })).toBeInTheDocument()
     expect(within(playersTable()).getByText('Trevor Lawrence')).toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'nobody' } })
+    expect(screen.getByRole('heading', { name: /^players \(0\)$/i })).toBeInTheDocument()
     expect(screen.getByText(/no players match/i)).toBeInTheDocument()
   })
 
