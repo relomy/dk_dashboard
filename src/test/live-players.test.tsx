@@ -19,7 +19,7 @@ describe('Players view', () => {
   it('opens on the Players view', async () => {
     await renderLive(load())
 
-    expect(screen.getByRole('heading', { name: /^players$/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^players \(45\)$/i })).toBeInTheDocument()
     expect(within(rail()).getByRole('link', { name: /^players/i })).toHaveAttribute('aria-current', 'page')
     expect(playerRow('Trevor Lawrence')).toBeInTheDocument()
   })
@@ -115,6 +115,7 @@ describe('Players view', () => {
 
     const rows = within(playersTable()).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(9)
+    expect(screen.getByRole('heading', { name: /^players \(9\)$/i })).toBeInTheDocument()
     expect(within(playersTable()).queryByText('Josh Allen')).not.toBeInTheDocument()
     for (const name of [
       'Trevor Lawrence',

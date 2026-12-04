@@ -49,7 +49,10 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
       <TotalOwnershipBar total={model.totalOwnership} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-lg font-bold md:text-xl">
-          Players <span data-testid="players-count" className="text-sm font-normal text-muted-foreground">({rows.length})</span>
+          Players{' '}
+          <span data-testid="players-count" className="text-sm font-normal text-muted-foreground">
+            ({rows.length})
+          </span>
         </h2>
         <Input
           type="search"
