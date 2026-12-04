@@ -72,6 +72,9 @@ export function stubApi(snapshot: Snapshot) {
 }
 
 export function renderApp(path: string) {
+  vi.spyOn(Date, "now").mockReturnValue(
+    Date.parse("2026-10-03T20:48:31Z") + 60_000,
+  );
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });

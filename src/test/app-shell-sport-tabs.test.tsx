@@ -1,9 +1,30 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import snapshotFixture from "../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json";
-import { renderApp, stubApi } from "./appShellTestKit";
+import { renderApp, sportsSnapshot, stubApi } from "./appShellTestKit";
 
 describe("sport tabs", () => {
+  it("changes live sport tabs from Fresh to Stale as the snapshot ages", async () => {
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-10-03T20:48:31Z"),
+    });
+    const snapshot = structuredClone(sportsSnapshot);
+    snapshot.snapshot_at = "2026-10-03T20:48:31Z";
+    for (const sport of Object.values(snapshot.sports)) {
+      sport.contests[0]!.state = "live";
+    }
+    stubApi("friend", snapshot);
+    renderApp("/settings", Date.now() + 19 * 60_000 + 59_000);
+
+    const tabs = await screen.findByRole("navigation", { name: /sports/i });
+    const nba = await within(tabs).findByRole("link", { name: /nba/i });
+    expect(nba).toHaveAccessibleName(/fresh/i);
+
+    vi.setSystemTime(Date.now() + 1_000);
+    await waitFor(() => expect(nba).toHaveAccessibleName(/stale/i));
+  });
+
   it("lists the snapshot sports, links each to its Live view and shows its Status", async () => {
     stubApi("friend");
     renderApp("/settings");

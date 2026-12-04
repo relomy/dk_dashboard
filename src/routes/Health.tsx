@@ -40,9 +40,9 @@ function Health() {
     [sports],
   );
   const snapshotIsStale =
-    snapshotAgeSeconds !== null &&
-    snapshotAgeSeconds > SNAPSHOT_STALE_AFTER_SECONDS &&
     outcome.kind === "ready" &&
+    snapshotAgeSeconds !== null &&
+    snapshotAgeSeconds >= SNAPSHOT_STALE_AFTER_SECONDS &&
     Object.values(outcome.snapshot.sports).some((sport) =>
       sport.contests.some((contest) => contest.state === "live"),
     );
@@ -114,7 +114,7 @@ function Health() {
             </p>
           ) : null}
           <p className="font-mono text-xs text-muted-foreground tabular-nums">
-            {snapshotAgeSeconds ?? "unknown"} seconds since snapshot generation
+            {snapshotAgeSeconds ?? "unknown"} seconds since last update
           </p>
         </div>
 
@@ -129,7 +129,7 @@ function Health() {
             Sport status summary
           </h2>
           <p className="text-xs text-muted-foreground">
-            Sport statuses are as of snapshot generation.
+            Sport statuses include age-based freshness for live contests.
           </p>
           <div className="grid grid-cols-3 gap-2">
             {(["ok", "stale", "error"] as const).map((status) => (

@@ -5,6 +5,7 @@ import {
   currentPath,
   load,
   renderApp,
+  store,
   stubApi,
 } from "./landingRouteTestKit";
 
@@ -26,6 +27,33 @@ it("reaches the multi-contest Sport page from All contests", async () => {
   expect(
     await screen.findByRole("heading", { name: /sport: cfb/i }, APP_READY),
   ).toBeInTheDocument();
+});
+
+it("does not open a live contest from a stale snapshot", async () => {
+  const snapshot = load();
+  snapshot.snapshot_at = "2026-10-03T20:28:31Z";
+  stubApi(snapshot);
+  renderApp("/");
+
+  expect(
+    await screen.findByText(
+      /no live contests\. last update:/i,
+      undefined,
+      APP_READY,
+    ),
+  ).toBeInTheDocument();
+  expect(currentPath()).toBe("/");
+});
+
+it("opens the last-viewed sport instead of choosing a stale live contest", async () => {
+  const snapshot = load();
+  snapshot.snapshot_at = "2026-10-03T20:28:31Z";
+  store.set("dk_dashboard_last_sport", "golf");
+  stubApi(snapshot);
+  renderApp("/");
+
+  await screen.findByRole("heading", { name: /live: golf/i }, APP_READY);
+  expect(currentPath()).toBe("/live/golf");
 });
 
 it("shows the shared unsupported message on Landing instead of redirecting", async () => {

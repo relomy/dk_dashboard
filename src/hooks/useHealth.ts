@@ -1,26 +1,26 @@
 import { useMemo } from "react";
 import { useLatestSnapshot } from "./useSnapshot";
+import { useSnapshotClock } from "./useSnapshotClock";
+import { sportStatus } from "../lib/snapshotStatus";
 
 export function useHealth() {
   const outcome = useLatestSnapshot();
   const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
+  const now = useSnapshotClock();
 
   const snapshotAgeSeconds = useMemo(() => {
     if (!snapshot) {
       return null;
     }
 
-    const generatedAtMs = new Date(snapshot.generated_at).getTime();
-    // The age is intentionally sampled once per snapshot (and on mount), not on every render.
-    // eslint-disable-next-line react-hooks/purity -- This callback captures the current time for each health query.
-    const nowMs = Date.now();
+    const snapshotAtMs = new Date(snapshot.snapshot_at).getTime();
 
-    if (Number.isNaN(generatedAtMs)) {
+    if (Number.isNaN(snapshotAtMs) || now === 0) {
       return null;
     }
 
-    return Math.max(0, Math.floor((nowMs - generatedAtMs) / 1000));
-  }, [snapshot]);
+    return Math.max(0, Math.floor((now - snapshotAtMs) / 1000));
+  }, [snapshot, now]);
 
   const sports = useMemo(() => {
     if (!snapshot) {
@@ -29,10 +29,12 @@ export function useHealth() {
 
     return Object.entries(snapshot.sports).map(([sport, details]) => ({
       sport,
-      status: details.status,
+      status: snapshot
+        ? sportStatus(details, snapshot.snapshot_at, now)
+        : details.status,
       updatedAt: details.updated_at,
     }));
-  }, [snapshot]);
+  }, [snapshot, now]);
 
   return { outcome, snapshotAgeSeconds, sports };
 }

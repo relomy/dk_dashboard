@@ -3,7 +3,9 @@ import { Link, matchPath, Outlet, useLocation } from "react-router-dom";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { TopBarSlotContext } from "../context/TopBarSlotContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
+import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { readLastViewedSport } from "../lib/landing";
+import { sportStatus } from "../lib/snapshotStatus";
 import ShiftsBanner from "./shifts/ShiftsBanner";
 import ShiftsEntry from "./shifts/ShiftsEntry";
 import SportTabs, { type SportTab } from "./SportTabs";
@@ -22,12 +24,16 @@ function AppShell() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const outcome = useLatestSnapshot();
+  const now = useSnapshotClock();
 
   const tabs: SportTab[] = Object.entries(
     outcome.kind === "ready" ? outcome.snapshot.sports : {},
   ).map(([sport, data]) => ({
     sport,
-    status: data.status,
+    status:
+      outcome.kind === "ready"
+        ? sportStatus(data, outcome.snapshot.snapshot_at, now)
+        : data.status,
   }));
   const currentSport = sportFromPath(pathname);
   // The sport the Shifts feed follows and its entry point links to: the one on screen, else the last-viewed one.

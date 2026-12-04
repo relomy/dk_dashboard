@@ -32,6 +32,7 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
   healthFixture.generated_at = new Date(
     now - SNAPSHOT_STALE_AFTER_SECONDS * 1000,
   ).toISOString();
+  healthFixture.snapshot_at = new Date(now - 15 * 60 * 1000).toISOString();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
@@ -75,7 +76,9 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
   expect(details.getByText(/cfb/i)).toBeInTheDocument();
   expect(details.getAllByText("Fresh").length).toBeGreaterThan(0);
   expect(
-    screen.getByText("Sport statuses are as of snapshot generation."),
+    screen.getByText(
+      "Sport statuses include age-based freshness for live contests.",
+    ),
   ).toBeInTheDocument();
   expect(screen.queryByText("Snapshot is stale")).not.toBeInTheDocument();
   expect(details.getByText(/golf/i)).toBeInTheDocument();
@@ -89,11 +92,12 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
   expect(attention.queryByText(/cfb/i)).not.toBeInTheDocument();
 });
 
-it("marks a snapshot older than the threshold stale while retaining generation-time sport statuses", async () => {
+it("marks live sports stale when the snapshot exceeds the threshold", async () => {
   const healthFixture = buildHealthFixture();
   const now = Date.parse("2026-10-04T12:00:00Z");
   vi.spyOn(Date, "now").mockReturnValue(now);
-  healthFixture.generated_at = new Date(now - 16 * 60 * 1000).toISOString();
+  healthFixture.generated_at = new Date(now - 21 * 60 * 1000).toISOString();
+  healthFixture.snapshot_at = new Date(now - 21 * 60 * 1000).toISOString();
   healthFixture.sports.golf.contests[0].state = "live";
   vi.stubGlobal(
     "fetch",
@@ -114,10 +118,12 @@ it("marks a snapshot older than the threshold stale while retaining generation-t
 
   expect(await screen.findByText("Snapshot is stale")).toBeInTheDocument();
   expect(
-    screen.getByText("Sport statuses are as of snapshot generation."),
+    screen.getByText(
+      "Sport statuses include age-based freshness for live contests.",
+    ),
   ).toBeInTheDocument();
   expect(
-    within(screen.getByRole("table")).getAllByText("Fresh").length,
+    within(screen.getByRole("table")).getAllByText("Stale").length,
   ).toBeGreaterThan(0);
 });
 
@@ -130,6 +136,7 @@ it.each(["completed", "empty"] as const)(
     healthFixture.generated_at = new Date(
       now - 3 * 60 * 60 * 1000,
     ).toISOString();
+    healthFixture.snapshot_at = healthFixture.generated_at;
     for (const sport of Object.values(healthFixture.sports)) {
       if (state === "empty") sport.contests = [];
       else for (const contest of sport.contests) contest.state = state;
