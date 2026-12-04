@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import DataPage from "../components/DataPage";
+import HistoryLoadError from "../components/HistoryLoadError";
 import SnapshotOverview from "../components/SnapshotOverview";
 import StatusPill from "../components/StatusPill";
 import { useProfiles } from "../context/ProfileContext";
@@ -30,7 +31,6 @@ function History() {
     snapshotNotFound,
   } = useHistorySnapshot(timestampParam);
   const timeline = useHistoryTimeline(!timestampParam);
-
   const availableSports = useMemo(() => {
     const values = new Set<string>();
     for (const item of timeline.snapshots) {
@@ -43,7 +43,6 @@ function History() {
     }
     return Array.from(values).sort();
   }, [timeline.snapshots]);
-
   const availableStates = useMemo(() => {
     const values = new Set<string>();
     for (const item of timeline.snapshots) {
@@ -144,6 +143,8 @@ function History() {
           </>
         }
       >
+        <HistoryLoadError error={timeline.yesterdayManifestQuery.error} />
+
         <div className="flex flex-wrap gap-3">
           <div className="grid w-fit min-w-36 gap-1">
             <Label
