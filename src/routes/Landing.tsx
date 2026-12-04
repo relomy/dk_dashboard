@@ -35,10 +35,14 @@ function Landing() {
     if (lastViewed && snapshot.sports[lastViewed]) {
       return <Navigate to={`/live/${lastViewed}`} replace />;
     }
+    const updatedAt = new Date(snapshot.snapshot_at);
     return (
       <PageMessage>
-        No live contests. Last update:{" "}
-        {new Date(snapshot.snapshot_at).toLocaleString()}.
+        Live contest data is stale. Last update:{" "}
+        {Number.isNaN(updatedAt.getTime())
+          ? "unknown"
+          : updatedAt.toLocaleString()}
+        .
       </PageMessage>
     );
   }

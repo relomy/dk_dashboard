@@ -15,7 +15,7 @@ export function useHealth() {
 
     const snapshotAtMs = new Date(snapshot.snapshot_at).getTime();
 
-    if (Number.isNaN(snapshotAtMs) || now === 0) {
+    if (Number.isNaN(snapshotAtMs)) {
       return null;
     }
 
@@ -29,9 +29,7 @@ export function useHealth() {
 
     return Object.entries(snapshot.sports).map(([sport, details]) => ({
       sport,
-      status: snapshot
-        ? sportStatus(details, snapshot.snapshot_at, now)
-        : details.status,
+      status: sportStatus(details, snapshot.snapshot_at, now),
       updatedAt: details.updated_at,
     }));
   }, [snapshot, now]);

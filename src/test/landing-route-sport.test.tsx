@@ -37,7 +37,7 @@ it("does not open a live contest from a stale snapshot", async () => {
 
   expect(
     await screen.findByText(
-      /no live contests\. last update:/i,
+      /live contest data is stale\. last update:/i,
       undefined,
       APP_READY,
     ),
@@ -81,6 +81,24 @@ it("shows the shared unsupported message on a Sport page", async () => {
   expect(
     await screen.findByText(
       "Unsupported snapshot schema version: unknown.",
+      undefined,
+      APP_READY,
+    ),
+  ).toBeInTheDocument();
+});
+
+it("shows an unknown update time for a producer-stale live sport with an invalid timestamp", async () => {
+  const snapshot = load();
+  snapshot.snapshot_at = "invalid";
+  for (const sport of Object.values(snapshot.sports)) {
+    sport.status = "stale";
+  }
+  stubApi(snapshot);
+  renderApp("/");
+
+  expect(
+    await screen.findByText(
+      "Live contest data is stale. Last update: unknown.",
       undefined,
       APP_READY,
     ),

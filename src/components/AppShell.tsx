@@ -26,15 +26,13 @@ function AppShell() {
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
 
-  const tabs: SportTab[] = Object.entries(
-    outcome.kind === "ready" ? outcome.snapshot.sports : {},
-  ).map(([sport, data]) => ({
-    sport,
-    status:
-      outcome.kind === "ready"
-        ? sportStatus(data, outcome.snapshot.snapshot_at, now)
-        : data.status,
-  }));
+  const tabs: SportTab[] =
+    outcome.kind === "ready"
+      ? Object.entries(outcome.snapshot.sports).map(([sport, data]) => ({
+          sport,
+          status: sportStatus(data, outcome.snapshot.snapshot_at, now),
+        }))
+      : [];
   const currentSport = sportFromPath(pathname);
   // The sport the Shifts feed follows and its entry point links to: the one on screen, else the last-viewed one.
   const shiftsSport =
