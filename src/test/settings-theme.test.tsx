@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
-import { THEME_STORAGE_KEY } from "../lib/theme";
+import { THEME_STORAGE_KEY, THEMES } from "../lib/theme";
 
 const store = new Map<string, string>();
 
@@ -65,10 +65,9 @@ async function renderSettings() {
 it("offers every registered theme and defaults to Dark", async () => {
   const select = await renderSettings();
 
-  expect([...select.options].map((option) => option.textContent)).toEqual([
-    "Dark",
-    "Catppuccin Mocha",
-  ]);
+  expect([...select.options].map((option) => option.textContent)).toEqual(
+    THEMES.map((theme) => theme.label),
+  );
   expect(select).toHaveValue("dark");
 });
 
