@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DK Dashboard</title>
+    <script>
+      // Applies the saved theme before first paint. Keep the key in step with THEME_STORAGE_KEY
+      // (src/lib/theme.ts). An unknown id matches no token block, so the page keeps the default Dark
+      // palette until main.tsx replaces it with a validated id.
+      try {
+        var theme = localStorage.getItem("dk_dashboard_theme");
+        if (theme && /^[a-z0-9-]+$/.test(theme))
+          document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

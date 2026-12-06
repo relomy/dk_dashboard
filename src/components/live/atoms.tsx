@@ -135,7 +135,7 @@ export function VipAvatars({
     <span className="flex -space-x-1">
       {vips.map((vip) => {
         const className = cn(
-          "grid shrink-0 place-items-center rounded-full font-bold text-white ring-2 ring-background",
+          "grid shrink-0 place-items-center rounded-full font-bold text-vip-foreground ring-2 ring-background",
           small ? "size-3.5 text-[6px]" : "size-5 text-[8px]",
           vipColorClass(vip.index),
         );
@@ -176,7 +176,7 @@ export function VipAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center font-bold text-white",
+        "grid shrink-0 place-items-center font-bold text-vip-foreground",
         vipColorClass(index),
         className,
       )}

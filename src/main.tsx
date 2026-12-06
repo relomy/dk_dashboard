@@ -5,6 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./tailwind.css";
 import { queryClient } from "./lib/queryClient";
+import { applyTheme, readStoredTheme } from "./lib/theme";
+
+applyTheme(readStoredTheme());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
