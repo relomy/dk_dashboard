@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ThemeCard } from "../components/ThemeCard";
 import { useProfiles } from "../context/ProfileContext";
 import { useAuth } from "../hooks/useAuth";
 import type { ProfileMatchRules } from "../lib/profiles";
@@ -138,6 +139,8 @@ function Settings() {
           </div>
         </CardContent>
       </Card>
+
+      <ThemeCard />
 
       <Card size="sm">
         <CardHeader>

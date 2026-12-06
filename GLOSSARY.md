@@ -222,6 +222,13 @@ parts of total ownership).
 The share of a VIP's ownership coming from players whose games are currently
 underway.
 
+### Appearance
+
+**Theme**:
+The dark palette the app is drawn in, chosen on Settings and saved in the browser.
+Dark is the default; every other theme is also dark (ADR-0007).
+_Avoid_: skin, color scheme
+
 ### Verification
 
 **Live contract**:

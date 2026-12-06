@@ -86,6 +86,7 @@
     --color-vip-4: var(--vip-4);
     --color-vip-5: var(--vip-5);
     --color-vip-6: var(--vip-6);
+    --color-vip-foreground: var(--vip-foreground);
     --color-game-pre-game: var(--game-pre-game);
     --color-game-in-progress: var(--game-in-progress);
     --color-game-final: var(--game-final);
@@ -95,7 +96,9 @@
 /*
  * Dark-first tokens. The app sets class="dark" on <html> (index.html), so these
  * apply to the whole document, including portaled overlays (sheets, menus).
- * There is no light palette: dark is the only theme (ADR 0003).
+ * Dark is the default theme (ADR 0003). The user may pick another dark theme on Settings
+ * (ADR 0007): it keeps the `dark` class and overrides these tokens in a
+ * `.dark[data-theme="<id>"]` block below, registered in src/lib/theme.ts. There is no light palette.
  */
 .dark {
     /* shadcn surfaces and text (neutral base color) */
@@ -188,6 +191,8 @@
     --vip-4: oklch(0.585 0.233 277.117); /* indigo-500 */
     --vip-5: oklch(0.704 0.14 182.503); /* teal-500 */
     --vip-6: oklch(0.714 0.203 305.504); /* purple-400 */
+    /* Initials on a VIP color. */
+    --vip-foreground: oklch(1 0 0);
 
     /*
      * Game status (where a player's game stands, distinct from data Status):
@@ -204,6 +209,97 @@
      * reads as cashing or any other meaning color.
      */
     --focus: oklch(0.87 0 0); /* neutral-300 */
+}
+
+/*
+ * Catppuccin Mocha (https://catppuccin.com/palette). Every token the `.dark` block defines, mapped onto
+ * the official Mocha hex values: surfaces from base/surface, text from text/subtext, and each meaning
+ * color from the accent that keeps its role. Alpha tints are the accent's RGB at the same percentages.
+ */
+.dark[data-theme="mocha"] {
+    --background: #1e1e2e; /* base */
+    --foreground: #cdd6f4; /* text */
+    --card: #313244; /* surface0 */
+    --card-foreground: #cdd6f4;
+    --popover: #313244;
+    --popover-foreground: #cdd6f4;
+    --primary: #cdd6f4; /* text: neutral emphasis, as Dark's near-white */
+    --primary-foreground: #11111b; /* crust */
+    --secondary: #45475a; /* surface1 */
+    --secondary-foreground: #cdd6f4;
+    --muted: #45475a;
+    --muted-foreground: #bac2de; /* subtext1 */
+    --accent: #45475a;
+    --accent-foreground: #cdd6f4;
+    --destructive: #f38ba8; /* red */
+    --border: rgb(205 214 244 / 10%);
+    --input: rgb(205 214 244 / 15%);
+    --ring: #7f849c; /* overlay1 */
+    --radius: 0.625rem;
+    --chart-1: #bac2de; /* subtext1 */
+    --chart-2: #7f849c; /* overlay1 */
+    --chart-3: #6c7086; /* overlay0 */
+    --chart-4: #585b70; /* surface2 */
+    --chart-5: #45475a; /* surface1 */
+    --sidebar: #313244;
+    --sidebar-foreground: #cdd6f4;
+    --sidebar-primary: #89b4fa; /* blue */
+    --sidebar-primary-foreground: #11111b;
+    --sidebar-accent: #45475a;
+    --sidebar-accent-foreground: #cdd6f4;
+    --sidebar-border: rgb(205 214 244 / 10%);
+    --sidebar-ring: #7f849c;
+
+    /* Cashing: green. */
+    --cashing: #a6e3a1;
+    --cashing-foreground: #a6e3a1;
+    --cashing-muted: rgb(166 227 161 / 15%);
+
+    /* Non-cashing: red. */
+    --non-cashing: #f38ba8;
+    --non-cashing-foreground: #eba0ac; /* maroon */
+    --non-cashing-muted: rgb(243 139 168 / 15%);
+
+    /* Cash line: yellow. */
+    --cash-line: #f9e2af;
+    --cash-line-muted: rgb(249 226 175 / 15%);
+
+    /* Ownership intensity: translucent yellow. */
+    --own-1: rgb(249 226 175 / 12%);
+    --own-2: rgb(249 226 175 / 24%);
+    --own-3: rgb(249 226 175 / 36%);
+    --own-4: rgb(249 226 175 / 48%);
+    --own-5: rgb(249 226 175 / 60%);
+
+    /* Value tiers: great = sky, good = teal, mid = neutral, poor = red. */
+    --value-great: #89dceb; /* sky */
+    --value-great-bg: rgb(137 220 235 / 25%);
+    --value-good: #94e2d5; /* teal */
+    --value-good-bg: rgb(148 226 213 / 20%);
+    --value-mid: #bac2de; /* subtext1 */
+    --value-mid-bg: rgb(88 91 112 / 60%); /* surface2 */
+    --value-poor: #eba0ac; /* maroon */
+    --value-poor-bg: rgb(243 139 168 / 20%);
+
+    /*
+     * Per-VIP identity: mauve, sapphire, pink, lavender, teal, blue. Not green, red, yellow or sky, so a
+     * VIP color is not mistaken for cashing, non-cashing, the cash line or a value tier.
+     */
+    --vip-1: #cba6f7; /* mauve */
+    --vip-2: #74c7ec; /* sapphire */
+    --vip-3: #f5c2e7; /* pink */
+    --vip-4: #b4befe; /* lavender */
+    --vip-5: #94e2d5; /* teal */
+    --vip-6: #89b4fa; /* blue */
+    /* Mocha's accents are pastel, so initials on them are dark. */
+    --vip-foreground: #11111b; /* crust */
+
+    /* Game status: pre-game = sky, in progress = teal, final = overlay0. */
+    --game-pre-game: #89dceb;
+    --game-in-progress: #94e2d5;
+    --game-final: #6c7086;
+
+    --focus: #cdd6f4;
 }
 
 /*
