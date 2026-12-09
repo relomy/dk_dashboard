@@ -139,10 +139,11 @@ The producer's schema and golden envelopes are pinned at a `relomy/dk_results` c
 
 - Take a producer version by hand: `npm run contract:sync -- <full commit sha>`, then `npm test` and `npm run build`.
 - `.github/workflows/producer-bump.yml` runs daily and on manual dispatch. When producer `main` is ahead of the
-  pin it syncs, force-pushes `bump/producer-contract`, opens or updates the one bump PR and dispatches `CI Build`
-  on that branch, because a PR opened with `GITHUB_TOKEN` does not trigger `pull_request` workflows.
-- One-time repository setting: enable Settings > Actions > General > "Allow GitHub Actions to create and
-  approve pull requests", or the workflow cannot open the PR.
+  pin it syncs, force-pushes `bump/producer-contract`, and opens or updates the one bump PR. It uses a GitHub App
+  installation token for the push and PR so the normal `CI Build` checks start automatically.
+- For one-time setup, register a private GitHub App with **Contents** and **Pull requests** read/write access and
+  install it on this repository only. Set the Actions variable `PRODUCER_BUMP_APP_CLIENT_ID` to the App's
+  client ID and save its generated private key as the Actions secret `PRODUCER_BUMP_APP_PRIVATE_KEY`.
 - The goldens are listed through the GitHub contents API. In CI the sync sends `GITHUB_TOKEN`, because anonymous
   requests share a 60-an-hour limit per runner IP; locally it runs anonymously. Transient 429 and 5xx
   responses are retried. If a run still fails, rerun it with `workflow_dispatch`.

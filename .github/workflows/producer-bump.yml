@@ -10,9 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 concurrency:
   group: producer-bump
@@ -30,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Compare the pin with producer main
         id: compare
@@ -71,6 +71,17 @@ jobs:
           # Authenticated reads of the public producer repo: anonymous API calls share a per-IP rate limit.
           GITHUB_TOKEN: ${{ github.token }}
 
+      # App-authenticated pushes and PR creation trigger CI without manual approval.
+      - name: Create producer bump App token
+        id: app-token
+        if: steps.compare.outputs.moved == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.PRODUCER_BUMP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PRODUCER_BUMP_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Push the bump branch
         id: push
         if: steps.compare.outputs.moved == 'true'
@@ -84,15 +95,16 @@ jobs:
             echo "The bump branch already carries this contract."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git push --force origin "$BRANCH"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --force origin "$BRANCH"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
         env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           LATEST_SHORT: ${{ steps.compare.outputs.latest_short }}
 
       # Gated on the PR, not only on the branch changing: if an earlier run pushed the branch but died before
       # opening the PR, or the PR was closed, the next run opens it again.
-      - name: Open or update the bump PR and run CI on it
+      - name: Open or update the bump PR
         if: steps.compare.outputs.moved == 'true'
         run: |
           title="chore(contract): bump producer contract to $LATEST_SHORT"
@@ -117,11 +129,8 @@ jobs:
             echo "PR #$number is open and up to date."
             exit 0
           fi
-          # A PR opened with GITHUB_TOKEN does not trigger pull_request workflows; a dispatched run does,
-          # and its checks attach to the PR through the branch's head commit.
-          gh workflow run ci-build.yml --ref "$BRANCH"
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           CHANGED: ${{ steps.push.outputs.changed }}
           LATEST: ${{ steps.compare.outputs.latest }}
           LATEST_SHORT: ${{ steps.compare.outputs.latest_short }}
