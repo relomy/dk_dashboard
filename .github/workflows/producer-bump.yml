@@ -71,21 +71,15 @@ jobs:
           # Authenticated reads of the public producer repo: anonymous API calls share a per-IP rate limit.
           GITHUB_TOKEN: ${{ github.token }}
 
-      # App-authenticated pushes and PR creation trigger CI without manual approval.
-      - name: Create producer bump App token
-        id: app-token
-        if: steps.compare.outputs.moved == 'true'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.PRODUCER_BUMP_APP_CLIENT_ID }}
-          private-key: ${{ secrets.PRODUCER_BUMP_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-
+      # PAT-authenticated pushes and PR creation trigger CI without manual approval.
       - name: Push the bump branch
         id: push
         if: steps.compare.outputs.moved == 'true'
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The PRODUCER_BUMP_TOKEN repository secret is required."
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
@@ -99,7 +93,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ secrets.PRODUCER_BUMP_TOKEN }}
           LATEST_SHORT: ${{ steps.compare.outputs.latest_short }}
 
       # Gated on the PR, not only on the branch changing: if an earlier run pushed the branch but died before
@@ -130,7 +124,7 @@ jobs:
             exit 0
           fi
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ secrets.PRODUCER_BUMP_TOKEN }}
           CHANGED: ${{ steps.push.outputs.changed }}
           LATEST: ${{ steps.compare.outputs.latest }}
           LATEST_SHORT: ${{ steps.compare.outputs.latest_short }}
