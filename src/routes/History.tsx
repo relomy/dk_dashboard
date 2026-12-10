@@ -5,12 +5,13 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import DataPage from "../components/DataPage";
 import HistoryLoadError from "../components/HistoryLoadError";
+import PageMessage from "../components/PageMessage";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import SnapshotOverview from "../components/SnapshotOverview";
 import StatusPill from "../components/StatusPill";
 import { useProfiles } from "../context/ProfileContext";
 import { useHistorySnapshot } from "../hooks/useHistorySnapshot";
 import { useHistoryTimeline } from "../hooks/useHistoryTimeline";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import { config } from "../lib/env";
 import { formatHistoryTimestampForUrl } from "../lib/time";
 
@@ -248,31 +249,20 @@ function History() {
     );
   }
 
-  if (
-    manifestQuery.isLoading ||
-    (Boolean(snapshotPath) && snapshotOutcome.kind === "loading")
-  ) {
-    return (
-      <DataPage>
-        <p className="text-muted-foreground">Loading historical snapshot...</p>
-      </DataPage>
-    );
+  if (manifestQuery.isLoading) {
+    return <PageMessage title="History">Loading manifest...</PageMessage>;
   }
 
-  if (manifestQuery.error || snapshotOutcome.kind === "error") {
+  if (manifestQuery.error) {
     const message =
-      manifestQuery.error instanceof Error
+      manifestQuery.error instanceof Error && manifestQuery.error.message
         ? manifestQuery.error.message
-        : snapshotOutcome.kind === "error"
-          ? snapshotOutcome.error.message
-          : "Unable to load historical snapshot.";
+        : "Unable to load the manifest.";
 
     return (
-      <DataPage title="History">
-        <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
-          {message}
-        </p>
-      </DataPage>
+      <PageMessage title="History" tone="error">
+        {message}
+      </PageMessage>
     );
   }
 
@@ -287,7 +277,7 @@ function History() {
     );
   }
 
-  if (snapshotOutcome.kind === "loading") {
+  if (!snapshotPath && snapshotOutcome.kind === "loading") {
     return (
       <DataPage>
         <p className="text-muted-foreground">Snapshot not available.</p>
@@ -295,12 +285,8 @@ function History() {
     );
   }
 
-  if (snapshotOutcome.kind === "unsupported") {
-    return (
-      <DataPage title="History">
-        <p>{unsupportedSnapshotMessage(snapshotOutcome.version)}</p>
-      </DataPage>
-    );
+  if (snapshotOutcome.kind !== "ready") {
+    return <SnapshotNotReady outcome={snapshotOutcome} title="History" />;
   }
 
   return (

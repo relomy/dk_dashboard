@@ -58,6 +58,57 @@ it("keeps an unsupported historical version distinct from a fetching error", asy
   ).toBeInTheDocument();
 });
 
+function renderWithFetch(handler: (url: string) => Promise<Response>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => handler(String(input))),
+  );
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={["/history/2026-10-04T18-41-34Z"]}>
+        <Routes>
+          <Route path="/history/:timestamp" element={<History />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+it("announces a snapshot read failure as an alert titled History", async () => {
+  renderWithFetch(async (url) =>
+    url.includes("manifest")
+      ? new Response(
+          JSON.stringify({
+            snapshots: [
+              {
+                snapshot_at: historicalSnapshot.snapshot_at,
+                path: "snapshots/historical.json",
+              },
+            ],
+          }),
+          { status: 200 },
+        )
+      : new Response("boom", { status: 500 }),
+  );
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+});
+
+it("announces a manifest failure as an alert titled History", async () => {
+  renderWithFetch(async () => new Response("boom", { status: 500 }));
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+});
+
+it("announces manifest loading as a status titled History", () => {
+  renderWithFetch(() => new Promise<Response>(() => {}));
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+});
+
 it("History cards show the real producer roster", async () => {
   renderHistorical(historicalSnapshot);
   await screen.findByRole("heading", { name: /^nfl$/i });
