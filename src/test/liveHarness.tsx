@@ -1,9 +1,15 @@
 /* oxlint-disable react/only-export-components -- a test helper, never hot-reloaded */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { afterEach, vi } from "vitest";
+import { afterEach, expect, vi } from "vitest";
 // Captured from prod; provenance in public/mock/PRODUCER_FIXTURE.md. NFL mid-slate: six VIPs ranked
 // 511-1014 below a 500-row standings cut (field of 1,136), locked slots, padded DST names and full
 // `metrics` including `threat`. Golf: two VIPs with standings rows, `metrics` without `threat`, no
@@ -223,6 +229,10 @@ export async function renderLive(snapshot: unknown, path = `/live/${SPORT}`) {
   await screen.findByRole("heading", {
     name: new RegExp(`live: ${sport}`, "i"),
   });
+  // The loading screen carries the same title, so the heading alone does not mean the snapshot arrived.
+  await waitFor(() =>
+    expect(screen.queryByText(/loading snapshot/i)).not.toBeInTheDocument(),
+  );
 }
 
 /** The path and search the app is at now. */

@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 // Exported by the dk_results producer; provenance in public/mock/PRODUCER_FIXTURE.md.
@@ -58,6 +64,9 @@ async function renderRoute(
     </QueryClientProvider>,
   );
   await screen.findByRole("heading", { name: headingName });
+  await waitFor(() =>
+    expect(screen.queryByText(/loading snapshot/i)).not.toBeInTheDocument(),
+  );
 }
 
 function playerPool() {

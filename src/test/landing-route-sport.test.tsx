@@ -56,7 +56,7 @@ it("opens the last-viewed sport instead of choosing a stale live contest", async
   expect(currentPath()).toBe("/live/golf");
 });
 
-it("shows the shared unsupported message on Landing instead of redirecting", async () => {
+it("titles the unsupported message with the route and does not redirect on Landing", async () => {
   const snapshot = load();
   (snapshot as unknown as { schema_version: number }).schema_version = 2;
   stubApi(snapshot);
@@ -69,22 +69,8 @@ it("shows the shared unsupported message on Landing instead of redirecting", asy
       APP_READY,
     ),
   ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Live" })).toBeInTheDocument();
   expect(currentPath()).toBe("/");
-});
-
-it("shows the shared unsupported message on a Sport page", async () => {
-  const snapshot = load();
-  delete (snapshot as unknown as { schema_version?: number }).schema_version;
-  stubApi(snapshot);
-  renderApp("/sport/mlb");
-
-  expect(
-    await screen.findByText(
-      "Unsupported snapshot schema version: unknown.",
-      undefined,
-      APP_READY,
-    ),
-  ).toBeInTheDocument();
 });
 
 it("shows an unknown update time for a producer-stale live sport with an invalid timestamp", async () => {

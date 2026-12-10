@@ -11,9 +11,9 @@ import {
 import { cn } from "@/lib/utils";
 import { formatAgeValue } from "@/lib/format";
 import DataPage from "../components/DataPage";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import StatusPill from "../components/StatusPill";
 import { useHealth } from "../hooks/useHealth";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import { statusLabel, statusTone } from "../lib/sportStatus";
 import { hasLiveContest } from "../lib/snapshotStatus";
 import { SNAPSHOT_STALE_AFTER_SECONDS } from "../lib/pollInterval";
@@ -46,31 +46,8 @@ function Health() {
     snapshotAgeSeconds >= SNAPSHOT_STALE_AFTER_SECONDS &&
     Object.values(outcome.snapshot.sports).some(hasLiveContest);
 
-  if (outcome.kind === "loading") {
-    return (
-      <DataPage>
-        <p className="text-muted-foreground">Loading health data...</p>
-      </DataPage>
-    );
-  }
-
-  if (outcome.kind === "error") {
-    return (
-      <DataPage title="Health">
-        <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
-          {outcome.error.message || "Unable to load health data."}
-        </p>
-      </DataPage>
-    );
-  }
-
-  if (outcome.kind === "unsupported") {
-    return (
-      <DataPage title="Health">
-        <p>{unsupportedSnapshotMessage(outcome.version)}</p>
-      </DataPage>
-    );
-  }
+  if (outcome.kind !== "ready")
+    return <SnapshotNotReady outcome={outcome} title="Health" />;
 
   return (
     <DataPage

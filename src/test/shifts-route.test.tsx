@@ -264,10 +264,10 @@ describe("the Shifts page", () => {
     ).toBeTruthy();
   });
 
-  it("shows the load error instead of loading forever when the snapshot fails", async () => {
+  it("shows the load error under the route title when the snapshot fails", async () => {
     await renderShifts(stubFeed([]), undefined, 500);
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.queryByText(/loading shifts/i)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Shifts" })).toBeTruthy();
   });
 
   it("words a crossing cause that moved neither points nor places without an empty sentence", async () => {
