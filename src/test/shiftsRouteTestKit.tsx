@@ -140,7 +140,7 @@ export async function renderShifts(
   if (snapshotStatus === 200 && feed) {
     await waitFor(() =>
       expect(
-        screen.queryByRole("heading", { name: /shifts/i }) ??
+        screen.queryByRole("tablist") ??
           screen.queryByText(/nothing to follow/i),
       ).toBeTruthy(),
     );

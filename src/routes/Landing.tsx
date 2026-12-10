@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import PageMessage from "../components/PageMessage";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import { chooseLandingSport, readLastViewedSport } from "../lib/landing";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { snapshotHasLiveStaleSport } from "../lib/snapshotStatus";
@@ -11,18 +11,8 @@ function Landing() {
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
 
-  if (outcome.kind === "loading") {
-    return <PageMessage>Loading live snapshot...</PageMessage>;
-  }
-
-  if (outcome.kind === "error") {
-    return <PageMessage tone="error">{outcome.error.message}</PageMessage>;
-  }
-
-  if (outcome.kind === "unsupported")
-    return (
-      <PageMessage>{unsupportedSnapshotMessage(outcome.version)}</PageMessage>
-    );
+  if (outcome.kind !== "ready")
+    return <SnapshotNotReady outcome={outcome} title="Live" />;
 
   const { snapshot } = outcome;
   const lastViewed = readLastViewedSport();

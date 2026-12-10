@@ -209,18 +209,16 @@ it.each([
     path: "/live/nfl",
     pattern: "/live/:sport",
     element: <Live />,
-    loading: /loading live snapshot/i,
   },
   {
     route: "Sport",
     path: "/sport/nfl",
     pattern: "/sport/:sport",
     element: <Sport />,
-    loading: /loading sport snapshot/i,
   },
 ])(
   "$route keeps showing the previous snapshot while the next one downloads",
-  async ({ path, pattern, element, loading }) => {
+  async ({ path, pattern, element }) => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -243,7 +241,7 @@ it.each([
     );
     await producerCycle("snapshots/second.json");
 
-    expect(screen.queryByText(loading)).toBeNull();
+    expect(screen.queryByText(/loading snapshot/i)).toBeNull();
     expect(playerRows("Trevor Lawrence").length).toBeGreaterThan(0);
     release();
     client.clear();

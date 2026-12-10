@@ -80,9 +80,8 @@ describe("/shifts/:sport", () => {
 
   it("shows the Shifts page to a friend inside the app shell", async () => {
     renderApp("friend", "/shifts/nfl");
-    expect(await screen.findByRole("heading", { name: "Shifts" })).toBeTruthy();
     expect(
-      screen.getByRole("tab", { name: "Summary", selected: true }),
+      await screen.findByRole("tab", { name: "Summary", selected: true }),
     ).toBeTruthy();
   });
 

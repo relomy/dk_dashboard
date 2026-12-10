@@ -18,7 +18,7 @@ import PageMessage from "../components/PageMessage";
 import { TimelineRail } from "../components/shifts/TimelineRail";
 import { useProfiles } from "../context/ProfileContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLiveModel } from "../hooks/useLiveModel";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import { useShiftsTimeline } from "../hooks/useShiftsTimeline";
@@ -220,17 +220,8 @@ function Shifts() {
   const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
   const result = useLiveModel(snapshot, sport?.toLowerCase());
 
-  if (outcome.kind === "error") {
-    return (
-      <PageMessage tone="error">
-        <p>{outcome.error.message}</p>
-      </PageMessage>
-    );
-  }
-  if (outcome.kind === "unsupported")
-    return (
-      <PageMessage>{unsupportedSnapshotMessage(outcome.version)}</PageMessage>
-    );
+  if (outcome.kind !== "ready")
+    return <SnapshotNotReady outcome={outcome} title="Shifts" />;
   if (!feed || !result) return <PageMessage>Loading shifts...</PageMessage>;
   if (result.kind === "not-renderable")
     return (

@@ -1,10 +1,10 @@
 import { Link, useParams } from "react-router-dom";
 import CommandCenter from "../components/live/CommandCenter";
 import PageMessage from "../components/PageMessage";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useRememberSport } from "../hooks/useRememberSport";
 import { useLiveModel } from "../hooks/useLiveModel";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import type { LiveNotRenderableReason } from "../lib/liveModel";
 
 function AllContestsLink({
@@ -74,25 +74,8 @@ function Live() {
   const sportLabel = sport.toUpperCase();
   const title = `Live: ${sportLabel}`;
 
-  if (outcome.kind === "loading") {
-    return <PageMessage>Loading live snapshot...</PageMessage>;
-  }
-
-  if (outcome.kind === "error") {
-    return (
-      <PageMessage title={title} tone="error">
-        <p>{outcome.error.message}</p>
-      </PageMessage>
-    );
-  }
-
-  if (outcome.kind === "unsupported") {
-    return (
-      <PageMessage title={title}>
-        {unsupportedSnapshotMessage(outcome.version)}
-      </PageMessage>
-    );
-  }
+  if (outcome.kind !== "ready")
+    return <SnapshotNotReady outcome={outcome} title={title} />;
 
   if (!result) {
     return <PageMessage>Snapshot not available.</PageMessage>;

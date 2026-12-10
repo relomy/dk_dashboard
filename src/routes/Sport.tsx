@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/table";
 import ContestCard from "../components/ContestCard";
 import DataPage from "../components/DataPage";
+import SnapshotNotReady from "../components/SnapshotNotReady";
 import StatusPill from "../components/StatusPill";
 import { useProfiles } from "../context/ProfileContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
-import { unsupportedSnapshotMessage } from "../lib/interpretedSnapshot";
 import { contestStates, groupContestsByState } from "../lib/contestDisplay";
 import { formatPoints } from "../lib/format";
 import type { ProfileMatchRules } from "../lib/profiles";
@@ -167,29 +167,12 @@ function Sport() {
 
   const sportKey = sport.toLowerCase();
 
-  if (outcome.kind === "loading") {
+  if (outcome.kind !== "ready")
     return (
-      <DataPage>
-        <p className="text-muted-foreground">Loading sport snapshot...</p>
-      </DataPage>
-    );
-  }
-
-  if (outcome.kind === "error") {
-    return (
-      <DataPage title={`Sport: ${sport.toUpperCase()}`}>
-        <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
-          {outcome.error.message}
-        </p>
-      </DataPage>
-    );
-  }
-
-  if (outcome.kind === "unsupported")
-    return (
-      <DataPage title={`Sport: ${sport.toUpperCase()}`}>
-        <p>{unsupportedSnapshotMessage(outcome.version)}</p>
-      </DataPage>
+      <SnapshotNotReady
+        outcome={outcome}
+        title={`Sport: ${sport.toUpperCase()}`}
+      />
     );
 
   const sportData = outcome.snapshot.sports[sportKey];

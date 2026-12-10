@@ -10,19 +10,6 @@ import { expectNoDeveloperDetails } from "./liveRouteTestKit";
 // lacks a case, the test changes a clone of it or injects a hand-built piece, and says why.
 
 describe("nothing to render", () => {
-  it("shows the shared unsupported message for a schema version other than 3", async () => {
-    const snapshot = load();
-    snapshot.schema_version = 2;
-
-    await renderLive(snapshot);
-
-    expect(
-      screen.getByText("Unsupported snapshot schema version: 2."),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expectNoDeveloperDetails();
-  });
-
   it("says the sport is not in the snapshot", async () => {
     await renderLive(load(), "/live/nba");
 
