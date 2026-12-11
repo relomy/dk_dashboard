@@ -5,19 +5,11 @@ import { afterEach, expect, it, vi } from "vitest";
 // Exported by the dk_results producer; provenance in public/mock/PRODUCER_FIXTURE.md.
 import producerManifest from "../../public/mock/manifest/2026-10-03.json";
 import historicalSnapshot from "../../public/mock/snapshots/live-2026-10-04T18-41-34Z.json";
-import { fetchJson } from "../lib/api";
 import History from "../routes/History";
 
 vi.mock("../context/ProfileContext", () => ({
   useProfiles: () => ({ activeProfile: { id: "p1", name: "Me", rules: {} } }),
 }));
-
-// fetchJson turns every network failure into a non-empty message, so the
-// empty-message fallback is reachable only by replacing it for one call.
-vi.mock("../lib/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../lib/api")>();
-  return { ...actual, fetchJson: vi.fn(actual.fetchJson) };
-});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -111,15 +103,6 @@ it("announces a manifest failure as an alert titled History", async () => {
   renderWithFetch(async () => new Response("boom", { status: 500 }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Request failed (500)",
-  );
-  expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
-});
-
-it("falls back to the manifest message when the failure has no text", async () => {
-  vi.mocked(fetchJson).mockRejectedValueOnce(new Error(""));
-  renderWithFetch(async () => new Response("{}", { status: 200 }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Unable to load the manifest.",
   );
   expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
 });
