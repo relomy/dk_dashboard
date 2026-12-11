@@ -1,24 +1,52 @@
-# Domain Documentation Layout
+# Domain Docs
 
-This repository uses a **single-context** layout (no monorepo / workspace split).
+How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-## Structure
-- `GLOSSARY.md` — the domain glossary describing what this
-  project is, its core domain concepts, and how the pieces fit together.
-- `docs/adr/` — Architecture Decision Records, one file per decision
-  (`NNNN-short-title.md`), capturing notable choices and their rationale.
+## Before exploring, read these
 
-## Guidance
-- Keep `GLOSSARY.md` as the entry point an agent or new contributor reads
-  first. Point to the deeper docs already in `docs/` (schema, API contract,
-  operations, user guide) rather than duplicating them.
-- Add an ADR when a decision is expensive to reverse or would surprise a
-  future reader. Keep ADRs short: context, decision, consequences.
-- If the project later grows into multiple independent contexts (e.g. a
-  workspace split), switch to a multi-context layout: a root `CONTEXT-MAP.md`
-  pointing at per-context `GLOSSARY.md` files.
+- **`GLOSSARY.md`** at the repo root, or
+- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- Keep `GLOSSARY.md` as the entry point. Point to the deeper docs in `docs/` (schema, API contract, operations, user guide) rather than duplicating them.
 
-Before exploring a relevant area, read `GLOSSARY.md` and the ADRs under
-`docs/adr/`. If they do not exist, proceed silently. Use the glossary vocabulary
-from `GLOSSARY.md` when naming domain concepts, and flag conflicts with
-existing ADRs instead of silently overriding them.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+
+## File structure
+
+Single-context repo (most repos):
+
+```
+/
+├── GLOSSARY.md
+├── docs/adr/
+│   ├── 0001-event-sourced-orders.md
+│   └── 0002-postgres-for-write-model.md
+└── src/
+```
+
+Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
+
+```
+/
+├── GLOSSARY-MAP.md
+├── docs/adr/                          ← system-wide decisions
+└── src/
+    ├── ordering/
+    │   ├── GLOSSARY.md
+    │   └── docs/adr/                  ← context-specific decisions
+    └── billing/
+        ├── GLOSSARY.md
+        └── docs/adr/
+```
+
+## Use the glossary's vocabulary
+
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+
+If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+
+## Flag ADR conflicts
+
+If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+
+> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
