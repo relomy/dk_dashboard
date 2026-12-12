@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { DASH, formatPct, formatPoints, formatToPar } from "../../lib/format";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
-import type { PoolSortKey } from "../../lib/livePlayersQuery";
+import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import {
   liveGolfLabel,
   shownChances,
@@ -27,12 +27,7 @@ export interface ColumnContext {
   avatarHref: (vip: AvatarVip) => string;
 }
 
-/**
- * Where a column shows on a phone: `grid` is the sortable closed-row grid, `line`
- * the line under the name, `open` the opened row, `none` nowhere.
- */
-export type PhoneSlot = "grid" | "line" | "open" | "none";
-
+/** A column of the desktop table. */
 export interface PlayerColumn {
   key: string;
   header: string;
@@ -46,13 +41,29 @@ export interface PlayerColumn {
   cellTitle?: (player: LivePoolPlayer) => string;
   /** Set on a header that sorts. */
   sortKey?: PoolSortKey;
-  phone: PhoneSlot;
-  /** The phone grid's header, when it differs from `header`. */
-  phoneLabel?: string;
-  /** What the phone shows, when it differs from `render`. */
-  phoneRender?: (player: LivePoolPlayer, context: ColumnContext) => ReactNode;
-  /** Position among the opened row's items; the list order when equal. */
-  phoneOrder?: number;
+}
+
+/** One item of the phone's opened row; null when it doesn't apply to the player. */
+export type PhoneDetail = (player: LivePoolPlayer) => ReactNode;
+
+/** What the Players view shows for a sport: the desktop table, and the phone's line and opened row. */
+export interface PlayersLayout {
+  /** The desktop table's columns, in order. */
+  columns: PlayerColumn[];
+  /** The phone's line under the player's name. */
+  phoneLine: (player: LivePoolPlayer) => ReactNode;
+  /** The phone's opened-row items in order, before the VIPs. */
+  phoneDetails: PhoneDetail[];
+}
+
+/** What the Players table and the phone list both take. */
+export interface RowsProps {
+  layout: PlayersLayout;
+  rows: LivePoolPlayer[];
+  sort: PoolSort;
+  onSort: (key: PoolSortKey) => void;
+  vipsOf: (player: LivePoolPlayer) => AvatarVip[];
+  avatarHref: (vip: AvatarVip) => string;
 }
 
 const MONO_CELL = "px-3 py-1.5 text-right font-mono text-xs tabular-nums";
@@ -63,12 +74,6 @@ const POS: PlayerColumn = {
   align: "left",
   cellClass: "px-3 py-1.5 font-mono text-[11px] text-muted-foreground",
   render: (player) => player.position,
-  phone: "line",
-  phoneRender: (player) => (
-    <>
-      {player.position} · {player.team}
-    </>
-  ),
 };
 
 const PLAYER: PlayerColumn = {
@@ -92,19 +97,6 @@ const PLAYER: PlayerColumn = {
       <ValueIconMark icon={player.valueIcon} />
     </div>
   ),
-  phone: "grid",
-  phoneRender: (player) => (
-    <span
-      className={cn(
-        "flex min-w-0 items-center gap-1 text-sm",
-        player.gameStatus === "final" && "text-muted-foreground",
-      )}
-    >
-      <span className="truncate">{player.name}</span>
-      <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-      <ValueIconMark icon={player.valueIcon} className="text-xs" />
-    </span>
-  ),
 };
 
 const GAME: PlayerColumn = {
@@ -125,18 +117,6 @@ const GAME: PlayerColumn = {
     ) : (
       DASH
     ),
-  phone: "open",
-  phoneOrder: 2,
-  phoneRender: (player) => (
-    <>
-      <span>{player.matchup}</span>
-      {player.gameStatus &&
-      GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
-        player.matchup.toLowerCase() ? (
-        <span>{GAME_STATUS_LABEL[player.gameStatus]}</span>
-      ) : null}
-    </>
-  ),
 };
 
 const SALARY: PlayerColumn = {
@@ -148,9 +128,6 @@ const SALARY: PlayerColumn = {
   cellClass:
     "hidden px-3 py-1.5 text-right font-mono text-xs text-muted-foreground tabular-nums lg:table-cell",
   render: (player) => formatSalary(player.salary),
-  phone: "open",
-  phoneOrder: 1,
-  phoneRender: (player) => <span>{formatSalary(player.salary)}</span>,
 };
 
 const OWN: PlayerColumn = {
@@ -160,7 +137,6 @@ const OWN: PlayerColumn = {
   sortKey: "own",
   cellClass: "px-1 py-1",
   render: (player) => <OwnCell own={player.ownershipPct} />,
-  phone: "grid",
 };
 
 const POINTS: PlayerColumn = {
@@ -170,12 +146,6 @@ const POINTS: PlayerColumn = {
   sortKey: "points",
   cellClass: "px-3 py-1.5 text-right font-mono font-semibold tabular-nums",
   render: (player) => formatPoints(player.points),
-  phone: "grid",
-  phoneRender: (player) => (
-    <span className="text-right font-mono text-sm font-semibold tabular-nums">
-      {formatPoints(player.points)}
-    </span>
-  ),
 };
 
 const VALUE: PlayerColumn = {
@@ -185,13 +155,6 @@ const VALUE: PlayerColumn = {
   sortKey: "value",
   cellClass: "px-3 py-1.5 text-right",
   render: (player) => <ValuePill value={visibleValue(player)} />,
-  phone: "grid",
-  phoneLabel: "Val",
-  phoneRender: (player) => (
-    <span className="text-right">
-      <ValuePill value={visibleValue(player)} />
-    </span>
-  ),
 };
 
 const VIPS: PlayerColumn = {
@@ -202,27 +165,36 @@ const VIPS: PlayerColumn = {
   render: (player, { vipsOf, avatarHref }) => (
     <VipAvatars vips={vipsOf(player)} hrefFor={avatarHref} />
   ),
-  phone: "none",
 };
 
-/** Today's non-golf table. */
-const DEFAULT_COLUMNS: PlayerColumn[] = [
-  POS,
-  PLAYER,
-  GAME,
-  SALARY,
-  OWN,
-  POINTS,
-  VALUE,
-  VIPS,
-];
+const salaryDetail: PhoneDetail = (player) => (
+  <span>{formatSalary(player.salary)}</span>
+);
+
+const matchupDetail: PhoneDetail = (player) => <span>{player.matchup}</span>;
+
+/** The game's status, unless the matchup already says it. */
+const statusDetail: PhoneDetail = (player) =>
+  player.gameStatus &&
+  GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
+    player.matchup.toLowerCase() ? (
+    <span>{GAME_STATUS_LABEL[player.gameStatus]}</span>
+  ) : null;
+
+/** Today's non-golf layout. */
+const DEFAULT_LAYOUT: PlayersLayout = {
+  columns: [POS, PLAYER, GAME, SALARY, OWN, POINTS, VALUE, VIPS],
+  phoneLine: (player) => (
+    <>
+      {player.position} · {player.team}
+    </>
+  ),
+  phoneDetails: [salaryDetail, matchupDetail, statusDetail],
+};
 
 const GOLF_POS: PlayerColumn = {
   ...POS,
   render: (player) => player.liveGolf?.position ?? DASH,
-  phoneRender: (player) => (
-    <span>{liveGolfLabel(player.liveGolf, { toPar: true }) ?? DASH}</span>
-  ),
 };
 
 const TO_PAR: PlayerColumn = {
@@ -232,7 +204,6 @@ const TO_PAR: PlayerColumn = {
   headerClass: "whitespace-nowrap",
   cellClass: MONO_CELL,
   render: (player) => formatToPar(player.liveGolf?.scoreToPar ?? null),
-  phone: "none",
 };
 
 const THRU: PlayerColumn = {
@@ -242,53 +213,64 @@ const THRU: PlayerColumn = {
   cellClass:
     "px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums",
   render: (player) => thruOrTeeTime(player.liveGolf) ?? DASH,
-  phone: "none",
 };
 
-/** One column per shown chance; the opened row lists them all on one line, from the first. */
+/** One column per shown chance. */
 function chanceColumns(cutInPlay: boolean): PlayerColumn[] {
-  return shownChances(cutInPlay).map(({ field, label }, index) => ({
+  return shownChances(cutInPlay).map(({ field, label }) => ({
     key: field,
     header: `${label} %`,
     align: "right",
     headerClass: "whitespace-nowrap",
     cellClass: MONO_CELL,
     render: (player) => formatPct(player.liveGolf?.[field] ?? null),
-    phone: index === 0 ? "open" : "none",
-    phoneOrder: 3,
-    phoneRender: (player) => {
-      const liveGolf = player.liveGolf;
-      if (!liveGolf) return null;
-      const chances = shownChances(cutInPlay).map(
-        (chance) => `${chance.label} ${formatPct(liveGolf[chance.field])}`,
-      );
-      return (
-        <>
-          <span>{chances.join(" · ")}</span>
-          {liveGolf.fuzzyMatch?.dgName ? (
-            // A touch screen shows no tooltip, so the opened row spells the name out.
-            <span>DataGolf: {liveGolf.fuzzyMatch.dgName}</span>
-          ) : null}
-        </>
-      );
-    },
   }));
 }
 
-/** The Players view's columns in order: golf's leaderboard, or every other sport's table. */
-export function playersColumns(golf: LiveGolfSummary | null): PlayerColumn[] {
-  if (!golf) return DEFAULT_COLUMNS;
-  return [
-    GOLF_POS,
-    PLAYER,
-    TO_PAR,
-    THRU,
-    ...chanceColumns(golf.cutInPlay),
-    GAME,
-    SALARY,
-    OWN,
-    POINTS,
-    VALUE,
-    VIPS,
-  ];
+/** A golfer's chances on one line. */
+function chancesDetail(cutInPlay: boolean): PhoneDetail {
+  return ({ liveGolf }) =>
+    liveGolf ? (
+      <span>
+        {shownChances(cutInPlay)
+          .map(({ field, label }) => `${label} ${formatPct(liveGolf[field])}`)
+          .join(" · ")}
+      </span>
+    ) : null;
+}
+
+/** A touch screen shows no tooltip, so the opened row spells the matched name out. */
+const dataGolfNameDetail: PhoneDetail = (player) =>
+  player.liveGolf?.fuzzyMatch?.dgName ? (
+    <span>DataGolf: {player.liveGolf.fuzzyMatch.dgName}</span>
+  ) : null;
+
+/** The Players view's layout for a sport: golf's leaderboard, or every other sport's table. */
+export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
+  if (!golf) return DEFAULT_LAYOUT;
+  return {
+    columns: [
+      GOLF_POS,
+      PLAYER,
+      TO_PAR,
+      THRU,
+      ...chanceColumns(golf.cutInPlay),
+      GAME,
+      SALARY,
+      OWN,
+      POINTS,
+      VALUE,
+      VIPS,
+    ],
+    phoneLine: (player) => (
+      <span>{liveGolfLabel(player.liveGolf, { toPar: true }) ?? DASH}</span>
+    ),
+    phoneDetails: [
+      salaryDetail,
+      matchupDetail,
+      chancesDetail(golf.cutInPlay),
+      dataGolfNameDetail,
+      statusDetail,
+    ],
+  };
 }

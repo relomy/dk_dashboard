@@ -17,8 +17,7 @@ import BehindBadge from "./BehindBadge";
 import ProjectedCutCard from "./ProjectedCutCard";
 import { SortArrow, type AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
-import { playersColumns } from "./playersColumns";
-import type { RowsProps } from "./presentation";
+import { playersLayout, type RowsProps } from "./playersLayout";
 import TotalOwnershipBar from "./TotalOwnershipBar";
 
 const FILTERS: Array<[PoolFilter, string]> = [
@@ -52,10 +51,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         : { key, dir: defaultSortDir(key) },
     );
 
-  const columns = useMemo(
-    () => playersColumns(model.liveGolf),
-    [model.liveGolf],
-  );
+  const layout = useMemo(() => playersLayout(model.liveGolf), [model.liveGolf]);
 
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
     player.vipIndexes.map((index) => ({
@@ -116,7 +112,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         <p className="text-sm text-muted-foreground">No players match.</p>
       ) : isPhone ? (
         <PhoneList
-          columns={columns}
+          layout={layout}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -125,7 +121,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         />
       ) : (
         <PlayersTable
-          columns={columns}
+          layout={layout}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -192,13 +188,14 @@ function SortHeader({
 }
 
 function PlayersTable({
-  columns,
+  layout,
   rows,
   sort,
   onSort,
   vipsOf,
   avatarHref,
 }: RowsProps) {
+  const { columns } = layout;
   const context = { vipsOf, avatarHref };
   return (
     <div className="overflow-x-auto rounded-lg border">
