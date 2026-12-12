@@ -149,6 +149,20 @@ The sum of ownership across one lineup's players; high means chalky, low means
 contrarian.
 _Avoid_: total ownership (for a single lineup)
 
+### Live golf
+
+**Live golf**:
+DataGolf's in-tournament state for one golfer: leaderboard position, score to par
+and holes completed (or tee time before starting), stamped with DataGolf's update
+time.
+_Avoid_: DataGolf data, DG stats
+
+**Behind**:
+Live golf whose DataGolf update time lags the snapshot's time by 15 minutes or
+more, shown with the lag ("behind 18m"). It describes DataGolf's data alone, not
+the sport's **Status**.
+_Avoid_: stale
+
 ### Cash and scoring
 
 **Cash line**:

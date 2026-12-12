@@ -1,9 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { DASH, formatPoints } from "../../lib/format";
-import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
+import { DASH, formatPoints, formatToPar } from "../../lib/format";
+import type {
+  LiveGolfSummary,
+  LiveModel,
+  LivePoolPlayer,
+} from "../../lib/liveModel";
 import {
   defaultSortDir,
   queryPool,
@@ -12,16 +15,23 @@ import {
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
+import BehindBadge from "./BehindBadge";
 import {
   GameStatusDot,
   OwnCell,
+  SortArrow,
   TeamChip,
   ValueIconMark,
   ValuePill,
   VipAvatars,
   type AvatarVip,
 } from "./atoms";
-import { GAME_STATUS_LABEL } from "./presentation";
+import PhoneList from "./PlayersPhoneList";
+import {
+  formatSalary,
+  GAME_STATUS_LABEL,
+  type RowsProps,
+} from "./presentation";
 import TotalOwnershipBar from "./TotalOwnershipBar";
 
 const FILTERS: Array<[PoolFilter, string]> = [
@@ -29,10 +39,6 @@ const FILTERS: Array<[PoolFilter, string]> = [
   ["still-to-play", "Still to play"],
   ["on-a-vip", "On a VIP"],
 ];
-
-function formatSalary(salary: number): string {
-  return `$${Math.round(salary).toLocaleString()}`;
-}
 
 interface PlayersViewProps {
   model: LiveModel;
@@ -71,7 +77,10 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
     <div>
       <TotalOwnershipBar total={model.totalOwnership} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-lg font-bold md:text-xl">Players</h2>
+        <div className="mr-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="text-lg font-bold md:text-xl">Players</h2>
+          {model.liveGolf ? <LiveGolfNotes golf={model.liveGolf} /> : null}
+        </div>
         <Input
           type="search"
           value={search}
@@ -112,6 +121,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         <p className="text-sm text-muted-foreground">No players match.</p>
       ) : isPhone ? (
         <PhoneList
+          golf={model.liveGolf !== null}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -120,6 +130,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         />
       ) : (
         <PlayersTable
+          golf={model.liveGolf !== null}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -131,17 +142,21 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
   );
 }
 
-interface RowsProps {
-  rows: LivePoolPlayer[];
-  sort: PoolSort;
-  onSort: (key: PoolSortKey) => void;
-  vipsOf: (player: LivePoolPlayer) => AvatarVip[];
-  avatarHref: (vip: AvatarVip) => string;
-}
-
-function SortArrow({ active, dir }: { active: boolean; dir: PoolSort["dir"] }) {
-  if (!active) return null;
-  return <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span>;
+/** How current and how complete the table's Live golf is. */
+function LiveGolfNotes({ golf }: { golf: LiveGolfSummary }) {
+  return (
+    <>
+      {golf.behindMinutes === null ? null : (
+        <BehindBadge minutes={golf.behindMinutes} />
+      )}
+      {golf.unmatched ? (
+        <p className="text-xs text-muted-foreground">
+          {golf.unmatched} {golf.unmatched === 1 ? "golfer" : "golfers"} without
+          live golf
+        </p>
+      ) : null}
+    </>
+  );
 }
 
 function SortHeader({
@@ -183,7 +198,14 @@ function SortHeader({
   );
 }
 
-function PlayersTable({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
+function PlayersTable({
+  golf,
+  rows,
+  sort,
+  onSort,
+  vipsOf,
+  avatarHref,
+}: RowsProps & { golf: boolean }) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table aria-label="Players" className="w-full text-sm">
@@ -197,6 +219,7 @@ function PlayersTable({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
               onSort={onSort}
               align="left"
             />
+            {golf ? <GolfHeaders /> : null}
             <th className="px-3 py-2 text-left font-semibold whitespace-nowrap">
               Game
             </th>
@@ -230,7 +253,7 @@ function PlayersTable({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
               className="border-t border-border/50 hover:bg-card/60"
             >
               <td className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
-                {player.position}
+                {golf ? (player.standing?.position ?? DASH) : player.position}
               </td>
               <td className="px-3 py-1.5">
                 <div className="flex items-center gap-2">
@@ -246,6 +269,7 @@ function PlayersTable({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
                   <ValueIconMark icon={player.valueIcon} />
                 </div>
               </td>
+              {golf ? <GolfCells standing={player.standing} /> : null}
               <td
                 className="px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground"
                 title={player.matchup}
@@ -284,158 +308,27 @@ function PlayersTable({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
   );
 }
 
-const PHONE_GRID = "grid grid-cols-[1fr_4rem_3.25rem_3rem] gap-2";
-
-function PhoneSortButton({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  align = "right",
-}: {
-  label: string;
-  sortKey: PoolSortKey;
-  sort: PoolSort;
-  onSort: (key: PoolSortKey) => void;
-  align?: "left" | "right";
-}) {
-  const active = sort.key === sortKey;
+function GolfHeaders() {
   return (
-    <button
-      type="button"
-      onClick={() => onSort(sortKey)}
-      className={cn(
-        "uppercase",
-        align === "right" ? "text-right" : "text-left",
-        active && "text-foreground",
-      )}
-    >
-      {label}
-      <SortArrow active={active} dir={sort.dir} />
-    </button>
+    <>
+      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
+        To Par
+      </th>
+      <th className="px-3 py-2 text-right font-semibold">Thru</th>
+    </>
   );
 }
 
-function PhoneList({ rows, sort, onSort, vipsOf, avatarHref }: RowsProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
+function GolfCells({ standing }: { standing: LivePoolPlayer["standing"] }) {
   return (
-    <ul
-      aria-label="Players"
-      className="divide-y divide-border/50 overflow-hidden rounded-lg border"
-    >
-      <li
-        className={cn(
-          PHONE_GRID,
-          "bg-card px-3 py-1.5 text-[10px] tracking-wider text-muted-foreground uppercase",
-        )}
-      >
-        <PhoneSortButton
-          label="Player"
-          sortKey="name"
-          sort={sort}
-          onSort={onSort}
-          align="left"
-        />
-        <PhoneSortButton
-          label="Own"
-          sortKey="own"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Pts"
-          sortKey="points"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Val"
-          sortKey="value"
-          sort={sort}
-          onSort={onSort}
-        />
-      </li>
-      {rows.map((player) => {
-        const isOpen = expanded === player.key;
-        const vips = vipsOf(player);
-        return (
-          <li key={player.key}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setExpanded(isOpen ? null : player.key)}
-              className={cn(
-                PHONE_GRID,
-                "w-full items-center px-3 py-2 text-left [--focus-offset:-2px]",
-              )}
-            >
-              <span className="min-w-0">
-                <span
-                  className={cn(
-                    "flex min-w-0 items-center gap-1 text-sm",
-                    player.gameStatus === "final" && "text-muted-foreground",
-                  )}
-                >
-                  <span className="truncate">{player.name}</span>
-                  <ValueIconMark icon={player.valueIcon} className="text-xs" />
-                </span>
-                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <GameStatusDot status={player.gameStatus} />
-                  {player.position} · {player.team}
-                  <VipAvatars vips={vips} hrefFor={avatarHref} small />
-                </span>
-              </span>
-              <OwnCell own={player.ownershipPct} />
-              <span className="text-right font-mono text-sm font-semibold tabular-nums">
-                {formatPoints(player.points)}
-              </span>
-              <span className="text-right">
-                <ValuePill value={visibleValue(player)} />
-              </span>
-            </button>
-            {isOpen ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
-                <span>{formatSalary(player.salary)}</span>
-                <span>{player.matchup}</span>
-                {player.gameStatus &&
-                GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
-                  player.matchup.toLowerCase() ? (
-                  <span>{GAME_STATUS_LABEL[player.gameStatus]}</span>
-                ) : null}
-                {vips.length ? (
-                  <VipLinks vips={vips} avatarHref={avatarHref} />
-                ) : (
-                  <span>No VIPs</span>
-                )}
-              </div>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function VipLinks({
-  vips,
-  avatarHref,
-}: {
-  vips: AvatarVip[];
-  avatarHref: (vip: AvatarVip) => string;
-}): ReactNode {
-  return (
-    <span className="flex flex-wrap gap-1.5">
-      On:
-      {vips.map((vip) => (
-        <Link
-          key={vip.key}
-          to={{ search: avatarHref(vip) }}
-          className="text-foreground underline underline-offset-2"
-        >
-          {vip.name}
-        </Link>
-      ))}
-    </span>
+    <>
+      <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
+        {formatToPar(standing?.scoreToPar ?? null)}
+      </td>
+      <td className="px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+        {standing?.thru ?? standing?.teeTime ?? DASH}
+      </td>
+    </>
   );
 }
 

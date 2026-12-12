@@ -214,6 +214,7 @@ describe("VIP lineup players", () => {
         value: 2.07,
         valueIcon: null,
         stats: "1 TD",
+        standing: null,
       },
     ]);
   });

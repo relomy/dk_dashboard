@@ -1,11 +1,13 @@
 import {
   isSamePlayer,
   type GameStatus,
+  type LiveGolfStanding,
   type LiveLineupPlayer,
   type LivePoolPlayer,
   type LiveSwingPlayer,
   type LiveTrainCloseness,
 } from "./liveModel";
+import { formatToPar } from "./format";
 
 // How the Live views label and show what the view model holds: train closeness, the lineup
 // ownership hint, lineup groups, HAVE/FADE and hidden values.
@@ -70,6 +72,25 @@ export function haveOrFade(
 ): "have" | "fade" | null {
   if (!lineup) return null;
   return lineup.some((player) => isSamePlayer(player, swing)) ? "have" : "fade";
+}
+
+/**
+ * A golfer's standing inline, "T5 · 14" (the tee time before they start), with the score to par between
+ * them when `toPar` asks for it ("T5 · −6 · 14"); null with nothing to show.
+ */
+export function standingLabel(
+  standing: LiveGolfStanding | null,
+  { toPar = false } = {},
+): string | null {
+  if (!standing) return null;
+  const parts = [
+    standing.position,
+    toPar && standing.scoreToPar !== null
+      ? formatToPar(standing.scoreToPar)
+      : null,
+    standing.thru ?? standing.teeTime,
+  ];
+  return parts.filter(Boolean).join(" · ") || null;
 }
 
 /** Value is hidden for pre-game players (a zero is not a bust), so it never shows or ranks them. */

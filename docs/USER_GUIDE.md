@@ -30,6 +30,9 @@
 ## Live page views
 - Players (default): the player ownership table with game status, ownership, points, value, DraftKings
   hot/cold markers (only when the feed sends `value_icon`) and the VIPs rostering each player.
+- Golf: the Players table's Pos is the leaderboard position, with To Par and Thru (the tee time before a golfer starts);
+  VIP lineup cards show position and thru ("T5 · 14"). A "behind 18m" badge means DataGolf's data is 15 minutes or
+  more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.
 - VIPs: rank, points, distance to cash, PMR, ownership remaining, lineup ownership and the grouped lineup.
 - Trains: size and closeness, best rank, points, PMR, VIP overlap and the grouped lineup.
 - Lineup cards show each player's matchup from the player pool, unless the pool only repeats the game status there.

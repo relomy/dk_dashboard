@@ -1,4 +1,6 @@
-import type { GameStatus } from "../../lib/liveModel";
+import type { GameStatus, LivePoolPlayer } from "../../lib/liveModel";
+import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
+import type { AvatarVip } from "./atoms";
 
 export const GAME_STATUS_LABEL: Record<GameStatus, string> = {
   "pre-game": "Pre-game",
@@ -28,4 +30,17 @@ export function vipInitials(name: string): string {
       .slice(0, 2)
       .toUpperCase() || "?"
   );
+}
+
+/** What the Players table and the phone list both take. */
+export interface RowsProps {
+  rows: LivePoolPlayer[];
+  sort: PoolSort;
+  onSort: (key: PoolSortKey) => void;
+  vipsOf: (player: LivePoolPlayer) => AvatarVip[];
+  avatarHref: (vip: AvatarVip) => string;
+}
+
+export function formatSalary(salary: number): string {
+  return `$${Math.round(salary).toLocaleString()}`;
 }

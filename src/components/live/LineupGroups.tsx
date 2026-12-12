@@ -1,7 +1,11 @@
 import { cn } from "@/lib/utils";
 import { formatPoints } from "../../lib/format";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
-import { groupLineup, visibleValue } from "../../lib/livePresentation";
+import {
+  groupLineup,
+  standingLabel,
+  visibleValue,
+} from "../../lib/livePresentation";
 import { formatOwnership } from "../../lib/playerPool";
 import { GameStatusDot, ValueIconMark, ValuePill } from "./atoms";
 
@@ -18,6 +22,7 @@ function LockedCard({ player }: { player: LiveLineupPlayer }) {
 function PlayerCard({ player }: { player: LiveLineupPlayer }) {
   if (player.locked) return <LockedCard player={player} />;
   const final = player.gameStatus === "final";
+  const standing = standingLabel(player.standing);
   return (
     <li className={cn("rounded-lg border bg-card p-3", final && "opacity-60")}>
       <div className="flex items-start justify-between gap-2">
@@ -28,6 +33,11 @@ function PlayerCard({ player }: { player: LiveLineupPlayer }) {
           <div className="flex min-w-0 items-center gap-1 font-medium">
             <span className="truncate">{player.name}</span>
             <ValueIconMark icon={player.valueIcon} className="text-sm" />
+            {standing ? (
+              <span className="shrink-0 font-mono text-[11px] font-normal text-muted-foreground">
+                {standing}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="text-right">

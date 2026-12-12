@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { DASH } from "../../lib/format";
 import type { GameStatus } from "../../lib/liveModel";
+import type { PoolSort } from "../../lib/livePlayersQuery";
 import { formatOwnership } from "../../lib/playerPool";
 import {
   classifyValueTier,
@@ -238,4 +239,16 @@ export function ValueIconMark({
       {icon === "fire" ? "🔥" : "❄️"}
     </span>
   );
+}
+
+/** The arrow on the column the Players view is sorted by. */
+export function SortArrow({
+  active,
+  dir,
+}: {
+  active: boolean;
+  dir: PoolSort["dir"];
+}) {
+  if (!active) return null;
+  return <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span>;
 }

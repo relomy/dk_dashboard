@@ -40,6 +40,7 @@ describe("lineup grouping", () => {
     value: null,
     valueIcon: null,
     stats: null,
+    standing: null,
   });
 
   it("groups by game status, keeping lineup order, with no game status counting as yet to play", () => {
@@ -89,6 +90,7 @@ describe("HAVE or FADE", () => {
       value: null,
       valueIcon: null,
       stats: null,
+      standing: null,
     }));
 
   it("is HAVE when the focused lineup rosters the player and FADE when it does not", () => {

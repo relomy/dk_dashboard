@@ -3,6 +3,7 @@ import type {
   LiveSnapshot,
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
+import { summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
   LiveNotRenderableReason,
@@ -25,6 +26,8 @@ export type {
   LiveContestHeader,
   LiveDistanceToCash,
   LiveFieldRemaining,
+  LiveGolfStanding,
+  LiveGolfSummary,
   LiveLineupPlayer,
   LiveModel,
   LiveModelResult,
@@ -99,6 +102,7 @@ export function buildLiveModel(
     byKey: indexPool(sportData.players, (player) => player.player_key),
   };
   const trains = buildTrains(contest, pool.byName, standings);
+  const players = buildPool(sportData, contest);
   return {
     kind: "ready",
     model: {
@@ -116,7 +120,12 @@ export function buildLiveModel(
         rank: numberOrNull(cashLine?.rank_cutoff),
       },
       vips: buildVips(contest, trains, pool),
-      pool: buildPool(sportData, contest),
+      pool: players,
+      liveGolf: summarizeLiveGolf(sportKey, {
+        players: sportData.players,
+        pool: players,
+        snapshotAt: snapshot.snapshot_at,
+      }),
       totalOwnership: buildTotalOwnership(sportData.players),
       fieldOwnershipRemaining: buildFieldRemaining(contest),
       trains,

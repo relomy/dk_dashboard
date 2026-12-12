@@ -2,6 +2,17 @@ import { DASH } from "./format";
 import { isRelevantPlayerRow } from "./playerPresentation";
 import type { Player, ValueIcon } from "./types";
 
+/** A golfer's leaderboard standing from Live golf; a field DataGolf did not send is null. */
+export interface LiveGolfStanding {
+  /** As sent: "3", "T63", "WD". */
+  position: string | null;
+  scoreToPar: number | null;
+  /** Holes completed, as sent: "F", "9". */
+  thru: string | null;
+  /** Sent only for a golfer who has not started, never with `thru`. */
+  teeTime: string | null;
+}
+
 /** One player-pool row as shown on both Live and Sport, read from the v3 player fields. */
 export interface PlayerPoolRow {
   key: string;
@@ -17,6 +28,8 @@ export interface PlayerPoolRow {
   status: string;
   /** DraftKings' hot/cold marker; null when the feed sends none (no dashboard-side thresholds). */
   valueIcon: ValueIcon | null;
+  /** Null when the row has no Live golf, as on every non-golf sport. */
+  standing: LiveGolfStanding | null;
 }
 
 function firstNonBlank(
@@ -41,6 +54,24 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function textOrNull(value: unknown): string | null {
+  return typeof value === "string" && value ? value : null;
+}
+
+/** A pool player's leaderboard standing; null when the row has no Live golf. */
+export function standingOf(
+  player: Player | undefined,
+): LiveGolfStanding | null {
+  const golf = player?.live_golf;
+  if (!golf) return null;
+  return {
+    position: textOrNull(golf.position),
+    scoreToPar: numberOrNull(golf.score_to_par),
+    thru: textOrNull(golf.thru),
+    teeTime: textOrNull(golf.tee_time),
+  };
+}
+
 function toRow(player: Player, index: number): PlayerPoolRow {
   const position =
     firstNonBlank(
@@ -63,6 +94,7 @@ function toRow(player: Player, index: number): PlayerPoolRow {
     value: numberOrNull(player.value),
     status: player.game_status ?? DASH,
     valueIcon: readValueIcon(player.value_icon),
+    standing: standingOf(player),
   };
 }
 

@@ -13,7 +13,12 @@ import type {
   LivePoolPlayer,
   LiveTotalOwnership,
 } from "./liveModelTypes";
-import { buildPlayerPool, numberOrNull, readValueIcon } from "./playerPool";
+import {
+  buildPlayerPool,
+  numberOrNull,
+  readValueIcon,
+  standingOf,
+} from "./playerPool";
 import type { Player } from "./types";
 
 export function nonEmptyString(value: unknown): string | null {
@@ -75,6 +80,7 @@ export const LOCKED_SLOT_DETAIL = {
   value: null,
   valueIcon: null,
   stats: null,
+  standing: null,
 } as const satisfies Partial<LiveLineupPlayer>;
 
 /** A locked slot's card: its slot and the locked label, with every player detail empty. */
@@ -114,6 +120,7 @@ export function buildLineupPlayers(
         value: numberOrNull(pooled?.value),
         valueIcon: readValueIcon(pooled?.value_icon),
         stats: nonEmptyString(pooled?.stats_text),
+        standing: standingOf(pooled),
       };
     });
   }
