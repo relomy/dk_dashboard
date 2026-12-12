@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { DASH } from "../../lib/format";
-import type { GameStatus } from "../../lib/liveModel";
-import { formatOwnership } from "../../lib/playerPool";
+import { DASH, formatPct } from "../../lib/format";
+import type { GameStatus, GolferLiveGolf } from "../../lib/liveModel";
+import type { PoolSort } from "../../lib/livePlayersQuery";
 import {
   classifyValueTier,
   type ValueTier,
@@ -63,7 +63,7 @@ export function OwnCell({ own }: { own: number | null }) {
         ownStep(own),
       )}
     >
-      {formatOwnership(own)}
+      {formatPct(own)}
     </span>
   );
 }
@@ -218,6 +218,30 @@ export function Stat({
   );
 }
 
+/** "≈" on a golfer whose Golfer match is fuzzy, naming the DataGolf golfer it was paired with. */
+export function FuzzyMatchMark({
+  match,
+  className,
+}: {
+  match: GolferLiveGolf["fuzzyMatch"] | undefined;
+  className?: string;
+}) {
+  if (!match) return null;
+  const label = match.dgName
+    ? `Fuzzy match with DataGolf's ${match.dgName}`
+    : "Fuzzy match";
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cn("shrink-0 text-muted-foreground", className)}
+    >
+      ≈
+    </span>
+  );
+}
+
 /** DraftKings' hot/cold marker, shown only when the feed provides one. */
 export function ValueIconMark({
   icon,
@@ -238,4 +262,16 @@ export function ValueIconMark({
       {icon === "fire" ? "🔥" : "❄️"}
     </span>
   );
+}
+
+/** The arrow on the column the Players view is sorted by. */
+export function SortArrow({
+  active,
+  dir,
+}: {
+  active: boolean;
+  dir: PoolSort["dir"];
+}) {
+  if (!active) return null;
+  return <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span>;
 }

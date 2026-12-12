@@ -1,11 +1,13 @@
 import {
   isSamePlayer,
   type GameStatus,
+  type GolferLiveGolf,
   type LiveLineupPlayer,
   type LivePoolPlayer,
   type LiveSwingPlayer,
   type LiveTrainCloseness,
 } from "./liveModel";
+import { formatToPar } from "./format";
 
 // How the Live views label and show what the view model holds: train closeness, the lineup
 // ownership hint, lineup groups, HAVE/FADE and hidden values.
@@ -70,6 +72,43 @@ export function haveOrFade(
 ): "have" | "fade" | null {
   if (!lineup) return null;
   return lineup.some((player) => isSamePlayer(player, swing)) ? "have" : "fade";
+}
+
+/** Holes completed, else the tee time before the golfer starts; null with neither. */
+export function thruOrTeeTime(liveGolf: GolferLiveGolf | null): string | null {
+  return liveGolf?.thru ?? liveGolf?.teeTime ?? null;
+}
+
+/**
+ * A golfer's Live golf inline, "T5 · 14" (the tee time before they start), with the score to par between
+ * them when `toPar` asks for it ("T5 · −6 · 14"); null with nothing to show.
+ */
+export function liveGolfLabel(
+  liveGolf: GolferLiveGolf | null,
+  { toPar = false } = {},
+): string | null {
+  if (!liveGolf) return null;
+  const parts = [
+    liveGolf.position,
+    toPar && liveGolf.scoreToPar !== null
+      ? formatToPar(liveGolf.scoreToPar)
+      : null,
+    thruOrTeeTime(liveGolf),
+  ];
+  return parts.filter(Boolean).join(" · ") || null;
+}
+
+const GOLF_CHANCES = [
+  { field: "makeCutPct", label: "Cut" },
+  { field: "winPct", label: "Win" },
+  { field: "top10Pct", label: "Top-10" },
+] as const;
+
+/** The chances the golf Players view shows, in order; Cut only while a cut is in play. */
+export function shownChances(cutInPlay: boolean) {
+  return GOLF_CHANCES.filter(
+    (chance) => cutInPlay || chance.field !== "makeCutPct",
+  );
 }
 
 /** Value is hidden for pre-game players (a zero is not a bust), so it never shows or ranks them. */

@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
   DASH,
+  formatPct,
   formatPmr,
   formatPoints,
   formatRank,
@@ -13,7 +14,6 @@ import type {
   LiveModel,
 } from "../../lib/liveModel";
 import { haveOrFade } from "../../lib/livePresentation";
-import { formatOwnership } from "../../lib/playerPool";
 import { vipColorClass } from "./presentation";
 
 /** The lineup HAVE/FADE is measured against: the focused VIP, or the focused Train on the Trains view. */
@@ -95,7 +95,7 @@ function SwingPlayers({
                 ) : null}
                 <span className="min-w-0 flex-1 truncate">{player.name}</span>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {formatOwnership(player.ownershipRemainingPct)}
+                  {formatPct(player.ownershipRemainingPct)}
                 </span>
               </li>
             );
@@ -175,9 +175,7 @@ function LeverageVsField({
                       Partial
                     </span>
                   ) : null}
-                  <span>
-                    {own === null ? "Unavailable" : formatOwnership(own)}
-                  </span>
+                  <span>{own === null ? "Unavailable" : formatPct(own)}</span>
                   {leverage?.uniquenessDeltaPct == null ? null : (
                     <span title="Uniqueness delta: positive means more unique than the field">
                       <span className="sr-only">Uniqueness delta </span>
@@ -212,7 +210,7 @@ function LeverageVsField({
                   aria-hidden="true"
                   className="mr-1 inline-block h-2 w-0.5 bg-cash-line"
                 />
-                {`${fieldCaption(model.fieldOwnershipRemaining?.scope ?? null)} avg remaining ${formatOwnership(field)}`}
+                {`${fieldCaption(model.fieldOwnershipRemaining?.scope ?? null)} avg remaining ${formatPct(field)}`}
               </>
             )}
           </p>
@@ -254,7 +252,7 @@ function OwnershipLeaders({ model }: { model: LiveModel }) {
                 </td>
                 <td className="max-w-28 truncate py-1">{entry.name ?? DASH}</td>
                 <td className="py-1 text-right">
-                  {formatOwnership(entry.ownershipRemainingPct)}
+                  {formatPct(entry.ownershipRemainingPct)}
                 </td>
                 <td className="py-1 text-right text-muted-foreground">
                   {formatPmr(entry.pmr)}
@@ -305,7 +303,7 @@ function NonCashingSummary({ model }: { model: LiveModel }) {
                 >
                   <span className="min-w-0 truncate">{player.name}</span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                    {formatOwnership(player.ownershipRemainingPct)}
+                    {formatPct(player.ownershipRemainingPct)}
                   </span>
                 </li>
               ))}
