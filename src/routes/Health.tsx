@@ -38,7 +38,6 @@ function Health() {
       ),
     [sports],
   );
-  const snapshotIsStale = hasLiveStale;
 
   if (outcome.kind !== "ready")
     return <SnapshotNotReady outcome={outcome} title="Health" />;
@@ -70,7 +69,7 @@ function Health() {
         <div
           className={cn(
             "card-surface flex flex-col gap-1 p-4",
-            snapshotIsStale &&
+            hasLiveStale &&
               `${statusTone.stale.border} ${statusTone.stale.badge}`,
           )}
         >
@@ -78,7 +77,7 @@ function Health() {
           <p className="font-mono text-3xl font-semibold tabular-nums">
             {formatAgeValue(snapshotAgeSeconds)}
           </p>
-          {snapshotIsStale ? (
+          {hasLiveStale ? (
             <p className="text-sm font-medium text-cash-line">
               Snapshot is stale
             </p>

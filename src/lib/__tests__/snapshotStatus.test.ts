@@ -52,6 +52,15 @@ describe("describeFreshness", () => {
     expect(result.hasLiveStale).toBe(false);
   });
 
+  it("does not age a sport with no contests at all", () => {
+    const result = describeFreshness(
+      snap({ states: [] }),
+      AT + 3 * SNAPSHOT_STALE_AFTER_MS,
+    );
+    expect(result.sports.golf).toBe("ok");
+    expect(result.hasLiveStale).toBe(false);
+  });
+
   it("honours the producer stale flag at any age and raises the banner when live", () => {
     const result = describeFreshness(
       snap({ status: "stale" }),
