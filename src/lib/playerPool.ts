@@ -1,8 +1,8 @@
-import { DASH } from "./format";
+import { DASH, formatPct } from "./format";
 import { isRelevantPlayerRow } from "./playerPresentation";
 import type { Player, ValueIcon } from "./types";
 
-/** A golfer's leaderboard standing from Live golf; a field DataGolf did not send is null. */
+/** A golfer's leaderboard standing and chances from Live golf; a field DataGolf did not send is null. */
 export interface LiveGolfStanding {
   /** As sent: "3", "T63", "WD". */
   position: string | null;
@@ -11,6 +11,12 @@ export interface LiveGolfStanding {
   thru: string | null;
   /** Sent only for a golfer who has not started, never with `thru`. */
   teeTime: string | null;
+  /** Chances in percentage points: 62.5 means 62.5%. Make-cut is sent only while a cut is in play. */
+  makeCutPct: number | null;
+  winPct: number | null;
+  top10Pct: number | null;
+  /** Set when the Golfer match is fuzzy, so a guess; null for an exact match or a correction. */
+  fuzzyMatch: { dgName: string | null } | null;
 }
 
 /** One player-pool row as shown on both Live and Sport, read from the v3 player fields. */
@@ -64,11 +70,17 @@ export function standingOf(
 ): LiveGolfStanding | null {
   const golf = player?.live_golf;
   if (!golf) return null;
+  // Read on every row: the unread-path check must count it as read when no match is fuzzy.
+  const dgName = textOrNull(golf.dg_name);
   return {
     position: textOrNull(golf.position),
     scoreToPar: numberOrNull(golf.score_to_par),
     thru: textOrNull(golf.thru),
     teeTime: textOrNull(golf.tee_time),
+    makeCutPct: numberOrNull(golf.make_cut_pct),
+    winPct: numberOrNull(golf.win_pct),
+    top10Pct: numberOrNull(golf.top10_pct),
+    fuzzyMatch: golf.matched_by === "fuzzy" ? { dgName } : null,
   };
 }
 
@@ -130,6 +142,5 @@ export function buildPlayerPool(
 }
 
 export function formatOwnership(value: number | null): string {
-  if (value === null) return DASH;
-  return `${Math.round(value * 100) / 100}%`;
+  return formatPct(value);
 }

@@ -7,7 +7,12 @@ import {
   visibleValue,
 } from "../../lib/livePresentation";
 import { formatOwnership } from "../../lib/playerPool";
-import { GameStatusDot, ValueIconMark, ValuePill } from "./atoms";
+import {
+  FuzzyMatchMark,
+  GameStatusDot,
+  ValueIconMark,
+  ValuePill,
+} from "./atoms";
 
 /** A locked slot hides its player, so the card shows only the slot and the locked label. */
 function LockedCard({ player }: { player: LiveLineupPlayer }) {
@@ -32,6 +37,7 @@ function PlayerCard({ player }: { player: LiveLineupPlayer }) {
           </div>
           <div className="flex min-w-0 items-center gap-1 font-medium">
             <span className="truncate">{player.name}</span>
+            <FuzzyMatchMark match={player.standing?.fuzzyMatch} />
             <ValueIconMark icon={player.valueIcon} className="text-sm" />
             {standing ? (
               <span className="shrink-0 font-mono text-[11px] font-normal text-muted-foreground">

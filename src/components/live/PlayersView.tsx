@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { DASH, formatPoints, formatToPar } from "../../lib/format";
+import { DASH, formatPct, formatPoints, formatToPar } from "../../lib/format";
 import type {
   LiveGolfSummary,
   LiveModel,
@@ -16,7 +16,9 @@ import {
 } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
 import BehindBadge from "./BehindBadge";
+import ProjectedCutCard from "./ProjectedCutCard";
 import {
+  FuzzyMatchMark,
   GameStatusDot,
   OwnCell,
   SortArrow,
@@ -76,6 +78,9 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
   return (
     <div>
       <TotalOwnershipBar total={model.totalOwnership} />
+      {model.liveGolf?.projectedCut ? (
+        <ProjectedCutCard cut={model.liveGolf.projectedCut} />
+      ) : null}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="mr-auto flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="text-lg font-bold md:text-xl">Players</h2>
@@ -121,7 +126,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         <p className="text-sm text-muted-foreground">No players match.</p>
       ) : isPhone ? (
         <PhoneList
-          golf={model.liveGolf !== null}
+          golf={model.liveGolf}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -130,7 +135,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         />
       ) : (
         <PlayersTable
-          golf={model.liveGolf !== null}
+          golf={model.liveGolf}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -205,7 +210,7 @@ function PlayersTable({
   onSort,
   vipsOf,
   avatarHref,
-}: RowsProps & { golf: boolean }) {
+}: RowsProps & { golf: LiveGolfSummary | null }) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table aria-label="Players" className="w-full text-sm">
@@ -219,7 +224,7 @@ function PlayersTable({
               onSort={onSort}
               align="left"
             />
-            {golf ? <GolfHeaders /> : null}
+            {golf ? <GolfHeaders cutInPlay={golf.cutInPlay} /> : null}
             <th className="px-3 py-2 text-left font-semibold whitespace-nowrap">
               Game
             </th>
@@ -266,10 +271,16 @@ function PlayersTable({
                   >
                     {player.name}
                   </span>
+                  <FuzzyMatchMark match={player.standing?.fuzzyMatch} />
                   <ValueIconMark icon={player.valueIcon} />
                 </div>
               </td>
-              {golf ? <GolfCells standing={player.standing} /> : null}
+              {golf ? (
+                <GolfCells
+                  standing={player.standing}
+                  cutInPlay={golf.cutInPlay}
+                />
+              ) : null}
               <td
                 className="px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground"
                 title={player.matchup}
@@ -308,18 +319,35 @@ function PlayersTable({
   );
 }
 
-function GolfHeaders() {
+function GolfHeaders({ cutInPlay }: { cutInPlay: boolean }) {
   return (
     <>
       <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
         To Par
       </th>
       <th className="px-3 py-2 text-right font-semibold">Thru</th>
+      {cutInPlay ? (
+        <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
+          Cut %
+        </th>
+      ) : null}
+      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
+        Win %
+      </th>
+      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
+        Top-10 %
+      </th>
     </>
   );
 }
 
-function GolfCells({ standing }: { standing: LivePoolPlayer["standing"] }) {
+function GolfCells({
+  standing,
+  cutInPlay,
+}: {
+  standing: LivePoolPlayer["standing"];
+  cutInPlay: boolean;
+}) {
   return (
     <>
       <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
@@ -328,7 +356,18 @@ function GolfCells({ standing }: { standing: LivePoolPlayer["standing"] }) {
       <td className="px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
         {standing?.thru ?? standing?.teeTime ?? DASH}
       </td>
+      {cutInPlay ? <ChanceCell pct={standing?.makeCutPct ?? null} /> : null}
+      <ChanceCell pct={standing?.winPct ?? null} />
+      <ChanceCell pct={standing?.top10Pct ?? null} />
     </>
+  );
+}
+
+function ChanceCell({ pct }: { pct: number | null }) {
+  return (
+    <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
+      {formatPct(pct)}
+    </td>
   );
 }
 

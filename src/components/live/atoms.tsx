@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { DASH } from "../../lib/format";
-import type { GameStatus } from "../../lib/liveModel";
+import type { GameStatus, LiveGolfStanding } from "../../lib/liveModel";
 import type { PoolSort } from "../../lib/livePlayersQuery";
 import { formatOwnership } from "../../lib/playerPool";
 import {
@@ -216,6 +216,30 @@ export function Stat({
         <div className="text-[11px] text-muted-foreground">{sub}</div>
       ) : null}
     </div>
+  );
+}
+
+/** "≈" on a golfer whose Golfer match is fuzzy, naming the DataGolf golfer it was paired with. */
+export function FuzzyMatchMark({
+  match,
+  className,
+}: {
+  match: LiveGolfStanding["fuzzyMatch"] | undefined;
+  className?: string;
+}) {
+  if (!match) return null;
+  const label = match.dgName
+    ? `Fuzzy match with DataGolf's ${match.dgName}`
+    : "Fuzzy match";
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cn("shrink-0 text-muted-foreground", className)}
+    >
+      ≈
+    </span>
   );
 }
 

@@ -1,34 +1,15 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import golfGolden from "../../contract/goldens/golf.json";
+import { cell, golf, PATH } from "./liveGolfTestKit";
 import {
   load,
-  playerRow,
   playersTable,
   renderLive,
   stubPhone,
   type Json,
 } from "./liveHarness";
 
-// Live golf on the Live route, over the producer's synthetic golf golden: a snapshot taken at
-// 12:00:00Z whose DataGolf update time is 11:56:30Z, with every golfer but Sahith Theegala matched.
-
-const PATH = "/live/golf";
-
-function golf(): Json {
-  return structuredClone(golfGolden);
-}
-
-/** A golfer's cell under a Players table column. */
-function cell(golfer: string, column: string) {
-  const headers = within(playersTable())
-    .getAllByRole("columnheader")
-    .map((header) => header.textContent);
-  const index = headers.indexOf(column);
-  if (index < 0)
-    throw new Error(`No ${column} column among ${headers.join(", ")}`);
-  return within(playerRow(golfer)).getAllByRole("cell")[index];
-}
+// Live golf on the Live route: the leaderboard, the unmatched count and the behind badge.
 
 describe("golf Players table", () => {
   it("shows each golfer's position, score to par and holes completed", async () => {

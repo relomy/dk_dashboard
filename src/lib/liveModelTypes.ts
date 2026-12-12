@@ -1,5 +1,10 @@
 import type { Threat as ContestMetricsThreat } from "./generated/snapshot";
 import type { LineupSlot } from "./lineup";
+import type {
+  LiveCutScore,
+  LiveGolfSummary,
+  LiveProjectedCut,
+} from "./liveGolfTypes";
 import type { LiveGolfStanding, PlayerPoolRow } from "./playerPool";
 import type { ContestState, ValueIcon } from "./types";
 
@@ -230,15 +235,12 @@ export interface LiveThreat {
  */
 export type GameStatus = "pre-game" | "in-progress" | "final";
 
-export type { LiveGolfStanding };
-
-/** What the golf Players view says about Live golf as a whole. */
-export interface LiveGolfSummary {
-  /** Pool rows without Live golf; null when no row has it, so there is nothing to count against. */
-  unmatched: number | null;
-  /** Whole minutes DataGolf's data lags the snapshot, once far enough behind to say so; else null. */
-  behindMinutes: number | null;
-}
+export type {
+  LiveCutScore,
+  LiveGolfStanding,
+  LiveGolfSummary,
+  LiveProjectedCut,
+};
 
 /** One player-ownership-table row: a pool row plus its game status. */
 export interface LivePoolPlayer extends PlayerPoolRow {

@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { DASH, formatPoints } from "../../lib/format";
+import { DASH, formatPct, formatPoints } from "../../lib/format";
+import type { LiveGolfStanding, LiveGolfSummary } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import { standingLabel, visibleValue } from "../../lib/livePresentation";
 import {
+  FuzzyMatchMark,
   GameStatusDot,
   OwnCell,
   SortArrow,
@@ -58,7 +60,7 @@ function PhoneList({
   onSort,
   vipsOf,
   avatarHref,
-}: RowsProps & { golf: boolean }) {
+}: RowsProps & { golf: LiveGolfSummary | null }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
     <ul
@@ -119,6 +121,7 @@ function PhoneList({
                   )}
                 >
                   <span className="truncate">{player.name}</span>
+                  <FuzzyMatchMark match={player.standing?.fuzzyMatch} />
                   <ValueIconMark icon={player.valueIcon} className="text-xs" />
                 </span>
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -147,6 +150,16 @@ function PhoneList({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
                 <span>{formatSalary(player.salary)}</span>
                 <span>{player.matchup}</span>
+                {golf && player.standing ? (
+                  <Chances
+                    standing={player.standing}
+                    cutInPlay={golf.cutInPlay}
+                  />
+                ) : null}
+                {player.standing?.fuzzyMatch?.dgName ? (
+                  // A touch screen shows no tooltip, so the opened row spells the name out.
+                  <span>DataGolf: {player.standing.fuzzyMatch.dgName}</span>
+                ) : null}
                 {player.gameStatus &&
                 GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
                   player.matchup.toLowerCase() ? (
@@ -164,6 +177,22 @@ function PhoneList({
       })}
     </ul>
   );
+}
+
+/** A golfer's chances on one line, the phone list's Cut %, Win % and Top-10 %. */
+function Chances({
+  standing,
+  cutInPlay,
+}: {
+  standing: LiveGolfStanding;
+  cutInPlay: boolean;
+}) {
+  const chances = [
+    ...(cutInPlay ? [`Cut ${formatPct(standing.makeCutPct)}`] : []),
+    `Win ${formatPct(standing.winPct)}`,
+    `Top-10 ${formatPct(standing.top10Pct)}`,
+  ];
+  return <span>{chances.join(" · ")}</span>;
 }
 
 function VipLinks({

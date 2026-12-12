@@ -24,6 +24,7 @@ export type {
   GameStatus,
   LiveCashLine,
   LiveContestHeader,
+  LiveCutScore,
   LiveDistanceToCash,
   LiveFieldRemaining,
   LiveGolfStanding,
@@ -37,6 +38,7 @@ export type {
   LiveOwnershipLeader,
   LiveOwnershipLeaders,
   LivePoolPlayer,
+  LiveProjectedCut,
   LiveStandingsRow,
   LiveSwingPlayer,
   LiveThreat,
@@ -124,6 +126,7 @@ export function buildLiveModel(
       liveGolf: summarizeLiveGolf(sportKey, {
         players: sportData.players,
         pool: players,
+        liveCut: sportData.live_cut,
         snapshotAt: snapshot.snapshot_at,
       }),
       totalOwnership: buildTotalOwnership(sportData.players),

@@ -39,6 +39,12 @@ export function formatSigned(value: number | null | undefined): string {
   return rounded < 0 ? `−${text}` : `+${text}`;
 }
 
+/** A share in percentage points, to 2 decimals with trailing zeros trimmed: "62.5%"; a dash when missing. */
+export function formatPct(value: number | null): string {
+  if (value === null) return DASH;
+  return `${Math.round(value * 100) / 100}%`;
+}
+
 /** A golf score to par: "−11", "+3", or "E" for even; a dash when missing. */
 export function formatToPar(value: number | null): string {
   if (value === null) return DASH;
