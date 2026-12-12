@@ -4,7 +4,7 @@ import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { chooseLandingSport, readLastViewedSport } from "../lib/landing";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
-import { snapshotHasLiveStaleSport } from "../lib/snapshotStatus";
+import { describeFreshness } from "../lib/snapshotStatus";
 
 /** The home page: sends the visitor to the Live view for the sport they should see first. */
 function Landing() {
@@ -16,12 +16,8 @@ function Landing() {
 
   const { snapshot } = outcome;
   const lastViewed = readLastViewedSport();
-  const hasStaleLiveSport = snapshotHasLiveStaleSport(
-    snapshot.sports,
-    snapshot.snapshot_at,
-    now,
-  );
-  if (hasStaleLiveSport) {
+  const { hasLiveStale } = describeFreshness(snapshot, now);
+  if (hasLiveStale) {
     if (lastViewed && snapshot.sports[lastViewed]) {
       return <Navigate to={`/live/${lastViewed}`} replace />;
     }

@@ -15,13 +15,11 @@ import SnapshotNotReady from "../components/SnapshotNotReady";
 import StatusPill from "../components/StatusPill";
 import { useHealth } from "../hooks/useHealth";
 import { statusLabel, statusTone } from "../lib/sportStatus";
-import { hasLiveContest } from "../lib/snapshotStatus";
-import { SNAPSHOT_STALE_AFTER_SECONDS } from "../lib/pollInterval";
 
 const headCell = "h-8 text-xs text-muted-foreground";
 
 function Health() {
-  const { outcome, snapshotAgeSeconds, sports } = useHealth();
+  const { outcome, snapshotAgeSeconds, hasLiveStale, sports } = useHealth();
 
   const statusCounts = useMemo(() => {
     const counts = { ok: 0, stale: 0, error: 0 };
@@ -40,11 +38,7 @@ function Health() {
       ),
     [sports],
   );
-  const snapshotIsStale =
-    outcome.kind === "ready" &&
-    snapshotAgeSeconds !== null &&
-    snapshotAgeSeconds >= SNAPSHOT_STALE_AFTER_SECONDS &&
-    Object.values(outcome.snapshot.sports).some(hasLiveContest);
+  const snapshotIsStale = hasLiveStale;
 
   if (outcome.kind !== "ready")
     return <SnapshotNotReady outcome={outcome} title="Health" />;

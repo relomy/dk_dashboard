@@ -1,35 +1,62 @@
 import { SNAPSHOT_STALE_AFTER_MS } from "./pollInterval";
-import type { SportSnapshot, SportStatus } from "./types";
+import type { SportStatus } from "./types";
 
-export function hasLiveContest(sport: SportSnapshot): boolean {
+export interface SnapshotFreshness {
+  /** Whole seconds since `snapshot_at`, or null when it does not parse. Display only. */
+  ageSeconds: number | null;
+  /** Each sport's Status (data freshness). */
+  sports: Record<string, SportStatus>;
+  /** Some sport is stale and has a live contest. */
+  hasLiveStale: boolean;
+}
+
+/** The part of a Snapshot the freshness rule reads. */
+export interface FreshnessInput {
+  snapshot_at: string;
+  sports: Record<
+    string,
+    { status: SportStatus; contests: ReadonlyArray<{ state: string }> }
+  >;
+}
+
+function hasLiveContest(sport: FreshnessInput["sports"][string]): boolean {
   return sport.contests.some((contest) => contest.state === "live");
 }
 
-export function sportStatus(
-  sport: SportSnapshot,
-  snapshotAt: string,
+/**
+ * The one place that decides when snapshot data is stale. `now` is epoch ms.
+ * A sport is `error` if the producer says so, else `stale` if the producer says
+ * so or it has a live contest and the snapshot is at least four cadences old.
+ */
+export function describeFreshness(
+  snapshot: FreshnessInput,
   now: number,
-): SportStatus {
-  if (sport.status === "error") return "error";
-  const timestamp = Date.parse(snapshotAt);
-  if (
-    sport.status === "stale" ||
-    (hasLiveContest(sport) &&
-      Number.isFinite(timestamp) &&
-      now - timestamp >= SNAPSHOT_STALE_AFTER_MS)
-  ) {
-    return "stale";
-  }
-  return "ok";
-}
+): SnapshotFreshness {
+  const timestamp = Date.parse(snapshot.snapshot_at);
+  const parsed = Number.isFinite(timestamp);
+  const sports: Record<string, SportStatus> = {};
+  let hasLiveStale = false;
 
-export function snapshotHasLiveStaleSport(
-  sports: Record<string, SportSnapshot>,
-  snapshotAt: string,
-  now: number,
-): boolean {
-  return Object.values(sports).some(
-    (sport) =>
-      sportStatus(sport, snapshotAt, now) === "stale" && hasLiveContest(sport),
-  );
+  for (const [name, sport] of Object.entries(snapshot.sports)) {
+    const live = hasLiveContest(sport);
+    let status: SportStatus = "ok";
+    if (sport.status === "error") {
+      status = "error";
+    } else if (
+      sport.status === "stale" ||
+      (live && parsed && now - timestamp >= SNAPSHOT_STALE_AFTER_MS)
+    ) {
+      status = "stale";
+    }
+    sports[name] = status;
+    if (status === "stale" && live) hasLiveStale = true;
+  }
+
+  return {
+    ageSeconds: parsed
+      ? Math.max(0, Math.floor((now - timestamp) / 1000))
+      : null,
+    sports,
+    hasLiveStale,
+  };
 }

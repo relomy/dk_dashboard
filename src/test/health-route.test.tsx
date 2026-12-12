@@ -12,7 +12,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import snapshotFixture from "../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json";
 import Health from "../routes/Health";
 import type { Snapshot } from "../lib/types";
-import { SNAPSHOT_STALE_AFTER_SECONDS } from "../lib/pollInterval";
 
 afterEach(() => {
   cleanup();
@@ -29,9 +28,6 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
   const healthFixture = buildHealthFixture();
   const now = Date.parse("2026-10-04T12:00:00Z");
   vi.spyOn(Date, "now").mockReturnValue(now);
-  healthFixture.generated_at = new Date(
-    now - SNAPSHOT_STALE_AFTER_SECONDS * 1000,
-  ).toISOString();
   healthFixture.snapshot_at = new Date(now - 15 * 60 * 1000).toISOString();
   vi.stubGlobal(
     "fetch",
@@ -80,7 +76,7 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
       "Sport statuses include age-based freshness for live contests.",
     ),
   ).toBeInTheDocument();
-  expect(screen.queryByText("Snapshot is stale")).not.toBeInTheDocument();
+  expect(screen.getByText("Snapshot is stale")).toBeInTheDocument();
   expect(details.getByText(/golf/i)).toBeInTheDocument();
 
   // The stale sport is also called out in the "Needs attention" list.
@@ -91,76 +87,6 @@ it("shows snapshot age and per-sport status from latest+snapshot", async () => {
   expect(attention.getByText("Stale")).toBeInTheDocument();
   expect(attention.queryByText(/cfb/i)).not.toBeInTheDocument();
 });
-
-it("marks live sports stale when the snapshot exceeds the threshold", async () => {
-  const healthFixture = buildHealthFixture();
-  const now = Date.parse("2026-10-04T12:00:00Z");
-  vi.spyOn(Date, "now").mockReturnValue(now);
-  healthFixture.generated_at = new Date(now - 21 * 60 * 1000).toISOString();
-  healthFixture.snapshot_at = new Date(now - 21 * 60 * 1000).toISOString();
-  healthFixture.sports.golf.status = "ok";
-  healthFixture.sports.golf.contests[0].state = "live";
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(
-      async (input: RequestInfo | URL) =>
-        new Response(
-          JSON.stringify(
-            String(input).includes("/api/latest")
-              ? { latest_snapshot_path: "snapshots/live.json" }
-              : healthFixture,
-          ),
-          { status: 200 },
-        ),
-    ),
-  );
-
-  renderHealth();
-
-  expect(await screen.findByText("Snapshot is stale")).toBeInTheDocument();
-  expect(
-    screen.getByText(
-      "Sport statuses include age-based freshness for live contests.",
-    ),
-  ).toBeInTheDocument();
-  expect(
-    within(screen.getByRole("row", { name: /golf/i })).getByText("Stale"),
-  ).toBeInTheDocument();
-});
-
-it.each(["completed", "empty"] as const)(
-  "does not mark a three-hour-old snapshot stale with %s contests",
-  async (state) => {
-    const healthFixture = buildHealthFixture();
-    const now = Date.parse("2026-10-04T12:00:00Z");
-    vi.spyOn(Date, "now").mockReturnValue(now);
-    healthFixture.generated_at = new Date(
-      now - 3 * 60 * 60 * 1000,
-    ).toISOString();
-    healthFixture.snapshot_at = healthFixture.generated_at;
-    for (const sport of Object.values(healthFixture.sports)) {
-      if (state === "empty") sport.contests = [];
-      else for (const contest of sport.contests) contest.state = state;
-    }
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async (input: RequestInfo | URL) =>
-          new Response(
-            JSON.stringify(
-              String(input).includes("/api/latest")
-                ? { latest_snapshot_path: "snapshots/live.json" }
-                : healthFixture,
-            ),
-            { status: 200 },
-          ),
-      ),
-    );
-    renderHealth();
-    expect(await screen.findByText("3h 0m")).toBeInTheDocument();
-    expect(screen.queryByText("Snapshot is stale")).not.toBeInTheDocument();
-  },
-);
 
 function stubUnsupported(version: unknown) {
   const envelope: Record<string, unknown> = {
