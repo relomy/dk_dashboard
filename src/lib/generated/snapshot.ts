@@ -155,6 +155,74 @@ export type Rank = number;
 export type VipEntryKey3 = string;
 export type VipLineups = VipLineupRow[];
 export type Contests = Contest[];
+/**
+ * DataGolf's update time, ISO 8601 UTC.
+ */
+export type AsOf = string;
+/**
+ * Sorted by score_to_par, ascending.
+ *
+ * @minItems 1
+ */
+export type Distribution = [CutScore, ...CutScore[]];
+export type Pct = number;
+export type ScoreToPar = number;
+/**
+ * DataGolf's update time, ISO 8601 UTC.
+ */
+export type AsOf1 = string;
+/**
+ * DataGolf's golfer id, present whenever DataGolf sends it.
+ */
+export type DgId = number;
+/**
+ * DataGolf's name as sent; present exactly when matched_by is not exact.
+ */
+export type DgName = string;
+/**
+ * Chance of making the cut; only while a cut is in play.
+ */
+export type MakeCutPct = number;
+/**
+ * How the Golfer match was made.
+ */
+export type MatchedBy = "exact" | "correction" | "fuzzy";
+/**
+ * Leaderboard position as sent: "3", "T63", "WD".
+ */
+export type Position = string;
+/**
+ * Total score to par.
+ */
+export type ScoreToPar1 = number;
+/**
+ * Tee time as sent, for a golfer who has not started; never with thru.
+ */
+export type TeeTime = string;
+/**
+ * Holes completed today as sent: "F", "9".
+ */
+export type Thru = string;
+/**
+ * Today's score to par.
+ */
+export type Today = number;
+/**
+ * Chance of a top-10 finish.
+ */
+export type Top10Pct = number;
+/**
+ * Chance of a top-20 finish.
+ */
+export type Top20Pct = number;
+/**
+ * Chance of a top-5 finish.
+ */
+export type Top5Pct = number;
+/**
+ * Chance of winning.
+ */
+export type WinPct = number;
 export type RtProjection = number;
 export type StatsText = string;
 export type TimeRemainingMinutes = number;
@@ -192,6 +260,7 @@ export interface Sports {
  */
 export interface SportPayload {
   contests: Contests;
+  live_cut?: LiveCut;
   players: Players;
   primary_contest: PrimaryContest;
   status: Status;
@@ -382,17 +451,51 @@ export interface VipLineupSlot {
   slot: Slot;
 }
 /**
+ * Present on a golf sport payload while a cut is in play.
+ */
+export interface LiveCut {
+  as_of: AsOf;
+  distribution: Distribution;
+}
+/**
+ * DataGolf's probability that the cut falls at one score to par.
+ */
+export interface CutScore {
+  pct: Pct;
+  score_to_par: ScoreToPar;
+}
+/**
  * One row of a sport payload's `players`.
  *
- * Not typed field by field yet, except the Scorecard fields below, each omitted when
- * DraftKings does not supply it. A `name` it carries has no leading or trailing whitespace.
+ * Not typed field by field yet, except `live_golf` and the Scorecard fields below, each omitted
+ * when its source does not supply it. A `name` it carries has no leading or trailing whitespace.
  */
 export interface SportPlayer {
+  live_golf?: LiveGolf;
   rt_projection?: RtProjection;
   stats_text?: StatsText;
   time_remaining_minutes?: TimeRemainingMinutes;
   value_icon?: ValueIcon;
   [k: string]: unknown;
+}
+/**
+ * Present on a golf row whose golfer matches a DataGolf golfer.
+ */
+export interface LiveGolf {
+  as_of: AsOf1;
+  dg_id?: DgId;
+  dg_name?: DgName;
+  make_cut_pct?: MakeCutPct;
+  matched_by: MatchedBy;
+  position?: Position;
+  score_to_par?: ScoreToPar1;
+  tee_time?: TeeTime;
+  thru?: Thru;
+  today?: Today;
+  top10_pct?: Top10Pct;
+  top20_pct?: Top20Pct;
+  top5_pct?: Top5Pct;
+  win_pct?: WinPct;
 }
 /**
  * The contest the sport payload is built around.

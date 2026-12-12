@@ -1,4 +1,5 @@
 import { DASH } from "./format";
+import type { GolferLiveGolf } from "./liveGolfTypes";
 import { isRelevantPlayerRow } from "./playerPresentation";
 import type { Player, ValueIcon } from "./types";
 
@@ -17,6 +18,8 @@ export interface PlayerPoolRow {
   status: string;
   /** DraftKings' hot/cold marker; null when the feed sends none (no dashboard-side thresholds). */
   valueIcon: ValueIcon | null;
+  /** Null when the row has no Live golf, as on every non-golf sport. */
+  liveGolf: GolferLiveGolf | null;
 }
 
 function firstNonBlank(
@@ -41,6 +44,28 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function textOrNull(value: unknown): string | null {
+  return typeof value === "string" && value ? value : null;
+}
+
+/** A pool player's Live golf; null when the row has none. */
+export function liveGolfOf(player: Player | undefined): GolferLiveGolf | null {
+  const golf = player?.live_golf;
+  if (!golf) return null;
+  // Read on every row: the unread-path check must count it as read when no match is fuzzy.
+  const dgName = textOrNull(golf.dg_name);
+  return {
+    position: textOrNull(golf.position),
+    scoreToPar: numberOrNull(golf.score_to_par),
+    thru: textOrNull(golf.thru),
+    teeTime: textOrNull(golf.tee_time),
+    makeCutPct: numberOrNull(golf.make_cut_pct),
+    winPct: numberOrNull(golf.win_pct),
+    top10Pct: numberOrNull(golf.top10_pct),
+    fuzzyMatch: golf.matched_by === "fuzzy" ? { dgName } : null,
+  };
+}
+
 function toRow(player: Player, index: number): PlayerPoolRow {
   const position =
     firstNonBlank(
@@ -63,6 +88,7 @@ function toRow(player: Player, index: number): PlayerPoolRow {
     value: numberOrNull(player.value),
     status: player.game_status ?? DASH,
     valueIcon: readValueIcon(player.value_icon),
+    liveGolf: liveGolfOf(player),
   };
 }
 
@@ -95,9 +121,4 @@ export function buildPlayerPool(
       }),
     )
     .sort((a, b) => sortScore(b) - sortScore(a));
-}
-
-export function formatOwnership(value: number | null): string {
-  if (value === null) return DASH;
-  return `${Math.round(value * 100) / 100}%`;
 }

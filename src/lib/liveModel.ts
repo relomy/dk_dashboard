@@ -3,6 +3,7 @@ import type {
   LiveSnapshot,
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
+import { summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
   LiveNotRenderableReason,
@@ -23,8 +24,11 @@ export type {
   GameStatus,
   LiveCashLine,
   LiveContestHeader,
+  LiveCutScore,
   LiveDistanceToCash,
   LiveFieldRemaining,
+  GolferLiveGolf,
+  LiveGolfSummary,
   LiveLineupPlayer,
   LiveModel,
   LiveModelResult,
@@ -34,6 +38,7 @@ export type {
   LiveOwnershipLeader,
   LiveOwnershipLeaders,
   LivePoolPlayer,
+  LiveProjectedCut,
   LiveStandingsRow,
   LiveSwingPlayer,
   LiveThreat,
@@ -99,6 +104,7 @@ export function buildLiveModel(
     byKey: indexPool(sportData.players, (player) => player.player_key),
   };
   const trains = buildTrains(contest, pool.byName, standings);
+  const players = buildPool(sportData, contest);
   return {
     kind: "ready",
     model: {
@@ -116,7 +122,13 @@ export function buildLiveModel(
         rank: numberOrNull(cashLine?.rank_cutoff),
       },
       vips: buildVips(contest, trains, pool),
-      pool: buildPool(sportData, contest),
+      pool: players,
+      liveGolf: summarizeLiveGolf(sportKey, {
+        players: sportData.players,
+        pool: players,
+        liveCut: sportData.live_cut,
+        snapshotAt: snapshot.snapshot_at,
+      }),
       totalOwnership: buildTotalOwnership(sportData.players),
       fieldOwnershipRemaining: buildFieldRemaining(contest),
       trains,

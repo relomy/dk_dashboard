@@ -1,5 +1,11 @@
 import type { Threat as ContestMetricsThreat } from "./generated/snapshot";
 import type { LineupSlot } from "./lineup";
+import type {
+  GolferLiveGolf,
+  LiveCutScore,
+  LiveGolfSummary,
+  LiveProjectedCut,
+} from "./liveGolfTypes";
 import type { PlayerPoolRow } from "./playerPool";
 import type { ContestState, ValueIcon } from "./types";
 
@@ -119,6 +125,8 @@ export interface LiveLineupPlayer {
   /** DraftKings' hot/cold marker; null when the feed sends none. */
   valueIcon: ValueIcon | null;
   stats: string | null;
+  /** The pool player's Live golf, on a VIP's slots; null without it, and on a train's lineup. */
+  liveGolf: GolferLiveGolf | null;
 }
 
 /** How alike a train's lineups are: every entry shares at least `minShared` of the lineup's `slotCount` slots. */
@@ -228,6 +236,8 @@ export interface LiveThreat {
  */
 export type GameStatus = "pre-game" | "in-progress" | "final";
 
+export type { GolferLiveGolf, LiveCutScore, LiveGolfSummary, LiveProjectedCut };
+
 /** One player-ownership-table row: a pool row plus its game status. */
 export interface LivePoolPlayer extends PlayerPoolRow {
   gameStatus: GameStatus | null;
@@ -260,6 +270,8 @@ export interface LiveModel {
   vips: LiveVip[];
   /** Relevant players, ordered by ownership then points; search is applied by the view. */
   pool: LivePoolPlayer[];
+  /** Set on the golf sports, whose Players view shows the leaderboard; null on every other sport. */
+  liveGolf: LiveGolfSummary | null;
   /** Computed over the whole pool, before the relevance filter. */
   totalOwnership: LiveTotalOwnership;
   /**

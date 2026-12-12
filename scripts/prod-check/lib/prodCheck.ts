@@ -9,7 +9,7 @@ import {
   LIVE_UNREAD_ALLOWLIST,
   liveUnreadPaths,
 } from "../../../src/lib/liveUnreadPaths";
-import { formatOwnership } from "../../../src/lib/playerPool";
+import { formatPct } from "../../../src/lib/format";
 import {
   interpretSnapshot,
   type InterpretedSnapshot,
@@ -348,7 +348,7 @@ function vipLines(model: LiveModel): string[] {
   return model.vips.map(
     (vip) =>
       `  ${vip.name}: rank ${show(vip.rank)}, points ${show(vip.points)}, pmr ${show(vip.pmr)}, ` +
-      `${vip.cashing ? "cashing" : "not cashing"}, own rem ${formatOwnership(vip.ownershipRemainingPct)}, ${leverageFigure(vip)}`,
+      `${vip.cashing ? "cashing" : "not cashing"}, own rem ${formatPct(vip.ownershipRemainingPct)}, ${leverageFigure(vip)}`,
   );
 }
 

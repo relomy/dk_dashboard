@@ -18,9 +18,9 @@ import StatusPill from "../components/StatusPill";
 import { useProfiles } from "../context/ProfileContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { contestStates, groupContestsByState } from "../lib/contestDisplay";
-import { formatPoints } from "../lib/format";
+import { formatPct, formatPoints } from "../lib/format";
 import type { ProfileMatchRules } from "../lib/profiles";
-import { buildPlayerPool, formatOwnership } from "../lib/playerPool";
+import { buildPlayerPool } from "../lib/playerPool";
 import type { Player, SportSnapshot } from "../lib/types";
 import { filterVipLineups } from "../lib/vipMatcher";
 
@@ -100,7 +100,7 @@ function PlayerPoolTable({ players }: { players: Player[] }) {
                   {formatPoints(player.points)}
                 </TableCell>
                 <TableCell className={numericCell}>
-                  {formatOwnership(player.ownershipPct)}
+                  {formatPct(player.ownershipPct)}
                 </TableCell>
               </TableRow>
             ))}

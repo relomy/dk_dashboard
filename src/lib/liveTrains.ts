@@ -74,6 +74,7 @@ function buildTrainPlayers(
       value: numberOrNull(player?.value),
       valueIcon: readValueIcon(player?.value_icon),
       stats: null,
+      liveGolf: null,
     };
   });
 }
