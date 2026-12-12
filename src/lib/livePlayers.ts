@@ -17,7 +17,7 @@ import {
   buildPlayerPool,
   numberOrNull,
   readValueIcon,
-  standingOf,
+  liveGolfOf,
 } from "./playerPool";
 import type { Player } from "./types";
 
@@ -80,7 +80,7 @@ export const LOCKED_SLOT_DETAIL = {
   value: null,
   valueIcon: null,
   stats: null,
-  standing: null,
+  liveGolf: null,
 } as const satisfies Partial<LiveLineupPlayer>;
 
 /** A locked slot's card: its slot and the locked label, with every player detail empty. */
@@ -120,7 +120,7 @@ export function buildLineupPlayers(
         value: numberOrNull(pooled?.value),
         valueIcon: readValueIcon(pooled?.value_icon),
         stats: nonEmptyString(pooled?.stats_text),
-        standing: standingOf(pooled),
+        liveGolf: liveGolfOf(pooled),
       };
     });
   }

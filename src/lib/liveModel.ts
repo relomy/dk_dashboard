@@ -27,7 +27,7 @@ export type {
   LiveCutScore,
   LiveDistanceToCash,
   LiveFieldRemaining,
-  LiveGolfStanding,
+  GolferLiveGolf,
   LiveGolfSummary,
   LiveLineupPlayer,
   LiveModel,

@@ -141,7 +141,7 @@ describe("golfers without Live golf", () => {
 });
 
 describe("golf Players list on a phone", () => {
-  it("shows each golfer's standing and the unmatched count", async () => {
+  it("shows each golfer's Live golf and the unmatched count", async () => {
     stubPhone();
     await renderLive(golf(), PATH);
 

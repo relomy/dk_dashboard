@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
+import { formatPct } from "../../lib/format";
 import type { LiveTotalOwnership } from "../../lib/liveModel";
-import { formatOwnership } from "../../lib/playerPool";
 
 /**
  * Total ownership of the whole pool as one stacked bar: Final · In play · Pre-game shares,
@@ -30,8 +30,8 @@ function TotalOwnershipBar({ total }: { total: LiveTotalOwnership }) {
   ];
   const hasGameStatus =
     total.final + total.inPlay + total.preGame > 0 || total.total === 0;
-  const title = `Total ownership ${formatOwnership(total.total)} — ${parts
-    .map((part) => `${part.label} ${formatOwnership(part.raw)}`)
+  const title = `Total ownership ${formatPct(total.total)} — ${parts
+    .map((part) => `${part.label} ${formatPct(part.raw)}`)
     .join(" · ")}`;
 
   return (
@@ -40,9 +40,7 @@ function TotalOwnershipBar({ total }: { total: LiveTotalOwnership }) {
         <span className="font-semibold tracking-widest uppercase">
           Total ownership
         </span>
-        <span className="font-mono tabular-nums">
-          {formatOwnership(total.total)}
-        </span>
+        <span className="font-mono tabular-nums">{formatPct(total.total)}</span>
       </div>
       <div className="flex h-2 overflow-hidden rounded-full bg-muted">
         {parts.map((part) => (

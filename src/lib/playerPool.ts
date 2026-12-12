@@ -1,23 +1,7 @@
-import { DASH, formatPct } from "./format";
+import { DASH } from "./format";
+import type { GolferLiveGolf } from "./liveGolfTypes";
 import { isRelevantPlayerRow } from "./playerPresentation";
 import type { Player, ValueIcon } from "./types";
-
-/** A golfer's leaderboard standing and chances from Live golf; a field DataGolf did not send is null. */
-export interface LiveGolfStanding {
-  /** As sent: "3", "T63", "WD". */
-  position: string | null;
-  scoreToPar: number | null;
-  /** Holes completed, as sent: "F", "9". */
-  thru: string | null;
-  /** Sent only for a golfer who has not started, never with `thru`. */
-  teeTime: string | null;
-  /** Chances in percentage points: 62.5 means 62.5%. Make-cut is sent only while a cut is in play. */
-  makeCutPct: number | null;
-  winPct: number | null;
-  top10Pct: number | null;
-  /** Set when the Golfer match is fuzzy, so a guess; null for an exact match or a correction. */
-  fuzzyMatch: { dgName: string | null } | null;
-}
 
 /** One player-pool row as shown on both Live and Sport, read from the v3 player fields. */
 export interface PlayerPoolRow {
@@ -35,7 +19,7 @@ export interface PlayerPoolRow {
   /** DraftKings' hot/cold marker; null when the feed sends none (no dashboard-side thresholds). */
   valueIcon: ValueIcon | null;
   /** Null when the row has no Live golf, as on every non-golf sport. */
-  standing: LiveGolfStanding | null;
+  liveGolf: GolferLiveGolf | null;
 }
 
 function firstNonBlank(
@@ -64,10 +48,8 @@ function textOrNull(value: unknown): string | null {
   return typeof value === "string" && value ? value : null;
 }
 
-/** A pool player's leaderboard standing; null when the row has no Live golf. */
-export function standingOf(
-  player: Player | undefined,
-): LiveGolfStanding | null {
+/** A pool player's Live golf; null when the row has none. */
+export function liveGolfOf(player: Player | undefined): GolferLiveGolf | null {
   const golf = player?.live_golf;
   if (!golf) return null;
   // Read on every row: the unread-path check must count it as read when no match is fuzzy.
@@ -106,7 +88,7 @@ function toRow(player: Player, index: number): PlayerPoolRow {
     value: numberOrNull(player.value),
     status: player.game_status ?? DASH,
     valueIcon: readValueIcon(player.value_icon),
-    standing: standingOf(player),
+    liveGolf: liveGolfOf(player),
   };
 }
 
@@ -139,8 +121,4 @@ export function buildPlayerPool(
       }),
     )
     .sort((a, b) => sortScore(b) - sortScore(a));
-}
-
-export function formatOwnership(value: number | null): string {
-  return formatPct(value);
 }

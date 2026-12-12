@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { DASH } from "../../lib/format";
-import type { GameStatus, LiveGolfStanding } from "../../lib/liveModel";
+import { DASH, formatPct } from "../../lib/format";
+import type { GameStatus, GolferLiveGolf } from "../../lib/liveModel";
 import type { PoolSort } from "../../lib/livePlayersQuery";
-import { formatOwnership } from "../../lib/playerPool";
 import {
   classifyValueTier,
   type ValueTier,
@@ -64,7 +63,7 @@ export function OwnCell({ own }: { own: number | null }) {
         ownStep(own),
       )}
     >
-      {formatOwnership(own)}
+      {formatPct(own)}
     </span>
   );
 }
@@ -224,7 +223,7 @@ export function FuzzyMatchMark({
   match,
   className,
 }: {
-  match: LiveGolfStanding["fuzzyMatch"] | undefined;
+  match: GolferLiveGolf["fuzzyMatch"] | undefined;
   className?: string;
 }) {
   if (!match) return null;

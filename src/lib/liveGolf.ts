@@ -71,12 +71,14 @@ export function summarizeLiveGolf(
   },
 ): LiveGolfSummary | null {
   if (!GOLF_SPORTS.has(sport)) return null;
-  const lacking = pool.filter((row) => !row.standing).length;
+  const lacking = pool.filter((row) => !row.liveGolf).length;
   // Every golfer's `as_of` is the same DataGolf update time, so the first one found stands for all.
   const asOf = players.find((player) => player.live_golf)?.live_golf?.as_of;
   return {
     unmatched: lacking === pool.length ? null : lacking,
-    cutInPlay: pool.some((row) => typeof row.standing?.makeCutPct === "number"),
+    // Judged by the listed rows, so the Cut column never shows without a figure in it. Edge case: a cut
+    // in play while no listed row has `make_cut_pct` hides the column.
+    cutInPlay: pool.some((row) => typeof row.liveGolf?.makeCutPct === "number"),
     projectedCut: projectedCut(liveCut, snapshotAt),
     behindMinutes: behindMinutes(asOf, snapshotAt),
   };

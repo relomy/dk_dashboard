@@ -14,7 +14,11 @@ import {
   type PoolSort,
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
-import { visibleValue } from "../../lib/livePresentation";
+import {
+  shownChances,
+  thruOrTeeTime,
+  visibleValue,
+} from "../../lib/livePresentation";
 import BehindBadge from "./BehindBadge";
 import ProjectedCutCard from "./ProjectedCutCard";
 import {
@@ -151,9 +155,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
 function LiveGolfNotes({ golf }: { golf: LiveGolfSummary }) {
   return (
     <>
-      {golf.behindMinutes === null ? null : (
-        <BehindBadge minutes={golf.behindMinutes} />
-      )}
+      <BehindBadge minutes={golf.behindMinutes} />
       {golf.unmatched ? (
         <p className="text-xs text-muted-foreground">
           {golf.unmatched} {golf.unmatched === 1 ? "golfer" : "golfers"} without
@@ -210,7 +212,7 @@ function PlayersTable({
   onSort,
   vipsOf,
   avatarHref,
-}: RowsProps & { golf: LiveGolfSummary | null }) {
+}: RowsProps) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table aria-label="Players" className="w-full text-sm">
@@ -258,7 +260,7 @@ function PlayersTable({
               className="border-t border-border/50 hover:bg-card/60"
             >
               <td className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
-                {golf ? (player.standing?.position ?? DASH) : player.position}
+                {golf ? (player.liveGolf?.position ?? DASH) : player.position}
               </td>
               <td className="px-3 py-1.5">
                 <div className="flex items-center gap-2">
@@ -271,13 +273,13 @@ function PlayersTable({
                   >
                     {player.name}
                   </span>
-                  <FuzzyMatchMark match={player.standing?.fuzzyMatch} />
+                  <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
                   <ValueIconMark icon={player.valueIcon} />
                 </div>
               </td>
               {golf ? (
                 <GolfCells
-                  standing={player.standing}
+                  liveGolf={player.liveGolf}
                   cutInPlay={golf.cutInPlay}
                 />
               ) : null}
@@ -326,39 +328,36 @@ function GolfHeaders({ cutInPlay }: { cutInPlay: boolean }) {
         To Par
       </th>
       <th className="px-3 py-2 text-right font-semibold">Thru</th>
-      {cutInPlay ? (
-        <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
-          Cut %
+      {shownChances(cutInPlay).map(({ field, label }) => (
+        <th
+          key={field}
+          className="px-3 py-2 text-right font-semibold whitespace-nowrap"
+        >
+          {`${label} %`}
         </th>
-      ) : null}
-      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
-        Win %
-      </th>
-      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
-        Top-10 %
-      </th>
+      ))}
     </>
   );
 }
 
 function GolfCells({
-  standing,
+  liveGolf,
   cutInPlay,
 }: {
-  standing: LivePoolPlayer["standing"];
+  liveGolf: LivePoolPlayer["liveGolf"];
   cutInPlay: boolean;
 }) {
   return (
     <>
       <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
-        {formatToPar(standing?.scoreToPar ?? null)}
+        {formatToPar(liveGolf?.scoreToPar ?? null)}
       </td>
       <td className="px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-        {standing?.thru ?? standing?.teeTime ?? DASH}
+        {thruOrTeeTime(liveGolf) ?? DASH}
       </td>
-      {cutInPlay ? <ChanceCell pct={standing?.makeCutPct ?? null} /> : null}
-      <ChanceCell pct={standing?.winPct ?? null} />
-      <ChanceCell pct={standing?.top10Pct ?? null} />
+      {shownChances(cutInPlay).map(({ field }) => (
+        <ChanceCell key={field} pct={liveGolf?.[field] ?? null} />
+      ))}
     </>
   );
 }

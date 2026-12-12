@@ -1,12 +1,11 @@
 import { cn } from "@/lib/utils";
-import { formatPoints } from "../../lib/format";
+import { formatPct, formatPoints } from "../../lib/format";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
 import {
   groupLineup,
-  standingLabel,
+  liveGolfLabel,
   visibleValue,
 } from "../../lib/livePresentation";
-import { formatOwnership } from "../../lib/playerPool";
 import {
   FuzzyMatchMark,
   GameStatusDot,
@@ -27,7 +26,7 @@ function LockedCard({ player }: { player: LiveLineupPlayer }) {
 function PlayerCard({ player }: { player: LiveLineupPlayer }) {
   if (player.locked) return <LockedCard player={player} />;
   const final = player.gameStatus === "final";
-  const standing = standingLabel(player.standing);
+  const liveGolf = liveGolfLabel(player.liveGolf);
   return (
     <li className={cn("rounded-lg border bg-card p-3", final && "opacity-60")}>
       <div className="flex items-start justify-between gap-2">
@@ -37,11 +36,11 @@ function PlayerCard({ player }: { player: LiveLineupPlayer }) {
           </div>
           <div className="flex min-w-0 items-center gap-1 font-medium">
             <span className="truncate">{player.name}</span>
-            <FuzzyMatchMark match={player.standing?.fuzzyMatch} />
+            <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
             <ValueIconMark icon={player.valueIcon} className="text-sm" />
-            {standing ? (
+            {liveGolf ? (
               <span className="shrink-0 font-mono text-[11px] font-normal text-muted-foreground">
-                {standing}
+                {liveGolf}
               </span>
             ) : null}
           </div>
@@ -59,7 +58,7 @@ function PlayerCard({ player }: { player: LiveLineupPlayer }) {
         <span>{player.clock}</span>
         <span className="flex items-center gap-2">
           {player.ownershipPct === null ? null : (
-            <span>{`${formatOwnership(player.ownershipPct)} own`}</span>
+            <span>{`${formatPct(player.ownershipPct)} own`}</span>
           )}
           <ValuePill value={visibleValue(player)} />
         </span>

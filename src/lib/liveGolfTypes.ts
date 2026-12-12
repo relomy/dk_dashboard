@@ -1,5 +1,22 @@
 // The Live model's golf-only figures, re-exported through liveModelTypes.
 
+/** One golfer's Live golf; a field DataGolf did not send is null. */
+export interface GolferLiveGolf {
+  /** Leaderboard position, as sent: "3", "T63", "WD". */
+  position: string | null;
+  scoreToPar: number | null;
+  /** Holes completed, as sent: "F", "9". */
+  thru: string | null;
+  /** Sent only for a golfer who has not started, never with `thru`. */
+  teeTime: string | null;
+  /** Chances in percentage points: 62.5 means 62.5%. Make-cut is sent only while a cut is in play. */
+  makeCutPct: number | null;
+  winPct: number | null;
+  top10Pct: number | null;
+  /** Set when the Golfer match is fuzzy, so a guess; null for an exact match or a correction. */
+  fuzzyMatch: { dgName: string | null } | null;
+}
+
 /** One score of the Cut distribution and its chance, in percentage points, of being the cut. */
 export interface LiveCutScore {
   scoreToPar: number;

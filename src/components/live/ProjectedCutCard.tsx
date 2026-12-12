@@ -18,9 +18,7 @@ function ProjectedCutCard({ cut }: { cut: LiveProjectedCut }) {
         <h2 id="projected-cut" className="text-sm font-bold">
           Projected cut
         </h2>
-        {cut.behindMinutes === null ? null : (
-          <BehindBadge minutes={cut.behindMinutes} />
-        )}
+        <BehindBadge minutes={cut.behindMinutes} />
       </div>
       <Stat
         label="Most likely"

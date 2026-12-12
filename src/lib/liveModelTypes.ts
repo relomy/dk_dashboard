@@ -1,11 +1,12 @@
 import type { Threat as ContestMetricsThreat } from "./generated/snapshot";
 import type { LineupSlot } from "./lineup";
 import type {
+  GolferLiveGolf,
   LiveCutScore,
   LiveGolfSummary,
   LiveProjectedCut,
 } from "./liveGolfTypes";
-import type { LiveGolfStanding, PlayerPoolRow } from "./playerPool";
+import type { PlayerPoolRow } from "./playerPool";
 import type { ContestState, ValueIcon } from "./types";
 
 export type LiveNotRenderableReason =
@@ -125,7 +126,7 @@ export interface LiveLineupPlayer {
   valueIcon: ValueIcon | null;
   stats: string | null;
   /** The pool player's Live golf, on a VIP's slots; null without it, and on a train's lineup. */
-  standing: LiveGolfStanding | null;
+  liveGolf: GolferLiveGolf | null;
 }
 
 /** How alike a train's lineups are: every entry shares at least `minShared` of the lineup's `slotCount` slots. */
@@ -235,12 +236,7 @@ export interface LiveThreat {
  */
 export type GameStatus = "pre-game" | "in-progress" | "final";
 
-export type {
-  LiveCutScore,
-  LiveGolfStanding,
-  LiveGolfSummary,
-  LiveProjectedCut,
-};
+export type { GolferLiveGolf, LiveCutScore, LiveGolfSummary, LiveProjectedCut };
 
 /** One player-ownership-table row: a pool row plus its game status. */
 export interface LivePoolPlayer extends PlayerPoolRow {

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
+  formatPct,
   formatPmr,
   formatPoints,
   formatRank,
@@ -12,7 +13,6 @@ import type {
   LiveVipTrainOverlap,
 } from "../../lib/liveModel";
 import { lineupOwnershipHint } from "../../lib/livePresentation";
-import { formatOwnership } from "../../lib/playerPool";
 import CashMeter from "./CashMeter";
 import LineupGroups from "./LineupGroups";
 import { Stat, VipAvatar } from "./atoms";
@@ -150,12 +150,12 @@ export function VipView({
           sub={
             vip.ownershipRemainingPct === null
               ? "own remaining unavailable"
-              : `${formatOwnership(vip.ownershipRemainingPct)} own remaining`
+              : `${formatPct(vip.ownershipRemainingPct)} own remaining`
           }
         />
         <Stat
           label="Lineup own"
-          value={formatOwnership(vip.lineupOwnershipPct)}
+          value={formatPct(vip.lineupOwnershipPct)}
           sub={hint ?? "unavailable"}
         />
       </div>
