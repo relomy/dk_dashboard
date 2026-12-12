@@ -28,10 +28,18 @@ function behindMinutes(
   return minutes >= BEHIND_AFTER_MINUTES ? minutes : null;
 }
 
+/** The badge's label for a lag: whole minutes under an hour, hours under a day, then days; rounded down. */
+export function behindLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h`;
+  return `${Math.floor(minutes / 1440)}d`;
+}
+
 /** The Projected cut card's figures; null without a Cut distribution. */
 function projectedCut(
   liveCut: LiveCut | undefined,
   snapshotAt: string,
+  midRound: boolean,
 ): LiveProjectedCut | null {
   const distribution = (liveCut?.distribution ?? [])
     .flatMap((entry) => {
@@ -47,7 +55,7 @@ function projectedCut(
       entry.pct > best.pct ? entry : best,
     ),
     distribution,
-    behindMinutes: behindMinutes(liveCut?.as_of, snapshotAt),
+    behindMinutes: midRound ? behindMinutes(liveCut?.as_of, snapshotAt) : null,
   };
 }
 
@@ -71,6 +79,11 @@ export function summarizeLiveGolf(
   },
 ): LiveGolfSummary | null {
   if (!GOLF_SPORTS.has(sport)) return null;
+  // Between rounds DataGolf has nothing new to send, so a lag then is no fault: say nothing unless a listed
+  // golfer is mid-round (`thru` is a hole count, not "F").
+  const midRound = pool.some(
+    (row) => row.liveGolf?.thru != null && row.liveGolf.thru !== "F",
+  );
   const lacking = pool.filter((row) => !row.liveGolf).length;
   // Every golfer's `as_of` is the same DataGolf update time, so the first one found stands for all.
   const asOf = players.find((player) => player.live_golf)?.live_golf?.as_of;
@@ -79,7 +92,7 @@ export function summarizeLiveGolf(
     // Judged by the listed rows, so the Cut column never shows without a figure in it. Edge case: a cut
     // in play while no listed row has `make_cut_pct` hides the column.
     cutInPlay: pool.some((row) => typeof row.liveGolf?.makeCutPct === "number"),
-    projectedCut: projectedCut(liveCut, snapshotAt),
-    behindMinutes: behindMinutes(asOf, snapshotAt),
+    projectedCut: projectedCut(liveCut, snapshotAt, midRound),
+    behindMinutes: midRound ? behindMinutes(asOf, snapshotAt) : null,
   };
 }
