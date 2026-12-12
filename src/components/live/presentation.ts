@@ -1,10 +1,7 @@
-import type {
-  GameStatus,
-  LiveGolfSummary,
-  LivePoolPlayer,
-} from "../../lib/liveModel";
+import type { GameStatus, LivePoolPlayer } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import type { AvatarVip } from "./atoms";
+import type { PlayerColumn } from "./playersColumns";
 
 export const GAME_STATUS_LABEL: Record<GameStatus, string> = {
   "pre-game": "Pre-game",
@@ -38,8 +35,7 @@ export function vipInitials(name: string): string {
 
 /** What the Players table and the phone list both take. */
 export interface RowsProps {
-  /** Set on the golf sports, whose rows show the leaderboard. */
-  golf: LiveGolfSummary | null;
+  columns: PlayerColumn[];
   rows: LivePoolPlayer[];
   sort: PoolSort;
   onSort: (key: PoolSortKey) => void;

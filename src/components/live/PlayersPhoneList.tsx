@@ -1,29 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { DASH, formatPct, formatPoints } from "../../lib/format";
-import type { GolferLiveGolf } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
-import {
-  liveGolfLabel,
-  shownChances,
-  visibleValue,
-} from "../../lib/livePresentation";
-import {
-  FuzzyMatchMark,
-  GameStatusDot,
-  OwnCell,
-  SortArrow,
-  ValueIconMark,
-  ValuePill,
-  VipAvatars,
-  type AvatarVip,
-} from "./atoms";
-import {
-  formatSalary,
-  GAME_STATUS_LABEL,
-  type RowsProps,
-} from "./presentation";
+import { GameStatusDot, SortArrow, VipAvatars, type AvatarVip } from "./atoms";
+import type { PlayerColumn } from "./playersColumns";
+import type { RowsProps } from "./presentation";
 
 const PHONE_GRID = "grid grid-cols-[1fr_4rem_3.25rem_3rem] gap-2";
 
@@ -58,7 +39,7 @@ function PhoneSortButton({
 }
 
 function PhoneList({
-  golf,
+  columns,
   rows,
   sort,
   onSort,
@@ -66,6 +47,12 @@ function PhoneList({
   avatarHref,
 }: RowsProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const gridColumns = columns.filter((column) => column.phone === "grid");
+  const lineColumns = columns.filter((column) => column.phone === "line");
+  const openColumns = columns
+    .filter((column) => column.phone === "open")
+    .sort((a, b) => (a.phoneOrder ?? 0) - (b.phoneOrder ?? 0));
+  const [nameColumn, ...valueColumns] = gridColumns;
   return (
     <ul
       aria-label="Players"
@@ -77,35 +64,31 @@ function PhoneList({
           "bg-card px-3 py-1.5 text-[10px] tracking-wider text-muted-foreground uppercase",
         )}
       >
-        <PhoneSortButton
-          label="Player"
-          sortKey="name"
-          sort={sort}
-          onSort={onSort}
-          align="left"
-        />
-        <PhoneSortButton
-          label="Own"
-          sortKey="own"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Pts"
-          sortKey="points"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Val"
-          sortKey="value"
-          sort={sort}
-          onSort={onSort}
-        />
+        {gridColumns.map((column) =>
+          column.sortKey ? (
+            <PhoneSortButton
+              key={column.key}
+              label={column.phoneLabel ?? column.header}
+              sortKey={column.sortKey}
+              sort={sort}
+              onSort={onSort}
+              align={column === nameColumn ? "left" : "right"}
+            />
+          ) : (
+            <span key={column.key}>{column.phoneLabel ?? column.header}</span>
+          ),
+        )}
       </li>
       {rows.map((player) => {
         const isOpen = expanded === player.key;
         const vips = vipsOf(player);
+        const context = { vipsOf, avatarHref };
+        const phoneCell = (column: PlayerColumn) => {
+          const render = column.phoneRender ?? column.render;
+          return (
+            <Fragment key={column.key}>{render(player, context)}</Fragment>
+          );
+        };
         return (
           <li key={player.key}>
             <button
@@ -118,57 +101,18 @@ function PhoneList({
               )}
             >
               <span className="min-w-0">
-                <span
-                  className={cn(
-                    "flex min-w-0 items-center gap-1 text-sm",
-                    player.gameStatus === "final" && "text-muted-foreground",
-                  )}
-                >
-                  <span className="truncate">{player.name}</span>
-                  <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-                  <ValueIconMark icon={player.valueIcon} className="text-xs" />
-                </span>
+                {phoneCell(nameColumn)}
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <GameStatusDot status={player.gameStatus} />
-                  {golf ? (
-                    <span>
-                      {liveGolfLabel(player.liveGolf, { toPar: true }) ?? DASH}
-                    </span>
-                  ) : (
-                    <>
-                      {player.position} · {player.team}
-                    </>
-                  )}
+                  {lineColumns.map(phoneCell)}
                   <VipAvatars vips={vips} hrefFor={avatarHref} small />
                 </span>
               </span>
-              <OwnCell own={player.ownershipPct} />
-              <span className="text-right font-mono text-sm font-semibold tabular-nums">
-                {formatPoints(player.points)}
-              </span>
-              <span className="text-right">
-                <ValuePill value={visibleValue(player)} />
-              </span>
+              {valueColumns.map(phoneCell)}
             </button>
             {isOpen ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
-                <span>{formatSalary(player.salary)}</span>
-                <span>{player.matchup}</span>
-                {golf && player.liveGolf ? (
-                  <Chances
-                    liveGolf={player.liveGolf}
-                    cutInPlay={golf.cutInPlay}
-                  />
-                ) : null}
-                {player.liveGolf?.fuzzyMatch?.dgName ? (
-                  // A touch screen shows no tooltip, so the opened row spells the name out.
-                  <span>DataGolf: {player.liveGolf.fuzzyMatch.dgName}</span>
-                ) : null}
-                {player.gameStatus &&
-                GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
-                  player.matchup.toLowerCase() ? (
-                  <span>{GAME_STATUS_LABEL[player.gameStatus]}</span>
-                ) : null}
+                {openColumns.map(phoneCell)}
                 {vips.length ? (
                   <VipLinks vips={vips} avatarHref={avatarHref} />
                 ) : (
@@ -181,20 +125,6 @@ function PhoneList({
       })}
     </ul>
   );
-}
-
-/** A golfer's chances on one line. */
-function Chances({
-  liveGolf,
-  cutInPlay,
-}: {
-  liveGolf: GolferLiveGolf;
-  cutInPlay: boolean;
-}) {
-  const chances = shownChances(cutInPlay).map(
-    ({ field, label }) => `${label} ${formatPct(liveGolf[field])}`,
-  );
-  return <span>{chances.join(" · ")}</span>;
 }
 
 function VipLinks({
