@@ -104,8 +104,11 @@ const GOLF_CHANCES = [
   { field: "top10Pct", label: "Top-10" },
 ] as const;
 
+/** A chance the golf Players view can show: which Live golf field, under which label. */
+export type GolfChance = (typeof GOLF_CHANCES)[number];
+
 /** The chances the golf Players view shows, in order; Cut only while a cut is in play. */
-export function shownChances(cutInPlay: boolean) {
+export function shownChances(cutInPlay: boolean): readonly GolfChance[] {
   return GOLF_CHANCES.filter(
     (chance) => cutInPlay || chance.field !== "makeCutPct",
   );

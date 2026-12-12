@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 
 /**
  * How far DataGolf's Live golf lags the snapshot. Outlined with a clock, so it does not read as a
- * sport's data Status pill. Nothing when the data is not behind.
+ * sport's data Status pill. Nothing when the data is under 15 minutes behind or its time is unknown.
  */
 function BehindBadge({ minutes }: { minutes: number | null }) {
   if (minutes === null) return null;
