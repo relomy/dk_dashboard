@@ -5,7 +5,7 @@ import { TopBarSlotContext } from "../context/TopBarSlotContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { readLastViewedSport } from "../lib/landing";
-import { sportStatus } from "../lib/snapshotStatus";
+import { describeFreshness } from "../lib/snapshotStatus";
 import ShiftsBanner from "./shifts/ShiftsBanner";
 import ShiftsEntry from "./shifts/ShiftsEntry";
 import SportTabs, { type SportTab } from "./SportTabs";
@@ -28,10 +28,9 @@ function AppShell() {
 
   const tabs: SportTab[] =
     outcome.kind === "ready"
-      ? Object.entries(outcome.snapshot.sports).map(([sport, data]) => ({
-          sport,
-          status: sportStatus(data, outcome.snapshot.snapshot_at, now),
-        }))
+      ? Object.entries(describeFreshness(outcome.snapshot, now).sports).map(
+          ([sport, status]) => ({ sport, status }),
+        )
       : [];
   const currentSport = sportFromPath(pathname);
   // The sport the Shifts feed follows and its entry point links to: the one on screen, else the last-viewed one.
