@@ -22,6 +22,15 @@ export function trainClosenessLabel(
     : `share ${closeness.minShared} of ${closeness.slotCount}`;
 }
 
+/** Average per-player ownership of a lineup (summed ownership over its slot count). Null without either. */
+export function averageLineupOwnership(
+  lineupOwnershipPct: number | null,
+  slotCount: number,
+): number | null {
+  if (lineupOwnershipPct === null || slotCount <= 0) return null;
+  return lineupOwnershipPct / slotCount;
+}
+
 export type LineupOwnershipHint = "chalky" | "balanced" | "contrarian";
 
 /**
@@ -32,8 +41,8 @@ export function lineupOwnershipHint(
   lineupOwnershipPct: number | null,
   slotCount: number,
 ): LineupOwnershipHint | null {
-  if (lineupOwnershipPct === null || slotCount <= 0) return null;
-  const average = lineupOwnershipPct / slotCount;
+  const average = averageLineupOwnership(lineupOwnershipPct, slotCount);
+  if (average === null) return null;
   if (average >= 50) return "chalky";
   if (average <= 20) return "contrarian";
   return "balanced";

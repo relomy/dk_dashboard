@@ -33,9 +33,10 @@ function formatSnapshotTime(iso: string): string {
 const FINAL_MARKER_HEIGHT = "2.25rem";
 
 /**
- * Marks a completed contest as Final, showing its completion time when present and its start time otherwise.
- * Its age is measured from the snapshot's time (the current time when the snapshot's is unusable). Other
- * states, cancelled included, show nothing.
+ * Marks a completed contest as Final with one statement: "Final · 9h ago" from its completion time. When the
+ * snapshot has no completion time the age is measured from the start and labelled so ("Final · started 12h ago"),
+ * rather than passed off as time since finishing. Age is measured from the snapshot's time (the current time
+ * when the snapshot's is unusable). Other states, cancelled included, show nothing.
  */
 function FinalMarker({
   contest,
@@ -46,8 +47,7 @@ function FinalMarker({
 }) {
   if (contest.state !== "completed") return null;
   const finishTime = contest.completedAt ?? contest.startTime;
-  const label = contest.completedAt ? "Finished" : "Started";
-  const finishDate = finishTime ? new Date(finishTime) : null;
+  const startedOnly = contest.completedAt == null;
   const age = finishTime
     ? (formatAge(finishTime, snapshotAt) ??
       formatAge(finishTime, new Date().toISOString()))
@@ -61,18 +61,11 @@ function FinalMarker({
       <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-semibold tracking-widest uppercase">
         Final
       </span>
-      {finishTime ? (
+      {age ? (
         <span className="text-muted-foreground">
-          {label}{" "}
-          <time dateTime={finishTime}>
-            {finishDate && !Number.isNaN(finishDate.getTime())
-              ? finishDate.toLocaleString([], {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })
-              : finishTime}
+          <time dateTime={finishTime ?? undefined}>
+            {startedOnly ? `started ${age}` : age}
           </time>
-          {age ? <> · {age}</> : null}
         </span>
       ) : null}
     </div>

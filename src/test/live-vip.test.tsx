@@ -222,7 +222,7 @@ describe("VIP stats", () => {
     const snapshot = load();
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-    expect(stat("Lineup own").getByText("373.51%")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText("41.5% avg")).toBeInTheDocument();
     expect(stat("Lineup own").getByText("balanced")).toBeInTheDocument();
   });
 
@@ -245,7 +245,7 @@ describe("VIP stats", () => {
     row.total_ownership_pct = 301.5;
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-    expect(stat("Lineup own").getByText("301.5%")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText("33.5% avg")).toBeInTheDocument();
   });
 
   it("says lineup ownership is unavailable when the feed omits it", async () => {

@@ -3,6 +3,7 @@ import type { LiveLineupPlayer } from "../liveModel";
 import {
   groupLineup,
   haveOrFade,
+  averageLineupOwnership,
   lineupOwnershipHint,
 } from "../livePresentation";
 
@@ -125,5 +126,16 @@ describe("HAVE or FADE", () => {
     expect(
       haveOrFade(null, { name: "Ousmane Kromah", playerKey: null }),
     ).toBeNull();
+  });
+});
+
+describe("averageLineupOwnership", () => {
+  it("divides summed ownership by the slot count", () => {
+    expect(averageLineupOwnership(333.19, 8)).toBeCloseTo(41.65, 2);
+  });
+
+  it("is null without ownership or slots", () => {
+    expect(averageLineupOwnership(null, 8)).toBeNull();
+    expect(averageLineupOwnership(100, 0)).toBeNull();
   });
 });
