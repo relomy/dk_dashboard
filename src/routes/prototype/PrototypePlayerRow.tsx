@@ -1,5 +1,5 @@
 // PROTOTYPE (throwaway): variants of one player-row design shared by
-// Players / VIPs / Trains, on a dev-only route, switched via ?variant=A|B|C|D|E|F|G|H
+// Players / VIPs / Trains, on a dev-only route, switched via ?variant=A|B|C|D|E|F|G|H|P
 // and ?state=live|final (default final).
 // Typography rule for all variants: numbers in mono, words (slot, names, labels) in sans.
 import { useSearchParams } from "react-router-dom";
@@ -12,6 +12,8 @@ import { VariantE } from "./VariantE";
 import { VariantF } from "./VariantF";
 import { VariantG } from "./VariantG";
 import { VariantH } from "./VariantH";
+import { VariantP } from "./VariantP";
+import { poolForP } from "./dataP";
 import { SwitcherH } from "./SwitcherH";
 import { playersForH } from "./dataH";
 import { SwitcherG } from "./SwitcherG";
@@ -32,6 +34,7 @@ const VARIANTS = {
   F: { name: "Two-line + matchup", Component: VariantF },
   G: { name: "F + fixes, sport and colour", Component: VariantF },
   H: { name: "G + chips, expand, pace value", Component: VariantF },
+  P: { name: "Players-tab compact row (H atoms)", Component: VariantF },
 } as const;
 type Key = keyof typeof VARIANTS;
 
@@ -46,14 +49,18 @@ export default function PrototypePlayerRow() {
   const width = params.get("w") === "360" ? 360 : 390;
   const isG = current === "G";
   const isH = current === "H";
+  const isP = current === "P";
+  const pPlayers = poolForP(sport, mode);
   const gPlayers = playersForSport(sport, mode);
   const hPlayers = playersForH(sport, mode);
   const players = playersFor(mode);
-  const total = isH
-    ? hPlayers.reduce((s, p) => s + p.fp, 0)
-    : isG
-      ? gPlayers.reduce((s, p) => s + p.fp, 0)
-      : players.reduce((s, p) => s + p.points, 0);
+  const total = isP
+    ? pPlayers.reduce((s, p) => s + p.fp, 0)
+    : isH
+      ? hPlayers.reduce((s, p) => s + p.fp, 0)
+      : isG
+        ? gPlayers.reduce((s, p) => s + p.fp, 0)
+        : players.reduce((s, p) => s + p.points, 0);
   const { Component } = VARIANTS[current];
   const update = (next: {
     variant?: string;
@@ -83,14 +90,18 @@ export default function PrototypePlayerRow() {
       <p className="mb-3 text-[11px] text-muted-foreground">
         Total <Num>{total.toFixed(2)}</Num> · tap rows in A, B and D to expand
       </p>
-      {isH ? (
+      {isP ? (
+        <VariantP players={pPlayers} sport={sport} />
+      ) : isH ? (
         <VariantH players={hPlayers} sport={sport} />
       ) : isG ? (
         <VariantG players={gPlayers} sport={sport} color={color} />
       ) : (
         <Component players={playersFor(mode)} />
       )}
-      {isH ? <SwitcherH sport={sport} width={width} onChange={update} /> : null}
+      {isH || isP ? (
+        <SwitcherH sport={sport} width={width} onChange={update} />
+      ) : null}
       {isG ? (
         <SwitcherG
           sport={sport}

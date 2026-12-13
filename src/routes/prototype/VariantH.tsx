@@ -9,6 +9,7 @@ import { chipClass, ownStep } from "./colorH";
 import { shownFp, type Sport } from "./dataG";
 import type { HPlayer } from "./dataH";
 import { Num } from "./Num";
+import { pillOf, type Pill } from "./pillH";
 
 const TONE = {
   elite: "bg-value-great-bg text-value-great",
@@ -18,27 +19,8 @@ const TONE = {
   unknown: "bg-muted text-muted-foreground",
 } as const;
 
-/** Projected value: projected final FP per $1k of salary. */
-const paceValue = (p: HPlayer) =>
-  p.projection === null ? null : p.projection / (p.salary / 1000);
-
-type Pill =
-  | { kind: "hidden" }
-  | { kind: "final"; value: number }
-  | { kind: "pace"; value: number; tierOf: number }
-  | { kind: "none"; value: number };
-
-function pillOf(p: HPlayer): Pill {
-  if (p.status === "pre-game") return { kind: "hidden" };
-  if (p.status === "final") return { kind: "final", value: p.value };
-  const pace = paceValue(p);
-  return pace === null
-    ? { kind: "none", value: p.value }
-    : { kind: "pace", value: p.value, tierOf: pace };
-}
-
 /** Pace pill: dotted border marks it as coloured by projection, not by what has happened. */
-function ValPill({ pill }: { pill: Pill }) {
+export function ValPill({ pill }: { pill: Pill }) {
   const base = "w-10 rounded border py-0.5 text-center text-xs";
   if (pill.kind === "hidden") {
     return (
@@ -75,7 +57,7 @@ const Label = ({ children }: { children: string }) => (
 );
 
 /** One colour at every percentage; only the (capped) tint changes. Sized for "00.0%". */
-function Own({ own }: { own: number }) {
+export function Own({ own }: { own: number }) {
   return (
     <Num
       className={cn(
@@ -122,7 +104,7 @@ function useShortMatchup(hasMatchup: boolean) {
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /** Third line: salary, then projection / value figures that fit the card's state. */
-function Detail({ p, pill }: { p: HPlayer; pill: Pill }) {
+export function Detail({ p, pill }: { p: HPlayer; pill: Pill }) {
   const sep = <span aria-hidden="true">·</span>;
   const proj =
     p.projection === null ? null : (
@@ -227,11 +209,10 @@ function Card({
               </>
             ) : null}
           </span>
-          <span className="ml-auto flex min-w-[4.5rem] shrink-0 items-baseline justify-end gap-1">
+          <span className="ml-auto flex min-w-[4.5rem] shrink-0 items-baseline justify-end">
             <Num className="text-base leading-none font-semibold">
               {shownFp(p)}
             </Num>
-            <Label>FP</Label>
           </span>
         </div>
         <div className="flex w-full items-center gap-2">
