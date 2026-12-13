@@ -13,6 +13,7 @@ import History from "./routes/History";
 import Landing from "./routes/Landing";
 import Live from "./routes/Live";
 import Login from "./routes/Login";
+import PrototypePlayerRow from "./routes/PrototypePlayerRow";
 import Settings from "./routes/Settings";
 import Shifts, { ShiftsSummary, ShiftsTimeline } from "./routes/Shifts";
 import Sport from "./routes/Sport";
@@ -68,6 +69,12 @@ function App() {
     <AuthProvider>
       <ProfileProvider>
         <Routes>
+          {import.meta.env.DEV ? (
+            <Route
+              path="/dev/prototype-player-row"
+              element={<PrototypePlayerRow />}
+            />
+          ) : null}
           <Route path="/login" element={<Login />} />
           <Route path="/change-password" element={<ChangePassword />} />
 
