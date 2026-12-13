@@ -78,7 +78,7 @@ export function summarizeLiveGolf(
 ): LiveGolfSummary | null {
   if (!GOLF_SPORTS.has(sport)) return null;
   // Between rounds DataGolf has nothing new to send, so a lag then is no fault: say nothing unless a listed
-  // golfer is mid-round (`thru` is a hole count, not "F").
+  // golfer is mid-round.
   const midRound = pool.some((row) => isMidRound(row.liveGolf));
   const lacking = pool.filter((row) => !row.liveGolf).length;
   // Every golfer's `as_of` is the same DataGolf update time, so the first one found stands for all.

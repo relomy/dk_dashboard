@@ -45,13 +45,11 @@ export type Golfer = { thru?: string; position?: string; tee_time?: string };
 export function golfSnapshot(
   golfers: Golfer[] | null,
   lagMinutes: number,
-  snapshotAt = "2026-10-04T12:00:00Z",
 ): Json {
   const snapshot: Json = structuredClone(assumedCutGolden);
   const asOf = new Date(
-    Date.parse(snapshotAt) - lagMinutes * 60_000,
+    Date.parse(assumedCutGolden.snapshot_at) - lagMinutes * 60_000,
   ).toISOString();
-  snapshot.snapshot_at = snapshotAt;
   snapshot.sports.golf.live_cut.as_of = asOf;
   const all: Json[] = snapshot.sports.golf.players;
   const players = all.slice(0, golfers?.length ?? 1);
