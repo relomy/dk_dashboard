@@ -9,12 +9,12 @@ describe("golf Players table chances", () => {
   it("shows each golfer's win and top-10 chances in percentage points", async () => {
     await renderLive(golf(), PATH);
 
-    expect(cell("Scottie Scheffler", "Win %")).toHaveTextContent(/^61.23%$/);
-    expect(cell("Scottie Scheffler", "Top-10 %")).toHaveTextContent(/^98.7%$/);
-    expect(cell("Xander Schauffele", "Win %")).toHaveTextContent(/^0%$/);
-    expect(cell("Xander Schauffele", "Top-10 %")).toHaveTextContent(/^0.31%$/);
-    expect(cell("Viktor Hovland", "Win %")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Top-10 %")).toHaveTextContent(/^—$/);
+    expect(cell("Scottie Scheffler", "Win")).toHaveTextContent(/^61.23%$/);
+    expect(cell("Scottie Scheffler", "Top-10")).toHaveTextContent(/^98.7%$/);
+    expect(cell("Xander Schauffele", "Win")).toHaveTextContent(/^0%$/);
+    expect(cell("Xander Schauffele", "Top-10")).toHaveTextContent(/^0.31%$/);
+    expect(cell("Viktor Hovland", "Win")).toHaveTextContent(/^—$/);
+    expect(cell("Sahith Theegala", "Top-10")).toHaveTextContent(/^—$/);
   });
 });
 
@@ -26,23 +26,23 @@ describe("golf Players table Cut %", () => {
       "To Par",
       "Today",
       "Thru",
-      "Cut %",
-      "Win %",
-      "Top-5 %",
-      "Top-10 %",
-      "Top-20 %",
+      "Cut",
+      "Win",
+      "Top-5",
+      "Top-10",
+      "Top-20",
     ]);
-    expect(cell("Scottie Scheffler", "Cut %")).toHaveTextContent(/^100%$/);
-    expect(cell("Xander Schauffele", "Cut %")).toHaveTextContent(/^18.34%$/);
-    expect(cell("Viktor Hovland", "Cut %")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Cut %")).toHaveTextContent(/^—$/);
+    expect(cell("Scottie Scheffler", "Cut")).toHaveTextContent(/^100%$/);
+    expect(cell("Xander Schauffele", "Cut")).toHaveTextContent(/^18.34%$/);
+    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^—$/);
+    expect(cell("Sahith Theegala", "Cut")).toHaveTextContent(/^—$/);
   });
 
-  it("has no Cut % column when no cut is in play", async () => {
+  it("has no Cut column when no cut is in play", async () => {
     await renderLive(golf(), PATH);
 
-    expect(columns()).toContain("Win %");
-    expect(columns()).not.toContain("Cut %");
+    expect(columns()).toContain("Win");
+    expect(columns()).not.toContain("Cut");
   });
 
   it("keeps the column while the table is searched down to golfers without a chance", async () => {
@@ -52,7 +52,7 @@ describe("golf Players table Cut %", () => {
       target: { value: "Hovland" },
     });
 
-    expect(cell("Viktor Hovland", "Cut %")).toHaveTextContent(/^—$/);
+    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^—$/);
   });
 });
 

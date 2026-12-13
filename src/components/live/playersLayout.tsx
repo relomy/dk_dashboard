@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { DASH, formatPct, formatPoints, formatToPar } from "../../lib/format";
+import { DASH, formatPoints } from "../../lib/format";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
-import {
-  liveGolfLabel,
-  shownChances,
-  thruOrTeeTime,
-  visibleValue,
-} from "../../lib/livePresentation";
+import { visibleValue } from "../../lib/livePresentation";
 import {
   FuzzyMatchMark,
   GameStatusDot,
@@ -19,6 +14,11 @@ import {
   VipAvatars,
   type AvatarVip,
 } from "./atoms";
+import {
+  golfLeadColumns,
+  golfPhoneDetails,
+  golfPhoneLine,
+} from "./golfPlayersColumns";
 import { formatSalary, GAME_STATUS_LABEL } from "./presentation";
 
 /** What a cell needs besides its player. */
@@ -65,8 +65,6 @@ export interface RowsProps {
   vipsOf: (player: LivePoolPlayer) => AvatarVip[];
   avatarHref: (vip: AvatarVip) => string;
 }
-
-const MONO_CELL = "px-3 py-1.5 text-right font-mono text-xs tabular-nums";
 
 const POS: PlayerColumn = {
   key: "pos",
@@ -192,100 +190,23 @@ const DEFAULT_LAYOUT: PlayersLayout = {
   phoneDetails: [salaryDetail, matchupDetail, statusDetail],
 };
 
-const GOLF_POS: PlayerColumn = {
-  ...POS,
-  render: (player) => player.liveGolf?.position ?? DASH,
-};
-
-const TO_PAR: PlayerColumn = {
-  key: "to-par",
-  header: "To Par",
-  align: "right",
-  headerClass: "whitespace-nowrap",
-  cellClass: MONO_CELL,
-  render: (player) => formatToPar(player.liveGolf?.scoreToPar ?? null),
-};
-
-const TODAY: PlayerColumn = {
-  key: "today",
-  header: "Today",
-  align: "right",
-  headerClass: "whitespace-nowrap",
-  cellClass: MONO_CELL,
-  render: (player) => formatToPar(player.liveGolf?.today ?? null),
-};
-
-const THRU: PlayerColumn = {
-  key: "thru",
-  header: "Thru",
-  align: "right",
-  cellClass:
-    "px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums",
-  render: (player) => thruOrTeeTime(player.liveGolf) ?? DASH,
-};
-
-/** One column per shown chance. */
-function chanceColumns(cutInPlay: boolean): PlayerColumn[] {
-  return shownChances(cutInPlay).map(({ field, label }) => ({
-    key: field,
-    header: `${label} %`,
-    align: "right",
-    headerClass: "whitespace-nowrap",
-    cellClass: MONO_CELL,
-    render: (player) => formatPct(player.liveGolf?.[field] ?? null),
-  }));
-}
-
-/** A golfer's score for today, when DataGolf sent one. */
-const todayDetail: PhoneDetail = ({ liveGolf }) =>
-  liveGolf && liveGolf.today !== null ? (
-    <span>Today {formatToPar(liveGolf.today)}</span>
-  ) : null;
-
-/** A golfer's chances on one line. */
-function chancesDetail(cutInPlay: boolean): PhoneDetail {
-  return ({ liveGolf }) =>
-    liveGolf ? (
-      <span>
-        {shownChances(cutInPlay)
-          .map(({ field, label }) => `${label} ${formatPct(liveGolf[field])}`)
-          .join(" · ")}
-      </span>
-    ) : null;
-}
-
-/** A touch screen shows no tooltip, so the opened row spells the matched name out. */
-const dataGolfNameDetail: PhoneDetail = (player) =>
-  player.liveGolf?.fuzzyMatch?.dgName ? (
-    <span>DataGolf: {player.liveGolf.fuzzyMatch.dgName}</span>
-  ) : null;
-
 /** The Players view's layout for a sport: golf's leaderboard, or every other sport's table. */
 export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
   if (!golf) return DEFAULT_LAYOUT;
   return {
     columns: [
-      GOLF_POS,
-      PLAYER,
-      TO_PAR,
-      TODAY,
-      THRU,
-      ...chanceColumns(golf.cutInPlay),
+      ...golfLeadColumns(golf.cutInPlay),
       SALARY,
       OWN,
       POINTS,
       VALUE,
       VIPS,
     ],
-    phoneLine: (player) => (
-      <span>{liveGolfLabel(player.liveGolf, { toPar: true }) ?? DASH}</span>
-    ),
+    phoneLine: golfPhoneLine,
     phoneDetails: [
       salaryDetail,
       matchupDetail,
-      todayDetail,
-      chancesDetail(golf.cutInPlay),
-      dataGolfNameDetail,
+      ...golfPhoneDetails(golf.cutInPlay),
       statusDetail,
     ],
   };

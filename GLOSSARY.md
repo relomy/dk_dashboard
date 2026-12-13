@@ -152,10 +152,13 @@ _Avoid_: total ownership (for a single lineup)
 ### Live golf
 
 **Live golf**:
-DataGolf's in-tournament state for one golfer: leaderboard position, score to par
-and holes completed (or tee time before starting), and make-cut, win and top-10
-chances, stamped with DataGolf's update time.
+DataGolf's in-tournament state for one golfer: leaderboard position, score to par,
+today's score and holes completed (or tee time before starting), and make-cut,
+win, top-5, top-10 and top-20 chances, stamped with DataGolf's update time.
 _Avoid_: DataGolf data, DG stats
+
+**Today**:
+The golfer's score to par for the current round, shown like To Par.
 
 **Golfer match**:
 The pairing of a DraftKings golfer with a DataGolf golfer by name, made by exact

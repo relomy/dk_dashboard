@@ -30,11 +30,11 @@
 ## Live page views
 - Players (default): the player ownership table with game status, ownership, points, value, DraftKings
   hot/cold markers (only when the feed sends `value_icon`) and the VIPs rostering each player.
-- Golf: the Players table's Pos is the leaderboard position, with To Par and Thru (the tee time before a golfer starts);
-  VIP lineup cards show position and thru ("T5 · 14"). A "behind 18m" badge means DataGolf's data is 15 minutes or
+- Golf: the Players table's Pos is the leaderboard position, with To Par, Today (the round's score) and Thru (the tee
+  time before a golfer starts); it has no Game column. VIP lineup cards show position and thru ("T5 · 14"). A "behind 18m" badge means DataGolf's data is 15 minutes or
   more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.
-- Golf chances: the Players table adds Win %, Top-10 % and, only while a cut is in play, Cut % (on a phone, open a
-  golfer's row). "≈" marks a fuzzy Golfer match, a guess; its tooltip (on a phone, the opened row) names the DataGolf
+- Golf chances: the Players table adds Cut (only while a cut is in play), Win, Top-5, Top-10 and Top-20, with Top-5 and
+  Top-20 on wide screens only (on a phone, open a golfer's row for Today and every chance). "≈" marks a fuzzy Golfer match, a guess; its tooltip (on a phone, the opened row) names the DataGolf
   golfer. The "Projected cut" card headlines the most likely cut score over a bar for every score, with the same
   "behind" badge.
 - VIPs: rank, points, distance to cash, PMR, ownership remaining, lineup ownership and the grouped lineup.

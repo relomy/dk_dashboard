@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import completedNbaGolden from "../../contract/goldens/completed_nba.json";
+import mlbGolden from "../../contract/goldens/mlb.json";
+import nflLiveSelectionGolden from "../../contract/goldens/nfl_live_selection.json";
 import nflGolden from "../../contract/goldens/nfl_mid_slate.json";
+import zeroVipGolden from "../../contract/goldens/zero_vip.json";
 import { cell, columns, golf, golfWithCut, PATH } from "./liveGolfTestKit";
 import { openPhoneRow, renderLive, stubPhone, type Json } from "./liveHarness";
 
@@ -32,17 +36,18 @@ describe("Players layout, golf", () => {
   it("lists the Cut chance while a cut is in play", async () => {
     await renderLive(golfWithCut(), PATH);
 
+    // jsdom ignores Tailwind's `hidden`, so the wide-only Top-5 and Top-20 headers are still in the DOM.
     expect(columns()).toEqual([
       "Pos",
       "Player",
       "To Par",
       "Today",
       "Thru",
-      "Cut %",
-      "Win %",
-      "Top-5 %",
-      "Top-10 %",
-      "Top-20 %",
+      "Cut",
+      "Win",
+      "Top-5",
+      "Top-10",
+      "Top-20",
       ...TAIL,
     ]);
   });
@@ -56,10 +61,10 @@ describe("Players layout, golf", () => {
       "To Par",
       "Today",
       "Thru",
-      "Win %",
-      "Top-5 %",
-      "Top-10 %",
-      "Top-20 %",
+      "Win",
+      "Top-5",
+      "Top-10",
+      "Top-20",
       ...TAIL,
     ]);
   });
@@ -86,27 +91,19 @@ describe("Players layout, golf", () => {
 
     await renderLive(snapshot, PATH);
 
-    expect(columns().slice(0, 9)).toEqual([
+    const golfColumns = [
       "Pos",
       "Player",
       "To Par",
       "Today",
       "Thru",
-      "Win %",
-      "Top-5 %",
-      "Top-10 %",
-      "Top-20 %",
-    ]);
-    for (const column of [
-      "Pos",
-      "To Par",
-      "Today",
-      "Thru",
-      "Win %",
-      "Top-5 %",
-      "Top-10 %",
-      "Top-20 %",
-    ])
+      "Win",
+      "Top-5",
+      "Top-10",
+      "Top-20",
+    ];
+    expect(columns().slice(0, 9)).toEqual(golfColumns);
+    for (const column of golfColumns.filter((name) => name !== "Player"))
       expect(cell("Scottie Scheffler", column)).toHaveTextContent(/^—$/);
   });
 
@@ -137,8 +134,27 @@ describe("Players layout, golf", () => {
     await renderLive(golfWithCut(), PATH);
 
     expect(cell("Rory McIlroy", "Today")).toHaveTextContent(/^−2$/);
-    expect(cell("Rory McIlroy", "Top-5 %")).toHaveTextContent(/^61%$/);
-    expect(cell("Rory McIlroy", "Top-20 %")).toHaveTextContent(/^95\.5%$/);
+    expect(cell("Rory McIlroy", "Top-5")).toHaveTextContent(/^61%$/);
+    expect(cell("Rory McIlroy", "Top-20")).toHaveTextContent(/^95\.5%$/);
     expect(cell("Viktor Hovland", "Today")).toHaveTextContent(/^—$/);
+  });
+
+  it("renders a positive Today with its plus sign", async () => {
+    await renderLive(golfWithCut(), PATH);
+
+    expect(cell("Tommy Fleetwood", "Today")).toHaveTextContent(/^\+2$/);
+  });
+});
+
+describe("Players layout, other sports keep Game", () => {
+  it.each([
+    ["mlb", "mlb", mlbGolden],
+    ["completed_nba", "nba", completedNbaGolden],
+    ["nfl_live_selection", "nfl", nflLiveSelectionGolden],
+    ["zero_vip", "nba", zeroVipGolden],
+  ])("lists Game in the %s golden's columns", async (_name, sport, golden) => {
+    await renderLive(structuredClone(golden), `/live/${sport}`);
+
+    expect(columns()).toEqual(["Pos", "Player", ...NON_GOLF_TAIL]);
   });
 });
