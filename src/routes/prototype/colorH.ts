@@ -3,30 +3,30 @@
 // palette (sky, emerald, zinc, rose) and ownership amber. Dark theme only, as the app has no light palette.
 import type { Sport } from "./dataG";
 
-const INDIGO = "border-indigo-400/60 text-indigo-300";
-const VIOLET = "border-violet-400/60 text-violet-300";
-const TEAL = "border-teal-400/60 text-teal-300";
-const SLATE = "border-slate-400/60 text-slate-300";
-const FUCHSIA = "border-fuchsia-400/60 text-fuchsia-300";
 const BLUE = "border-blue-400/60 text-blue-300";
+const ORANGE = "border-orange-400/60 text-orange-300";
+const PINK = "border-pink-400/60 text-pink-300";
+const LIME = "border-lime-400/60 text-lime-300";
+const SLATE = "border-slate-400/60 text-slate-300";
+const PURPLE = "border-purple-400/60 text-purple-300";
 
 const NBA: Record<string, string> = {
-  PG: INDIGO,
-  SG: INDIGO,
-  G: INDIGO,
-  SF: VIOLET,
-  PF: VIOLET,
-  F: VIOLET,
-  C: TEAL,
+  PG: BLUE,
+  SG: BLUE,
+  G: BLUE,
+  SF: ORANGE,
+  PF: ORANGE,
+  F: ORANGE,
+  C: LIME,
   UTIL: SLATE,
 };
 const NFL: Record<string, string> = {
-  QB: INDIGO,
-  RB: TEAL,
-  WR: VIOLET,
-  TE: FUCHSIA,
+  QB: BLUE,
+  RB: ORANGE,
+  WR: PINK,
+  TE: LIME,
   FLEX: SLATE,
-  DST: BLUE,
+  DST: PURPLE,
 };
 
 /** Classes for a slot's chip; null for golf (and unknown codes). */

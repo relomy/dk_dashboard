@@ -47,7 +47,7 @@ function ValPill({ pill }: { pill: Pill }) {
   }
   const tone =
     pill.kind === "none"
-      ? TONE.unknown
+      ? "bg-transparent text-muted-foreground"
       : TONE[
           classifyValueTier(pill.kind === "pace" ? pill.tierOf : pill.value)
         ];
@@ -58,7 +58,9 @@ function ValPill({ pill }: { pill: Pill }) {
         tone,
         pill.kind === "pace"
           ? "border-dotted border-current/70"
-          : "border-transparent",
+          : pill.kind === "none"
+            ? "border-muted-foreground/50"
+            : "border-transparent",
       )}
     >
       {pill.value.toFixed(1)}
