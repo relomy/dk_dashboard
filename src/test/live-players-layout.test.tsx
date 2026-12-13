@@ -1,3 +1,4 @@
+import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import completedNbaGolden from "../../contract/goldens/completed_nba.json";
 import mlbGolden from "../../contract/goldens/mlb.json";
@@ -29,6 +30,14 @@ describe("Players layout, NFL", () => {
 
     expect(line).toBe("DST · NYJ");
     expect(items).toEqual(["$2,800", "—", "Final", "On:vip_at_line"]);
+  });
+
+  it("keeps a player's name on one line", async () => {
+    await renderLive(nfl(), "/live/nfl");
+
+    expect(within(cell("Jets", "Player")).getByText("Jets")).toHaveClass(
+      "whitespace-nowrap",
+    );
   });
 });
 
@@ -137,6 +146,16 @@ describe("Players layout, golf", () => {
     expect(cell("Rory McIlroy", "Top-5")).toHaveTextContent(/^61%$/);
     expect(cell("Rory McIlroy", "Top-20")).toHaveTextContent(/^95\.5%$/);
     expect(cell("Viktor Hovland", "Today")).toHaveTextContent(/^—$/);
+  });
+
+  // jsdom has no layout, so this checks the class; the 1440 px fit is checked in a browser.
+  it("lets a long golfer name wrap", async () => {
+    await renderLive(golf(), PATH);
+
+    const name = within(cell("Rory McIlroy", "Player")).getByText(
+      "Rory McIlroy",
+    );
+    expect(name).not.toHaveClass("whitespace-nowrap");
   });
 
   it("renders a positive Today with its plus sign", async () => {
