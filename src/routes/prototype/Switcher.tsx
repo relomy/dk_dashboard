@@ -30,7 +30,7 @@ export function Switcher({
     return () => window.removeEventListener("keydown", onKey);
   });
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2 text-sm text-background shadow-lg">
+    <div className="fixed bottom-4 left-1/2 z-50 flex whitespace-nowrap -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2 text-sm text-background shadow-lg">
       <button
         type="button"
         aria-label="Previous variant"
