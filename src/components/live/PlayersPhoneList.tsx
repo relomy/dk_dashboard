@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatPoints } from "../../lib/format";
@@ -57,6 +57,7 @@ function PhoneList({
   avatarHref,
 }: RowsProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const detailsId = useId();
   return (
     <ul
       aria-label="Players"
@@ -102,6 +103,7 @@ function PhoneList({
             <button
               type="button"
               aria-expanded={isOpen}
+              aria-controls={isOpen ? detailsId : undefined}
               onClick={() => setExpanded(isOpen ? null : player.key)}
               className={cn(
                 PHONE_GRID,
@@ -134,7 +136,10 @@ function PhoneList({
               </span>
             </button>
             {isOpen ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
+              <div
+                id={detailsId}
+                className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground"
+              >
                 {layout.phoneDetails.map((detail, index) => (
                   <Fragment key={index}>{detail(player)}</Fragment>
                 ))}

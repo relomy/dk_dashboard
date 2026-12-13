@@ -1,27 +1,11 @@
-import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import nflGolden from "../../contract/goldens/nfl_mid_slate.json";
 import { cell, columns, golf, golfWithCut, PATH } from "./liveGolfTestKit";
-import { renderLive, stubPhone, type Json } from "./liveHarness";
+import { openPhoneRow, renderLive, stubPhone, type Json } from "./liveHarness";
 
 // The Players view's layout per sport: the desktop columns, and the phone's line and opened row.
 
 const TAIL = ["Game", "Salary", "Own ↓", "Pts", "Value", "VIPs"];
-
-/** Opens a player's phone row; returns the line under the name and the opened row's items in order. */
-function openRow(player: string) {
-  const button = screen.getByRole("button", { name: new RegExp(player) });
-  fireEvent.click(button);
-  const item = button.closest("li")!;
-  const lineText = button.querySelector(
-    ":scope > span:first-child > span:last-child",
-  )!.textContent;
-  const opened = item.querySelector("button + div")!;
-  return {
-    line: lineText,
-    items: Array.from(opened.children).map((child) => child.textContent),
-  };
-}
 
 describe("Players layout, NFL", () => {
   const nfl = () => structuredClone(nflGolden);
@@ -36,7 +20,7 @@ describe("Players layout, NFL", () => {
     stubPhone();
     await renderLive(nfl(), "/live/nfl");
 
-    const { line, items } = openRow("Jets");
+    const { line, items } = openPhoneRow("Jets");
 
     expect(line).toBe("DST · NYJ");
     expect(items).toEqual(["$2,800", "—", "Final", "On:vip_at_line"]);
@@ -77,7 +61,7 @@ describe("Players layout, golf", () => {
     stubPhone();
     await renderLive(golfWithCut(), PATH);
 
-    const { line, items } = openRow("Rory McIlroy");
+    const { line, items } = openPhoneRow("Rory McIlroy");
 
     expect(line).toBe("3 · −8 · 14");
     expect(items).toEqual([
@@ -116,7 +100,7 @@ describe("Players layout, golf", () => {
 
     await renderLive(snapshot, PATH);
 
-    const { items } = openRow("Matthew Fitzpatrick");
+    const { items } = openPhoneRow("Matthew Fitzpatrick");
 
     expect(items).toEqual([
       "$7,000",
