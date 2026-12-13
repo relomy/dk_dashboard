@@ -174,6 +174,7 @@ const STATUS_LABEL: Record<GameStatus, string> = {
 export const matchupLine = (p: MockPlayer) =>
   `${p.matchup} · ${STATUS_LABEL[p.status]}${p.clock ? ` · ${p.clock}` : ""}`;
 
-export const shownValue = (p: MockPlayer) => visibleValue(p);
+export const shownValue = (p: MockPlayer) =>
+  visibleValue({ gameStatus: p.status, value: p.value });
 export const shownPoints = (p: MockPlayer) =>
   p.status === "pre-game" ? "–" : p.points.toFixed(2);
