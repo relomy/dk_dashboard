@@ -101,7 +101,9 @@ export function liveGolfLabel(
 const GOLF_CHANCES = [
   { field: "makeCutPct", label: "Cut" },
   { field: "winPct", label: "Win" },
+  { field: "top5Pct", label: "Top-5" },
   { field: "top10Pct", label: "Top-10" },
+  { field: "top20Pct", label: "Top-20" },
 ] as const;
 
 /** A chance the golf Players view can show: which Live golf field, under which label. */

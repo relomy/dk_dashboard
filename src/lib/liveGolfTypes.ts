@@ -5,6 +5,8 @@ export interface GolferLiveGolf {
   /** Leaderboard position, as sent: "3", "T63", "WD". */
   position: string | null;
   scoreToPar: number | null;
+  /** Today's score to par; null when DataGolf sent none (NaN, or a withdrawn golfer). */
+  today: number | null;
   /** Holes completed, as sent: "F", "9". */
   thru: string | null;
   /** Sent only for a golfer who has not started, never with `thru`. */
@@ -12,7 +14,9 @@ export interface GolferLiveGolf {
   /** Chances in percentage points: 62.5 means 62.5%. Make-cut is sent only while a cut is in play. */
   makeCutPct: number | null;
   winPct: number | null;
+  top5Pct: number | null;
   top10Pct: number | null;
+  top20Pct: number | null;
   /** Set when the Golfer match is fuzzy, so a guess; null for an exact match or a correction. */
   fuzzyMatch: { dgName: string | null } | null;
 }

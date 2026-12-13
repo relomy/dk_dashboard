@@ -22,12 +22,15 @@ describe("golf Players table Cut %", () => {
   it("shows each golfer's make-cut chance while a cut is in play", async () => {
     await renderLive(golfWithCut(), PATH);
 
-    expect(columns().slice(2, 7)).toEqual([
+    expect(columns().slice(2, 10)).toEqual([
       "To Par",
+      "Today",
       "Thru",
       "Cut %",
       "Win %",
+      "Top-5 %",
       "Top-10 %",
+      "Top-20 %",
     ]);
     expect(cell("Scottie Scheffler", "Cut %")).toHaveTextContent(/^100%$/);
     expect(cell("Xander Schauffele", "Cut %")).toHaveTextContent(/^18.34%$/);
@@ -66,7 +69,9 @@ describe("golf Players list on a phone", () => {
     await renderLive(golfWithCut(), PATH);
 
     expect(
-      expand("Rory McIlroy").getByText("Cut 99.88% · Win 15.25% · Top-10 82%"),
+      expand("Rory McIlroy").getByText(
+        "Cut 99.88% · Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -75,7 +80,9 @@ describe("golf Players list on a phone", () => {
     await renderLive(golf(), PATH);
 
     expect(
-      expand("Rory McIlroy").getByText("Win 15.25% · Top-10 82%"),
+      expand("Rory McIlroy").getByText(
+        "Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
+      ),
     ).toBeInTheDocument();
   });
 });

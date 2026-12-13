@@ -5,7 +5,8 @@ import { openPhoneRow, renderLive, stubPhone, type Json } from "./liveHarness";
 
 // The Players view's layout per sport: the desktop columns, and the phone's line and opened row.
 
-const TAIL = ["Game", "Salary", "Own ↓", "Pts", "Value", "VIPs"];
+const TAIL = ["Salary", "Own ↓", "Pts", "Value", "VIPs"];
+const NON_GOLF_TAIL = ["Game", ...TAIL];
 
 describe("Players layout, NFL", () => {
   const nfl = () => structuredClone(nflGolden);
@@ -13,7 +14,7 @@ describe("Players layout, NFL", () => {
   it("lists the table's columns", async () => {
     await renderLive(nfl(), "/live/nfl");
 
-    expect(columns()).toEqual(["Pos", "Player", ...TAIL]);
+    expect(columns()).toEqual(["Pos", "Player", ...NON_GOLF_TAIL]);
   });
 
   it("shows position and team under the name on a phone, and salary, matchup and status when opened", async () => {
@@ -35,10 +36,13 @@ describe("Players layout, golf", () => {
       "Pos",
       "Player",
       "To Par",
+      "Today",
       "Thru",
       "Cut %",
       "Win %",
+      "Top-5 %",
       "Top-10 %",
+      "Top-20 %",
       ...TAIL,
     ]);
   });
@@ -50,9 +54,12 @@ describe("Players layout, golf", () => {
       "Pos",
       "Player",
       "To Par",
+      "Today",
       "Thru",
       "Win %",
+      "Top-5 %",
       "Top-10 %",
+      "Top-20 %",
       ...TAIL,
     ]);
   });
@@ -67,7 +74,8 @@ describe("Players layout, golf", () => {
     expect(items).toEqual([
       "$11,000",
       "—",
-      "Cut 99.88% · Win 15.25% · Top-10 82%",
+      "Today −2",
+      "Cut 99.88% · Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
       "On:vipgolfer",
     ]);
   });
@@ -78,15 +86,27 @@ describe("Players layout, golf", () => {
 
     await renderLive(snapshot, PATH);
 
-    expect(columns().slice(0, 6)).toEqual([
+    expect(columns().slice(0, 9)).toEqual([
       "Pos",
       "Player",
       "To Par",
+      "Today",
       "Thru",
       "Win %",
+      "Top-5 %",
       "Top-10 %",
+      "Top-20 %",
     ]);
-    for (const column of ["Pos", "To Par", "Thru", "Win %", "Top-10 %"])
+    for (const column of [
+      "Pos",
+      "To Par",
+      "Today",
+      "Thru",
+      "Win %",
+      "Top-5 %",
+      "Top-10 %",
+      "Top-20 %",
+    ])
       expect(cell("Scottie Scheffler", column)).toHaveTextContent(/^—$/);
   });
 
@@ -105,10 +125,20 @@ describe("Players layout, golf", () => {
     expect(items).toEqual([
       "$7,000",
       "—",
-      "Win 10% · Top-10 50%",
+      "Today E",
+      "Win 10% · Top-5 30% · Top-10 50% · Top-20 70%",
       "DataGolf: Fitzpatrick, Matt",
       "Final",
       "No VIPs",
     ]);
+  });
+
+  it("renders a golfer's Today and Top-5 and Top-20, and a dash for Today on the withdrawn golfer", async () => {
+    await renderLive(golfWithCut(), PATH);
+
+    expect(cell("Rory McIlroy", "Today")).toHaveTextContent(/^−2$/);
+    expect(cell("Rory McIlroy", "Top-5 %")).toHaveTextContent(/^61%$/);
+    expect(cell("Rory McIlroy", "Top-20 %")).toHaveTextContent(/^95\.5%$/);
+    expect(cell("Viktor Hovland", "Today")).toHaveTextContent(/^—$/);
   });
 });

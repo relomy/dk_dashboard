@@ -206,6 +206,15 @@ const TO_PAR: PlayerColumn = {
   render: (player) => formatToPar(player.liveGolf?.scoreToPar ?? null),
 };
 
+const TODAY: PlayerColumn = {
+  key: "today",
+  header: "Today",
+  align: "right",
+  headerClass: "whitespace-nowrap",
+  cellClass: MONO_CELL,
+  render: (player) => formatToPar(player.liveGolf?.today ?? null),
+};
+
 const THRU: PlayerColumn = {
   key: "thru",
   header: "Thru",
@@ -226,6 +235,12 @@ function chanceColumns(cutInPlay: boolean): PlayerColumn[] {
     render: (player) => formatPct(player.liveGolf?.[field] ?? null),
   }));
 }
+
+/** A golfer's score for today, when DataGolf sent one. */
+const todayDetail: PhoneDetail = ({ liveGolf }) =>
+  liveGolf && liveGolf.today !== null ? (
+    <span>Today {formatToPar(liveGolf.today)}</span>
+  ) : null;
 
 /** A golfer's chances on one line. */
 function chancesDetail(cutInPlay: boolean): PhoneDetail {
@@ -253,9 +268,9 @@ export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
       GOLF_POS,
       PLAYER,
       TO_PAR,
+      TODAY,
       THRU,
       ...chanceColumns(golf.cutInPlay),
-      GAME,
       SALARY,
       OWN,
       POINTS,
@@ -268,6 +283,7 @@ export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
     phoneDetails: [
       salaryDetail,
       matchupDetail,
+      todayDetail,
       chancesDetail(golf.cutInPlay),
       dataGolfNameDetail,
       statusDetail,
