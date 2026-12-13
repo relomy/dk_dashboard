@@ -29,6 +29,7 @@ function CashMeter({
   const ranked = model.vips.flatMap((vip, index) =>
     vip.rank === null ? [] : [{ vip, index, rank: vip.rank }],
   );
+  const focused = ranked.find(({ vip }) => vip.key === focusedKey);
   const label = `Cash line at rank ${cashRank} of ${fieldSize}. ${ranked.map(({ vip, rank }) => `${vip.name} #${rank}`).join(", ")}`;
 
   return (
@@ -54,6 +55,16 @@ function CashMeter({
           />
         ))}
       </div>
+      {focused ? (
+        <div className="relative h-4 font-mono text-[10px] font-semibold">
+          <span
+            style={{ left: position(focused.rank) }}
+            className="absolute mt-0.5 -translate-x-1/2 whitespace-nowrap text-foreground"
+          >
+            {`#${focused.rank}`}
+          </span>
+        </div>
+      ) : null}
       <div className="relative mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
         <span>#1</span>
         <span

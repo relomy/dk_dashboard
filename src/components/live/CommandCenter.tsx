@@ -46,8 +46,6 @@ function FinalMarker({
 }) {
   if (contest.state !== "completed") return null;
   const finishTime = contest.completedAt ?? contest.startTime;
-  const label = contest.completedAt ? "Finished" : "Started";
-  const finishDate = finishTime ? new Date(finishTime) : null;
   const age = finishTime
     ? (formatAge(finishTime, snapshotAt) ??
       formatAge(finishTime, new Date().toISOString()))
@@ -61,18 +59,9 @@ function FinalMarker({
       <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-semibold tracking-widest uppercase">
         Final
       </span>
-      {finishTime ? (
+      {age ? (
         <span className="text-muted-foreground">
-          {label}{" "}
-          <time dateTime={finishTime}>
-            {finishDate && !Number.isNaN(finishDate.getTime())
-              ? finishDate.toLocaleString([], {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })
-              : finishTime}
-          </time>
-          {age ? <> · {age}</> : null}
+          <time dateTime={finishTime ?? undefined}>{age}</time>
         </span>
       ) : null}
     </div>

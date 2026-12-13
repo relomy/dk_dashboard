@@ -14,7 +14,7 @@ it("marks a completed primary contest as Final with its start time on Live", asy
     APP_READY,
   );
   expect(within(marker).getByText("Final")).toBeInTheDocument();
-  expect(within(marker).getByText(/started/i)).toBeInTheDocument();
+  expect(within(marker).queryByText(/started/i)).not.toBeInTheDocument();
   expect(marker.querySelector("time")).toHaveAttribute(
     "datetime",
     "2026-10-03T16:00:00Z",
@@ -42,7 +42,7 @@ it("shows the completion time on the Final marker when the snapshot has one", as
     undefined,
     APP_READY,
   );
-  expect(within(marker).getByText(/finished/i)).toBeInTheDocument();
+  expect(within(marker).queryByText(/finished/i)).not.toBeInTheDocument();
   expect(marker.querySelector("time")).toHaveAttribute(
     "datetime",
     "2026-10-03T20:30:00Z",

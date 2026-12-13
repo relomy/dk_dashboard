@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
+  DASH,
   formatPct,
   formatPmr,
   formatPoints,
@@ -12,7 +13,10 @@ import type {
   LiveVip,
   LiveVipTrainOverlap,
 } from "../../lib/liveModel";
-import { lineupOwnershipHint } from "../../lib/livePresentation";
+import {
+  averageLineupOwnership,
+  lineupOwnershipHint,
+} from "../../lib/livePresentation";
 import CashMeter from "./CashMeter";
 import LineupGroups from "./LineupGroups";
 import { Stat, VipAvatar } from "./atoms";
@@ -117,6 +121,10 @@ export function VipView({
   trainHref: (trainId: string) => string;
 }) {
   const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players.length);
+  const averageOwnership = averageLineupOwnership(
+    vip.lineupOwnershipPct,
+    vip.players.length,
+  );
   return (
     <>
       <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
@@ -144,18 +152,24 @@ export function VipView({
           tone={distanceTone(vip)}
           sub={vip.cashing ? "cashing" : "not cashing"}
         />
-        <Stat
-          label="PMR"
-          value={formatPmr(vip.pmr)}
-          sub={
-            vip.ownershipRemainingPct === null
-              ? "own remaining unavailable"
-              : `${formatPct(vip.ownershipRemainingPct)} own remaining`
-          }
-        />
+        {model.contest.state === "completed" ? null : (
+          <Stat
+            label="PMR"
+            value={formatPmr(vip.pmr)}
+            sub={
+              vip.ownershipRemainingPct === null
+                ? "own remaining unavailable"
+                : `${formatPct(vip.ownershipRemainingPct)} own remaining`
+            }
+          />
+        )}
         <Stat
           label="Lineup own"
-          value={formatPct(vip.lineupOwnershipPct)}
+          value={
+            averageOwnership === null
+              ? DASH
+              : `${formatPct(averageOwnership)} avg`
+          }
           sub={hint ?? "unavailable"}
         />
       </div>
