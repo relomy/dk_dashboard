@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { DASH, formatPoints } from "../../lib/format";
+import {
+  DASH,
+  formatPct,
+  formatPoints,
+  formatPointsShort,
+} from "../../lib/format";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
@@ -129,7 +134,7 @@ const POINTS: PlayerColumn = {
   align: "right",
   sortKey: "points",
   cellClass: "px-3 py-1.5 text-right font-mono font-semibold tabular-nums",
-  render: (player) => formatPoints(player.points),
+  render: (player) => formatPointsShort(player.points),
 };
 
 const VALUE: PlayerColumn = {
@@ -155,6 +160,12 @@ const salaryDetail: PhoneDetail = (player) => (
   <span>{formatSalary(player.salary)}</span>
 );
 
+const exactDetail: PhoneDetail = (player) => (
+  <span>
+    {formatPoints(player.points)} pts · {formatPct(player.ownershipPct)} own
+  </span>
+);
+
 const matchupDetail: PhoneDetail = (player) => <span>{player.matchup}</span>;
 
 /** The game's status, unless the matchup already says it. */
@@ -173,7 +184,7 @@ const DEFAULT_LAYOUT: PlayersLayout = {
       {player.position} · {player.team}
     </>
   ),
-  phoneDetails: [salaryDetail, matchupDetail, statusDetail],
+  phoneDetails: [salaryDetail, exactDetail, matchupDetail, statusDetail],
 };
 
 /** The Players view's layout for a sport: golf's leaderboard, or every other sport's table. */
@@ -191,6 +202,7 @@ export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
     phoneLine: golfPhoneLine,
     phoneDetails: [
       salaryDetail,
+      exactDetail,
       matchupDetail,
       ...golfPhoneDetails(golf.cutInPlay),
       statusDetail,

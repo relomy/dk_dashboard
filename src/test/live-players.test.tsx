@@ -51,8 +51,8 @@ describe("Players view", () => {
     expect(row.getByText("JAX")).toBeInTheDocument();
     expect(row.getByText("In progress")).toBeInTheDocument();
     expect(row.getByRole("cell", { name: "$5,900" })).toBeInTheDocument();
-    expect(row.getByRole("cell", { name: "70.86%" })).toBeInTheDocument();
-    expect(row.getByRole("cell", { name: "9.44" })).toBeInTheDocument();
+    expect(row.getByRole("cell", { name: "70.9%" })).toBeInTheDocument();
+    expect(row.getByRole("cell", { name: "9.4" })).toBeInTheDocument();
     expect(row.getByRole("cell", { name: "1.6" })).toBeInTheDocument();
   });
 
@@ -461,15 +461,15 @@ describe("phones", () => {
 
     const row = screen.getByRole("button", { name: /trevor lawrence/i });
     expect(row).toHaveAttribute("aria-expanded", "false");
-    expect(row).toHaveTextContent("70.86%");
-    expect(row).toHaveTextContent("9.44");
-    expect(row).toHaveTextContent("1.6");
+    expect(row).toHaveTextContent("70.9%");
+    expect(row).toHaveTextContent("9.41.6");
     expect(screen.queryByText("$5,900")).not.toBeInTheDocument();
 
     fireEvent.click(row);
     expect(row).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("$5,900")).toBeInTheDocument();
     expect(screen.getByText("at CIN")).toBeInTheDocument();
+    expect(screen.getByText("9.44 pts · 70.86% own")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("link", { name: "EmpireMaker2" }));
     expect(location()).toBe(

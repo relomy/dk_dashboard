@@ -21,6 +21,16 @@ export function formatPoints(value: number | null | undefined): string {
   return formatFixed(value, 2);
 }
 
+/** Fantasy points, to 1 decimal, for scanning rows (the exact figure is {@link formatPoints}). */
+export function formatPointsShort(value: number | null | undefined): string {
+  return formatFixed(value, 1);
+}
+
+/** A player value, always to 1 decimal: "4.0", "2.9". */
+export function formatValue(value: number): string {
+  return (Math.round(value * 10) / 10).toFixed(1);
+}
+
 /** Player minutes remaining (PMR), to 1 decimal. */
 export function formatPmr(value: number | null | undefined): string {
   return formatFixed(value, 1);
@@ -43,6 +53,12 @@ export function formatSigned(value: number | null | undefined): string {
 export function formatPct(value: number | null): string {
   if (value === null) return DASH;
   return `${Math.round(value * 100) / 100}%`;
+}
+
+/** A share in percentage points, to 1 decimal for scanning rows: "82.2%"; a dash when missing. */
+export function formatPctShort(value: number | null): string {
+  if (value === null) return DASH;
+  return `${(Math.round(value * 10) / 10).toFixed(1)}%`;
 }
 
 /** A golf score to par: "−11", "+3", or "E" for even; a dash when missing. */

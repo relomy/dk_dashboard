@@ -29,7 +29,13 @@ describe("Players layout, NFL", () => {
     const { line, items } = openPhoneRow("Jets");
 
     expect(line).toBe("DST · NYJ");
-    expect(items).toEqual(["$2,800", "—", "Final", "On:vip_at_line"]);
+    expect(items).toEqual([
+      "$2,800",
+      "9.00 pts · 8% own",
+      "—",
+      "Final",
+      "On:vip_at_line",
+    ]);
   });
 
   it("keeps a player's name on one line", async () => {
@@ -87,6 +93,7 @@ describe("Players layout, golf", () => {
     expect(line).toBe("3 · −8 · 14");
     expect(items).toEqual([
       "$11,000",
+      "0.00 pts · 22% own",
       "—",
       "Today −2",
       "Cut 99.88% · Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
@@ -130,6 +137,7 @@ describe("Players layout, golf", () => {
 
     expect(items).toEqual([
       "$7,000",
+      "0.00 pts · 3.5% own",
       "—",
       "Today E",
       "Win 10% · Top-5 30% · Top-10 50% · Top-20 70%",

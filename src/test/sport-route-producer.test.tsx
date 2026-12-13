@@ -183,11 +183,13 @@ it("Sport pool and Live pool agree on position, points and ownership for the sam
   );
   for (const row of live) {
     const match = sport.find((r) => `${r.Team}${r.Name}` === row.Player);
-    expect(match).toMatchObject({
-      Positions: row.Pos,
-      Actual: row.Pts,
-      Ownership: row.Own,
-    });
+    expect(match).toMatchObject({ Positions: row.Pos });
+    expect(
+      Math.abs(Number(row.Pts) - Number(match?.Actual)),
+    ).toBeLessThanOrEqual(0.051);
+    expect(
+      Math.abs(parseFloat(row.Own) - parseFloat(match?.Ownership ?? "")),
+    ).toBeLessThanOrEqual(0.051);
   }
   const lawrence = sport.find((r) => r.Name === "Trevor Lawrence");
   expect(lawrence).toMatchObject({

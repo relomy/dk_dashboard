@@ -134,7 +134,7 @@ describe("Players table edge cases", () => {
     }
   });
 
-  it("trims ownership to two decimals", async () => {
+  it("trims ownership to one decimal", async () => {
     const snapshot = load();
     setPlayers(snapshot, [
       { name: "Precision Pool", ownership_pct: 26.97999999999997 },
@@ -143,7 +143,7 @@ describe("Players table edge cases", () => {
     await renderLive(snapshot);
 
     expect(
-      within(playerRow("Precision Pool")).getByRole("cell", { name: "26.98%" }),
+      within(playerRow("Precision Pool")).getByRole("cell", { name: "27.0%" }),
     ).toBeInTheDocument();
   });
 
