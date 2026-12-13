@@ -33,9 +33,10 @@ function formatSnapshotTime(iso: string): string {
 const FINAL_MARKER_HEIGHT = "2.25rem";
 
 /**
- * Marks a completed contest as Final, showing its completion time when present and its start time otherwise.
- * Its age is measured from the snapshot's time (the current time when the snapshot's is unusable). Other
- * states, cancelled included, show nothing.
+ * Marks a completed contest as Final with one statement: "Final · 9h ago" from its completion time. When the
+ * snapshot has no completion time the age is measured from the start and labelled so ("Final · started 12h ago"),
+ * rather than passed off as time since finishing. Age is measured from the snapshot's time (the current time
+ * when the snapshot's is unusable). Other states, cancelled included, show nothing.
  */
 function FinalMarker({
   contest,
@@ -46,6 +47,7 @@ function FinalMarker({
 }) {
   if (contest.state !== "completed") return null;
   const finishTime = contest.completedAt ?? contest.startTime;
+  const startedOnly = contest.completedAt == null;
   const age = finishTime
     ? (formatAge(finishTime, snapshotAt) ??
       formatAge(finishTime, new Date().toISOString()))
@@ -61,7 +63,9 @@ function FinalMarker({
       </span>
       {age ? (
         <span className="text-muted-foreground">
-          <time dateTime={finishTime ?? undefined}>{age}</time>
+          <time dateTime={finishTime ?? undefined}>
+            {startedOnly ? `started ${age}` : age}
+          </time>
         </span>
       ) : null}
     </div>

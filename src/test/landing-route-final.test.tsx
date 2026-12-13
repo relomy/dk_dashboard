@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { APP_READY, load, renderApp, stubApi } from "./landingRouteTestKit";
 
-it("marks a completed primary contest as Final with its start time on Live", async () => {
+it("marks a completed primary contest as Final with its start time when completion is unknown", async () => {
   const snapshot = load();
   snapshot.sports.cfb.contests[0].state = "completed";
   stubApi(snapshot);
@@ -14,13 +14,12 @@ it("marks a completed primary contest as Final with its start time on Live", asy
     APP_READY,
   );
   expect(within(marker).getByText("Final")).toBeInTheDocument();
-  expect(within(marker).queryByText(/started/i)).not.toBeInTheDocument();
   expect(marker.querySelector("time")).toHaveAttribute(
     "datetime",
     "2026-10-03T16:00:00Z",
   );
   // Age is measured to the snapshot's time (20:48:31Z), not the wall clock.
-  expect(within(marker).getByText(/4h ago/)).toBeInTheDocument();
+  expect(within(marker).getByText("started 4h ago")).toBeInTheDocument();
   // The completed contest's standings render in full.
   expect(
     screen.getByRole("navigation", { name: /live views/i }),
@@ -42,12 +41,12 @@ it("shows the completion time on the Final marker when the snapshot has one", as
     undefined,
     APP_READY,
   );
-  expect(within(marker).queryByText(/finished/i)).not.toBeInTheDocument();
+  expect(within(marker).queryByText(/started/i)).not.toBeInTheDocument();
   expect(marker.querySelector("time")).toHaveAttribute(
     "datetime",
     "2026-10-03T20:30:00Z",
   );
-  expect(within(marker).getByText(/18m ago/)).toBeInTheDocument();
+  expect(within(marker).getByText("18m ago")).toBeInTheDocument();
 });
 
 it("measures the Final age to the current time when the snapshot time is unusable", async () => {
