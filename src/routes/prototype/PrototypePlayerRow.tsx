@@ -1,5 +1,5 @@
 // PROTOTYPE (throwaway): variants of one player-row design shared by
-// Players / VIPs / Trains, on a dev-only route, switched via ?variant=A|B|C|D|E
+// Players / VIPs / Trains, on a dev-only route, switched via ?variant=A|B|C|D|E|F
 // and ?state=live|final (default final).
 // Typography rule for all variants: numbers in mono, words (slot, names, labels) in sans.
 import { useSearchParams } from "react-router-dom";
@@ -9,6 +9,7 @@ import { Switcher } from "./Switcher";
 import { VariantA, VariantB, VariantC } from "./VariantsABC";
 import { VariantD } from "./VariantD";
 import { VariantE } from "./VariantE";
+import { VariantF } from "./VariantF";
 
 const VARIANTS = {
   A: { name: "Players row reused", Component: VariantA },
@@ -16,6 +17,7 @@ const VARIANTS = {
   C: { name: "Fixed rich card", Component: VariantC },
   D: { name: "One line + table header", Component: VariantD },
   E: { name: "Polished two-line card", Component: VariantE },
+  F: { name: "Two-line + matchup", Component: VariantF },
 } as const;
 type Key = keyof typeof VARIANTS;
 
