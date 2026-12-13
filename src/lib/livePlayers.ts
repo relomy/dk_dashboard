@@ -102,16 +102,18 @@ export function buildLineupPlayers(
         );
       const pooled = poolPlayerOf(player, pool);
       const gameStatus = pooled?.game_status;
+      const classified = classifyGameStatus(gameStatus);
       return {
         key: `${player.slot ?? "row"}-${index}`,
         slot: player.slot ?? "",
         name: player.player_name,
         playerKey: player.player_key ?? null,
         locked: false,
-        gameStatus: classifyGameStatus(gameStatus),
+        gameStatus: classified,
         points: numberOrNull(pooled?.fantasy_points),
         projection: numberOrNull(pooled?.rt_projection),
         clock:
+          classified !== "final" &&
           numberOrNull(pooled?.time_remaining_minutes) !== null
             ? `${pooled?.time_remaining_minutes} min`
             : nonEmptyString(gameStatus),
