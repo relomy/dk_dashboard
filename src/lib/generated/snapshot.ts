@@ -156,6 +156,10 @@ export type VipEntryKey3 = string;
 export type VipLineups = VipLineupRow[];
 export type Contests = Contest[];
 /**
+ * The DraftKings sport of this variant, e.g. `GOLF` for `pgashowdown`, `NFL` for `nflshowdown`.
+ */
+export type DraftkingsSport = string;
+/**
  * DataGolf's update time, ISO 8601 UTC.
  */
 export type AsOf = string;
@@ -260,6 +264,7 @@ export interface Sports {
  */
 export interface SportPayload {
   contests: Contests;
+  draftkings_sport: DraftkingsSport;
   live_cut?: LiveCut;
   players: Players;
   primary_contest: PrimaryContest;
