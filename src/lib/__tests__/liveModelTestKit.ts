@@ -1,6 +1,7 @@
 // Exported by the dk_results producer; provenance in public/mock/PRODUCER_FIXTURE.md.
 // cfb carries `metrics.threat`; mlb carries no `metrics` at all (the missing-metrics variant).
 import producerSnapshot from "../../../public/mock/snapshots/live-2026-10-03T20-48-31Z.json";
+import assumedCutGolden from "../../../contract/goldens/golf_assumed_cut.json";
 import { buildLiveModel, type LiveModel } from "../liveModel";
 import { asSupportedSnapshot } from "./supportedSnapshot";
 
@@ -33,6 +34,37 @@ export function addVip(
   return vip;
 }
 /* oxlint-enable typescript/no-explicit-any */
+
+/** A golfer's Live golf state, as the badge rule reads it. */
+export type Golfer = { thru?: string; position?: string; tee_time?: string };
+
+/**
+ * The golf golden with a cut in play, at its own `snapshot_at`: its players reduced to `golfers` (none for
+ * no Live golf at all), DataGolf's update time `lagMinutes` before the snapshot.
+ */
+export function golfSnapshot(
+  golfers: Golfer[] | null,
+  lagMinutes: number,
+): Json {
+  const snapshot: Json = structuredClone(assumedCutGolden);
+  const asOf = new Date(
+    Date.parse(assumedCutGolden.snapshot_at) - lagMinutes * 60_000,
+  ).toISOString();
+  snapshot.sports.golf.live_cut.as_of = asOf;
+  const all: Json[] = snapshot.sports.golf.players;
+  const players = all.slice(0, golfers?.length ?? 1);
+  snapshot.sports.golf.players = players;
+  players.forEach((player, index) => {
+    if (golfers === null) delete player.live_golf;
+    else
+      player.live_golf = {
+        ...golfers[index],
+        as_of: asOf,
+        matched_by: "exact",
+      };
+  });
+  return snapshot;
+}
 
 export function build(snapshot: unknown, sport = "cfb") {
   return buildLiveModel(asSupportedSnapshot(snapshot), sport);
