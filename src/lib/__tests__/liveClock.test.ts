@@ -54,3 +54,29 @@ describe("lineup player clock", () => {
     ).toBe("12 min");
   });
 });
+
+describe("lineup player clock reads", () => {
+  it("reads time_remaining_minutes even when the game is final", () => {
+    let minutesRead = false;
+    const player: Player = {
+      name: "Ann",
+      team: "AAA",
+      salary: 5000,
+      player_key: "k",
+      game_status: "Final",
+      get time_remaining_minutes() {
+        minutesRead = true;
+        return 0;
+      },
+    };
+    const pool: PoolIndex = {
+      byName: new Map(),
+      byKey: new Map([["k", player]]),
+    };
+    const lineup: VipLineupRow = {
+      players_live: [{ slot: "G", player_name: "Ann", player_key: "k" }],
+    };
+    expect(buildLineupPlayers(lineup, pool)[0].clock).toBe("Final");
+    expect(minutesRead).toBe(true);
+  });
+});

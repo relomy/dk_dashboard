@@ -103,6 +103,9 @@ export function buildLineupPlayers(
       const pooled = poolPlayerOf(player, pool);
       const gameStatus = pooled?.game_status;
       const classified = classifyGameStatus(gameStatus);
+      // Read before the status decides the clock, so the unread-path detector sees the field on an
+      // all-final snapshot too.
+      const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
       return {
         key: `${player.slot ?? "row"}-${index}`,
         slot: player.slot ?? "",
@@ -113,9 +116,8 @@ export function buildLineupPlayers(
         points: numberOrNull(pooled?.fantasy_points),
         projection: numberOrNull(pooled?.rt_projection),
         clock:
-          classified !== "final" &&
-          numberOrNull(pooled?.time_remaining_minutes) !== null
-            ? `${pooled?.time_remaining_minutes} min`
+          classified !== "final" && minutesLeft !== null
+            ? `${minutesLeft} min`
             : finalClockText(gameStatus),
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
