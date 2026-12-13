@@ -13,7 +13,7 @@ import History from "./routes/History";
 import Landing from "./routes/Landing";
 import Live from "./routes/Live";
 import Login from "./routes/Login";
-import PrototypePlayerRow from "./routes/PrototypePlayerRow";
+import PrototypePlayerRow from "./routes/prototype/PrototypePlayerRow";
 import Settings from "./routes/Settings";
 import Shifts, { ShiftsSummary, ShiftsTimeline } from "./routes/Shifts";
 import Sport from "./routes/Sport";
