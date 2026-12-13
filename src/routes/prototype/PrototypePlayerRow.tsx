@@ -13,6 +13,7 @@ import { VariantF } from "./VariantF";
 import { VariantG } from "./VariantG";
 import { VariantH } from "./VariantH";
 import { VariantP } from "./VariantP";
+import { VariantP2 } from "./VariantP2";
 import { poolForP } from "./dataP";
 import { SwitcherH } from "./SwitcherH";
 import { playersForH } from "./dataH";
@@ -35,6 +36,7 @@ const VARIANTS = {
   G: { name: "F + fixes, sport and colour", Component: VariantF },
   H: { name: "G + chips, expand, pace value", Component: VariantF },
   P: { name: "Players-tab compact row (H atoms)", Component: VariantF },
+  P2: { name: "P with plain VAL numbers and status dot", Component: VariantF },
 } as const;
 type Key = keyof typeof VARIANTS;
 
@@ -49,7 +51,7 @@ export default function PrototypePlayerRow() {
   const width = params.get("w") === "360" ? 360 : 390;
   const isG = current === "G";
   const isH = current === "H";
-  const isP = current === "P";
+  const isP = current === "P" || current === "P2";
   const pPlayers = poolForP(sport, mode);
   const gPlayers = playersForSport(sport, mode);
   const hPlayers = playersForH(sport, mode);
@@ -90,7 +92,9 @@ export default function PrototypePlayerRow() {
       <p className="mb-3 text-[11px] text-muted-foreground">
         Total <Num>{total.toFixed(2)}</Num> · tap rows in A, B and D to expand
       </p>
-      {isP ? (
+      {current === "P2" ? (
+        <VariantP2 players={pPlayers} sport={sport} />
+      ) : isP ? (
         <VariantP players={pPlayers} sport={sport} />
       ) : isH ? (
         <VariantH players={hPlayers} sport={sport} />
