@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { DASH, formatPct, formatPoints, formatToPar } from "../../lib/format";
 import type {
   LiveGolfSummary,
   LiveModel,
@@ -14,30 +13,11 @@ import {
   type PoolSort,
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
-import {
-  shownChances,
-  thruOrTeeTime,
-  visibleValue,
-} from "../../lib/livePresentation";
 import BehindBadge from "./BehindBadge";
 import ProjectedCutCard from "./ProjectedCutCard";
-import {
-  FuzzyMatchMark,
-  GameStatusDot,
-  OwnCell,
-  SortArrow,
-  TeamChip,
-  ValueIconMark,
-  ValuePill,
-  VipAvatars,
-  type AvatarVip,
-} from "./atoms";
+import { SortArrow, type AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
-import {
-  formatSalary,
-  GAME_STATUS_LABEL,
-  type RowsProps,
-} from "./presentation";
+import { playersLayout, type RowsProps } from "./playersLayout";
 import TotalOwnershipBar from "./TotalOwnershipBar";
 
 const FILTERS: Array<[PoolFilter, string]> = [
@@ -70,6 +50,8 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
         : { key, dir: defaultSortDir(key) },
     );
+
+  const layout = useMemo(() => playersLayout(model.liveGolf), [model.liveGolf]);
 
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
     player.vipIndexes.map((index) => ({
@@ -130,7 +112,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         <p className="text-sm text-muted-foreground">No players match.</p>
       ) : isPhone ? (
         <PhoneList
-          golf={model.liveGolf}
+          layout={layout}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -139,7 +121,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         />
       ) : (
         <PlayersTable
-          golf={model.liveGolf}
+          layout={layout}
           rows={rows}
           sort={sort}
           onSort={toggleSort}
@@ -206,51 +188,44 @@ function SortHeader({
 }
 
 function PlayersTable({
-  golf,
+  layout,
   rows,
   sort,
   onSort,
   vipsOf,
   avatarHref,
 }: RowsProps) {
+  const { columns } = layout;
+  const context = { vipsOf, avatarHref };
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table aria-label="Players" className="w-full text-sm">
         <thead className="bg-card text-[11px] tracking-wider text-muted-foreground uppercase">
           <tr>
-            <th className="px-3 py-2 text-left font-semibold">Pos</th>
-            <SortHeader
-              label="Player"
-              sortKey="name"
-              sort={sort}
-              onSort={onSort}
-              align="left"
-            />
-            {golf ? <GolfHeaders cutInPlay={golf.cutInPlay} /> : null}
-            <th className="px-3 py-2 text-left font-semibold whitespace-nowrap">
-              Game
-            </th>
-            <SortHeader
-              label="Salary"
-              sortKey="salary"
-              sort={sort}
-              onSort={onSort}
-              className="hidden lg:table-cell"
-            />
-            <SortHeader label="Own" sortKey="own" sort={sort} onSort={onSort} />
-            <SortHeader
-              label="Pts"
-              sortKey="points"
-              sort={sort}
-              onSort={onSort}
-            />
-            <SortHeader
-              label="Value"
-              sortKey="value"
-              sort={sort}
-              onSort={onSort}
-            />
-            <th className="px-3 py-2 text-left font-semibold">VIPs</th>
+            {columns.map((column) =>
+              column.sortKey ? (
+                <SortHeader
+                  key={column.key}
+                  label={column.header}
+                  sortKey={column.sortKey}
+                  sort={sort}
+                  onSort={onSort}
+                  align={column.align}
+                  className={column.headerClass}
+                />
+              ) : (
+                <th
+                  key={column.key}
+                  className={cn(
+                    "px-3 py-2 font-semibold",
+                    column.align === "right" ? "text-right" : "text-left",
+                    column.headerClass,
+                  )}
+                >
+                  {column.header}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody>
@@ -259,114 +234,20 @@ function PlayersTable({
               key={player.key}
               className="border-t border-border/50 hover:bg-card/60"
             >
-              <td className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
-                {golf ? (player.liveGolf?.position ?? DASH) : player.position}
-              </td>
-              <td className="px-3 py-1.5">
-                <div className="flex items-center gap-2">
-                  <TeamChip team={player.team} />
-                  <span
-                    className={cn(
-                      "whitespace-nowrap",
-                      player.gameStatus === "final" && "text-muted-foreground",
-                    )}
-                  >
-                    {player.name}
-                  </span>
-                  <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-                  <ValueIconMark icon={player.valueIcon} />
-                </div>
-              </td>
-              {golf ? (
-                <GolfCells
-                  liveGolf={player.liveGolf}
-                  cutInPlay={golf.cutInPlay}
-                />
-              ) : null}
-              <td
-                className="px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground"
-                title={player.matchup}
-              >
-                {player.gameStatus ? (
-                  <span className="flex items-center gap-1.5">
-                    <GameStatusDot status={player.gameStatus} />
-                    <span className="sr-only lg:not-sr-only">
-                      {GAME_STATUS_LABEL[player.gameStatus]}
-                    </span>
-                  </span>
-                ) : (
-                  DASH
-                )}
-              </td>
-              <td className="hidden px-3 py-1.5 text-right font-mono text-xs text-muted-foreground tabular-nums lg:table-cell">
-                {formatSalary(player.salary)}
-              </td>
-              <td className="px-1 py-1">
-                <OwnCell own={player.ownershipPct} />
-              </td>
-              <td className="px-3 py-1.5 text-right font-mono font-semibold tabular-nums">
-                {formatPoints(player.points)}
-              </td>
-              <td className="px-3 py-1.5 text-right">
-                <ValuePill value={visibleValue(player)} />
-              </td>
-              <td className="px-3 py-1.5">
-                <VipAvatars vips={vipsOf(player)} hrefFor={avatarHref} />
-              </td>
+              {columns.map((column) => (
+                <td
+                  key={column.key}
+                  className={column.cellClass}
+                  title={column.cellTitle?.(player)}
+                >
+                  {column.render(player, context)}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-  );
-}
-
-function GolfHeaders({ cutInPlay }: { cutInPlay: boolean }) {
-  return (
-    <>
-      <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">
-        To Par
-      </th>
-      <th className="px-3 py-2 text-right font-semibold">Thru</th>
-      {shownChances(cutInPlay).map(({ field, label }) => (
-        <th
-          key={field}
-          className="px-3 py-2 text-right font-semibold whitespace-nowrap"
-        >
-          {`${label} %`}
-        </th>
-      ))}
-    </>
-  );
-}
-
-function GolfCells({
-  liveGolf,
-  cutInPlay,
-}: {
-  liveGolf: LivePoolPlayer["liveGolf"];
-  cutInPlay: boolean;
-}) {
-  return (
-    <>
-      <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
-        {formatToPar(liveGolf?.scoreToPar ?? null)}
-      </td>
-      <td className="px-3 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-        {thruOrTeeTime(liveGolf) ?? DASH}
-      </td>
-      {shownChances(cutInPlay).map(({ field }) => (
-        <ChanceCell key={field} pct={liveGolf?.[field] ?? null} />
-      ))}
-    </>
-  );
-}
-
-function ChanceCell({ pct }: { pct: number | null }) {
-  return (
-    <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
-      {formatPct(pct)}
-    </td>
   );
 }
 
