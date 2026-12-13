@@ -39,7 +39,7 @@ export function addVip(
 export type Golfer = { thru?: string; position?: string; tee_time?: string };
 
 /**
- * The golf golden with a cut in play, taken at `snapshotAt`: its players reduced to `golfers` (none for
+ * The golf golden with a cut in play, at its own `snapshot_at`: its players reduced to `golfers` (none for
  * no Live golf at all), DataGolf's update time `lagMinutes` before the snapshot.
  */
 export function golfSnapshot(
