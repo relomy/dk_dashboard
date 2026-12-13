@@ -62,10 +62,19 @@ export function formatAge(thenIso: string, nowIso: string): string | null {
   if (Number.isNaN(then) || Number.isNaN(now)) return null;
   const minutes = Math.floor(Math.max(0, now - then) / 60_000);
   if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  return `${formatSpan(minutes)} ago`;
+}
+
+/** A span of whole minutes in its largest unit, rounded down: "45m", "2h" or "3d". */
+function formatSpan(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1_440) return `${Math.floor(minutes / 60)}h`;
+  return `${Math.floor(minutes / 1_440)}d`;
+}
+
+/** The "behind" badge's label for how far DataGolf lags the snapshot: "15m", "2h" or "1d". */
+export function behindLabel(minutes: number): string {
+  return formatSpan(minutes);
 }
 
 /** A duration in its largest two units, for example "3h 12m" or "45s". */

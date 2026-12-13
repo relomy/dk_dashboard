@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { behindLabel } from "@/lib/liveGolf";
+import { behindLabel } from "@/lib/format";
 
 /**
  * How far DataGolf's Live golf lags the snapshot. Outlined with a clock, so it does not read as a

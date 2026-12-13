@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAge, formatAgeValue } from "../format";
+import { behindLabel, formatAge, formatAgeValue } from "../format";
 
 const NOW = "2026-10-04T12:00:00Z";
 
@@ -23,6 +23,23 @@ describe("formatAge", () => {
     [NOW, "not a date"],
   ])("returns null for unparseable input (%j, %j)", (then, now) => {
     expect(formatAge(then, now)).toBeNull();
+  });
+});
+
+describe("behindLabel", () => {
+  it.each([
+    [14, "14m"],
+    [15, "15m"],
+    [59, "59m"],
+    [60, "1h"],
+    [119, "1h"],
+    [720, "12h"],
+    [1439, "23h"],
+    [1440, "1d"],
+    [2879, "1d"],
+    [4320, "3d"],
+  ])("labels %i minutes as %s", (minutes, expected) => {
+    expect(behindLabel(minutes)).toBe(expected);
   });
 });
 

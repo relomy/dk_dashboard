@@ -180,8 +180,10 @@ _Avoid_: cut line (**Cash line** is this glossary's only "line"), median cut
 
 **Behind**:
 Live golf whose DataGolf update time lags the snapshot's time by 15 minutes or
-more, shown with the lag ("behind 18m"). It describes DataGolf's data alone, not
-the sport's **Status**.
+more, shown with the lag in minutes, hours or days ("behind 45m", "behind 2h",
+"behind 1d"). The golf badge is hidden when no listed golfer is mid-round, that
+is, has a hole-count `thru` (not "F", a tee time or a withdrawal). It describes
+DataGolf's data alone, not the sport's **Status**.
 _Avoid_: stale
 
 ### Cash and scoring

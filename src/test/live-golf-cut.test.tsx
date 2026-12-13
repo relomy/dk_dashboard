@@ -112,27 +112,40 @@ describe("Projected cut card behind badge", () => {
 });
 
 describe("Projected cut card behind badge in hours", () => {
-  /** The cut golden with every DataGolf update time 12 hours earlier and each golfer's `thru` as given. */
-  function twelveHoursBehind(thru?: string) {
+  /**
+   * The cut golden with every DataGolf update time 12 hours before the golden's own, and the `thru` of
+   * every matched golfer as `thru(index)` says.
+   */
+  function twelveHoursBehind(thru: (index: number) => string) {
     const snapshot = golfWithCut();
     const sport = snapshot.sports.golf;
-    sport.live_cut.as_of = "2026-10-03T23:56:30Z";
-    for (const player of sport.players) {
-      if (!player.live_golf) continue;
-      player.live_golf.as_of = "2026-10-03T23:56:30Z";
-      if (thru && player.live_golf.thru) player.live_golf.thru = thru;
-    }
+    const asOf = new Date(
+      Date.parse(sport.live_cut.as_of) - 12 * 60 * 60_000,
+    ).toISOString();
+    sport.live_cut.as_of = asOf;
+    sport.players
+      .filter((player: Json) => player.live_golf)
+      .forEach((player: Json, index: number) => {
+        player.live_golf.as_of = asOf;
+        player.live_golf.thru = thru(index);
+      });
     return snapshot;
   }
 
   it("shows hours on the table and the card while a golfer is mid-round", async () => {
-    await renderLive(twelveHoursBehind(), PATH);
+    await renderLive(
+      twelveHoursBehind((index) => (index === 0 ? "9" : "F")),
+      PATH,
+    );
 
     expect(screen.getAllByText("behind 12h")).toHaveLength(2);
   });
 
   it("shows no badge on either when every golfer has finished", async () => {
-    await renderLive(twelveHoursBehind("F"), PATH);
+    await renderLive(
+      twelveHoursBehind(() => "F"),
+      PATH,
+    );
 
     expect(screen.queryByText(/^behind /)).not.toBeInTheDocument();
   });
