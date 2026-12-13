@@ -34,6 +34,17 @@ describe("lineup player clock", () => {
     ).toBe("Final");
   });
 
+  it.each(["FINAL", "final", " Final "])(
+    "shows Final for a final game the feed reports as %j",
+    (status) => {
+      expect(clockOf({ game_status: status })).toBe("Final");
+    },
+  );
+
+  it.each(["Postponed", "Cancelled"])("keeps %s as its own text", (status) => {
+    expect(clockOf({ game_status: status })).toBe(status);
+  });
+
   it("shows remaining minutes for an in-progress game", () => {
     expect(
       clockOf({

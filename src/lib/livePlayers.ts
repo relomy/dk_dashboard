@@ -116,7 +116,7 @@ export function buildLineupPlayers(
           classified !== "final" &&
           numberOrNull(pooled?.time_remaining_minutes) !== null
             ? `${pooled?.time_remaining_minutes} min`
-            : nonEmptyString(gameStatus),
+            : finalClockText(gameStatus),
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
         value: numberOrNull(pooled?.value),
@@ -167,6 +167,16 @@ export function classifyGameStatus(
   if (IN_PROGRESS_STATUSES.has(text)) return "in-progress";
   if (text.includes("@")) return "pre-game";
   return null;
+}
+
+/**
+ * The clock text for a game status: "Final" whatever the feed's casing; Postponed and Cancelled keep
+ * their own text, as they say why the game has no result.
+ */
+function finalClockText(raw: string | null | undefined): string | null {
+  return typeof raw === "string" && raw.trim().toLowerCase() === "final"
+    ? "Final"
+    : nonEmptyString(raw);
 }
 
 /** A player as two lists are matched on: the `player_key` when there is one, and the name. */
