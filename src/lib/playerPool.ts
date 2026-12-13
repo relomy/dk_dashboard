@@ -57,11 +57,14 @@ export function liveGolfOf(player: Player | undefined): GolferLiveGolf | null {
   return {
     position: textOrNull(golf.position),
     scoreToPar: numberOrNull(golf.score_to_par),
+    today: numberOrNull(golf.today),
     thru: textOrNull(golf.thru),
     teeTime: textOrNull(golf.tee_time),
     makeCutPct: numberOrNull(golf.make_cut_pct),
     winPct: numberOrNull(golf.win_pct),
+    top5Pct: numberOrNull(golf.top5_pct),
     top10Pct: numberOrNull(golf.top10_pct),
+    top20Pct: numberOrNull(golf.top20_pct),
     fuzzyMatch: golf.matched_by === "fuzzy" ? { dgName } : null,
   };
 }
