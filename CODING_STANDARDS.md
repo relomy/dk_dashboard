@@ -37,6 +37,10 @@ Missing section, empty section and zero are three states with three renderings: 
 - Live behaviour is tested on goldens and prod fixtures (`contract/`, `public/mock/`) as well as hand-built snapshots. A prod fixture is trimmed by dropping array elements; its values stay as produced.
 - Test helpers live in a kit file without the `.test` suffix (`shiftsTestKit.ts`).
 
+## PR evidence
+
+- A PR that changes what a user sees has screenshots or a `Screenshots: unverified` statement ([`docs/TESTING.md`](docs/TESTING.md#screenshots)). A missing statement is a blocking finding.
+
 ## Change scope
 
 - Stay inside this repository unless a cross-repository change was requested.
