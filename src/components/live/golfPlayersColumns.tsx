@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
 import { DASH, formatPct, formatToPar } from "../../lib/format";
 import {
+  type GolfChance,
   liveGolfLabel,
   shownChances,
   thruOrTeeTime,
 } from "../../lib/livePresentation";
-import { FuzzyMatchMark, ValueIconMark } from "./atoms";
+import { PlayerNameCell } from "./PlayerNameCell";
 import type { PhoneDetail, PlayerColumn } from "./playersLayout";
 
 // Golf's own columns and phone items. The shared columns (Salary to VIPs) stay in playersLayout.
@@ -22,27 +23,14 @@ const GOLF_POS: PlayerColumn = {
   render: (player) => player.liveGolf?.position ?? DASH,
 };
 
-/** Golfers have no team, so golf's Player cell has no team chip. */
+/** Golfers have no team, so there's no chip; a long name wraps so the table fits 1440 px. */
 const GOLF_PLAYER: PlayerColumn = {
   key: "player",
   header: "Player",
   align: "left",
   cellClass: "px-3 py-1.5",
   sortKey: "name",
-  render: (player) => (
-    <div className="flex items-center gap-2">
-      <span
-        className={cn(
-          "whitespace-nowrap",
-          player.gameStatus === "final" && "text-muted-foreground",
-        )}
-      >
-        {player.name}
-      </span>
-      <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-      <ValueIconMark icon={player.valueIcon} />
-    </div>
-  ),
+  render: (player) => <PlayerNameCell player={player} wrap />,
 };
 
 const TO_PAR: PlayerColumn = {
@@ -74,7 +62,10 @@ const THRU: PlayerColumn = {
 };
 
 /** Top-5 and Top-20 show from Tailwind's 2xl (1536 px) up. */
-const WIDE_ONLY: ReadonlySet<string> = new Set(["top5Pct", "top20Pct"]);
+const WIDE_ONLY: ReadonlySet<GolfChance["field"]> = new Set([
+  "top5Pct",
+  "top20Pct",
+]);
 
 /** One column per shown chance. */
 function chanceColumns(cutInPlay: boolean): PlayerColumn[] {

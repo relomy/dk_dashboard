@@ -1,15 +1,12 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { DASH, formatPoints } from "../../lib/format";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
 import {
-  FuzzyMatchMark,
   GameStatusDot,
   OwnCell,
   TeamChip,
-  ValueIconMark,
   ValuePill,
   VipAvatars,
   type AvatarVip,
@@ -19,6 +16,7 @@ import {
   golfPhoneDetails,
   golfPhoneLine,
 } from "./golfPlayersColumns";
+import { PlayerNameCell } from "./PlayerNameCell";
 import { formatSalary, GAME_STATUS_LABEL } from "./presentation";
 
 /** What a cell needs besides its player. */
@@ -81,19 +79,7 @@ const PLAYER: PlayerColumn = {
   cellClass: "px-3 py-1.5",
   sortKey: "name",
   render: (player) => (
-    <div className="flex items-center gap-2">
-      <TeamChip team={player.team} />
-      <span
-        className={cn(
-          "whitespace-nowrap",
-          player.gameStatus === "final" && "text-muted-foreground",
-        )}
-      >
-        {player.name}
-      </span>
-      <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-      <ValueIconMark icon={player.valueIcon} />
-    </div>
+    <PlayerNameCell player={player} chip={<TeamChip team={player.team} />} />
   ),
 };
 
