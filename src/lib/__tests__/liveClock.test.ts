@@ -51,7 +51,21 @@ describe("lineup player clock", () => {
         game_status: "InProgress",
         time_remaining_minutes: 12,
       }),
-    ).toBe("12 min");
+    ).toBe("12m");
+  });
+
+  it.each([
+    [19.22, "19m"],
+    [19.99, "19m"],
+    [19, "19m"],
+    [1, "1m"],
+    [0.4, "<1m"],
+    [0.01, "<1m"],
+    [0, "<1m"],
+  ])("shows %s minutes left as %s while the game is on", (minutes, clock) => {
+    expect(
+      clockOf({ game_status: "InProgress", time_remaining_minutes: minutes }),
+    ).toBe(clock);
   });
 });
 

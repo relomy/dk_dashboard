@@ -7,6 +7,7 @@ import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
 import {
   CARD_HEIGHT,
   OWN_COLUMN_WIDTH,
+  POINTS_TEXT,
   VALUE_COLUMN_WIDTH,
 } from "./cardLayout";
 import { GolfPlayerCard } from "./GolfPlayerCard";
@@ -49,7 +50,12 @@ function PlayerCard({
             {view.clock}
           </span>
         ) : null}
-        <span className="ml-auto font-mono text-lg leading-none font-semibold tabular-nums">
+        <span
+          className={cn(
+            "ml-auto font-mono leading-none tabular-nums",
+            POINTS_TEXT,
+          )}
+        >
           {view.points}
         </span>
       </div>
@@ -106,7 +112,7 @@ function LineupGroups({
               <GameStatusDot status={group.gameStatus} />
               {`${group.label} · ${group.players.length}`}
             </h3>
-            <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
               {group.players.map((player) => (
                 <PlayerCard key={player.key} player={player} sport={sport} />
               ))}

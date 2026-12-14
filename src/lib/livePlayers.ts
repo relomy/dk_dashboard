@@ -177,8 +177,13 @@ function finalClockText(raw: string | null | undefined): string | null {
     : nonEmptyString(raw);
 }
 
+/** Whole minutes rounded down ("19m"); under a minute, including 0, is "<1m" so a game still on never reads 0. */
+function minutesLabel(minutes: number): string {
+  return minutes < 1 ? "<1m" : `${Math.floor(minutes)}m`;
+}
+
 /**
- * A pool player's clock: "N min" once the feed gives the minutes left, "Final" (or Postponed and the
+ * A pool player's clock: "Nm" once the feed gives the minutes left, "Final" (or Postponed and the
  * like) when the game is over, else the feed's own status text. Golf's old card shows that text as is.
  */
 export function clockOf(pooled: Player | undefined): string | null {
@@ -187,7 +192,7 @@ export function clockOf(pooled: Player | undefined): string | null {
   const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
   const gameStatus = pooled?.game_status;
   return classifyGameStatus(gameStatus) !== "final" && minutesLeft !== null
-    ? `${minutesLeft} min`
+    ? minutesLabel(minutesLeft)
     : finalClockText(gameStatus);
 }
 

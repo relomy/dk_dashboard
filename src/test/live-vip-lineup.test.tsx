@@ -105,7 +105,7 @@ describe("lineup", () => {
     const live = card("Trevor Lawrence");
     expect(live.getByText("QB")).toBeInTheDocument();
     expect(live.getByText("9.44")).toBeInTheDocument();
-    expect(live.getByText("21.5 min")).toBeInTheDocument();
+    expect(live.getByText("21m")).toBeInTheDocument();
     expect(live.getByText("70.9")).toBeInTheDocument();
     expect(live.getByText("1.6")).toBeInTheDocument();
     expect(live.getByText("2 TD")).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe("lineup", () => {
   it("shows the producer golden Scorecard and explicitly supplied zero minutes", async () => {
     await renderLive(mlbGolden, "/live/mlb?view=vips");
     const judge = card("Aaron Judge");
-    expect(judge.getByText("0 min")).toBeInTheDocument();
+    expect(judge.getByText("<1m")).toBeInTheDocument();
     expect(judge.getByText("1 HR, 2 RBI, 1 R")).toBeInTheDocument();
     expect(judge.getByRole("img", { name: /hot/i })).toBeInTheDocument();
   });
@@ -195,7 +195,7 @@ describe("lineup", () => {
       (row: Json) => row.player_name === "Trevor Lawrence",
     ).player_key;
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
-    expect(card("Trevor Lawrence").getByText("0 min")).toBeInTheDocument();
+    expect(card("Trevor Lawrence").getByText("<1m")).toBeInTheDocument();
     expect(
       card("Trevor Lawrence").getByRole("img", { name: /cold/i }),
     ).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe("lineup", () => {
     });
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
     expect(screen.queryByText("Hidden stats")).not.toBeInTheDocument();
-    expect(screen.queryByText("7 min")).not.toBeInTheDocument();
+    expect(screen.queryByText("7m")).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /hot/i })).not.toBeInTheDocument();
     expect(screen.getAllByText("Locked 🔒")).toHaveLength(3);
   });

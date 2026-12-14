@@ -6,3 +6,6 @@ export const OWN_COLUMN_WIDTH = "w-[7.5rem]";
 
 /** The value column's width. */
 export const VALUE_COLUMN_WIDTH = "w-[4.5rem]";
+
+/** The top-right points figure's size and weight. */
+export const POINTS_TEXT = "text-base font-semibold";
