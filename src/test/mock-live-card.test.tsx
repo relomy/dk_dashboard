@@ -11,7 +11,7 @@ function cardOf(name: string) {
     .getAllByRole("listitem")
     .find((item) => within(item).queryByText(name));
   if (!found) throw new Error(`No lineup card for ${name}`);
-  return within(found);
+  return found;
 }
 
 describe("mock snapshot with a live card", () => {
@@ -22,12 +22,10 @@ describe("mock snapshot with a live card", () => {
     );
 
     const card = cardOf("Equanimeous St. Brown");
-    expect(card.getByText("Equanimeous St. Brown")).toHaveTextContent(
-      "Equanimeous St. Brown",
-    );
-    expect(card.getByText("4m")).toHaveTextContent("4m");
-    expect(card.getByText("9.40")).toHaveTextContent("9.40");
-    expect(card.getByText("7 rec, 96 yds")).toHaveTextContent("7 rec, 96 yds");
-    expect(card.queryByText("No stats yet")).toBeNull();
+    expect(card).toHaveTextContent("Equanimeous St. Brown");
+    expect(card).toHaveTextContent("4m");
+    expect(card).toHaveTextContent("9.40");
+    expect(card).toHaveTextContent("7 rec, 96 yds");
+    expect(within(card).queryByText("No stats yet")).not.toBeInTheDocument();
   });
 });
