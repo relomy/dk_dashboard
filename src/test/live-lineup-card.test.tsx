@@ -130,6 +130,7 @@ describe.each([
     const live = within(cardOf("Live Guy"));
     expect(live.getByText("No stats yet")).toHaveTextContent("No stats yet");
     expect(live.queryByText(/min$/)).toBeNull();
+    expect(live.queryByText(/in.progress/i)).toBeNull();
   });
 
   it("shows the status dot and clock only for a live player, and the pill only once the game has started", async () => {

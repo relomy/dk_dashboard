@@ -63,14 +63,9 @@ function buildTrainPlayers(
   return lineup.map((slot, index) => {
     const player = slot.locked ? undefined : poolByName.get(slot.label);
     const status = classifyGameStatus(player?.game_status);
-    // The clock is the VIP cards' derivation, but never the raw status: "In-Progress" is the dot's job, and
-    // a pre-game status is a start time the card does not repeat.
+    // A pre-game status is a start time the card does not repeat; only live and final players have a clock.
     const clock =
-      status === "final" ||
-      (status === "in-progress" &&
-        numberOrNull(player?.time_remaining_minutes) !== null)
-        ? clockOf(player)
-        : null;
+      status === "final" || status === "in-progress" ? clockOf(player) : null;
     return {
       key: `${index}-${slot.label}`,
       slot: player

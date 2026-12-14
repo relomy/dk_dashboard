@@ -177,19 +177,23 @@ function finalClockText(raw: string | null | undefined): string | null {
     : nonEmptyString(raw);
 }
 
+const PLAIN_IN_PROGRESS = /^in[\s-]?progress$/i;
+
 /**
  * A pool player's card clock: "N min" once the feed gives the minutes left, "Final" (or Postponed and the
- * like) when the game is over, else the feed's own status text. Callers that must not show that raw status
- * (the Trains cards) gate on `classifyGameStatus` first.
+ * like) when the game is over, else the feed's own status text. A plain "In-Progress" is no clock: the
+ * status dot already says it, so it is null. A pre-game status is a start time; callers that show only
+ * live and final clocks (the cards) never display it.
  */
 export function clockOf(pooled: Player | undefined): string | null {
   // Read before the status decides the clock, so the unread-path detector sees the field on an
   // all-final snapshot too.
   const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
   const gameStatus = pooled?.game_status;
-  return classifyGameStatus(gameStatus) !== "final" && minutesLeft !== null
-    ? `${minutesLeft} min`
-    : finalClockText(gameStatus);
+  if (classifyGameStatus(gameStatus) !== "final" && minutesLeft !== null)
+    return `${minutesLeft} min`;
+  const text = finalClockText(gameStatus);
+  return text !== null && PLAIN_IN_PROGRESS.test(text.trim()) ? null : text;
 }
 
 /** A player as two lists are matched on: the `player_key` when there is one, and the name. */
