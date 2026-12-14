@@ -3,7 +3,7 @@ import type {
   LiveSnapshot,
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
-import { summarizeLiveGolf } from "./liveGolf";
+import { isGolfSport, summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
   LiveNotRenderableReason,
@@ -66,6 +66,14 @@ export {
   type ValuePillInput,
   type ValuePillState,
 } from "./playerCard";
+export {
+  playerCardView,
+  type CardOwn,
+  type CardPill,
+  type CardStatLine,
+  type PlayerCardView,
+} from "./playerCardView";
+export { isGolfSport };
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {
@@ -111,7 +119,7 @@ export function buildLiveModel(
     byName: indexPool(sportData.players, (player) => player.name),
     byKey: indexPool(sportData.players, (player) => player.player_key),
   };
-  const trains = buildTrains(contest, pool.byName, standings);
+  const trains = buildTrains(contest, pool.byName, standings, sportKey);
   const players = buildPool(sportData, contest);
   return {
     kind: "ready",

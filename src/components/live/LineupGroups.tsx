@@ -1,84 +1,98 @@
 import { cn } from "@/lib/utils";
-import { formatPct, formatPoints } from "../../lib/format";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
+import { isGolfSport, playerCardView } from "../../lib/liveModel";
+import { groupLineup } from "../../lib/livePresentation";
+import { GameStatusDot, ValueIconMark } from "./atoms";
+import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
 import {
-  groupLineup,
-  liveGolfLabel,
-  visibleValue,
-} from "../../lib/livePresentation";
-import {
-  FuzzyMatchMark,
-  GameStatusDot,
-  ValueIconMark,
-  ValuePill,
-} from "./atoms";
+  CARD_HEIGHT,
+  OWN_COLUMN_WIDTH,
+  VALUE_COLUMN_WIDTH,
+} from "./cardLayout";
+import { GolfPlayerCard } from "./GolfPlayerCard";
+import { LockedCard } from "./LockedCard";
 
-/** A locked slot hides its player, so the card shows only the slot and the locked label. */
-function LockedCard({ player }: { player: LiveLineupPlayer }) {
-  return (
-    <li className="rounded-lg border border-dashed p-3 text-muted-foreground">
-      <div className="font-mono text-[10px]">{player.slot}</div>
-      <div className="font-medium">{player.name}</div>
-    </li>
-  );
-}
-
-function PlayerCard({ player }: { player: LiveLineupPlayer }) {
+/** The two-line, fixed-height lineup card: identity, game and points above; stats, ownership and value below. */
+function PlayerCard({
+  player,
+  sport,
+}: {
+  player: LiveLineupPlayer;
+  sport: string;
+}) {
   if (player.locked) return <LockedCard player={player} />;
-  const final = player.gameStatus === "final";
-  const liveGolf = liveGolfLabel(player.liveGolf);
+  // Every golf sport keeps its own card until #239 designs the golf lineup card.
+  if (isGolfSport(sport)) {
+    return <GolfPlayerCard player={player} />;
+  }
+  const view = playerCardView(player, { sport });
   return (
-    <li className={cn("rounded-lg border bg-card p-3", final && "opacity-60")}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="font-mono text-[10px] text-muted-foreground">
-            {player.slot}
-          </div>
-          <div className="flex min-w-0 items-center gap-1 font-medium">
-            <span className="truncate">{player.name}</span>
-            <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-            <ValueIconMark icon={player.valueIcon} className="text-sm" />
-            {liveGolf ? (
-              <span className="shrink-0 font-mono text-[11px] font-normal text-muted-foreground">
-                {liveGolf}
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="font-mono text-lg font-semibold tabular-nums">
-            {formatPoints(player.points)}
-          </div>
-          {player.projection !== null && !final ? (
-            <div className="font-mono text-[10px] text-muted-foreground">{`proj ${formatPoints(player.projection)}`}</div>
-          ) : null}
-        </div>
-      </div>
-      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-        <span>{player.clock}</span>
-        <span className="flex items-center gap-2">
-          {player.ownershipPct === null ? null : (
-            <span>{`${formatPct(player.ownershipPct)} own`}</span>
-          )}
-          <ValuePill value={visibleValue(player)} />
+    <li
+      className={cn(
+        CARD_HEIGHT,
+        "flex flex-col justify-between rounded-lg border bg-card px-3 py-2",
+        view.dimmed && "opacity-60",
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <PositionChip chip={view.chip} />
+        <span className="min-w-0 truncate font-medium">{view.name}</span>
+        <ValueIconMark icon={view.valueIcon} className="text-sm" />
+        {view.matchup ? (
+          <span className="shrink-0 text-[11px] text-muted-foreground">
+            {view.matchup}
+          </span>
+        ) : null}
+        {view.live ? (
+          <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground">
+            <GameStatusDot status="in-progress" />
+            {view.clock}
+          </span>
+        ) : null}
+        <span className="ml-auto font-mono text-lg leading-none font-semibold tabular-nums">
+          {view.points}
         </span>
       </div>
-      {player.stats ? (
-        <div className="mt-1 truncate text-[11px] text-muted-foreground">
-          {player.stats}
-        </div>
-      ) : null}
-      {player.matchup ? (
-        <div className="mt-1 text-[11px] text-muted-foreground">
-          {player.matchup}
-        </div>
-      ) : null}
+      <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate",
+            view.statLine?.placeholder && "text-muted-foreground/60",
+          )}
+        >
+          {view.statLine?.text}
+        </span>
+        <span
+          className={cn(
+            OWN_COLUMN_WIDTH,
+            "flex shrink-0 items-center justify-end gap-1",
+          )}
+        >
+          <CardOwnCell own={view.own} />
+          <span>{view.own.label}</span>
+        </span>
+        <span
+          className={cn(
+            VALUE_COLUMN_WIDTH,
+            "flex shrink-0 items-center justify-end gap-1",
+          )}
+        >
+          <CardValuePill pill={view.pill} />
+          {view.pill.label ? <span>{view.pill.label}</span> : null}
+        </span>
+      </div>
     </li>
   );
 }
 
 /** A lineup as Playing now / Yet to play / Done groups of player cards; finished players are dimmed. */
-function LineupGroups({ players }: { players: LiveLineupPlayer[] }) {
+function LineupGroups({
+  players,
+  sport,
+}: {
+  players: LiveLineupPlayer[];
+  sport: string;
+}) {
   return (
     <div className="mt-6 space-y-6">
       {groupLineup(players).map((group) => {
@@ -94,7 +108,7 @@ function LineupGroups({ players }: { players: LiveLineupPlayer[] }) {
             </h3>
             <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
               {group.players.map((player) => (
-                <PlayerCard key={player.key} player={player} />
+                <PlayerCard key={player.key} player={player} sport={sport} />
               ))}
             </ul>
           </section>

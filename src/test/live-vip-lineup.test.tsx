@@ -87,7 +87,7 @@ describe("lineup", () => {
     const lawrence = card("Trevor Lawrence");
     expect(lawrence.getByText("QB")).toBeInTheDocument();
     expect(lawrence.getByText("9.44")).toBeInTheDocument();
-    expect(lawrence.getByText("70.86% own")).toBeInTheDocument();
+    expect(lawrence.getByText("70.9")).toBeInTheDocument();
     expect(lawrence.getByText("1.6")).toBeInTheDocument();
     expect(lawrence.getByText("at CIN")).toBeInTheDocument();
   });
@@ -105,9 +105,8 @@ describe("lineup", () => {
     const live = card("Trevor Lawrence");
     expect(live.getByText("QB")).toBeInTheDocument();
     expect(live.getByText("9.44")).toBeInTheDocument();
-    expect(live.getByText("proj 24.25")).toBeInTheDocument();
     expect(live.getByText("21.5 min")).toBeInTheDocument();
-    expect(live.getByText("70.86% own")).toBeInTheDocument();
+    expect(live.getByText("70.9")).toBeInTheDocument();
     expect(live.getByText("1.6")).toBeInTheDocument();
     expect(live.getByText("2 TD")).toBeInTheDocument();
     expect(live.getByRole("img", { name: /hot/i })).toBeInTheDocument();
@@ -135,7 +134,7 @@ describe("lineup", () => {
     const snapshot = load();
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-    expect(card("Rams").getByText("54.4% own")).toBeInTheDocument();
+    expect(card("Rams").getByText("54.4")).toBeInTheDocument();
   });
 
   it("hides value for players who have not started and projection for finished ones", async () => {
@@ -169,20 +168,17 @@ describe("lineup", () => {
     await renderLive(snapshot, VIPS);
 
     const later = within(within(group(/^yet to play/i)).getByRole("listitem"));
-    expect(later.getByText("proj 15.00")).toBeInTheDocument();
-    expect(later.getByText("FSU@MIZZ 07:30PM ET")).toBeInTheDocument();
-    expect(later.getByText("—")).toBeInTheDocument();
+    expect(later.queryByText("FSU@MIZZ 07:30PM ET")).not.toBeInTheDocument();
+    expect(later.queryByText("val")).not.toBeInTheDocument();
 
     const done = within(within(group(/^done/i)).getByRole("listitem"));
     expect(done.getByText("30.00")).toBeInTheDocument();
-    expect(done.queryByText(/^proj/)).not.toBeInTheDocument();
     expect(done.getByText("6.5")).toBeInTheDocument();
   });
 
   it("shows the producer golden Scorecard and explicitly supplied zero minutes", async () => {
     await renderLive(mlbGolden, "/live/mlb?view=vips");
     const judge = card("Aaron Judge");
-    expect(judge.getByText("proj 31.25")).toBeInTheDocument();
     expect(judge.getByText("0 min")).toBeInTheDocument();
     expect(judge.getByText("1 HR, 2 RBI, 1 R")).toBeInTheDocument();
     expect(judge.getByRole("img", { name: /hot/i })).toBeInTheDocument();
@@ -199,7 +195,6 @@ describe("lineup", () => {
       (row: Json) => row.player_name === "Trevor Lawrence",
     ).player_key;
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
-    expect(card("Trevor Lawrence").getByText("proj 0.00")).toBeInTheDocument();
     expect(card("Trevor Lawrence").getByText("0 min")).toBeInTheDocument();
     expect(
       card("Trevor Lawrence").getByRole("img", { name: /cold/i }),
@@ -217,7 +212,6 @@ describe("lineup", () => {
       await renderLive(snapshot, vipView(snapshot, EMPIRE));
       const player = card("Trevor Lawrence");
       expect(player.queryByText(/min|innings/)).not.toBeInTheDocument();
-      expect(player.queryByText(/^proj/)).not.toBeInTheDocument();
       expect(
         player.queryByRole("img", { name: /hot|cold/i }),
       ).not.toBeInTheDocument();
@@ -242,9 +236,6 @@ describe("lineup", () => {
       player_name: pooled.name,
     });
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
-    expect(
-      card("Trevor Lawrence").queryByText(/^proj/),
-    ).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden stats")).not.toBeInTheDocument();
     expect(screen.queryByText("7 min")).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /hot/i })).not.toBeInTheDocument();

@@ -271,7 +271,7 @@ describe("lineup", () => {
     const playing = screen.getByRole("region", { name: /^playing now/i });
     expect(within(playing).getByText("Live Guy")).toBeInTheDocument();
     expect(within(playing).getByText("12.50")).toBeInTheDocument();
-    expect(within(playing).getByText("31.5% own")).toBeInTheDocument();
+    expect(within(playing).getByText("31.5")).toBeInTheDocument();
     expect(within(playing).getByText("QB")).toBeInTheDocument();
     expect(
       within(screen.getByRole("region", { name: /^done/i })).getByText(
@@ -311,10 +311,10 @@ describe("lineup", () => {
     await renderLive(snapshot, TRAINS);
 
     expect(
-      within(
-        screen.getByRole("region", { name: /^playing now/i }),
-      ).getAllByText("In-Progress"),
-    ).toHaveLength(1);
+      within(screen.getByRole("region", { name: /^playing now/i })).queryByText(
+        "In-Progress",
+      ),
+    ).toBeNull();
   });
 
   it("shows locked slots as locked, not as a pipe-joined signature", async () => {

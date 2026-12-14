@@ -78,6 +78,7 @@ export const LOCKED_SLOT_DETAIL = {
   matchup: null,
   ownershipPct: null,
   value: null,
+  salary: null,
   valueIcon: null,
   stats: null,
   liveGolf: null,
@@ -103,9 +104,6 @@ export function buildLineupPlayers(
       const pooled = poolPlayerOf(player, pool);
       const gameStatus = pooled?.game_status;
       const classified = classifyGameStatus(gameStatus);
-      // Read before the status decides the clock, so the unread-path detector sees the field on an
-      // all-final snapshot too.
-      const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
       return {
         key: `${player.slot ?? "row"}-${index}`,
         slot: player.slot ?? "",
@@ -115,13 +113,11 @@ export function buildLineupPlayers(
         gameStatus: classified,
         points: numberOrNull(pooled?.fantasy_points),
         projection: numberOrNull(pooled?.rt_projection),
-        clock:
-          classified !== "final" && minutesLeft !== null
-            ? `${minutesLeft} min`
-            : finalClockText(gameStatus),
+        clock: clockOf(pooled),
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
         value: numberOrNull(pooled?.value),
+        salary: numberOrNull(pooled?.salary),
         valueIcon: readValueIcon(pooled?.value_icon),
         stats: nonEmptyString(pooled?.stats_text),
         liveGolf: liveGolfOf(pooled),
@@ -179,6 +175,27 @@ function finalClockText(raw: string | null | undefined): string | null {
   return typeof raw === "string" && raw.trim().toLowerCase() === "final"
     ? "Final"
     : nonEmptyString(raw);
+}
+
+/**
+ * A pool player's clock: "N min" once the feed gives the minutes left, "Final" (or Postponed and the
+ * like) when the game is over, else the feed's own status text. Golf's old card shows that text as is.
+ */
+export function clockOf(pooled: Player | undefined): string | null {
+  // Read before the status decides the clock, so the unread-path detector sees the field on an
+  // all-final snapshot too.
+  const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
+  const gameStatus = pooled?.game_status;
+  return classifyGameStatus(gameStatus) !== "final" && minutesLeft !== null
+    ? `${minutesLeft} min`
+    : finalClockText(gameStatus);
+}
+
+const PLAIN_IN_PROGRESS = /^in[\s-]?progress$/i;
+
+/** A clock the two-line card may show: a plain "In-Progress" is no clock, as the status dot already says it. */
+export function cardClockText(clock: string | null): string | null {
+  return clock !== null && PLAIN_IN_PROGRESS.test(clock.trim()) ? null : clock;
 }
 
 /** A player as two lists are matched on: the `player_key` when there is one, and the name. */

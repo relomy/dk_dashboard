@@ -170,7 +170,7 @@ describe("trains", () => {
         points: 12.5,
         ownershipPct: 31.5,
         value: 4.5,
-        clock: "In-Progress",
+        clock: null,
         matchup: "FSU@MIZZ",
       });
       expect(later).toMatchObject({

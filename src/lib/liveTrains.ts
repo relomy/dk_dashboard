@@ -11,10 +11,13 @@ import type {
 } from "./liveModelTypes";
 import {
   classifyGameStatus,
+  cardClockText,
+  clockOf,
   lineupPlayerNames,
   matchupOf,
   nonEmptyString,
 } from "./livePlayers";
+import { isGolfSport } from "./liveGolf";
 import { available, UNAVAILABLE } from "./liveSections";
 import { numberOrNull, readValueIcon } from "./playerPool";
 import type { Player } from "./types";
@@ -50,30 +53,46 @@ export function closestTrain(
   };
 }
 
-/** A train's lineup as cards. Pool rows supply status, points and ownership; a name the pool lacks has none. */
+/**
+ * A train's lineup as cards. Pool rows supply status, points, clock, stats and ownership; a name the pool lacks has none.
+ * A train's `lineup_signature` carries names only, no slots, so the slot is the pool player's position.
+ * `rt_projection` exists only for VIP-held players, so a train player outside every VIP lineup has none.
+ */
 function buildTrainPlayers(
   lineup: LineupSlot[],
   poolByName: Map<string, Player>,
+  sport: string,
 ): LiveLineupPlayer[] {
   return lineup.map((slot, index) => {
     const player = slot.locked ? undefined : poolByName.get(slot.label);
+    const status = classifyGameStatus(player?.game_status);
+    // A pre-game status is a start time the card does not repeat. A status that is no game status (golf's
+    // tournament name) stays the clock, as it always was.
+    const golf = isGolfSport(sport);
+    // Golf keeps its pre-#247 Trains data (its own card, #239): no stats or projection, and the status text as the clock.
+    const clock = golf
+      ? nonEmptyString(player?.game_status)
+      : status === "pre-game"
+        ? null
+        : cardClockText(clockOf(player));
     return {
       key: `${index}-${slot.label}`,
       slot: player
-        ? (player.position ?? player.roster_positions?.join("/") ?? "")
+        ? (player.position ?? player.roster_positions?.[0] ?? "")
         : "",
       name: slot.label,
       playerKey: player?.player_key ?? null,
       locked: slot.locked,
-      gameStatus: classifyGameStatus(player?.game_status),
+      gameStatus: status,
       points: numberOrNull(player?.fantasy_points),
-      projection: null,
-      clock: nonEmptyString(player?.game_status),
+      projection: golf ? null : numberOrNull(player?.rt_projection),
+      clock,
       matchup: matchupOf(player),
       ownershipPct: numberOrNull(player?.ownership_pct),
       value: numberOrNull(player?.value),
+      salary: numberOrNull(player?.salary),
       valueIcon: readValueIcon(player?.value_icon),
-      stats: null,
+      stats: golf ? null : nonEmptyString(player?.stats_text),
       liveGolf: null,
     };
   });
@@ -95,6 +114,7 @@ export function buildTrains(
   contest: Contest,
   poolByName: Map<string, Player>,
   standings: Section<LiveStandingsRow[]>,
+  sport: string,
 ): Section<LiveTrains> {
   const raw: unknown = contest.train_clusters;
   if (!Array.isArray(raw)) {
@@ -149,7 +169,7 @@ export function buildTrains(
       entryKeys,
       minSharedSlots,
       closeness: buildTrainCloseness(minSharedSlots, lineup.length),
-      players: buildTrainPlayers(lineup, poolByName),
+      players: buildTrainPlayers(lineup, poolByName, sport),
       ridingNames: entryKeys.flatMap((key) => {
         const name = namesByEntryKey.get(key);
         return name === undefined ? [] : [name];

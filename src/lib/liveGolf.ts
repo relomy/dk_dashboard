@@ -14,6 +14,11 @@ const GOLF_SPORTS = new Set([
   "weekendgolf",
 ]);
 
+/** Whether a snapshot sport key is a DraftKings golf sport (trimmed, any case). */
+export function isGolfSport(sport: string): boolean {
+  return GOLF_SPORTS.has(sport.trim().toLowerCase());
+}
+
 /** DataGolf's data is called behind once it lags the snapshot by this much. */
 const BEHIND_AFTER_MINUTES = 15;
 
