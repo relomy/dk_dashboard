@@ -63,9 +63,9 @@ function buildTrainPlayers(
   return lineup.map((slot, index) => {
     const player = slot.locked ? undefined : poolByName.get(slot.label);
     const status = classifyGameStatus(player?.game_status);
-    // A pre-game status is a start time the card does not repeat; only live and final players have a clock.
-    const clock =
-      status === "final" || status === "in-progress" ? clockOf(player) : null;
+    // A pre-game status is a start time the card does not repeat. A status that is no game status (golf's
+    // tournament name) stays the clock, as it always was.
+    const clock = status === "pre-game" ? null : clockOf(player);
     return {
       key: `${index}-${slot.label}`,
       slot: player

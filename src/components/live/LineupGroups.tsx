@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
-import { playerCardView } from "../../lib/liveModel";
+import { isGolfSport, playerCardView } from "../../lib/liveModel";
 import { groupLineup } from "../../lib/livePresentation";
 import { FuzzyMatchMark, GameStatusDot, ValueIconMark } from "./atoms";
 import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
@@ -21,8 +21,8 @@ function PlayerCard({
   sport: string;
 }) {
   if (player.locked) return <LockedCard player={player} />;
-  // Golf keeps its own card until #239 designs the golf lineup card.
-  if (sport.trim().toLowerCase() === "golf") {
+  // Every golf sport keeps its own card until #239 designs the golf lineup card.
+  if (isGolfSport(sport)) {
     return <GolfPlayerCard player={player} />;
   }
   const view = playerCardView(player, { sport });

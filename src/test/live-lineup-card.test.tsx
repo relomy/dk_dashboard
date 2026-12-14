@@ -180,4 +180,27 @@ describe("golf keeps its own lineup card until #239", () => {
     expect(rory.getByText("22% own")).toBeInTheDocument();
     expect(rory.getByText("0.00")).toBeInTheDocument();
   });
+
+  it.each(["golf", "pgashowdown"])(
+    "keeps the event line on a %s Train card",
+    async (sport) => {
+      const snapshot = structuredClone(golfGolden) as Json;
+      snapshot.sports[sport] = snapshot.sports.golf;
+      if (sport !== "golf") delete snapshot.sports.golf;
+      snapshot.sports[sport].contests[0].train_clusters = [
+        {
+          cluster_id: "g1",
+          user_count: 4,
+          rank: 1,
+          lineup_signature: "Rory McIlroy|Jon Rahm",
+        },
+      ];
+      await renderLive(snapshot, `/live/${sport}?view=trains`);
+
+      const rory = within(cardOf("Rory McIlroy"));
+      expect(rory.getByText("Masters Tournament")).toBeInTheDocument();
+      expect(rory.getByText("22% own")).toBeInTheDocument();
+      expect(cardOf("Rory McIlroy")).not.toHaveClass(CARD_HEIGHT);
+    },
+  );
 });

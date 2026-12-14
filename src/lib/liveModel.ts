@@ -3,7 +3,7 @@ import type {
   LiveSnapshot,
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
-import { summarizeLiveGolf } from "./liveGolf";
+import { isGolfSport, summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
   LiveNotRenderableReason,
@@ -73,6 +73,7 @@ export {
   type CardStatLine,
   type PlayerCardView,
 } from "./playerCardView";
+export { isGolfSport };
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {
