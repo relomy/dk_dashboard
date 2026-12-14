@@ -3,12 +3,10 @@ import { cn } from "@/lib/utils";
 import { DASH, formatPctShort, formatValue } from "../../lib/format";
 import type { GameStatus, GolferLiveGolf } from "../../lib/liveModel";
 import type { PoolSort } from "../../lib/livePlayersQuery";
-import {
-  classifyValueTier,
-  type ValueTier,
-} from "../../lib/playerPresentation";
+import { classifyValueTier } from "../../lib/playerPresentation";
 import type { ValueIcon } from "../../lib/types";
 import { vipColorClass, vipInitials } from "./presentation";
+import { TIER_TONE } from "./tierTone";
 
 /** A small dot for a player's game status; it pulses while the game is in progress. */
 export function GameStatusDot({
@@ -68,13 +66,6 @@ export function OwnCell({ own }: { own: number | null }) {
   );
 }
 
-const VALUE_TONE: Record<Exclude<ValueTier, "unknown">, string> = {
-  elite: "bg-value-great-bg text-value-great",
-  strong: "bg-value-good-bg text-value-good",
-  medium: "bg-value-mid-bg text-value-mid",
-  low: "bg-value-poor-bg text-value-poor",
-};
-
 /** Value as a tier-colored pill; a dash when missing or hidden (pre-game). */
 export function ValuePill({ value }: { value: number | null }) {
   const tier = classifyValueTier(value);
@@ -87,7 +78,8 @@ export function ValuePill({ value }: { value: number | null }) {
     <span
       className={cn(
         "inline-block min-w-10 rounded px-1.5 py-0.5 text-center font-mono text-xs tabular-nums",
-        VALUE_TONE[tier],
+        TIER_TONE[tier].fill,
+        TIER_TONE[tier].text,
       )}
     >
       {formatValue(value)}

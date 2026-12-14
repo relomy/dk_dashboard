@@ -1,5 +1,5 @@
-import { classifyGameStatus } from "./livePlayers";
 import { classifyValueTier, type ValueTier } from "./playerPresentation";
+import type { GameStatus } from "./liveModelTypes";
 
 /** Hue token per position family; `none` for golf, which has no positions. */
 export type PositionHue =
@@ -28,26 +28,36 @@ const NFL_HUES: Record<string, PositionHue> = {
   WR: "pink",
   TE: "lime",
   FLEX: "slate",
+  "S-FLEX": "slate",
   DST: "purple",
-  DEF: "purple",
 };
 
-/** Whether a lineup slot is the Showdown Captain. */
-export function isCaptainSlot(slot: string): boolean {
-  return slot.trim().toUpperCase() === "CPT";
+/** Slot hues per sport; CFB shares the NFL slots. Golf and unknown sports are absent: no hue. */
+const SLOT_HUES: Record<string, Record<string, PositionHue>> = {
+  nba: NBA_HUES,
+  nfl: NFL_HUES,
+  cfb: NFL_HUES,
+};
+
+/** Display labels that differ from the slot text, to fit the chip. */
+const SLOT_LABELS: Record<string, string> = { "S-FLEX": "SFLX" };
+
+export interface SlotChip {
+  label: string;
+  hue: PositionHue;
+  /** The Showdown Captain slot, drawn as the rainbow chip. */
+  captain: boolean;
 }
 
-/** The hue of a position's family; a Showdown slot (CPT, FLEX) falls back to none unless its family is known. */
-export function positionHue(sport: string, position: string): PositionHue {
-  const key = position.trim().toUpperCase();
-  switch (sport.toLowerCase()) {
-    case "nba":
-      return NBA_HUES[key] ?? "none";
-    case "nfl":
-      return NFL_HUES[key] ?? "none";
-    default:
-      return "none";
-  }
+/** What a lineup slot's chip shows: its label, position-family hue, and whether it is the Showdown Captain. */
+export function slotChip(sport: string, slot: string): SlotChip {
+  const key = slot.trim().toUpperCase();
+  if (key === "CPT") return { label: "CPT", hue: "none", captain: true };
+  return {
+    label: SLOT_LABELS[key] ?? key,
+    hue: SLOT_HUES[sport.toLowerCase()]?.[key] ?? "none",
+    captain: false,
+  };
 }
 
 export type ValuePillState =
@@ -59,8 +69,7 @@ export type ValuePillState =
 export interface ValuePillInput {
   sport: string;
   slot: string;
-  /** The player's game status text, as the feed sends it. */
-  gameStatus: string | null | undefined;
+  gameStatus: GameStatus | null;
   /** The player's value so far (points per 1000 salary). */
   value: number | null;
   /** The real-time projection in fantasy points. */
@@ -74,13 +83,13 @@ export interface ValuePillInput {
  * A Showdown Captain and golf have no usable projection, so they take the outlined state.
  */
 export function valuePillState(input: ValuePillInput): ValuePillState {
-  const status = classifyGameStatus(input.gameStatus);
-  if (status === "final") {
+  if (input.gameStatus === "final") {
     return { kind: "final", tier: classifyValueTier(input.value) };
   }
-  if (status !== "in-progress") return { kind: "hidden" };
+  if (input.gameStatus !== "in-progress") return { kind: "hidden" };
   const noProjectionSport =
-    input.sport.toLowerCase() === "golf" || isCaptainSlot(input.slot);
+    input.sport.toLowerCase() === "golf" ||
+    slotChip(input.sport, input.slot).captain;
   const salary = input.salary;
   if (
     noProjectionSport ||

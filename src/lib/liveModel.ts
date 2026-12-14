@@ -59,9 +59,10 @@ export {
   LOCKED_SLOT_DETAIL,
 } from "./livePlayers";
 export {
-  positionHue,
+  slotChip,
   valuePillState,
   type PositionHue,
+  type SlotChip,
   type ValuePillInput,
   type ValuePillState,
 } from "./playerCard";
