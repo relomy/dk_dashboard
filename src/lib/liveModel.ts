@@ -58,6 +58,13 @@ export {
   isSamePlayer,
   LOCKED_SLOT_DETAIL,
 } from "./livePlayers";
+export {
+  positionHue,
+  valuePillState,
+  type PositionHue,
+  type ValuePillInput,
+  type ValuePillState,
+} from "./playerCard";
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {

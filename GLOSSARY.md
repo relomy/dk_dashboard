@@ -133,6 +133,21 @@ _Avoid_: exposure
 A player's scoring efficiency relative to salary — points earned per unit of
 salary.
 
+**Fantasy points**:
+The score a player earns from DraftKings' scoring rules. The UI shows the number
+unlabeled, with no "pts" or "FPTS".
+_Avoid_: score, pts
+
+**Projection**:
+A player's real-time forecast of final fantasy points (`rt_projection`). Shown
+unlabeled; absent for golf and Showdown Captains.
+_Avoid_: forecast, proj
+
+**Pace**:
+A live player's projected value: projection divided by salary in thousands. It
+colours the value pill while the game is in progress. Shown unlabeled.
+_Avoid_: trend
+
 **Game status**:
 Where a player's game stands right now — pre-game, in progress, or final.
 Shared with `dk_results`; distinct from **Status**, which describes data

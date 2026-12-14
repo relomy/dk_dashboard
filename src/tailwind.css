@@ -67,6 +67,12 @@
     --color-non-cashing-muted: var(--non-cashing-muted);
     --color-cash-line: var(--cash-line);
     --color-cash-line-muted: var(--cash-line-muted);
+    --color-pos-blue: var(--pos-blue);
+    --color-pos-orange: var(--pos-orange);
+    --color-pos-lime: var(--pos-lime);
+    --color-pos-slate: var(--pos-slate);
+    --color-pos-pink: var(--pos-pink);
+    --color-pos-purple: var(--pos-purple);
     --color-own-1: var(--own-1);
     --color-own-2: var(--own-2);
     --color-own-3: var(--own-3);
@@ -166,6 +172,17 @@
     --own-3: oklch(0.828 0.189 84.429 / 36%);
     --own-4: oklch(0.828 0.189 84.429 / 48%);
     --own-5: oklch(0.828 0.189 84.429 / 60%);
+
+    /*
+     * Position chip hues, one per position family (outlined chips, never fills):
+     * blue, orange, lime, slate, pink, purple. Decorative identity only.
+     */
+    --pos-blue: oklch(0.707 0.165 254.624); /* blue-400 */
+    --pos-orange: oklch(0.75 0.183 55.934); /* orange-400 */
+    --pos-lime: oklch(0.768 0.233 130.85); /* lime-500 */
+    --pos-slate: oklch(0.704 0.04 256.788); /* slate-400 */
+    --pos-pink: oklch(0.718 0.202 349.761); /* pink-400 */
+    --pos-purple: oklch(0.714 0.203 305.504); /* purple-400 */
 
     /*
      * Value tiers, best to worst: great = blue, good = green, mid = neutral,
@@ -270,6 +287,13 @@
     --own-3: rgb(249 226 175 / 36%);
     --own-4: rgb(249 226 175 / 48%);
     --own-5: rgb(249 226 175 / 60%);
+
+    --pos-blue: #89b4fa;
+    --pos-orange: #fab387;
+    --pos-lime: #a6e3a1;
+    --pos-slate: #9399b2;
+    --pos-pink: #f5c2e7;
+    --pos-purple: #cba6f7;
 
     /* Value tiers: great = sky, good = teal, mid = neutral, poor = red. */
     --value-great: #89dceb; /* sky */
