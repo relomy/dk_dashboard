@@ -11,6 +11,7 @@ import type {
 } from "./liveModelTypes";
 import {
   classifyGameStatus,
+  clockOf,
   lineupPlayerNames,
   matchupOf,
   nonEmptyString,
@@ -50,13 +51,26 @@ export function closestTrain(
   };
 }
 
-/** A train's lineup as cards. Pool rows supply status, points and ownership; a name the pool lacks has none. */
+/**
+ * A train's lineup as cards. Pool rows supply status, points, clock, stats and ownership; a name the pool lacks has none.
+ * A train's `lineup_signature` carries names only, no slots, so the slot is the pool player's position.
+ * `rt_projection` exists only for VIP-held players, so a train player outside every VIP lineup has none.
+ */
 function buildTrainPlayers(
   lineup: LineupSlot[],
   poolByName: Map<string, Player>,
 ): LiveLineupPlayer[] {
   return lineup.map((slot, index) => {
     const player = slot.locked ? undefined : poolByName.get(slot.label);
+    const status = classifyGameStatus(player?.game_status);
+    // The clock is the VIP cards' derivation, but never the raw status: "In-Progress" is the dot's job, and
+    // a pre-game status is a start time the card does not repeat.
+    const clock =
+      status === "final" ||
+      (status === "in-progress" &&
+        numberOrNull(player?.time_remaining_minutes) !== null)
+        ? clockOf(player)
+        : null;
     return {
       key: `${index}-${slot.label}`,
       slot: player
@@ -65,16 +79,16 @@ function buildTrainPlayers(
       name: slot.label,
       playerKey: player?.player_key ?? null,
       locked: slot.locked,
-      gameStatus: classifyGameStatus(player?.game_status),
+      gameStatus: status,
       points: numberOrNull(player?.fantasy_points),
-      projection: null,
-      clock: nonEmptyString(player?.game_status),
+      projection: numberOrNull(player?.rt_projection),
+      clock,
       matchup: matchupOf(player),
       ownershipPct: numberOrNull(player?.ownership_pct),
       value: numberOrNull(player?.value),
       salary: numberOrNull(player?.salary),
       valueIcon: readValueIcon(player?.value_icon),
-      stats: null,
+      stats: nonEmptyString(player?.stats_text),
       liveGolf: null,
     };
   });

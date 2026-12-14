@@ -104,9 +104,6 @@ export function buildLineupPlayers(
       const pooled = poolPlayerOf(player, pool);
       const gameStatus = pooled?.game_status;
       const classified = classifyGameStatus(gameStatus);
-      // Read before the status decides the clock, so the unread-path detector sees the field on an
-      // all-final snapshot too.
-      const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
       return {
         key: `${player.slot ?? "row"}-${index}`,
         slot: player.slot ?? "",
@@ -116,10 +113,7 @@ export function buildLineupPlayers(
         gameStatus: classified,
         points: numberOrNull(pooled?.fantasy_points),
         projection: numberOrNull(pooled?.rt_projection),
-        clock:
-          classified !== "final" && minutesLeft !== null
-            ? `${minutesLeft} min`
-            : finalClockText(gameStatus),
+        clock: clockOf(pooled),
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
         value: numberOrNull(pooled?.value),
@@ -181,6 +175,21 @@ function finalClockText(raw: string | null | undefined): string | null {
   return typeof raw === "string" && raw.trim().toLowerCase() === "final"
     ? "Final"
     : nonEmptyString(raw);
+}
+
+/**
+ * A pool player's card clock: "N min" once the feed gives the minutes left, "Final" (or Postponed and the
+ * like) when the game is over, else the feed's own status text. Callers that must not show that raw status
+ * (the Trains cards) gate on `classifyGameStatus` first.
+ */
+export function clockOf(pooled: Player | undefined): string | null {
+  // Read before the status decides the clock, so the unread-path detector sees the field on an
+  // all-final snapshot too.
+  const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);
+  const gameStatus = pooled?.game_status;
+  return classifyGameStatus(gameStatus) !== "final" && minutesLeft !== null
+    ? `${minutesLeft} min`
+    : finalClockText(gameStatus);
 }
 
 /** A player as two lists are matched on: the `player_key` when there is one, and the name. */

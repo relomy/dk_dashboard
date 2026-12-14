@@ -311,10 +311,10 @@ describe("lineup", () => {
     await renderLive(snapshot, TRAINS);
 
     expect(
-      within(
-        screen.getByRole("region", { name: /^playing now/i }),
-      ).getAllByText("In-Progress"),
-    ).toHaveLength(1);
+      within(screen.getByRole("region", { name: /^playing now/i })).queryByText(
+        "In-Progress",
+      ),
+    ).toBeNull();
   });
 
   it("shows locked slots as locked, not as a pipe-joined signature", async () => {
