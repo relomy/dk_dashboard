@@ -8,7 +8,7 @@ import {
 
 describe("card atoms", () => {
   it.each([
-    [0, "0.0", null],
+    [0, "0.0", "bg-own-1"],
     [20, "20.0", "bg-own-2"],
     [60, "60.0", "bg-own-3"],
   ])("own cell at %s renders %s with a capped tint", (own, text, tint) => {
@@ -17,8 +17,7 @@ describe("card atoms", () => {
     expect(cell).toHaveTextContent(text);
     expect(cell).toHaveClass("text-foreground");
     expect(cell).not.toHaveClass("bg-own-4", "bg-own-5");
-    if (tint) expect(cell).toHaveClass(tint);
-    else expect(cell.className).not.toMatch(/bg-own/);
+    expect(cell).toHaveClass(tint, "justify-center", "items-center");
   });
 
   it("position chip uses theme tokens", () => {
@@ -34,7 +33,11 @@ describe("card atoms", () => {
     const { rerender, container } = render(
       <CardValuePill {...base} gameStatus="Final" value={5.04} />,
     );
-    expect(screen.getByText("5.0")).toHaveClass("bg-value-good-bg");
+    expect(screen.getByText("5.0")).toHaveClass(
+      "bg-value-good-bg",
+      "border",
+      "border-transparent",
+    );
     rerender(<CardValuePill {...base} gameStatus="In Progress" value={2.1} />);
     expect(screen.getByText("2.1")).toHaveClass(
       "border-dotted",
@@ -48,7 +51,11 @@ describe("card atoms", () => {
         value={2.1}
       />,
     );
-    expect(screen.getByText("2.1")).toHaveClass("border", "text-foreground");
+    expect(screen.getByText("2.1")).toHaveClass(
+      "border",
+      "border-border",
+      "text-foreground",
+    );
     rerender(<CardValuePill {...base} gameStatus="LAL@BOS" value={null} />);
     expect(container).toBeEmptyDOMElement();
   });

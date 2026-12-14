@@ -30,7 +30,7 @@ export function PositionChip({
     <span
       data-hue={positionHue(sport, position)}
       className={cn(
-        "inline-block min-w-8 rounded-sm border px-1 text-center font-mono text-[10px] leading-4 font-bold",
+        "inline-flex h-[17px] min-w-8 items-center justify-center rounded-sm border px-1 font-mono text-[10px] leading-none font-bold",
         HUE_CLASS[positionHue(sport, position)],
       )}
     >
@@ -39,13 +39,15 @@ export function PositionChip({
   );
 }
 
-/** The tint stops at own-3 so chalk never outshouts the value pill. */
+/** The tint stops at own-3 so chalk never outshouts the value pill; 0% still gets own-1 so the cell reads as a box. */
 const CARD_OWN_STEPS = ["bg-own-1", "bg-own-2", "bg-own-3"] as const;
 
-function cardOwnStep(own: number): string | undefined {
-  if (own <= 0) return undefined;
+function cardOwnStep(own: number): string {
   return CARD_OWN_STEPS[
-    Math.min(CARD_OWN_STEPS.length - 1, Math.floor(Math.min(own, 99.99) / 20))
+    Math.min(
+      CARD_OWN_STEPS.length - 1,
+      Math.max(0, Math.floor(Math.min(own, 99.99) / 20)),
+    )
   ];
 }
 
@@ -54,8 +56,8 @@ export function CardOwnCell({ own }: { own: number | null }) {
   return (
     <span
       className={cn(
-        "inline-block w-10 rounded px-1 py-0.5 text-right font-mono text-xs text-foreground tabular-nums",
-        own === null ? undefined : cardOwnStep(own),
+        "inline-flex h-[21px] w-10 items-center justify-center rounded px-1 font-mono text-xs leading-none text-foreground tabular-nums",
+        cardOwnStep(own ?? 0),
       )}
     >
       {own === null ? "—" : formatPointsShort(own)}
@@ -78,7 +80,7 @@ const TIER_TEXT: Record<Exclude<ValueTier, "unknown">, string> = {
 };
 
 const PILL_BASE =
-  "inline-block min-w-10 rounded px-1.5 py-0.5 text-center font-mono text-xs tabular-nums";
+  "inline-flex h-[21px] min-w-10 items-center justify-center rounded border px-1.5 font-mono text-xs leading-none tabular-nums";
 
 /**
  * The card's value pill. Final: actual value in its tier. Live with a projection: actual value
@@ -95,7 +97,7 @@ export function CardValuePill({
     return (
       <span
         data-pill={state.kind}
-        className={cn(PILL_BASE, "border border-border text-foreground")}
+        className={cn(PILL_BASE, "border-border text-foreground")}
       >
         {text}
       </span>
@@ -107,8 +109,8 @@ export function CardValuePill({
       className={cn(
         PILL_BASE,
         state.kind === "final"
-          ? TIER_TONE[state.tier]
-          : cn("border border-dotted border-current", TIER_TEXT[state.tier]),
+          ? cn("border-transparent", TIER_TONE[state.tier])
+          : cn("border-dotted border-current", TIER_TEXT[state.tier]),
       )}
     >
       {text}
