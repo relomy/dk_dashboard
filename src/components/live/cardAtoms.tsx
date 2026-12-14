@@ -6,6 +6,7 @@ import {
   type PositionHue,
   type ValuePillInput,
 } from "../../lib/liveModel";
+import { isCaptainSlot } from "../../lib/playerCard";
 import type { ValueTier } from "../../lib/playerPresentation";
 
 const HUE_CLASS: Record<PositionHue, string> = {
@@ -18,7 +19,14 @@ const HUE_CLASS: Record<PositionHue, string> = {
   none: "border-border text-muted-foreground",
 };
 
-/** An outlined chip for a lineup position, one hue per position family. */
+const CHIP_BOX =
+  "inline-flex h-[17px] min-w-8 items-center justify-center font-mono text-[10px] leading-none font-bold";
+
+/**
+ * An outlined chip for a lineup position, one hue per position family. The Showdown Captain (CPT)
+ * is neutral text inside a rainbow gradient border: a gradient wrapper with an inner card chip, so
+ * the corners stay rounded and the outer box matches a normal chip.
+ */
 export function PositionChip({
   sport,
   position,
@@ -26,13 +34,23 @@ export function PositionChip({
   sport: string;
   position: string;
 }) {
+  if (isCaptainSlot(position)) {
+    return (
+      <span
+        data-variant="rainbow"
+        className={cn(CHIP_BOX, "cpt-rainbow rounded-sm p-px")}
+      >
+        <span className="inline-flex h-full w-full items-center justify-center rounded-[3px] bg-card px-1 text-foreground">
+          {position}
+        </span>
+      </span>
+    );
+  }
+  const hue = positionHue(sport, position);
   return (
     <span
-      data-hue={positionHue(sport, position)}
-      className={cn(
-        "inline-flex h-[17px] min-w-8 items-center justify-center rounded-sm border px-1 font-mono text-[10px] leading-none font-bold",
-        HUE_CLASS[positionHue(sport, position)],
-      )}
+      data-hue={hue}
+      className={cn(CHIP_BOX, "rounded-sm border px-1", HUE_CLASS[hue])}
     >
       {position}
     </span>

@@ -184,6 +184,14 @@
     --pos-pink: oklch(0.718 0.202 349.761); /* pink-400 */
     --pos-purple: oklch(0.714 0.203 305.504); /* purple-400 */
 
+    /* Captain chip rainbow border: six stops, red to violet. Decorative identity only. */
+    --cpt-1: oklch(0.704 0.191 22.216); /* red-400 */
+    --cpt-2: oklch(0.837 0.128 66.29); /* orange-300 */
+    --cpt-3: oklch(0.905 0.182 98.111); /* yellow-300 */
+    --cpt-4: oklch(0.792 0.209 151.711); /* green-400 */
+    --cpt-5: oklch(0.746 0.16 232.661); /* sky-400 */
+    --cpt-6: oklch(0.714 0.203 305.504); /* purple-400 */
+
     /*
      * Value tiers, best to worst: great = blue, good = green, mid = neutral,
      * poor = rose. The plain token is the text color, -bg the tinted pill fill.
@@ -295,6 +303,14 @@
     --pos-pink: #f5c2e7;
     --pos-purple: #cba6f7;
 
+    /* Captain chip rainbow border: red, peach, yellow, green, sapphire, mauve. */
+    --cpt-1: #f38ba8;
+    --cpt-2: #fab387;
+    --cpt-3: #f9e2af;
+    --cpt-4: #a6e3a1;
+    --cpt-5: #74c7ec;
+    --cpt-6: #cba6f7;
+
     /* Value tiers: great = sky, good = teal, mid = neutral, poor = red. */
     --value-great: #89dceb; /* sky */
     --value-great-bg: rgb(137 220 235 / 25%);
@@ -330,6 +346,18 @@
  * The raised card surface for panels, lists and tables that are not a `ui/card` Card
  * (an <article>, <ul> or table wrapper): the same fill, radius and hairline ring.
  */
+@utility cpt-rainbow {
+  background-image: linear-gradient(
+    90deg,
+    var(--cpt-1),
+    var(--cpt-2),
+    var(--cpt-3),
+    var(--cpt-4),
+    var(--cpt-5),
+    var(--cpt-6)
+  );
+}
+
 @utility card-surface {
   @apply rounded-xl bg-card ring-1 ring-foreground/10;
 }

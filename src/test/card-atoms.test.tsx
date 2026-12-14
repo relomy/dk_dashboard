@@ -28,6 +28,26 @@ describe("card atoms", () => {
     );
   });
 
+  it("captain chip uses the rainbow variant with no star", () => {
+    const { container } = render(<PositionChip sport="nba" position="CPT" />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveAttribute("data-variant", "rainbow");
+    expect(root).toHaveClass("cpt-rainbow", "rounded-sm");
+    expect(screen.getByText("CPT")).toHaveClass("text-foreground", "bg-card");
+    expect(container.querySelector("svg")).toBeNull();
+    expect(container).not.toHaveTextContent("★");
+  });
+
+  it.each(["C", "PG", "QB", "DST", "UTIL", "CPT"])(
+    "chip %s shares the min width and height",
+    (position) => {
+      const { container } = render(
+        <PositionChip sport="nba" position={position} />,
+      );
+      expect(container.firstElementChild).toHaveClass("min-w-8", "h-[17px]");
+    },
+  );
+
   it("value pill states", () => {
     const base = { sport: "nba", slot: "PG", salary: 10000, projection: 50 };
     const { rerender, container } = render(

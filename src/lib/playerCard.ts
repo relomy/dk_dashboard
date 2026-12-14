@@ -32,6 +32,11 @@ const NFL_HUES: Record<string, PositionHue> = {
   DEF: "purple",
 };
 
+/** Whether a lineup slot is the Showdown Captain. */
+export function isCaptainSlot(slot: string): boolean {
+  return slot.trim().toUpperCase() === "CPT";
+}
+
 /** The hue of a position's family; a Showdown slot (CPT, FLEX) falls back to none unless its family is known. */
 export function positionHue(sport: string, position: string): PositionHue {
   const key = position.trim().toUpperCase();
@@ -75,8 +80,7 @@ export function valuePillState(input: ValuePillInput): ValuePillState {
   }
   if (status !== "in-progress") return { kind: "hidden" };
   const noProjectionSport =
-    input.sport.toLowerCase() === "golf" ||
-    input.slot.trim().toUpperCase() === "CPT";
+    input.sport.toLowerCase() === "golf" || isCaptainSlot(input.slot);
   const salary = input.salary;
   if (
     noProjectionSport ||
