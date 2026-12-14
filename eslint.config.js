@@ -3,7 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", "src/lib/generated"]),
+  globalIgnores(["dist", "src/lib/generated", ".claude", ".worktrees"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
