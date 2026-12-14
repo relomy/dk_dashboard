@@ -188,7 +188,7 @@ export function VipView({
           No lineup players are available for this VIP.
         </p>
       ) : (
-        <LineupGroups players={vip.players} />
+        <LineupGroups players={vip.players} sport={model.sport} />
       )}
     </>
   );

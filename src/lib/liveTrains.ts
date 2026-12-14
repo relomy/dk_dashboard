@@ -72,6 +72,7 @@ function buildTrainPlayers(
       matchup: matchupOf(player),
       ownershipPct: numberOrNull(player?.ownership_pct),
       value: numberOrNull(player?.value),
+      salary: numberOrNull(player?.salary),
       valueIcon: readValueIcon(player?.value_icon),
       stats: null,
       liveGolf: null,

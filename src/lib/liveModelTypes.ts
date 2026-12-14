@@ -122,6 +122,8 @@ export interface LiveLineupPlayer {
   matchup: string | null;
   ownershipPct: number | null;
   value: number | null;
+  /** The player's salary; null when the pool has none. */
+  salary: number | null;
   /** DraftKings' hot/cold marker; null when the feed sends none. */
   valueIcon: ValueIcon | null;
   stats: string | null;

@@ -154,7 +154,7 @@ export function TrainView({
           No lineup is available for this train.
         </p>
       ) : (
-        <LineupGroups players={train.players} />
+        <LineupGroups players={train.players} sport={model.sport} />
       )}
 
       <RidingLine train={train} />
