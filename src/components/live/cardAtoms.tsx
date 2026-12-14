@@ -24,8 +24,8 @@ const CHIP_BOX =
 
 /**
  * An outlined chip for a lineup position, one hue per position family. The Showdown Captain (CPT)
- * is neutral text inside a rainbow gradient border: a gradient wrapper with an inner card chip, so
- * the corners stay rounded and the outer box matches a normal chip.
+ * is neutral text with a transparent interior and a rainbow gradient 1px border, drawn by a masked
+ * ::before ring so the outer box and interior match a normal chip.
  */
 export function PositionChip({
   sport,
@@ -38,11 +38,9 @@ export function PositionChip({
     return (
       <span
         data-variant="rainbow"
-        className={cn(CHIP_BOX, "cpt-rainbow rounded-sm p-px")}
+        className={cn(CHIP_BOX, "cpt-rainbow rounded-sm px-1 text-foreground")}
       >
-        <span className="inline-flex h-full w-full items-center justify-center rounded-[3px] bg-card px-1 text-foreground">
-          {position}
-        </span>
+        {position}
       </span>
     );
   }

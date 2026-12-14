@@ -32,8 +32,10 @@ describe("card atoms", () => {
     const { container } = render(<PositionChip sport="nba" position="CPT" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveAttribute("data-variant", "rainbow");
-    expect(root).toHaveClass("cpt-rainbow", "rounded-sm");
-    expect(screen.getByText("CPT")).toHaveClass("text-foreground", "bg-card");
+    expect(root).toHaveClass("cpt-rainbow", "rounded-sm", "text-foreground");
+    expect(root).not.toHaveClass("bg-card");
+    expect(root).toHaveTextContent("CPT");
+    expect(root.children).toHaveLength(0);
     expect(container.querySelector("svg")).toBeNull();
     expect(container).not.toHaveTextContent("★");
   });
