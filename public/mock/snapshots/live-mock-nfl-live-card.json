@@ -63,7 +63,7 @@
               "top_remaining_players": [
                 {
                   "ownership_remaining_pct": 100,
-                  "player_name": "Jaxon Smith-Njigba"
+                  "player_name": "Equanimeous St. Brown"
                 },
                 {
                   "ownership_remaining_pct": 100,
@@ -135,8 +135,8 @@
               "top_swing_players": [
                 {
                   "ownership_remaining_pct": 100,
-                  "player_key": "nfl:jaxon-smith-njigba:lar:7200:wr",
-                  "player_name": "Jaxon Smith-Njigba",
+                  "player_key": "nfl:equanimeous-st-brown:lar:7200:wr",
+                  "player_name": "Equanimeous St. Brown",
                   "vip_count": 3
                 },
                 {
@@ -424,7 +424,7 @@
                 "e14",
                 "e15"
               ],
-              "lineup_signature": "Patrick Mahomes|Bijan Robinson|James Cook|Ja'Marr Chase|Justin Jefferson|Jaxon Smith-Njigba|Travis Kelce|Derrick Henry|Rams",
+              "lineup_signature": "Patrick Mahomes|Bijan Robinson|James Cook|Ja'Marr Chase|Justin Jefferson|Equanimeous St. Brown|Travis Kelce|Derrick Henry|Rams",
               "pmr": 570,
               "points": 110.5,
               "rank": 14,
@@ -462,8 +462,8 @@
                 },
                 {
                   "is_live": true,
-                  "player_key": "nfl:jaxon-smith-njigba:lar:7200:wr",
-                  "player_name": "Jaxon Smith-Njigba",
+                  "player_key": "nfl:equanimeous-st-brown:lar:7200:wr",
+                  "player_name": "Equanimeous St. Brown",
                   "salary": 7200,
                   "slot": "WR"
                 },
@@ -605,8 +605,8 @@
                 },
                 {
                   "is_live": true,
-                  "player_key": "nfl:jaxon-smith-njigba:lar:7200:wr",
-                  "player_name": "Jaxon Smith-Njigba",
+                  "player_key": "nfl:equanimeous-st-brown:lar:7200:wr",
+                  "player_name": "Equanimeous St. Brown",
                   "salary": 7200,
                   "slot": "WR"
                 },
@@ -667,8 +667,8 @@
                 },
                 {
                   "is_live": true,
-                  "player_key": "nfl:jaxon-smith-njigba:lar:7200:wr",
-                  "player_name": "Jaxon Smith-Njigba",
+                  "player_key": "nfl:equanimeous-st-brown:lar:7200:wr",
+                  "player_name": "Equanimeous St. Brown",
                   "salary": 7200,
                   "slot": "WR"
                 },
@@ -995,9 +995,9 @@
         {
           "fantasy_points": 9.4,
           "game_status": "In Progress",
-          "name": "Jaxon Smith-Njigba",
+          "name": "Equanimeous St. Brown",
           "ownership_pct": 21,
-          "player_key": "nfl:jaxon-smith-njigba:lar:7200:wr",
+          "player_key": "nfl:equanimeous-st-brown:lar:7200:wr",
           "position": "WR",
           "roster_positions": [
             "WR",

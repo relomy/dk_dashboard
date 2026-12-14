@@ -27,7 +27,7 @@ Notes:
 - Optional snapshot-only helper is available for real-data validation without manifests:
   `VITE_MOCK_SNAPSHOT_ONLY=true` and optional `VITE_MOCK_SNAPSHOT_PATH=snapshots/live-2026-10-03T20-48-31Z.json`.
   In this mode, `/api/latest` is synthesized locally and History is disabled with `History requires manifest files.`.
-- To check the player card at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Jaxon Smith-Njigba". It is derived from the `nfl_mid_slate` golden, not a producer capture:
+- To check the player card at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Equanimeous St. Brown". It is derived from the `nfl_mid_slate` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-live-card.json npm run dev`,
   then open `/live/nfl?view=vips&vip=e08`.
 - In mock mode, auth backend calls are bypassed and the app uses a synthetic local `friend` session.

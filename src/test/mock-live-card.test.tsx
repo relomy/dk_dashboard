@@ -21,9 +21,9 @@ describe("mock snapshot with a live card", () => {
       "/live/nfl?view=vips&vip=e08",
     );
 
-    const card = cardOf("Jaxon Smith-Njigba");
-    expect(card.getByText("Jaxon Smith-Njigba")).toHaveTextContent(
-      "Jaxon Smith-Njigba",
+    const card = cardOf("Equanimeous St. Brown");
+    expect(card.getByText("Equanimeous St. Brown")).toHaveTextContent(
+      "Equanimeous St. Brown",
     );
     expect(card.getByText("4m")).toHaveTextContent("4m");
     expect(card.getByText("9.40")).toHaveTextContent("9.40");

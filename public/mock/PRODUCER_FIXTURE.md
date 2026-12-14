@@ -129,6 +129,6 @@ create and approve pull requests" must be on, and GitHub runs no CI on it until 
 ## `snapshots/live-mock-nfl-live-card.json`
 
 Not a producer capture. A copy of `contract/goldens/nfl_mid_slate.json` where one WR is renamed
-"Jaxon Smith-Njigba" (a long name) and four players are `In Progress` with a `matchup`, `time_remaining_minutes`,
+"Equanimeous St. Brown" (a long name) and four players are `In Progress` with a `matchup`, `time_remaining_minutes`,
 `stats_text` and points, so a reviewer can see a live card at narrow widths (relomy/dk_dashboard#255).
 No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixture:refresh`.
