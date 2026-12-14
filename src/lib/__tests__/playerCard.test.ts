@@ -65,6 +65,18 @@ describe("valuePillState", () => {
     });
   });
 
+  it("live with no value is outlined, not tinted", () => {
+    expect(valuePillState({ ...live, value: null })).toEqual({
+      kind: "live-outlined",
+    });
+  });
+
+  it("live golf with surrounding whitespace in the sport is outlined", () => {
+    expect(valuePillState({ ...live, sport: " golf ", slot: "G" })).toEqual({
+      kind: "live-outlined",
+    });
+  });
+
   it("pre-game is hidden", () => {
     expect(valuePillState({ ...live, gameStatus: "pre-game" })).toEqual({
       kind: "hidden",
@@ -147,6 +159,11 @@ describe("slotChip", () => {
       hue: "blue",
       captain: false,
     });
+  });
+
+  it("trims the sport", () => {
+    expect(slotChip(" NBA ", "PG")).toMatchObject({ hue: "blue" });
+    expect(slotChip(" golf ", "G")).toMatchObject({ hue: "none" });
   });
 
   it("CPT is the captain in any sport", () => {

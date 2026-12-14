@@ -64,16 +64,30 @@ function cardOwnStep(own: number): string {
   ];
 }
 
-/** Narrow ownership cell: "NN.N", one text colour, a capped tint. */
+/** Ownership text: "NN.N", but values that would round to "100.0" show "100" so they fit the cell. */
+function formatCardOwn(own: number): string {
+  return own >= 99.95 ? "100" : formatPointsShort(own);
+}
+
+/**
+ * Narrow ownership cell: "NN.N" (or "100"), one text colour, a capped tint. Missing ownership is not
+ * 0%: it shows "—" in a neutral muted box (`data-own="missing"`), while 0% keeps the own-1 tint.
+ */
 export function CardOwnCell({ own }: { own: number | null }) {
+  const box = `inline-flex ${CELL_HEIGHT} w-10 items-center justify-center rounded px-1 font-mono text-xs leading-none tabular-nums`;
+  if (own === null) {
+    return (
+      <span
+        data-own="missing"
+        className={cn(box, "bg-muted text-muted-foreground")}
+      >
+        —
+      </span>
+    );
+  }
   return (
-    <span
-      className={cn(
-        `inline-flex ${CELL_HEIGHT} w-10 items-center justify-center rounded px-1 font-mono text-xs leading-none text-foreground tabular-nums`,
-        cardOwnStep(own ?? 0),
-      )}
-    >
-      {own === null ? "—" : formatPointsShort(own)}
+    <span className={cn(box, "text-foreground", cardOwnStep(own))}>
+      {formatCardOwn(own)}
     </span>
   );
 }

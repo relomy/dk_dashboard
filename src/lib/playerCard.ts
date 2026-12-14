@@ -55,7 +55,7 @@ export function slotChip(sport: string, slot: string): SlotChip {
   if (key === "CPT") return { label: "CPT", hue: "none", captain: true };
   return {
     label: SLOT_LABELS[key] ?? key,
-    hue: SLOT_HUES[sport.toLowerCase()]?.[key] ?? "none",
+    hue: SLOT_HUES[sport.trim().toLowerCase()]?.[key] ?? "none",
     captain: false,
   };
 }
@@ -88,11 +88,12 @@ export function valuePillState(input: ValuePillInput): ValuePillState {
   }
   if (input.gameStatus !== "in-progress") return { kind: "hidden" };
   const noProjectionSport =
-    input.sport.toLowerCase() === "golf" ||
+    input.sport.trim().toLowerCase() === "golf" ||
     slotChip(input.sport, input.slot).captain;
   const salary = input.salary;
   if (
     noProjectionSport ||
+    input.value === null ||
     input.projection === null ||
     salary === null ||
     salary <= 0
