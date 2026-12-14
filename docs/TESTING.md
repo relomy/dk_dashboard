@@ -14,7 +14,7 @@ Before claiming completion:
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
-6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css` theme tokens), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason.
+6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason.
 
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
@@ -41,12 +41,13 @@ Completion criterion: all applicable checks have passed, or each failure and its
 
 ## Screenshots
 
-A PR that changes the paths in item 6 includes phone-width screenshots of each affected screen.
+A PR that changes the paths in item 6 includes screenshots of each affected screen. The software factory keeps the same list as its screenshot requirement for this repository (`uiPaths` in `coordinator/browser-targets.ts` in `relomy/software_factory`); change both together.
 
-- Capture dark mode (the default theme) at 390px and 360px wide. For a changed existing screen, show before and after at both widths.
+- Capture each changed route at 390px and 1440px wide, in dark mode (the default theme), unless the issue asks otherwise. For a changed existing screen, show before and after at both widths.
+- In a factory run the implementation phase has no browser: its PR says `Screenshots: pending review (implementation has no browser)`, and the review phase takes and publishes the screenshots. If the review keeps none, its comment opens with an unmet visual evidence note and the run needs a human.
 - Capture in mock mode: run `VITE_USE_MOCK=true npm run dev`, then open the route (for example `/live/golf`, `/live/mlb`, `/live/cfb`, `/history`). Mock mode serves `public/mock/` fixtures and a synthetic `friend` session, so no login is needed.
 - The fixtures hold `cfb`, `golf` and `mlb` snapshots from 2026-10-03 to 2026-10-06. When the changed state is absent from them (for example a completed contest), say so in the PR and show what the fixtures can.
-- When capture is impossible, write `Screenshots: unverified` and the reason in the PR body. The reviewer treats a missing statement as a blocking finding.
+- For a PR written by a person, when capture is impossible, write `Screenshots: unverified` and the reason in the PR body. The reviewer treats a missing statement as a blocking finding.
 
 ## Prod check
 
