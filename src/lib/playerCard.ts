@@ -1,3 +1,4 @@
+import { isGolfSport } from "./liveGolf";
 import { classifyValueTier, type ValueTier } from "./playerPresentation";
 import type { GameStatus } from "./liveModelTypes";
 
@@ -88,8 +89,7 @@ export function valuePillState(input: ValuePillInput): ValuePillState {
   }
   if (input.gameStatus !== "in-progress") return { kind: "hidden" };
   const noProjectionSport =
-    input.sport.trim().toLowerCase() === "golf" ||
-    slotChip(input.sport, input.slot).captain;
+    isGolfSport(input.sport) || slotChip(input.sport, input.slot).captain;
   const salary = input.salary;
   if (
     noProjectionSport ||

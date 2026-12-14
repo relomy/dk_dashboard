@@ -59,4 +59,11 @@ describe("train lineup cards", () => {
     expect(later?.clock).toBeNull();
     expect(done?.clock).toBe("Final");
   });
+
+  it("falls back to the first roster position, not the joined list", () => {
+    const [player] = lineupOf("Flex Guy", [
+      { name: "Flex Guy", roster_positions: ["WR", "FLEX"] },
+    ]);
+    expect(player?.slot).toBe("WR");
+  });
 });

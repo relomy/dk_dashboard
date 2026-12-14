@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
 import { isGolfSport, playerCardView } from "../../lib/liveModel";
 import { groupLineup } from "../../lib/livePresentation";
-import { FuzzyMatchMark, GameStatusDot, ValueIconMark } from "./atoms";
+import { GameStatusDot, ValueIconMark } from "./atoms";
 import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
 import {
   CARD_HEIGHT,
@@ -37,7 +37,6 @@ function PlayerCard({
       <div className="flex min-w-0 items-center gap-2">
         <PositionChip chip={view.chip} />
         <span className="min-w-0 truncate font-medium">{view.name}</span>
-        <FuzzyMatchMark match={view.fuzzyMatch} />
         <ValueIconMark icon={view.valueIcon} className="text-sm" />
         {view.matchup ? (
           <span className="shrink-0 text-[11px] text-muted-foreground">
@@ -47,7 +46,7 @@ function PlayerCard({
         {view.live ? (
           <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground">
             <GameStatusDot status="in-progress" />
-            {view.clock ? <span>{view.clock}</span> : null}
+            {view.clock}
           </span>
         ) : null}
         <span className="ml-auto font-mono text-lg leading-none font-semibold tabular-nums">

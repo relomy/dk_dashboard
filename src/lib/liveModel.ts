@@ -119,7 +119,7 @@ export function buildLiveModel(
     byName: indexPool(sportData.players, (player) => player.name),
     byKey: indexPool(sportData.players, (player) => player.player_key),
   };
-  const trains = buildTrains(contest, pool.byName, standings);
+  const trains = buildTrains(contest, pool.byName, standings, sportKey);
   const players = buildPool(sportData, contest);
   return {
     kind: "ready",

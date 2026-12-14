@@ -1,5 +1,6 @@
 import { formatPoints, formatPointsShort, formatValue } from "./format";
 import type { LiveLineupPlayer } from "./liveModelTypes";
+import { cardClockText } from "./livePlayers";
 import {
   slotChip,
   valuePillState,
@@ -42,12 +43,10 @@ export interface PlayerCardView {
   points: string;
   own: CardOwn;
   pill: CardPill;
-  /** The stat line; "No stats yet" while the game is live or yet to start; null for a final player with none. */
+  /** The stat line; "No stats yet" while the game is live or yet to start; null for a final player, or one the pool lacks, with none. */
   statLine: CardStatLine | null;
   /** True once the game is final: the card is dimmed. */
   dimmed: boolean;
-  /** The DataGolf golfer a fuzzy Golfer match was paired with, for the "≈" mark; null when not fuzzy. */
-  fuzzyMatch: { dgName: string | null } | null;
 }
 
 function ownStep(own: number): 0 | 1 | 2 {
@@ -73,12 +72,15 @@ export function playerCardView(
   });
   const stats = player.stats;
   return {
-    chip: slotChip(sport, player.slot),
+    // A player the pool lacks has no slot: a neutral dash chip keeps the row aligned.
+    chip: player.slot.trim()
+      ? slotChip(sport, player.slot)
+      : { label: "—", hue: "none", captain: false },
     name: player.name,
     valueIcon: player.valueIcon,
     matchup: player.matchup,
     live,
-    clock: live ? player.clock : null,
+    clock: live ? cardClockText(player.clock) : null,
     points: formatPoints(player.points),
     own:
       own === null
@@ -95,10 +97,9 @@ export function playerCardView(
     },
     statLine: stats
       ? { text: stats, placeholder: false }
-      : player.gameStatus === "final"
-        ? null
-        : { text: "No stats yet", placeholder: true },
+      : player.gameStatus === "in-progress" || player.gameStatus === "pre-game"
+        ? { text: "No stats yet", placeholder: true }
+        : null,
     dimmed: player.gameStatus === "final",
-    fuzzyMatch: player.liveGolf?.fuzzyMatch ?? null,
   };
 }

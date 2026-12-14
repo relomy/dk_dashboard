@@ -164,12 +164,18 @@ describe.each([
 
 describe("golf keeps its own lineup card until #239", () => {
   it("shows the leaderboard position, Thru or tee time and the old card's layout on a golf VIP", async () => {
-    await renderLive(golfGolden, "/live/golf?view=vips");
+    const snapshot = structuredClone(golfGolden) as Json;
+    const golfers = snapshot.sports.golf.players as Json[];
+    golfers.find((player) => player.name === "Jon Rahm").game_status =
+      "In Progress";
+    await renderLive(snapshot, "/live/golf?view=vips");
 
     const rory = within(cardOf("Rory McIlroy"));
     expect(rory.getByText("3 · 14")).toHaveTextContent("3 · 14");
     const rahm = within(cardOf("Jon Rahm"));
     expect(rahm.getByText("T5 · 1:45")).toHaveTextContent("T5 · 1:45");
+    // The old card shows the raw status as its clock, even a plain "In Progress".
+    expect(rahm.getByText("In Progress")).toBeInTheDocument();
     expect(
       within(cardOf("Viktor Hovland")).getByText("WD"),
     ).toBeInTheDocument();
@@ -203,4 +209,51 @@ describe("golf keeps its own lineup card until #239", () => {
       expect(cardOf("Rory McIlroy")).not.toHaveClass(CARD_HEIGHT);
     },
   );
+
+  it("keeps golf Train data as main had it: no stat line or proj, the raw status as the clock", async () => {
+    const snapshot = structuredClone(golfGolden) as Json;
+    const golfers = snapshot.sports.golf.players as Json[];
+    const rory = golfers.find((player) => player.name === "Rory McIlroy");
+    rory.game_status = "In-Progress";
+    rory.stats_text = "3 BIRDIES";
+    rory.rt_projection = 90;
+    snapshot.sports.golf.contests[0].train_clusters = [
+      {
+        cluster_id: "g1",
+        user_count: 4,
+        rank: 1,
+        lineup_signature: "Rory McIlroy|Jon Rahm",
+      },
+    ];
+    await renderLive(snapshot, "/live/golf?view=trains");
+
+    const card = cardOf("Rory McIlroy");
+    expect(within(card).getByText("In-Progress")).toBeInTheDocument();
+    expect(card).not.toHaveTextContent("3 BIRDIES");
+    expect(card).not.toHaveTextContent(/proj/i);
+    expect(card).not.toHaveTextContent("No stats yet");
+  });
+});
+
+describe("a Train player the pool lacks", () => {
+  it("shows a dash chip and no stat line", async () => {
+    const snapshot = load();
+    setPlayers(snapshot, [LIVE], "nfl");
+    snapshot.sports.nfl.contests[0].train_clusters = [
+      {
+        cluster_id: "t1",
+        user_count: 3,
+        rank: 1,
+        lineup_signature: "Live Guy|Ghost Guy",
+      },
+    ];
+    await renderLive(snapshot, "/live/nfl?view=trains");
+
+    const ghost = within(cardOf("Ghost Guy"));
+    expect(cardOf("Ghost Guy").querySelector("[data-hue]")).toHaveTextContent(
+      "—",
+    );
+    expect(ghost.queryByText("No stats yet")).toBeNull();
+    expect(within(cardOf("Live Guy")).getByText("2 TD")).toBeInTheDocument();
+  });
 });

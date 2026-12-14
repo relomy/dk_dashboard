@@ -36,7 +36,6 @@ describe("playerCardView", () => {
       pill: { text: "4.5", label: "val", state: { kind: "live-projected" } },
       statLine: { text: "2 TD", placeholder: false },
       dimmed: false,
-      fuzzyMatch: null,
     });
     expect(view().chip).toMatchObject({ label: "QB", captain: false });
   });
@@ -145,7 +144,7 @@ describe("playerCardView", () => {
     });
   });
 
-  it("builds a golf card view without throwing, carrying the fuzzy match", () => {
+  it("builds a golf card view without throwing", () => {
     const golf = view(
       {
         slot: "G",
@@ -171,7 +170,21 @@ describe("playerCardView", () => {
     expect(golf).toMatchObject({
       chip: { label: "G", hue: "none" },
       live: false,
-      fuzzyMatch: { dgName: "Rory McIlroy" },
     });
+  });
+
+  it("shows a player the pool lacks as a dash chip with no stat line", () => {
+    expect(
+      view({ slot: "", gameStatus: null, points: null, stats: null }),
+    ).toMatchObject({
+      chip: { label: "—", hue: "none", captain: false },
+      statLine: null,
+      live: false,
+    });
+  });
+
+  it("drops a plain In-Progress status as the clock", () => {
+    expect(view({ clock: "In-Progress" }).clock).toBeNull();
+    expect(view({ clock: "Delayed" }).clock).toBe("Delayed");
   });
 });
