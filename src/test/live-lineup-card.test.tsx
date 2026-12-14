@@ -90,7 +90,7 @@ describe.each([
     expect(live.getByText(liveSlot)).toHaveTextContent(liveSlot);
     expect(live.getByText("Live Guy")).toHaveTextContent("Live Guy");
     expect(live.getByText("vs. MIZZ")).toHaveTextContent("vs. MIZZ");
-    expect(live.getByText("21.5 min")).toHaveTextContent("21.5 min");
+    expect(live.getByText("21m")).toHaveTextContent("21m");
     expect(live.getByText("12.50")).toHaveTextContent("12.50");
     expect(live.getByText("2 TD")).toHaveTextContent("2 TD");
     expect(live.getByText("31.5")).toHaveTextContent("31.5");
@@ -139,7 +139,7 @@ describe.each([
     await renderLive(snapshot, `/live/${sport}?view=vips`);
 
     const live = within(cardOf("Live Guy"));
-    expect(live.getByText("21.5 min")).toBeInTheDocument();
+    expect(live.getByText("21m")).toBeInTheDocument();
     expect(cardOf("Live Guy").querySelector("[data-pill]")).not.toBeNull();
     const final = cardOf("Final Guy");
     expect(final.textContent?.replace("Final Guy", "")).not.toMatch(/final/i);

@@ -207,7 +207,7 @@ describe("VIP lineup players", () => {
         gameStatus: "in-progress",
         points: 7.25,
         projection: 21.11,
-        clock: "38.02 min",
+        clock: "38m",
         // The fixture's pool repeats the game status as the matchup, which is no matchup at all.
         matchup: null,
         ownershipPct: 84.67,

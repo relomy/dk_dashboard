@@ -48,7 +48,7 @@ describe("train lineup cards", () => {
       slot: "QB",
       stats: "2 TD",
       projection: 20,
-      clock: "21.5 min",
+      clock: "21m",
     });
     // Never the raw status as the clock.
     expect(noMinutes).toMatchObject({
