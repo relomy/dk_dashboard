@@ -67,6 +67,12 @@
     --color-non-cashing-muted: var(--non-cashing-muted);
     --color-cash-line: var(--cash-line);
     --color-cash-line-muted: var(--cash-line-muted);
+    --color-pos-blue: var(--pos-blue);
+    --color-pos-orange: var(--pos-orange);
+    --color-pos-lime: var(--pos-lime);
+    --color-pos-slate: var(--pos-slate);
+    --color-pos-pink: var(--pos-pink);
+    --color-pos-purple: var(--pos-purple);
     --color-own-1: var(--own-1);
     --color-own-2: var(--own-2);
     --color-own-3: var(--own-3);
@@ -166,6 +172,25 @@
     --own-3: oklch(0.828 0.189 84.429 / 36%);
     --own-4: oklch(0.828 0.189 84.429 / 48%);
     --own-5: oklch(0.828 0.189 84.429 / 60%);
+
+    /*
+     * Position chip hues, one per position family (outlined chips, never fills):
+     * blue, orange, lime, slate, pink, purple. Decorative identity only.
+     */
+    --pos-blue: oklch(0.707 0.165 254.624); /* blue-400 */
+    --pos-orange: oklch(0.75 0.183 55.934); /* orange-400 */
+    --pos-lime: oklch(0.768 0.233 130.85); /* lime-500 */
+    --pos-slate: oklch(0.704 0.04 256.788); /* slate-400 */
+    --pos-pink: oklch(0.718 0.202 349.761); /* pink-400 */
+    --pos-purple: oklch(0.714 0.203 305.504); /* purple-400 */
+
+    /* Captain chip rainbow border: six stops, red to violet. Decorative identity only. */
+    --cpt-1: oklch(0.704 0.191 22.216); /* red-400 */
+    --cpt-2: oklch(0.837 0.128 66.29); /* orange-300 */
+    --cpt-3: oklch(0.905 0.182 98.111); /* yellow-300 */
+    --cpt-4: oklch(0.792 0.209 151.711); /* green-400 */
+    --cpt-5: oklch(0.746 0.16 232.661); /* sky-400 */
+    --cpt-6: oklch(0.714 0.203 305.504); /* purple-400 */
 
     /*
      * Value tiers, best to worst: great = blue, good = green, mid = neutral,
@@ -271,6 +296,21 @@
     --own-4: rgb(249 226 175 / 48%);
     --own-5: rgb(249 226 175 / 60%);
 
+    --pos-blue: #89b4fa;
+    --pos-orange: #fab387;
+    --pos-lime: #a6e3a1;
+    --pos-slate: #9399b2;
+    --pos-pink: #f5c2e7;
+    --pos-purple: #cba6f7;
+
+    /* Captain chip rainbow border: red, peach, yellow, green, sapphire, mauve. */
+    --cpt-1: #f38ba8;
+    --cpt-2: #fab387;
+    --cpt-3: #f9e2af;
+    --cpt-4: #a6e3a1;
+    --cpt-5: #74c7ec;
+    --cpt-6: #cba6f7;
+
     /* Value tiers: great = sky, good = teal, mid = neutral, poor = red. */
     --value-great: #89dceb; /* sky */
     --value-great-bg: rgb(137 220 235 / 25%);
@@ -300,6 +340,45 @@
     --game-final: #6c7086;
 
     --focus: #cdd6f4;
+}
+
+/*
+ * Showdown Captain chip border: a rainbow ring drawn by a masked ::before. The --cpt-* tokens are
+ * intentionally not registered in @theme: they are only read through var() here, so they need no utilities.
+ * Without mask-composite support the chip keeps a plain 1px neutral border, so the text is never covered.
+ */
+@utility cpt-rainbow {
+    position: relative;
+    border: 1px solid var(--border);
+
+    @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+        border-color: transparent;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            padding: 1px;
+            border-radius: inherit;
+            pointer-events: none;
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask:
+                linear-gradient(#000 0 0) content-box exclude,
+                linear-gradient(#000 0 0);
+            background-image: linear-gradient(
+                90deg,
+                var(--cpt-1),
+                var(--cpt-2),
+                var(--cpt-3),
+                var(--cpt-4),
+                var(--cpt-5),
+                var(--cpt-6)
+            );
+        }
+    }
 }
 
 /*
