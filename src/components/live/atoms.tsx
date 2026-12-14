@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { DASH, formatPct } from "../../lib/format";
+import { DASH, formatPctShort, formatValue } from "../../lib/format";
 import type { GameStatus, GolferLiveGolf } from "../../lib/liveModel";
 import type { PoolSort } from "../../lib/livePlayersQuery";
 import {
@@ -63,7 +63,7 @@ export function OwnCell({ own }: { own: number | null }) {
         ownStep(own),
       )}
     >
-      {formatPct(own)}
+      {formatPctShort(own)}
     </span>
   );
 }
@@ -74,11 +74,6 @@ const VALUE_TONE: Record<Exclude<ValueTier, "unknown">, string> = {
   medium: "bg-value-mid-bg text-value-mid",
   low: "bg-value-poor-bg text-value-poor",
 };
-
-function formatValue(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-}
 
 /** Value as a tier-colored pill; a dash when missing or hidden (pre-game). */
 export function ValuePill({ value }: { value: number | null }) {

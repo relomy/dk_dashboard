@@ -53,7 +53,7 @@ it("follows the latest pointer when older and historical snapshots are already c
   await waitFor(
     () =>
       expect(
-        playerRows("Trevor Lawrence").some((row) => /99\.00/.test(row)),
+        playerRows("Trevor Lawrence").some((row) => /99\.0/.test(row)),
       ).toBe(true),
     {
       timeout: 5000,

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { behindLabel, formatAge, formatAgeValue } from "../format";
+import {
+  behindLabel,
+  formatAge,
+  formatAgeValue,
+  formatPctShort,
+  formatPointsShort,
+  formatValue,
+} from "../format";
 
 const NOW = "2026-10-04T12:00:00Z";
 
@@ -56,5 +63,30 @@ describe("formatAgeValue", () => {
     [null, "Unknown"],
   ])("formats %s seconds as %s", (seconds, expected) => {
     expect(formatAgeValue(seconds)).toBe(expected);
+  });
+});
+
+describe("formatValue", () => {
+  it.each([
+    [4, "4.0"],
+    [3, "3.0"],
+    [2.9, "2.9"],
+    [2.96, "3.0"],
+    [5.85, "5.9"],
+    [0, "0.0"],
+    [-1.2, "-1.2"],
+    [-0.04, "0.0"],
+  ])("formats %s as %s", (value, expected) => {
+    expect(formatValue(value)).toBe(expected);
+  });
+});
+
+describe("Players row formatters", () => {
+  it("shows points and ownership to one decimal", () => {
+    expect(formatPointsShort(26.2)).toBe("26.2");
+    expect(formatPointsShort(null)).toBe("—");
+    expect(formatPctShort(82.23)).toBe("82.2%");
+    expect(formatPctShort(5)).toBe("5.0%");
+    expect(formatPctShort(null)).toBe("—");
   });
 });

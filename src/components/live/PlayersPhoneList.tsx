@@ -1,7 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatPoints } from "../../lib/format";
+import { formatPointsShort } from "../../lib/format";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
 import {
@@ -129,7 +129,7 @@ function PhoneList({
               </span>
               <OwnCell own={player.ownershipPct} />
               <span className="text-right font-mono text-sm font-semibold tabular-nums">
-                {formatPoints(player.points)}
+                {formatPointsShort(player.points)}
               </span>
               <span className="text-right">
                 <ValuePill value={visibleValue(player)} />
