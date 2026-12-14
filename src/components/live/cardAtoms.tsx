@@ -1,6 +1,10 @@
 import { cn } from "@/lib/utils";
-import { slotChip, type PositionHue } from "../../lib/liveModel";
-import type { CardOwn, CardPill } from "../../lib/playerCardView";
+import type {
+  CardOwn,
+  CardPill,
+  PositionHue,
+  SlotChip,
+} from "../../lib/liveModel";
 import { TIER_TONE } from "./tierTone";
 
 const HUE_CLASS: Record<PositionHue, string> = {
@@ -24,8 +28,7 @@ const CHIP_BOX =
  * is neutral text with a transparent interior and a rainbow gradient 1px border, drawn by a masked
  * ::before ring so the outer box and interior match a normal chip.
  */
-export function PositionChip({ sport, slot }: { sport: string; slot: string }) {
-  const chip = slotChip(sport, slot);
+export function PositionChip({ chip }: { chip: SlotChip }) {
   if (chip.captain) {
     return (
       <span

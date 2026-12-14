@@ -1,19 +1,16 @@
 import { cn } from "@/lib/utils";
 import type { LiveLineupPlayer } from "../../lib/liveModel";
-import { playerCardView } from "../../lib/playerCardView";
+import { playerCardView } from "../../lib/liveModel";
 import { groupLineup } from "../../lib/livePresentation";
 import { FuzzyMatchMark, GameStatusDot, ValueIconMark } from "./atoms";
 import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
-
-/** A locked slot hides its player, so the card shows only the slot and the locked label. */
-function LockedCard({ player }: { player: LiveLineupPlayer }) {
-  return (
-    <li className="rounded-lg border border-dashed p-3 text-muted-foreground">
-      <div className="font-mono text-[10px]">{player.slot}</div>
-      <div className="font-medium">{player.name}</div>
-    </li>
-  );
-}
+import {
+  CARD_HEIGHT,
+  OWN_COLUMN_WIDTH,
+  VALUE_COLUMN_WIDTH,
+} from "./cardLayout";
+import { GolfPlayerCard } from "./GolfPlayerCard";
+import { LockedCard } from "./LockedCard";
 
 /** The two-line, fixed-height lineup card: identity, game and points above; stats, ownership and value below. */
 function PlayerCard({
@@ -24,18 +21,23 @@ function PlayerCard({
   sport: string;
 }) {
   if (player.locked) return <LockedCard player={player} />;
+  // Golf keeps its own card until #239 designs the golf lineup card.
+  if (sport.trim().toLowerCase() === "golf") {
+    return <GolfPlayerCard player={player} />;
+  }
   const view = playerCardView(player, { sport });
   return (
     <li
       className={cn(
-        "flex h-[68px] flex-col justify-between rounded-lg border bg-card px-3 py-2",
-        player.gameStatus === "final" && "opacity-60",
+        CARD_HEIGHT,
+        "flex flex-col justify-between rounded-lg border bg-card px-3 py-2",
+        view.dimmed && "opacity-60",
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <PositionChip sport={sport} slot={player.slot} />
+        <PositionChip chip={view.chip} />
         <span className="min-w-0 truncate font-medium">{view.name}</span>
-        <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
+        <FuzzyMatchMark match={view.fuzzyMatch} />
         <ValueIconMark icon={view.valueIcon} className="text-sm" />
         {view.matchup ? (
           <span className="shrink-0 text-[11px] text-muted-foreground">
@@ -45,7 +47,7 @@ function PlayerCard({
         {view.live ? (
           <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground">
             <GameStatusDot status="in-progress" />
-            {view.clock}
+            {view.clock ? <span>{view.clock}</span> : null}
           </span>
         ) : null}
         <span className="ml-auto font-mono text-lg leading-none font-semibold tabular-nums">
@@ -53,14 +55,31 @@ function PlayerCard({
         </span>
       </div>
       <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
-        <span className="min-w-0 flex-1 truncate">{view.statLine}</span>
-        <span className="flex w-[7.5rem] shrink-0 items-center justify-end gap-1">
-          <CardOwnCell own={view.own} />
-          <span>{view.own.step === null ? "own" : "% own"}</span>
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate",
+            view.statLine?.placeholder && "text-muted-foreground/60",
+          )}
+        >
+          {view.statLine?.text}
         </span>
-        <span className="flex w-[4.5rem] shrink-0 items-center justify-end gap-1">
+        <span
+          className={cn(
+            OWN_COLUMN_WIDTH,
+            "flex shrink-0 items-center justify-end gap-1",
+          )}
+        >
+          <CardOwnCell own={view.own} />
+          <span>{view.own.label}</span>
+        </span>
+        <span
+          className={cn(
+            VALUE_COLUMN_WIDTH,
+            "flex shrink-0 items-center justify-end gap-1",
+          )}
+        >
           <CardValuePill pill={view.pill} />
-          {view.pill.state.kind === "hidden" ? null : <span>val</span>}
+          {view.pill.label ? <span>{view.pill.label}</span> : null}
         </span>
       </div>
     </li>

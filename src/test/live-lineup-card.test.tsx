@@ -7,7 +7,9 @@ import {
   setVips,
   type Json,
 } from "./liveHarness";
+import { CARD_HEIGHT } from "../components/live/cardLayout";
 import nbaGolden from "../../contract/goldens/completed_nba.json";
+import golfGolden from "../../contract/goldens/golf.json";
 
 // The shared two-line lineup card on the VIPs and Trains views, for NBA and NFL. Each case is hand-built
 // so the live, final and pre-game cards sit side by side with and without a stat line.
@@ -79,20 +81,55 @@ describe.each([
 ])("lineup card ($sport)", ({ sport, slots, snapshot: makeSnapshot }) => {
   const [liveSlot, finalSlot, preSlot] = slots;
 
-  it("renders the exact text of a live, a final and a pre-game card on the VIPs view", async () => {
+  it("renders each element of a live, a final and a pre-game card on the VIPs view", async () => {
     const snapshot = makeSnapshot();
     build(snapshot, sport, slots);
     await renderLive(snapshot, `/live/${sport}?view=vips`);
 
-    expect(cardOf("Live Guy")).toHaveTextContent(
-      `${liveSlot}Live Guyvs. MIZZ21.5 min12.502 TD31.5% own4.5val`,
-    );
-    expect(cardOf("Final Guy")).toHaveTextContent(
-      `${finalSlot}Final Guyvs. MIZZ30.0055.0% own6.5val`,
-    );
-    expect(cardOf("Later Guy")).toHaveTextContent(
-      `${preSlot}Later Guyvs. MIZZ0.0012.0% own`,
-    );
+    const live = within(cardOf("Live Guy"));
+    expect(live.getByText(liveSlot)).toHaveTextContent(liveSlot);
+    expect(live.getByText("Live Guy")).toHaveTextContent("Live Guy");
+    expect(live.getByText("vs. MIZZ")).toHaveTextContent("vs. MIZZ");
+    expect(live.getByText("21.5 min")).toHaveTextContent("21.5 min");
+    expect(live.getByText("12.50")).toHaveTextContent("12.50");
+    expect(live.getByText("2 TD")).toHaveTextContent("2 TD");
+    expect(live.getByText("31.5")).toHaveTextContent("31.5");
+    expect(live.getByText("% own")).toHaveTextContent("% own");
+    expect(live.getByText("4.5")).toHaveTextContent("4.5");
+    expect(live.getByText("val")).toHaveTextContent("val");
+
+    const final = within(cardOf("Final Guy"));
+    expect(final.getByText(finalSlot)).toHaveTextContent(finalSlot);
+    expect(final.getByText("30.00")).toHaveTextContent("30.00");
+    expect(final.getByText("55.0")).toHaveTextContent("55.0");
+    expect(final.getByText("6.5")).toHaveTextContent("6.5");
+    expect(final.getByText("val")).toHaveTextContent("val");
+    // A final player with no stats has no line 2 text beyond ownership and value.
+    expect(final.queryByText("No stats yet")).toBeNull();
+
+    const pre = within(cardOf("Later Guy"));
+    expect(pre.getByText(preSlot)).toHaveTextContent(preSlot);
+    expect(pre.getByText("0.00")).toHaveTextContent("0.00");
+    expect(pre.getByText("12.0")).toHaveTextContent("12.0");
+    expect(pre.getByText("No stats yet")).toHaveTextContent("No stats yet");
+    expect(pre.queryByText("val")).toBeNull();
+  });
+
+  it("shows 'No stats yet' on a live player with no stat line, and a dot with no clock text", async () => {
+    const snapshot = makeSnapshot();
+    build(snapshot, sport, slots);
+    const players = snapshot.sports[sport].players as Json[];
+    for (const player of players) {
+      if (player.name === "Live Guy") {
+        delete player.stats_text;
+        delete player.time_remaining_minutes;
+      }
+    }
+    await renderLive(snapshot, `/live/${sport}?view=vips`);
+
+    const live = within(cardOf("Live Guy"));
+    expect(live.getByText("No stats yet")).toHaveTextContent("No stats yet");
+    expect(live.queryByText(/min$/)).toBeNull();
   });
 
   it("shows the status dot and clock only for a live player, and the pill only once the game has started", async () => {
@@ -118,8 +155,28 @@ describe.each([
 
     const withStats = cardOf("Live Guy");
     const withoutStats = cardOf("Final Guy");
-    expect(withStats).toHaveClass("h-[68px]");
-    expect(withoutStats).toHaveClass("h-[68px]");
-    expect(cardOf("Later Guy")).toHaveClass("h-[68px]");
+    expect(withStats).toHaveClass(CARD_HEIGHT);
+    expect(withoutStats).toHaveClass(CARD_HEIGHT);
+    expect(cardOf("Later Guy")).toHaveClass(CARD_HEIGHT);
+  });
+});
+
+describe("golf keeps its own lineup card until #239", () => {
+  it("shows the leaderboard position, Thru or tee time and the old card's layout on a golf VIP", async () => {
+    await renderLive(golfGolden, "/live/golf?view=vips");
+
+    const rory = within(cardOf("Rory McIlroy"));
+    expect(rory.getByText("3 · 14")).toHaveTextContent("3 · 14");
+    const rahm = within(cardOf("Jon Rahm"));
+    expect(rahm.getByText("T5 · 1:45")).toHaveTextContent("T5 · 1:45");
+    expect(
+      within(cardOf("Viktor Hovland")).getByText("WD"),
+    ).toBeInTheDocument();
+    // The old card: not the two-line card, so no fixed height, no "No stats yet", no "% own" label column.
+    expect(cardOf("Rory McIlroy")).not.toHaveClass(CARD_HEIGHT);
+    expect(cardOf("Rory McIlroy")).not.toHaveTextContent("No stats yet");
+    expect(rory.getByText("Masters Tournament")).toBeInTheDocument();
+    expect(rory.getByText("22% own")).toBeInTheDocument();
+    expect(rory.getByText("0.00")).toBeInTheDocument();
   });
 });

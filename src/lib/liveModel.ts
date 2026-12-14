@@ -66,6 +66,13 @@ export {
   type ValuePillInput,
   type ValuePillState,
 } from "./playerCard";
+export {
+  playerCardView,
+  type CardOwn,
+  type CardPill,
+  type CardStatLine,
+  type PlayerCardView,
+} from "./playerCardView";
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {

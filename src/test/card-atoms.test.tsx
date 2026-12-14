@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { LiveLineupPlayer } from "../lib/liveModel";
-import { playerCardView } from "../lib/playerCardView";
+import { playerCardView, type LiveLineupPlayer } from "../lib/liveModel";
 import {
   CardOwnCell,
   CardValuePill,
@@ -29,8 +28,8 @@ const PLAYER: LiveLineupPlayer = {
   liveGolf: null,
 };
 
-function view(patch: Partial<LiveLineupPlayer>) {
-  return playerCardView({ ...PLAYER, ...patch }, { sport: "nba" });
+function view(patch: Partial<LiveLineupPlayer>, sport = "nba") {
+  return playerCardView({ ...PLAYER, ...patch }, { sport });
 }
 
 const own = (ownershipPct: number | null) => view({ ownershipPct }).own;
@@ -104,14 +103,16 @@ describe("card atoms", () => {
     ["cfb", "S-FLEX", "SFLX", "slate"],
     ["golf", "G", "G", "none"],
   ])("%s chip %s renders %s with hue %s", (sport, slot, text, hue) => {
-    render(<PositionChip sport={sport} slot={slot} />);
+    render(<PositionChip chip={view({ slot }, sport).chip} />);
     const chip = screen.getByText(text);
     expect(chip).toHaveAttribute("data-hue", hue);
     expect(chip).not.toHaveAttribute("data-variant");
   });
 
   it("captain chip is the rainbow variant with no star", () => {
-    const { container } = render(<PositionChip sport="nba" slot="CPT" />);
+    const { container } = render(
+      <PositionChip chip={view({ slot: "CPT" }).chip} />,
+    );
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveAttribute("data-variant", "rainbow");
     expect(root).not.toHaveAttribute("data-hue");

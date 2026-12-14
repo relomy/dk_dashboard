@@ -1,6 +1,5 @@
 import { formatPoints, formatPointsShort, formatValue } from "./format";
 import type { LiveLineupPlayer } from "./liveModelTypes";
-import { liveGolfLabel } from "./livePresentation";
 import {
   slotChip,
   valuePillState,
@@ -11,6 +10,8 @@ import {
 export interface CardOwn {
   /** "NN.N", "100" for values that round to 100.0, or "—" when ownership is missing. */
   text: string;
+  /** The word after the figure: "% own", or "own" when ownership is missing and the cell shows "—". */
+  label: string;
   /** Tint band 0–2 (floor to 20 points, capped); null when ownership is missing, which is not 0%. */
   step: 0 | 1 | 2 | null;
 }
@@ -19,6 +20,14 @@ export interface CardPill {
   state: ValuePillState;
   /** "N.N", or "—" when there is no value. */
   text: string;
+  /** "val" beside the pill; null when the pill is hidden, so no label stands alone. */
+  label: string | null;
+}
+
+export interface CardStatLine {
+  text: string;
+  /** True for the "No stats yet" placeholder, which the card mutes further. */
+  placeholder: boolean;
 }
 
 export interface PlayerCardView {
@@ -33,8 +42,12 @@ export interface PlayerCardView {
   points: string;
   own: CardOwn;
   pill: CardPill;
-  /** The stat line, or the golfer's Live golf when there are no stats; null when neither. */
-  statLine: string | null;
+  /** The stat line; "No stats yet" while the game is live or yet to start; null for a final player with none. */
+  statLine: CardStatLine | null;
+  /** True once the game is final: the card is dimmed. */
+  dimmed: boolean;
+  /** The DataGolf golfer a fuzzy Golfer match was paired with, for the "≈" mark; null when not fuzzy. */
+  fuzzyMatch: { dgName: string | null } | null;
 }
 
 function ownStep(own: number): 0 | 1 | 2 {
@@ -50,6 +63,15 @@ export function playerCardView(
   const live = player.gameStatus === "in-progress";
   const own = player.ownershipPct;
   const value = player.gameStatus === "pre-game" ? null : player.value;
+  const pill = valuePillState({
+    sport,
+    slot: player.slot,
+    gameStatus: player.gameStatus,
+    value,
+    projection: player.projection,
+    salary: player.salary,
+  });
+  const stats = player.stats;
   return {
     chip: slotChip(sport, player.slot),
     name: player.name,
@@ -60,22 +82,23 @@ export function playerCardView(
     points: formatPoints(player.points),
     own:
       own === null
-        ? { text: "—", step: null }
+        ? { text: "—", label: "own", step: null }
         : {
             text: own >= 99.95 ? "100" : formatPointsShort(own),
+            label: "% own",
             step: ownStep(own),
           },
     pill: {
-      state: valuePillState({
-        sport,
-        slot: player.slot,
-        gameStatus: player.gameStatus,
-        value,
-        projection: player.projection,
-        salary: player.salary,
-      }),
+      state: pill,
       text: value === null ? "—" : formatValue(value),
+      label: pill.kind === "hidden" ? null : "val",
     },
-    statLine: player.stats ?? liveGolfLabel(player.liveGolf),
+    statLine: stats
+      ? { text: stats, placeholder: false }
+      : player.gameStatus === "final"
+        ? null
+        : { text: "No stats yet", placeholder: true },
+    dimmed: player.gameStatus === "final",
+    fuzzyMatch: player.liveGolf?.fuzzyMatch ?? null,
   };
 }
