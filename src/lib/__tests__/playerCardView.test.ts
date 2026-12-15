@@ -29,7 +29,15 @@ describe("matchupShort", () => {
     expect(view({ matchup: "at LAL" }).matchupShort).toBe("@LAL");
     expect(view({ matchup: "vs. ORL" }).matchupShort).toBe("vs ORL");
     expect(view({ matchup: "MIL@OKC" }).matchupShort).toBe("MIL@OKC");
+    expect(view({ matchup: "at NO" }).matchupShort).toBe("@NO");
+    expect(view({ matchup: "vs. ATL" }).matchupShort).toBe("vs ATL");
     expect(view({ matchup: null }).matchupShort).toBeNull();
+  });
+
+  it("passes a status or event name through unchanged", () => {
+    for (const text of ["Final", "In-Progress", "Bank of Utah Championship"]) {
+      expect(view({ matchup: text }).matchupShort).toBe(text);
+    }
   });
 });
 

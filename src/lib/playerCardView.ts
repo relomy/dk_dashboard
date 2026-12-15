@@ -43,9 +43,10 @@ export interface CardDetail {
 /** "at LAL" -> "@LAL", "vs. ORL" -> "vs ORL"; anything else (a "MIL@OKC" game) is already as short as it gets. */
 export function shortMatchup(matchup: string | null): string | null {
   if (matchup === null) return null;
-  const away = /^at\s+(\S+)$/i.exec(matchup.trim());
+  const trimmed = matchup.trim();
+  const away = /^at\s+(\S+)$/i.exec(trimmed);
   if (away) return `@${away[1]}`;
-  const home = /^vs\.?\s+(\S+)$/i.exec(matchup.trim());
+  const home = /^vs\.?\s+(\S+)$/i.exec(trimmed);
   if (home) return `vs ${home[1]}`;
   return matchup;
 }
