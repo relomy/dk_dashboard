@@ -40,11 +40,23 @@ export interface CardDetail {
   captainHint: string | null;
 }
 
+/** "at LAL" -> "@LAL", "vs. ORL" -> "vs ORL"; anything else (a "MIL@OKC" game) is already as short as it gets. */
+export function shortMatchup(matchup: string | null): string | null {
+  if (matchup === null) return null;
+  const away = /^at\s+(\S+)$/i.exec(matchup.trim());
+  if (away) return `@${away[1]}`;
+  const home = /^vs\.?\s+(\S+)$/i.exec(matchup.trim());
+  if (home) return `vs ${home[1]}`;
+  return matchup;
+}
+
 export interface PlayerCardView {
   chip: SlotChip;
   name: string;
   valueIcon: LiveLineupPlayer["valueIcon"];
   matchup: string | null;
+  /** The matchup for a 360px card: "@LAL" for away, "vs ORL" for home; the full matchup when it has neither form. */
+  matchupShort: string | null;
   /** True while the game is in progress: the card shows a status dot and the clock. */
   live: boolean;
   /** The game clock; only set while live. Final and pre-game have none, so nothing repeats "Final". */
@@ -128,6 +140,7 @@ export function playerCardView(
     name: player.name,
     valueIcon: player.valueIcon,
     matchup: player.matchup,
+    matchupShort: shortMatchup(player.matchup),
     live,
     clock: live ? cardClockText(player.clock) : null,
     points: formatPoints(player.points),
