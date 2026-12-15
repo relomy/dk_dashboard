@@ -24,6 +24,23 @@ function view(patch: Partial<LiveLineupPlayer> = {}, sport = "nfl") {
   return playerCardView({ ...PLAYER, ...patch }, { sport });
 }
 
+describe("matchupShort", () => {
+  it("shortens away and home matchups for the 360px card", () => {
+    expect(view({ matchup: "at LAL" }).matchupShort).toBe("@LAL");
+    expect(view({ matchup: "vs. ORL" }).matchupShort).toBe("vs ORL");
+    expect(view({ matchup: "MIL@OKC" }).matchupShort).toBe("MIL@OKC");
+    expect(view({ matchup: "at NO" }).matchupShort).toBe("@NO");
+    expect(view({ matchup: "vs. ATL" }).matchupShort).toBe("vs ATL");
+    expect(view({ matchup: null }).matchupShort).toBeNull();
+  });
+
+  it("passes a status or event name through unchanged", () => {
+    for (const text of ["Final", "In-Progress", "Bank of Utah Championship"]) {
+      expect(view({ matchup: text }).matchupShort).toBe(text);
+    }
+  });
+});
+
 describe("playerCardView", () => {
   it("shows a live player's dot, clock, stats, ownership and value", () => {
     expect(view()).toMatchObject({

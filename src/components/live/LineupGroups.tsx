@@ -63,7 +63,16 @@ function ExpandableCard({
           <ValueIconMark icon={view.valueIcon} className="text-sm" />
           {view.matchup ? (
             <span className="shrink-0 text-[11px] text-muted-foreground">
-              {view.matchup}
+              {view.matchupShort === view.matchup ? (
+                view.matchup
+              ) : (
+                <>
+                  <span className="max-[379px]:hidden">{view.matchup}</span>
+                  <span className="min-[380px]:hidden">
+                    {view.matchupShort}
+                  </span>
+                </>
+              )}
             </span>
           ) : null}
           {view.live ? (
