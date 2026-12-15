@@ -14,7 +14,7 @@ Before claiming completion:
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
-6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason.
+6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`, `src/lib/live*`, `src/lib/playerCardView.ts`), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason. A trailing `*` means "starts with": `src/lib/live*` matches any path beginning `src/lib/live`, such as the Live view models.
 
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
