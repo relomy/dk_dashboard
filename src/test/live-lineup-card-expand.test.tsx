@@ -190,10 +190,14 @@ describe("lineup card expansion", () => {
   });
 
   it("shows proj but no pts/$1k on a final Captain in the Showdown golden", async () => {
-    await renderLive(
-      structuredClone(nbaShowdownGolden) as Json,
-      "/live/nbashowdown?view=vips",
-    );
+    const snapshot = structuredClone(nbaShowdownGolden) as Json;
+    const showdown = (
+      snapshot as {
+        sports: { nbashowdown: { players: { game_status: string }[] } };
+      }
+    ).sports.nbashowdown;
+    for (const player of showdown.players) player.game_status = "Final";
+    await renderLive(snapshot, "/live/nbashowdown?view=vips");
     const wemby = cardOf("Victor Wembanyama");
     fireEvent.click(within(wemby).getByRole("button"));
     expect(wemby).toHaveTextContent("CPT · points ×1.5");
