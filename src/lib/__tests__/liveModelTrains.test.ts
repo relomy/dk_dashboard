@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveFocusedTrain } from "../../components/live/liveView";
 import { largestTrains } from "../liveModel";
 import { contestOf, load, modelOf, type Json } from "./liveModelTestKit";
 
@@ -39,18 +40,54 @@ describe("trains", () => {
     });
   });
 
-  it("gives clusters that repeat a cluster_id unique ids", () => {
-    const snapshot = load();
-    contestOf(snapshot).train_clusters = [
-      { cluster_id: "dup", user_count: 3, rank: 1, pmr: 420 },
-      { cluster_id: "dup", user_count: 2, rank: 2, pmr: 300 },
-      { cluster_id: "dup", user_count: 1, rank: 3, pmr: 100 },
+  describe("clusters that repeat a cluster_id", () => {
+    const clusters = [
+      {
+        cluster_id: "dup",
+        user_count: 3,
+        pmr: 420,
+        entry_keys: ["e05", "e06"],
+      },
+      {
+        cluster_id: "dup",
+        user_count: 2,
+        pmr: 300,
+        entry_keys: ["e02", "e03"],
+      },
+      { cluster_id: "dup", user_count: 1, pmr: 100, entry_keys: ["e09"] },
+      { cluster_id: "dup", user_count: 1, pmr: 50 },
     ];
 
-    const rows = trainsOf(snapshot).rows;
+    function idsByPmr(order: number[]) {
+      const snapshot = load();
+      contestOf(snapshot).train_clusters = order.map((i) => clusters[i]);
+      return new Map(
+        trainsOf(snapshot).rows.map((train) => [train.pmr, train.id]),
+      );
+    }
 
-    expect(rows.map((train) => train.id)).toEqual(["dup", "dup-2", "dup-3"]);
-    expect(rows.map((train) => train.pmr)).toEqual([420, 300, 100]);
+    it("gives them unique ids and marks only the selected train active", () => {
+      const snapshot = load();
+      contestOf(snapshot).train_clusters = clusters;
+      const rows = trainsOf(snapshot).rows;
+
+      expect(new Set(rows.map((train) => train.id)).size).toBe(rows.length);
+      expect(idsByPmr([0, 1, 2, 3]).get(300)).toBe("dup");
+      expect(idsByPmr([0, 1, 2, 3]).get(420)).toBe("dup~e05");
+      expect(idsByPmr([0, 1, 2, 3]).get(50)).toBe("dup~4");
+
+      const selected = rows.find((train) => train.pmr === 420);
+      const focused = resolveFocusedTrain(rows, selected?.id ?? null);
+      expect(focused?.pmr).toBe(420);
+      expect(rows.filter((train) => train.id === focused?.id)).toHaveLength(1);
+    });
+
+    it("keeps each cluster's id when the producer reorders them", () => {
+      const forward = idsByPmr([0, 1, 2, 3]);
+
+      expect(idsByPmr([3, 2, 1, 0])).toEqual(forward);
+      expect(idsByPmr([1, 3, 0, 2])).toEqual(forward);
+    });
   });
 
   it("marks locked slots in a train lineup", () => {

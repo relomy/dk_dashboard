@@ -106,16 +106,56 @@ function buildTrainCloseness(
   return { minShared, slotCount, identical: minShared >= slotCount };
 }
 
+function minEntryKey(row: Record<string, unknown>): string | null {
+  const keys = Array.isArray(row.entry_keys)
+    ? row.entry_keys.filter((key): key is string => typeof key === "string")
+    : [];
+  return keys.reduce<string | null>(
+    (min, key) => (min === null || key < min ? key : min),
+    null,
+  );
+}
+
 /**
  * The producer derives `cluster_id` from the lineup signature only, so clusters with the same
- * lineup but different points and pmr repeat it. The first keeps its id; later repeats get a
- * deterministic `-2`, `-3`... suffix so the id stays a unique key, active id and URL param.
+ * lineup but different points and pmr repeat it, and it does not keep their array order between
+ * snapshots. The id is also the selection in `?train=`, so it must not depend on that order.
+ * Among clusters sharing a `cluster_id`, the one with the smallest entry key keeps the bare id and
+ * the rest get `<cluster_id>~<their smallest entry key>`, assigned in that key order. `~` never
+ * appears in a producer id (12 hex characters), so a suffixed id cannot collide with a real one.
+ * A cluster with no entry keys sorts last and takes an ordinal suffix (`~2`, `~3`...) instead.
  */
-function uniqueTrainId(clusterId: string, seen: Set<string>): string {
-  let id = clusterId;
-  for (let n = 2; seen.has(id); n += 1) id = `${clusterId}-${n}`;
-  seen.add(id);
-  return id;
+function assignTrainIds(
+  rows: Record<string, unknown>[],
+): Map<Record<string, unknown>, string> {
+  const groups = new Map<string, Record<string, unknown>[]>();
+  for (const row of rows) {
+    const clusterId = row.cluster_id as string;
+    groups.set(clusterId, [...(groups.get(clusterId) ?? []), row]);
+  }
+  const ids = new Map<Record<string, unknown>, string>();
+  const used = new Set<string>();
+  for (const [clusterId, group] of groups) {
+    const keyed = group.map((row) => ({ row, key: minEntryKey(row) }));
+    keyed.sort((x, y) =>
+      x.key === y.key
+        ? 0
+        : x.key === null
+          ? 1
+          : y.key === null
+            ? -1
+            : x.key < y.key
+              ? -1
+              : 1,
+    );
+    keyed.forEach(({ row, key }, index) => {
+      let id = index === 0 ? clusterId : `${clusterId}~${key ?? index + 1}`;
+      for (let n = 2; used.has(id); n += 1) id = `${clusterId}~${n}`;
+      used.add(id);
+      ids.set(row, id);
+    });
+  }
+  return ids;
 }
 
 /**
@@ -152,13 +192,17 @@ export function buildTrains(
 
   let rule: string | null = null;
   const rows: LiveTrain[] = [];
-  const seenIds = new Set<string>();
+  const validRows: Record<string, unknown>[] = [];
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
     const row = item as Record<string, unknown>;
-    const clusterId = nonEmptyString(row.cluster_id);
-    if (!clusterId || typeof row.user_count !== "number") continue;
-    const id = uniqueTrainId(clusterId, seenIds);
+    if (!nonEmptyString(row.cluster_id) || typeof row.user_count !== "number")
+      continue;
+    validRows.push(row);
+  }
+  const idsByRow = assignTrainIds(validRows);
+  for (const row of validRows) {
+    const id = idsByRow.get(row) as string;
 
     rule ??= nonEmptyString(row.cluster_rule);
     const lineup = parseLineupSignature(
@@ -175,7 +219,7 @@ export function buildTrains(
     );
     rows.push({
       id,
-      entries: row.user_count,
+      entries: row.user_count as number,
       rank: numberOrNull(row.rank),
       points: numberOrNull(row.points),
       pmr: numberOrNull(row.pmr),
