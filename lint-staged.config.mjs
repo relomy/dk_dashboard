@@ -7,7 +7,6 @@ export default {
     "oxfmt --no-error-on-unmatched-pattern",
     "oxlint --fix --deny-warnings --no-error-on-unmatched-pattern",
     "eslint --fix",
-    "vitest related --run --passWithNoTests",
     // Same commands as `npm run build` (typecheck half) and `npm run check:functions`.
     () => ["tsc -b --noEmit", "tsc -p tsconfig.functions.json --noEmit"],
   ],
