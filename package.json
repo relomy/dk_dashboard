@@ -62,7 +62,7 @@
     "prettier": "3.10.0",
     "shadcn": "^4.21.1",
     "tailwindcss": "^4.3.3",
-    "ts-standard": "github:relomy/ts-standard#v0.5.1",
+    "ts-standard": "github:relomy/ts-standard#v0.6.0",
     "tsx": "^4.20.6",
     "typescript": "7.0.2",
     "vite": "^7.3.7",

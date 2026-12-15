@@ -1,0 +1,1 @@
+npx --no-install ts-standard-commit-subject --file "$1"

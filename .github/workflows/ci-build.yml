@@ -2,6 +2,8 @@ name: CI Build
 
 on:
   pull_request:
+    # `edited` reruns the checks after a title fix, so the title check can go green without a push.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - main
@@ -49,6 +51,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # The title is untrusted text: pass it through the environment, never interpolate it into `run`.
+      - name: PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: npx --no-install ts-standard-commit-subject "$PR_TITLE"
 
       # The pre-commit hook's check, run on every tracked file (not just the PR's changed ones) so
       # --no-verify can't skip it.
