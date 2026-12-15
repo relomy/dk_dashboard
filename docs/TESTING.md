@@ -46,7 +46,9 @@ A PR that changes the paths in item 6 includes screenshots of each affected scre
 - Capture each changed route at 390px and 1440px wide, in dark mode (the default theme), unless the issue asks otherwise. For a changed existing screen, show before and after at both widths.
 - In a factory run the implementation phase has no browser: its PR says `Screenshots: pending review (implementation has no browser)`, and the review phase takes and publishes the screenshots. If the review keeps none, its comment opens with an unmet visual evidence note and the run needs a human.
 - Capture in mock mode: run `VITE_USE_MOCK=true npm run dev`, then open the route (for example `/live/golf`, `/live/mlb`, `/live/cfb`, `/history`). Mock mode serves `public/mock/` fixtures and a synthetic `friend` session, so no login is needed.
-- The fixtures hold `cfb`, `golf` and `mlb` snapshots from 2026-10-03 to 2026-10-06. When the changed state is absent from them (for example a completed contest), say so in the PR and show what the fixtures can.
+- The README's [Mock mode](../README.md#mock-mode) section lists the snapshots and how to load them, including the live in-progress card. When the changed state is absent from them (for example a completed contest), say so in the PR and show what the fixtures can.
+- The sticky app header (`src/components/AppShell.tsx`) covers cards near the top: scroll a card into view before tapping it.
+- Trains show as a rail from 768px up and as chips on phones (`useIsPhone`, below 768px, in `src/components/live/CommandCenter.tsx`): check train changes at both 390px and 1440px.
 - For a PR written by a person, when capture is impossible, write `Screenshots: unverified` and the reason in the PR body. The reviewer treats a missing statement as a blocking finding.
 
 ## Prod check
