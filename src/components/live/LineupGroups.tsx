@@ -68,7 +68,7 @@ function ExpandableCard({
               ) : (
                 <>
                   <span className="max-[379px]:hidden">{view.matchup}</span>
-                  <span aria-hidden className="min-[380px]:hidden">
+                  <span className="min-[380px]:hidden">
                     {view.matchupShort}
                   </span>
                 </>
