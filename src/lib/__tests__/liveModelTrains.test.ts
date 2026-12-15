@@ -39,6 +39,20 @@ describe("trains", () => {
     });
   });
 
+  it("gives clusters that repeat a cluster_id unique ids", () => {
+    const snapshot = load();
+    contestOf(snapshot).train_clusters = [
+      { cluster_id: "dup", user_count: 3, rank: 1, pmr: 420 },
+      { cluster_id: "dup", user_count: 2, rank: 2, pmr: 300 },
+      { cluster_id: "dup", user_count: 1, rank: 3, pmr: 100 },
+    ];
+
+    const rows = trainsOf(snapshot).rows;
+
+    expect(rows.map((train) => train.id)).toEqual(["dup", "dup-2", "dup-3"]);
+    expect(rows.map((train) => train.pmr)).toEqual([420, 300, 100]);
+  });
+
   it("marks locked slots in a train lineup", () => {
     const [best] = trainsOf(load(), "mlb").rows;
 

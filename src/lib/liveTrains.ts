@@ -107,6 +107,18 @@ function buildTrainCloseness(
 }
 
 /**
+ * The producer derives `cluster_id` from the lineup signature only, so clusters with the same
+ * lineup but different points and pmr repeat it. The first keeps its id; later repeats get a
+ * deterministic `-2`, `-3`... suffix so the id stays a unique key, active id and URL param.
+ */
+function uniqueTrainId(clusterId: string, seen: Set<string>): string {
+  let id = clusterId;
+  for (let n = 2; seen.has(id); n += 1) id = `${clusterId}-${n}`;
+  seen.add(id);
+  return id;
+}
+
+/**
  * v3 `train_clusters` is a bare array. Rows without a string `cluster_id` and numeric `user_count`
  * are malformed and dropped; a non-empty list with no valid rows is treated as unavailable.
  */
@@ -140,11 +152,13 @@ export function buildTrains(
 
   let rule: string | null = null;
   const rows: LiveTrain[] = [];
+  const seenIds = new Set<string>();
   for (const item of raw) {
     if (!item || typeof item !== "object") continue;
     const row = item as Record<string, unknown>;
-    const id = nonEmptyString(row.cluster_id);
-    if (!id || typeof row.user_count !== "number") continue;
+    const clusterId = nonEmptyString(row.cluster_id);
+    if (!clusterId || typeof row.user_count !== "number") continue;
+    const id = uniqueTrainId(clusterId, seenIds);
 
     rule ??= nonEmptyString(row.cluster_rule);
     const lineup = parseLineupSignature(
