@@ -1,4 +1,11 @@
 import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+// Vitest runs without `globals`, so Testing Library's automatic cleanup never registers.
+// Without this, a test that renders and never unmounts leaves React work (passive-effect flushes
+// scheduled with setImmediate) that can fire after jsdom is torn down: "window is not defined".
+afterEach(cleanup);
 
 // jsdom shims for Radix UI (shadcn primitives). jsdom implements none of these.
 // Without them, opening a Select, Tooltip, ScrollArea or similar overlay throws.
