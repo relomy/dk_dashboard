@@ -39,6 +39,52 @@ describe("trains", () => {
     });
   });
 
+  describe("clusters that repeat a cluster_id", () => {
+    const clusters = [
+      {
+        cluster_id: "dup",
+        user_count: 3,
+        pmr: 420,
+        entry_keys: ["e05", "e06"],
+      },
+      {
+        cluster_id: "dup",
+        user_count: 2,
+        pmr: 300,
+        entry_keys: ["e02", "e03"],
+      },
+      { cluster_id: "dup", user_count: 1, pmr: 100, entry_keys: ["e09"] },
+      { cluster_id: "dup", user_count: 1, pmr: 50 },
+    ];
+
+    function idsByPmr(order: number[]) {
+      const snapshot = load();
+      contestOf(snapshot).train_clusters = order.map((i) => clusters[i]);
+      return new Map(
+        trainsOf(snapshot).rows.map((train) => [train.pmr, train.id]),
+      );
+    }
+
+    it("gives them unique ids", () => {
+      const snapshot = load();
+      contestOf(snapshot).train_clusters = clusters;
+      const rows = trainsOf(snapshot).rows;
+
+      expect(new Set(rows.map((train) => train.id)).size).toBe(rows.length);
+      expect(idsByPmr([0, 1, 2, 3]).get(300)).toBe("dup");
+      expect(idsByPmr([0, 1, 2, 3]).get(420)).toBe("dup~e05");
+      expect(idsByPmr([0, 1, 2, 3]).get(100)).toBe("dup~e09");
+      expect(idsByPmr([0, 1, 2, 3]).get(50)).toBe("dup~4");
+    });
+
+    it("keeps each cluster's id when the producer reorders them", () => {
+      const forward = idsByPmr([0, 1, 2, 3]);
+
+      expect(idsByPmr([3, 2, 1, 0])).toEqual(forward);
+      expect(idsByPmr([1, 3, 0, 2])).toEqual(forward);
+    });
+  });
+
   it("marks locked slots in a train lineup", () => {
     const [best] = trainsOf(load(), "mlb").rows;
 
