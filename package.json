@@ -20,8 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint --deny-warnings . && eslint .",
-    "format": "oxfmt \"{src,functions,scripts}/**/*.{ts,tsx}\"",
-    "format:check": "oxfmt --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format": "oxfmt -c ./node_modules/ts-standard/oxfmt.json \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format:check": "oxfmt -c ./node_modules/ts-standard/oxfmt.json --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
     "preview": "vite preview",
     "prepare": "husky"
   },
