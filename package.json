@@ -72,13 +72,5 @@
   "overrides": {
     "esbuild": "^0.28.2",
     "undici": "^7.30.1"
-  },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "oxfmt --no-error-on-unmatched-pattern",
-      "oxlint --fix --deny-warnings --no-error-on-unmatched-pattern",
-      "eslint --fix",
-      "vitest related --run --passWithNoTests"
-    ]
   }
 }
