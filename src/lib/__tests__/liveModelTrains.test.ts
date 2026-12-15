@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { resolveFocusedTrain } from "../../components/live/liveView";
 import { largestTrains } from "../liveModel";
 import { contestOf, load, modelOf, type Json } from "./liveModelTestKit";
 
@@ -66,7 +65,7 @@ describe("trains", () => {
       );
     }
 
-    it("gives them unique ids and marks only the selected train active", () => {
+    it("gives them unique ids", () => {
       const snapshot = load();
       contestOf(snapshot).train_clusters = clusters;
       const rows = trainsOf(snapshot).rows;
@@ -74,12 +73,8 @@ describe("trains", () => {
       expect(new Set(rows.map((train) => train.id)).size).toBe(rows.length);
       expect(idsByPmr([0, 1, 2, 3]).get(300)).toBe("dup");
       expect(idsByPmr([0, 1, 2, 3]).get(420)).toBe("dup~e05");
+      expect(idsByPmr([0, 1, 2, 3]).get(100)).toBe("dup~e09");
       expect(idsByPmr([0, 1, 2, 3]).get(50)).toBe("dup~4");
-
-      const selected = rows.find((train) => train.pmr === 420);
-      const focused = resolveFocusedTrain(rows, selected?.id ?? null);
-      expect(focused?.pmr).toBe(420);
-      expect(rows.filter((train) => train.id === focused?.id)).toHaveLength(1);
     });
 
     it("keeps each cluster's id when the producer reorders them", () => {

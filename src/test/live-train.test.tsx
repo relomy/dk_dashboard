@@ -157,6 +157,27 @@ describe("Train view focus", () => {
   });
 });
 
+describe("Train view focus with a repeated cluster_id", () => {
+  const dupTrains = [
+    { ...BIG, cluster_id: "dup", user_count: 5, entry_keys: ["e02"] },
+    { ...BIG, cluster_id: "dup", user_count: 7, entry_keys: ["e05", "e06"] },
+    { ...BIG, cluster_id: "dup", user_count: 9, entry_keys: ["e09"] },
+  ];
+
+  it("shows exactly the train named by a suffixed id as active", async () => {
+    const snapshot = load();
+    setTrains(snapshot, dupTrains);
+    await renderLive(snapshot, "/live/nfl?view=trains&train=dup~e05");
+
+    expect(trainHeading()).toHaveTextContent("×7");
+    const active = within(rail())
+      .getAllByRole("link", { name: /×\d+/ })
+      .filter((row) => row.getAttribute("aria-current") === "page");
+    expect(active).toHaveLength(1);
+    expect(active[0]).toHaveTextContent("×7");
+  });
+});
+
 describe("Train stats", () => {
   it("shows size with the closeness label", async () => {
     const snapshot = load();
