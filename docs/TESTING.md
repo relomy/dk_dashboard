@@ -20,6 +20,9 @@ Completion criterion: all applicable checks have passed, or each failure and its
 
 ## TypeScript tooling
 
+- The pre-commit hook formats, lints and typechecks staged TypeScript and checks
+  the token budget, in about a second. It does not run tests: run the tests in
+  item 1 yourself, and CI runs the full suite on every PR.
 - Oxfmt formats dashboard TypeScript in CI and in the staged-file hook. The
   local config keeps the existing file scope and excludes generated types.
   The pure-move checker still uses Prettier to normalize changed lines at a
