@@ -31,6 +31,15 @@ export interface CardStatLine {
   placeholder: boolean;
 }
 
+export interface CardDetail {
+  /** "$5,000 · proj 20.0 · 4.0 pts/$1k", or live "$5,000 · 4.5 now · on pace 4.0"; parts the data lacks are left out. */
+  line: string;
+  /** Plain words for a live pill that is dotted or outlined; null on a final, pre-game or solid pill. */
+  legend: string | null;
+  /** "CPT · points ×1.5" on a Showdown Captain; null otherwise. */
+  captainHint: string | null;
+}
+
 export interface PlayerCardView {
   chip: SlotChip;
   name: string;
@@ -47,6 +56,45 @@ export interface PlayerCardView {
   statLine: CardStatLine | null;
   /** True once the game is final: the card is dimmed. */
   dimmed: boolean;
+  /** What the card shows when tapped open. */
+  detail: CardDetail;
+}
+
+const PILL_LEGEND = {
+  "live-projected": "dotted = value so far, coloured by projected value",
+  "live-outlined": "outlined = no projection",
+} as const;
+
+function cardDetail(
+  player: LiveLineupPlayer,
+  chip: SlotChip,
+  pill: ValuePillState,
+  value: number | null,
+): CardDetail {
+  const { salary, projection } = player;
+  const hasSalary = salary !== null && salary > 0;
+  const perK = (points: number) =>
+    formatValue(points / ((salary as number) / 1000));
+  const parts: string[] = [];
+  if (salary !== null) parts.push(`$${Math.round(salary).toLocaleString()}`);
+  if (player.gameStatus === "in-progress") {
+    if (value !== null) parts.push(`${formatValue(value)} now`);
+    if (pill.kind === "live-projected" && projection !== null && hasSalary) {
+      parts.push(`on pace ${perK(projection)}`);
+    }
+  } else if (projection !== null) {
+    parts.push(`proj ${formatPointsShort(projection)}`);
+    // The pts/$1k figure is pace: a Showdown Captain has none.
+    if (hasSalary && !chip.captain) parts.push(`${perK(projection)} pts/$1k`);
+  }
+  return {
+    line: parts.join(" · "),
+    legend:
+      pill.kind === "live-projected" || pill.kind === "live-outlined"
+        ? PILL_LEGEND[pill.kind]
+        : null,
+    captainHint: chip.captain ? "CPT · points ×1.5" : null,
+  };
 }
 
 function ownStep(own: number): 0 | 1 | 2 {
@@ -71,11 +119,12 @@ export function playerCardView(
     salary: player.salary,
   });
   const stats = player.stats;
+  // A player the pool lacks has no slot: a neutral dash chip keeps the row aligned.
+  const chip: SlotChip = player.slot.trim()
+    ? slotChip(sport, player.slot)
+    : { label: "—", hue: "none", captain: false };
   return {
-    // A player the pool lacks has no slot: a neutral dash chip keeps the row aligned.
-    chip: player.slot.trim()
-      ? slotChip(sport, player.slot)
-      : { label: "—", hue: "none", captain: false },
+    chip,
     name: player.name,
     valueIcon: player.valueIcon,
     matchup: player.matchup,
@@ -101,5 +150,6 @@ export function playerCardView(
         ? { text: "No stats yet", placeholder: true }
         : null,
     dimmed: player.gameStatus === "final",
+    detail: cardDetail(player, chip, pill, value),
   };
 }

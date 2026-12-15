@@ -68,6 +68,7 @@ export {
 } from "./playerCard";
 export {
   playerCardView,
+  type CardDetail,
   type CardOwn,
   type CardPill,
   type CardStatLine,
