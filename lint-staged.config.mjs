@@ -4,7 +4,7 @@
 // separate keys concurrently.
 export default {
   "*.{ts,tsx}": [
-    "oxfmt -c ./node_modules/ts-standard/oxfmt.json --no-error-on-unmatched-pattern",
+    "oxfmt --no-error-on-unmatched-pattern",
     "oxlint --fix --deny-warnings --no-error-on-unmatched-pattern",
     "eslint --fix",
     // Same commands as `npm run build` (typecheck half) and `npm run check:functions`.

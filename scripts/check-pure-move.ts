@@ -3,7 +3,7 @@
 // Usage: npm run check:pure-move [-- <base> [<head>]]   (defaults: origin/main and HEAD; run from the repo root)
 //   1. Test identity: `vitest list` on the test files the diff touches, at the merge base and at the head; the
 //      multisets of `project|describe > it` names must be equal.
-//   2. Code identity: each touched .ts/.tsx file is Prettier-formatted on both sides at an unbounded width (so a
+//   2. Code identity: each touched .ts/.tsx file is Oxfmt-formatted on both sides at width 320 (so a
 //      reflow collapses), then the trimmed-line multisets must be equal, apart from glue: imports, re-exports,
 //      `export` on a moved declaration, eslint-disable headers, closing brackets and `describe(` wrappers.
 //      Unmatched comments are listed but don't fail.
@@ -20,7 +20,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { format } from "prettier";
+import { format } from "oxfmt";
 
 type Bag = Map<string, number>;
 
@@ -176,9 +176,8 @@ async function checkCode(): Promise<boolean> {
       const text = show(rev, file);
       if (text === null) continue;
       // oxlint-disable-next-line eslint/no-await-in-loop -- Format and count one file at a time.
-      const flat = await format(text, {
-        filepath: file,
-        printWidth: 1e6,
+      const { code: flat } = await format(file, text, {
+        printWidth: 320,
         semi: false,
         singleQuote: true,
       });

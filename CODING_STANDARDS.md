@@ -1,6 +1,6 @@
 # Coding standards
 
-Read during review. Each rule is a judgement call; lint, `tsc`, Prettier, the token budget and the contract suite enforce the mechanical ones. A documented rule here overrides the smell baseline.
+Read during review. Each rule is a judgement call; lint, `tsc`, Oxfmt, the token budget and the contract suite enforce the mechanical ones. A documented rule here overrides the smell baseline.
 
 ## Vocabulary and ADRs
 

@@ -20,8 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint --deny-warnings . && eslint .",
-    "format": "oxfmt -c ./node_modules/ts-standard/oxfmt.json \"{src,functions,scripts}/**/*.{ts,tsx}\"",
-    "format:check": "oxfmt -c ./node_modules/ts-standard/oxfmt.json --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format": "oxfmt \"{src,functions,scripts}/**/*.{ts,tsx}\"",
+    "format:check": "oxfmt --check \"{src,functions,scripts}/**/*.{ts,tsx}\"",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -59,7 +59,6 @@
     "oxfmt": "0.81.0",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
-    "prettier": "3.10.0",
     "shadcn": "^4.21.1",
     "tailwindcss": "^4.3.3",
     "ts-standard": "github:relomy/ts-standard#v0.6.0",
