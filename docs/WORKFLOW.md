@@ -48,7 +48,7 @@ When the hook blocks a commit, it names each file, its tokens, the budget and th
 A split must be a pure move, and must pass `npm run check:pure-move`; paste the before/after table it prints into the PR body. It compares HEAD with its merge base with `origin/main`; pass other refs as `npm run check:pure-move -- <base> [<head>]`:
 
 - **Tests:** `vitest list` on the touched test files on both sides must give the same test names (`project|describe > it`), so a lost, renamed, duplicated or no-longer-collected test fails.
-- **Code:** every line of a touched `.ts`/`.tsx` file must reappear on the other side, after Prettier collapses reflows. Glue doesn't count: imports, re-exports, `export` on a moved declaration, `eslint-disable` headers, closing brackets and `describe(` wrappers. Any other unmatched line fails, such as an edited assertion or a helper copied instead of moved to a kit. An unmatched comment is listed but doesn't fail.
+- **Code:** every line of a touched `.ts`/`.tsx` file must reappear on the other side, after Oxfmt collapses reflows. Glue doesn't count: imports, re-exports, `export` on a moved declaration, `eslint-disable` headers, closing brackets and `describe(` wrappers. Any other unmatched line fails, such as an edited assertion or a helper copied instead of moved to a kit. An unmatched comment is listed but doesn't fail.
 
 The check is a guard, not a proof: it compares test names and line multisets, so it can't see line order, scope changes, a line moved between tests, `import` changes or a dropped `export`. The reviewer still reads the diff for those ([`CODING_STANDARDS.md`](../CODING_STANDARDS.md#module-layout)).
 

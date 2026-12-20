@@ -260,7 +260,7 @@ describe("check-pure-move", { timeout: 60_000 }, () => {
   });
 
   it("passes a module split whose added `export` reflows a long signature", () => {
-    // 116 columns as written; `export ` pushes it past Prettier's usual 120, so Prettier wraps it on HEAD.
+    // 116 columns as written; `export ` pushes it past the usual 120-column width, so a formatter at that width wraps it on HEAD.
     const signature =
       "function scaleAll(values: readonly number[], multiplyingFactor: number, offsetAddedToEachOfTheInputValues: number)";
     const scale = (prefix: string, head: string) =>
