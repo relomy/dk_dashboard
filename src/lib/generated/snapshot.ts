@@ -160,6 +160,30 @@ export type Contests = Contest[];
  */
 export type DraftkingsSport = string;
 /**
+ * The away team's abbreviation as DraftKings gives it.
+ */
+export type Away = string;
+/**
+ * DraftKings' competition ID; the stable key.
+ */
+export type CompetitionId = number;
+/**
+ * The home team's abbreviation as DraftKings gives it.
+ */
+export type Home = string;
+/**
+ * Scheduled start, ISO 8601 UTC.
+ */
+export type StartTime1 = string;
+/**
+ * `upcoming`, `live`, `final` (DraftKings `ScoresOfficial`), or `unknown` for any other value.
+ */
+export type State1 = "upcoming" | "live" | "final" | "unknown";
+/**
+ * The draft group's games, ordered by `start_time` then `competition_id`. Omitted when the draftables read fails or yields no game.
+ */
+export type Games = Game[];
+/**
  * DataGolf's update time, ISO 8601 UTC.
  */
 export type AsOf = string;
@@ -265,6 +289,7 @@ export interface Sports {
 export interface SportPayload {
   contests: Contests;
   draftkings_sport: DraftkingsSport;
+  games?: Games;
   live_cut?: LiveCut;
   players: Players;
   primary_contest: PrimaryContest;
@@ -342,7 +367,7 @@ export interface DistanceToCashVip {
 /**
  * The tally of users below the cash line.
  *
- * `top_remaining_players` is only emitted for sports that tally it (not MLB, not golf).
+ * `top_remaining_players` is only emitted for sports that tally it (not golf).
  */
 export interface NonCashing {
   avg_pmr_remaining: AvgPmrRemaining;
@@ -458,6 +483,16 @@ export interface VipLineupSlot {
   player_name: PlayerName2;
   salary?: Salary;
   slot: Slot;
+}
+/**
+ * One DraftKings Competition in the sport's draft group.
+ */
+export interface Game {
+  away: Away;
+  competition_id: CompetitionId;
+  home: Home;
+  start_time: StartTime1;
+  state: State1;
 }
 /**
  * Present on a golf sport payload while a cut is in play.
