@@ -8,7 +8,7 @@ Scope and implementation rules live in [`CODING_STANDARDS.md`](../CODING_STANDAR
 
 For tasks involving PR base selection or issue linking, follow the task-triggered guidance in [`docs/agents/issue-tracker.md`](agents/issue-tracker.md); consult it for issue lifecycle and CLI operations as needed. The repository has no general branch naming, review, or merge procedure beyond applicable task instructions.
 
-A PR that changes what a user sees carries screenshots or an `unverified` statement per [`docs/TESTING.md`](TESTING.md#screenshots).
+A PR that changes what a user sees shows each changed state by the evidence ladder in [`docs/TESTING.md`](TESTING.md#screenshots).
 
 ## Commit messages
 

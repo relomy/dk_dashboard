@@ -14,7 +14,7 @@ Before claiming completion:
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
-6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`, `src/lib/live*`, `src/lib/playerCardView.ts`), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason. A trailing `*` means "starts with": `src/lib/live*` matches any path beginning `src/lib/live`, such as the Live view models.
+6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`, `src/lib/live*`, `src/lib/playerCardView.ts`), show each changed state by the evidence ladder in [Screenshots](#screenshots). A trailing `*` means "starts with": `src/lib/live*` matches any path beginning `src/lib/live`, such as the Live view models.
 
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
@@ -56,7 +56,7 @@ Show each changed state as an evidence ladder; the fixtures carry the rigor:
 - The snapshots are in `public/mock/snapshots/`; the README's [Mock mode](../README.md#mock-mode) section explains how to load one, including the live in-progress card. When the changed state is absent from them (for example a completed contest), add it as a synthetic snapshot (rung 1) rather than skipping it.
 - The sticky app header (`src/components/AppShell.tsx`) covers cards near the top: scroll a card into view before tapping it.
 - Trains show as a rail from 768px up and as chips on phones (`useIsPhone`, below 768px, in `src/components/live/CommandCenter.tsx`): check train changes at both 390px and 1440px.
-- For a PR written by a person, when capture is impossible, write `Screenshots: unverified` and the reason in the PR body. The reviewer treats a missing statement as a blocking finding.
+- For a PR written by a person, rung 3 is `Screenshots: unverified` and the reason in the PR body, written only after rungs 1 and 2 were tried or ruled out. The reviewer treats a missing statement as a blocking finding. A factory PR has no such line: the review states the gap and the run ends in human review.
 
 ## Prod check
 
