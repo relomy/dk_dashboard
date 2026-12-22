@@ -39,7 +39,7 @@ Missing section, empty section and zero are three states with three renderings: 
 
 ## PR evidence
 
-- A PR that changes what a user sees has screenshots or a `Screenshots: unverified` statement ([`docs/TESTING.md`](docs/TESTING.md#screenshots)). A missing statement is a blocking finding.
+- A PR that changes what a user sees shows each changed state by the evidence ladder in [`docs/TESTING.md`](docs/TESTING.md#screenshots): fixture screenshots on the real route, then an isolated `/dev/ui` render, then a stated gap (`Screenshots: unverified` and the reason, for a person's PR). A missing statement is a blocking finding.
 
 ## Change scope
 
