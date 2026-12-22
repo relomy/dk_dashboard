@@ -77,7 +77,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
 }) => {
   let body: CreateUserBody;
   try {
-    body = (await request.json()) as CreateUserBody;
+    body = await request.json<CreateUserBody>();
   } catch {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }

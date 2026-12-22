@@ -14,7 +14,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
 }) => {
   let body: ReactivateBody;
   try {
-    body = (await request.json()) as ReactivateBody;
+    body = await request.json<ReactivateBody>();
   } catch {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }

@@ -211,14 +211,14 @@ describe("/api/admin/users", () => {
     } as Parameters<typeof onRequestPost>[0]);
 
     expect(response.status).toBe(201);
-    const payload = (await response.json()) as {
+    const payload = await response.json<{
       user: {
         username: string;
         role: string;
         must_change_password: boolean;
       };
       temporary_password: string;
-    };
+    }>();
     expect(payload.user.username).toBe("friend_1");
     expect(payload.user.role).toBe("friend");
     expect(payload.user.must_change_password).toBe(true);
@@ -258,12 +258,12 @@ describe("/api/admin/users", () => {
     } as Parameters<typeof onRequestResetPassword>[0]);
 
     expect(response.status).toBe(200);
-    const payload = (await response.json()) as {
+    const payload = await response.json<{
       user_id: string;
       temporary_password: string;
       must_change_password: boolean;
       temp_password_expires_at: string;
-    };
+    }>();
     expect(payload.user_id).toBe("u_friend");
     expect(payload.temporary_password.length).toBeGreaterThanOrEqual(12);
     expect(payload.must_change_password).toBe(true);
