@@ -47,7 +47,7 @@ A PR that changes the paths in item 6 includes screenshots of each affected scre
 Show each changed state as an evidence ladder; the fixtures carry the rigor:
 
 1. **Real route, from the fixtures.** Screenshots show each changed state on its real route, from the mock fixtures, at 390px and 1440px wide, in dark mode (the default theme), unless the issue asks otherwise. A change that adds or alters a UI state adds or adjusts fixture data in `public/mock/` in the same diff. Producer captures there stay as produced (see [`PRODUCER_FIXTURE.md`](../public/mock/PRODUCER_FIXTURE.md)): put hand-made state in a new synthetic snapshot, like `snapshots/live-mock-nfl-live-card.json`, and record it in `PRODUCER_FIXTURE.md` as not a producer capture.
-2. **Isolated render.** When the fixtures can't express a state (today: empty, loading and error; see #280), an isolated render on `/dev/ui`, labelled as isolated, is acceptable.
+2. **Isolated render.** When the fixtures can't express a state (today: empty, loading and error; see #280), an isolated render on `/dev/ui`, labelled as isolated, is acceptable. `/dev/ui` (`src/routes/DesignSystem.tsx`) is a fixed gallery, so add the changed component in that state to it in the same diff.
 3. **State the gap.** Otherwise the PR states the gap. For a factory run, that ends in human review.
 
 - A PR written by a person shows before and after when the base can be served. A factory PR always shows after. It includes before at 390px when the review could capture it; a factory PR without before is acceptable, and a missing before alone does not send it to human review.
