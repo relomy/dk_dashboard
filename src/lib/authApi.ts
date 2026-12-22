@@ -119,9 +119,7 @@ function parseAuthUser(value: unknown): AuthUser {
   const id = typeof value.id === "string" ? value.id : "";
   const username = typeof value.username === "string" ? value.username : "";
   const role =
-    value.role === "owner" || value.role === "friend"
-      ? (value.role as AuthRole)
-      : null;
+    value.role === "owner" || value.role === "friend" ? value.role : null;
   const mustChangePassword = value.must_change_password === true;
 
   if (!id || !username || !role) {
@@ -144,9 +142,7 @@ function parseAdminUser(value: unknown): AdminUser {
   const id = typeof value.id === "string" ? value.id : "";
   const username = typeof value.username === "string" ? value.username : "";
   const role =
-    value.role === "owner" || value.role === "friend"
-      ? (value.role as AuthRole)
-      : null;
+    value.role === "owner" || value.role === "friend" ? value.role : null;
   const isActive = value.is_active === true;
   const mustChangePassword = value.must_change_password === true;
   const lastLoginAt =

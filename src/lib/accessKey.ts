@@ -14,14 +14,14 @@ function canUseStorage(storage: Storage | undefined): storage is Storage {
 }
 
 function safeLocalStorage(): Storage | undefined {
-  return canUseStorage(globalThis.localStorage as Storage | undefined)
-    ? (globalThis.localStorage as Storage)
+  return canUseStorage(globalThis.localStorage)
+    ? globalThis.localStorage
     : undefined;
 }
 
 function safeSessionStorage(): Storage | undefined {
-  return canUseStorage(globalThis.sessionStorage as Storage | undefined)
-    ? (globalThis.sessionStorage as Storage)
+  return canUseStorage(globalThis.sessionStorage)
+    ? globalThis.sessionStorage
     : undefined;
 }
 

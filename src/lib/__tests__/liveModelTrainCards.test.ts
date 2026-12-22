@@ -12,7 +12,7 @@ describe("train lineup cards", () => {
   function lineupOf(signature: string, players: unknown[]) {
     const snapshot = load() as CfbSnapshot;
     snapshot.sports.cfb.players = players;
-    snapshot.sports.cfb.contests[0]!.train_clusters = [
+    snapshot.sports.cfb.contests[0].train_clusters = [
       { cluster_id: "t1", user_count: 3, rank: 1, lineup_signature: signature },
     ];
     const trains = modelOf(snapshot, "cfb").trains;

@@ -13,7 +13,7 @@ describe("/api/auth/csrf", () => {
     } as Parameters<typeof onRequestGet>[0]);
 
     expect(response.status).toBe(200);
-    const body = (await response.json()) as { csrf_token: string };
+    const body = await response.json<{ csrf_token: string }>();
     expect(body.csrf_token.length).toBeGreaterThanOrEqual(16);
 
     const setCookie = response.headers.get("set-cookie");

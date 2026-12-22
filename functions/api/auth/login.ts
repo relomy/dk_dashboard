@@ -76,7 +76,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
 
   let body: LoginBody;
   try {
-    body = (await request.json()) as LoginBody;
+    body = await request.json<LoginBody>();
   } catch {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }

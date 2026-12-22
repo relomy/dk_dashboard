@@ -22,7 +22,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
 }) => {
   let body: ResetPasswordBody;
   try {
-    body = (await request.json()) as ResetPasswordBody;
+    body = await request.json<ResetPasswordBody>();
   } catch {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
