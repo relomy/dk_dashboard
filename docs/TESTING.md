@@ -14,7 +14,7 @@ Before claiming completion:
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
-6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`, `src/lib/live*`, `src/lib/playerCardView.ts`), include the screenshots described in [Screenshots](#screenshots), or state `Screenshots: unverified` with the reason. A trailing `*` means "starts with": `src/lib/live*` matches any path beginning `src/lib/live`, such as the Live view models.
+6. For changes to what a user sees (`src/components/`, `src/routes/`, `src/App.css`, `src/tailwind.css`, `src/lib/live*`, `src/lib/playerCardView.ts`), show each changed state by the evidence ladder in [Screenshots](#screenshots). A trailing `*` means "starts with": `src/lib/live*` matches any path beginning `src/lib/live`, such as the Live view models.
 
 Completion criterion: all applicable checks have passed, or each failure and its impact is reported. Report commands, failures, and follow-up risks at handoff as described in [`docs/WORKFLOW.md`](WORKFLOW.md#handoff).
 
@@ -44,13 +44,19 @@ Completion criterion: all applicable checks have passed, or each failure and its
 
 A PR that changes the paths in item 6 includes screenshots of each affected screen. The software factory keeps the same list as its screenshot requirement for this repository (`uiPaths` in `coordinator/browser-targets.ts` in `relomy/software_factory`); change both together.
 
-- Capture each changed route at 390px and 1440px wide, in dark mode (the default theme), unless the issue asks otherwise. For a changed existing screen, show before and after at both widths.
-- In a factory run the implementation phase has no browser: its PR says `Screenshots: pending review (implementation has no browser)`, and the review phase takes and publishes the screenshots. If the review keeps none, its comment opens with an unmet visual evidence note and the run needs a human.
+Show each changed state as an evidence ladder; the fixtures carry the rigor:
+
+1. **Real route, from the fixtures.** Screenshots show each changed state on its real route, from the mock fixtures, at 390px and 1440px wide, in dark mode (the default theme), unless the issue asks otherwise. A change that adds or alters a UI state adds or adjusts fixture data in `public/mock/` in the same diff. Producer captures there stay as produced (see [`PRODUCER_FIXTURE.md`](../public/mock/PRODUCER_FIXTURE.md)): put hand-made state in a new synthetic snapshot, like `snapshots/live-mock-nfl-live-card.json`, and record it in `PRODUCER_FIXTURE.md` as not a producer capture.
+2. **Isolated render.** When the fixtures can't express a state (today: empty, loading and error; see #280), an isolated render on `/dev/ui`, labelled as isolated, is acceptable. `/dev/ui` (`src/routes/DesignSystem.tsx`) is a fixed gallery, so add the changed component in that state to it in the same diff.
+3. **State the gap.** Otherwise the PR states the gap. For a factory run, that ends in human review.
+
+- A PR written by a person shows before and after when the base can be served. A factory PR always shows after. It includes before at 390px when the review could capture it; a factory PR without before is acceptable, and a missing before alone does not send it to human review.
+- In a factory run the implementation phase has no browser: its PR says `Screenshots: pending review (implementation has no browser)`. The review phase takes the screenshots and they appear in the review comment and in the Review screenshots block in the PR body's `## Evidence`. That block replaces the pending line. If the review keeps none, its comment opens with an unmet visual evidence note and the run needs a human.
 - Capture in mock mode: run `VITE_USE_MOCK=true npm run dev`, then open the route (for example `/live/golf`, `/live/mlb`, `/live/cfb`, `/history`). Mock mode serves `public/mock/` fixtures and a synthetic `friend` session, so no login is needed.
-- The snapshots are in `public/mock/snapshots/`; the README's [Mock mode](../README.md#mock-mode) section explains how to load one, including the live in-progress card. When the changed state is absent from them (for example a completed contest), say so in the PR and show what the fixtures can.
+- The snapshots are in `public/mock/snapshots/`; the README's [Mock mode](../README.md#mock-mode) section explains how to load one, including the live in-progress card. When the changed state is absent from them (for example a completed contest), add it as a synthetic snapshot (rung 1) rather than skipping it.
 - The sticky app header (`src/components/AppShell.tsx`) covers cards near the top: scroll a card into view before tapping it.
 - Trains show as a rail from 768px up and as chips on phones (`useIsPhone`, below 768px, in `src/components/live/CommandCenter.tsx`): check train changes at both 390px and 1440px.
-- For a PR written by a person, when capture is impossible, write `Screenshots: unverified` and the reason in the PR body. The reviewer treats a missing statement as a blocking finding.
+- For a PR written by a person, rung 3 is `Screenshots: unverified` and the reason in the PR body, written only after rungs 1 and 2 were tried or ruled out. The reviewer treats a missing statement as a blocking finding. A factory PR has no such line: the review states the gap and the run ends in human review.
 
 ## Prod check
 
