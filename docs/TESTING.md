@@ -50,7 +50,7 @@ Show each changed state as an evidence ladder; the fixtures carry the rigor:
 2. **Isolated render.** When the fixtures can't express a state (today: empty, loading and error; see #280), an isolated render on `/dev/ui`, labelled as isolated, is acceptable. `/dev/ui` (`src/routes/DesignSystem.tsx`) is a fixed gallery, so add the changed component in that state to it in the same diff.
 3. **Unverified.** Otherwise the PR says `Screenshots: unverified` and gives the reason, written after rungs 1 and 2 were tried or ruled out. A missing statement is a blocking finding.
 
-- Every PR shows the changed states after at 390px and 1440px. It also shows before at 390px when the base can be served. When the base cannot be served, after alone is acceptable.
+- "After" screenshots at 390px and 1440px are required. Show "before" beside them when the base can be served; 390px is enough. "After" alone is acceptable otherwise.
 - Capture in mock mode: run `VITE_USE_MOCK=true npm run dev`, then open the route (for example `/live/golf`, `/live/mlb`, `/live/cfb`, `/history`). Mock mode serves `public/mock/` fixtures and a synthetic `friend` session, so no login is needed.
 - The snapshots are in `public/mock/snapshots/`; the README's [Mock mode](../README.md#mock-mode) section explains how to load one, including the live in-progress card. When the changed state is absent from them (for example a completed contest), add it as a synthetic snapshot (rung 1) rather than skipping it.
 - The sticky app header (`src/components/AppShell.tsx`) covers cards near the top: scroll a card into view before tapping it.
