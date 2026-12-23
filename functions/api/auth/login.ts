@@ -1,5 +1,6 @@
 import { buildCookie } from "../../_shared/cookies";
 import { validateCsrfDoubleSubmit } from "../../_shared/csrf";
+import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import { validateStateChangingOrigin } from "../../_shared/origin";
 import { verifyPassword } from "../../_shared/password";
@@ -14,12 +15,6 @@ import { writeAuditEvent } from "../../_shared/audit";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "../../_shared/session";
 
 const CSRF_COOKIE = "csrf_token";
-
-interface LoginBody {
-  username: string;
-  password: string;
-  csrf_token?: string;
-}
 
 function randomToken(bytes = 32): string {
   const tokenBytes = new Uint8Array(bytes);
@@ -74,15 +69,13 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(originCheck.status, originCheck.code, originCheck.message);
   }
 
-  let body: LoginBody;
-  try {
-    body = await request.json<LoginBody>();
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
   const csrfCheck = validateCsrfDoubleSubmit(request, {
-    bodyToken: body.csrf_token,
+    bodyToken: stringField(body, "csrf_token"),
   });
   if (!csrfCheck.ok) {
     return jsonError(csrfCheck.status, csrfCheck.code, csrfCheck.message);
