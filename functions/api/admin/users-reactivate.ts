@@ -1,26 +1,20 @@
 import { writeAuditEvent } from "../../_shared/audit";
+import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import type { EnvBindings } from "../../_shared/types";
 import { generateId, requireOwner } from "./_helpers";
-
-interface ReactivateBody {
-  user_id?: string;
-  csrf_token?: string;
-}
 
 export const onRequestPost: PagesFunction<EnvBindings> = async ({
   request,
   env,
 }) => {
-  let body: ReactivateBody;
-  try {
-    body = await request.json<ReactivateBody>();
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
   const owner = await requireOwner(request, env, {
-    csrfBodyToken: body.csrf_token,
+    csrfBodyToken: stringField(body, "csrf_token"),
   });
   if (!owner.ok) {
     return owner.response;

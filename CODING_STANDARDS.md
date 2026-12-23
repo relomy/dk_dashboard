@@ -12,6 +12,7 @@ Read during review. Each rule is a judgement call; lint, `tsc`, Oxfmt, the token
 - Snapshots flow one way: `lib/generated` -> `lib/types.ts` -> `interpretSnapshot` -> Live model -> components. `interpretSnapshot` is where producer quirks (string ranks, `pts` aliases) are absorbed.
 - Snapshot versions other than v3 display as unsupported (ADR-0002).
 - Each unit has one job: `lib/` derives as pure functions, `hooks/` fetch and subscribe, `components/` render. A unit doing two of the three is a missing seam.
+- A request body is `unknown` until a guard narrows it; `request.json<T>()` only names a type.
 - New UI composes `components/ui` primitives and Tailwind tokens (ADR-0003); `App.css` only shrinks.
 
 ## Module layout

@@ -1,5 +1,6 @@
 import { writeAuditEvent } from "../../_shared/audit";
 import { revokeAllSessionsForUser } from "../../_shared/authRepo";
+import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import { hashPassword } from "../../_shared/password";
 import type { EnvBindings } from "../../_shared/types";
@@ -10,25 +11,17 @@ import {
   requireOwner,
 } from "./_helpers";
 
-interface ResetPasswordBody {
-  user_id?: string;
-  temporary_password?: string;
-  csrf_token?: string;
-}
-
 export const onRequestPost: PagesFunction<EnvBindings> = async ({
   request,
   env,
 }) => {
-  let body: ResetPasswordBody;
-  try {
-    body = await request.json<ResetPasswordBody>();
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
   const owner = await requireOwner(request, env, {
-    csrfBodyToken: body.csrf_token,
+    csrfBodyToken: stringField(body, "csrf_token"),
   });
   if (!owner.ok) {
     return owner.response;

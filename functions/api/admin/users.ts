@@ -1,5 +1,6 @@
 import { writeAuditEvent } from "../../_shared/audit";
 import { createUser } from "../../_shared/authRepo";
+import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import { hashPassword } from "../../_shared/password";
 import type { EnvBindings } from "../../_shared/types";
@@ -9,13 +10,6 @@ import {
   plusHours,
   requireOwner,
 } from "./_helpers";
-
-interface CreateUserBody {
-  username?: string;
-  role?: "owner" | "friend";
-  temporary_password?: string;
-  csrf_token?: string;
-}
 
 function asBoolean(value: unknown): boolean {
   return value === true || value === 1 || value === "1";
@@ -75,15 +69,13 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   request,
   env,
 }) => {
-  let body: CreateUserBody;
-  try {
-    body = await request.json<CreateUserBody>();
-  } catch {
+  const body = await readJsonObject(request);
+  if (!body) {
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
   const owner = await requireOwner(request, env, {
-    csrfBodyToken: body.csrf_token,
+    csrfBodyToken: stringField(body, "csrf_token"),
   });
   if (!owner.ok) {
     return owner.response;
