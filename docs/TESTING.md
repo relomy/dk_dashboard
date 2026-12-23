@@ -35,6 +35,13 @@ Completion criterion: all applicable checks have passed, or each failure and its
   The shared typed unsafe rules and the needless-assertion rule apply to `.ts`
   files. Review the React category defaults when bumping Oxlint so the local
   rule scope stays intentional.
+- The shared size rules, `eslint/max-lines-per-function` (200 lines, blank lines
+  and comments not counted) and `eslint/complexity` (40), apply to production
+  code; test code is exempt. Functions that were already longer have a per-file
+  override in `.oxlintrc.json`, set to their length. These numbers may only go
+  down: lower one when its function shrinks, and remove its override once the
+  function is at 200 or less. Keep `skipBlankLines` and `skipComments` on in each
+  one, or the count changes.
 - Typed lint uses the app, Vite, Functions, and scripts TypeScript projects.
   The Functions lint project includes tests with Node and Worker types.
   `npm run check:functions` checks production Functions separately.

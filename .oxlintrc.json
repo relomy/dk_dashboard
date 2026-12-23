@@ -260,6 +260,81 @@
       "rules": {
         "typescript/no-unsafe-return": "off"
       }
+    },
+    {
+      "files": [
+        "src/routes/AdminUsers.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          {
+            "max": 320,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/timelineSource.ts"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          {
+            "max": 283,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/routes/History.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          {
+            "max": 277,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/routes/Settings.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          {
+            "max": 244,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/shifts/TimelineRail.tsx"
+      ],
+      "rules": {
+        "eslint/max-lines-per-function": [
+          "error",
+          {
+            "max": 218,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
     }
   ]
 }
