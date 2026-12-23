@@ -45,5 +45,6 @@ Missing section, empty section and zero are three states with three renderings: 
 
 - Stay inside this repository unless a cross-repository change was requested.
 - Make the smallest change that fully solves the request, reaching for existing code before a new abstraction. Unrelated refactors go in their own PR.
+- Correct **stale prose** in the same diff: every doc, ADR or comment sentence the change makes false or incomplete. Search for each name the change touches (flag, default, path, command, field, label) and reread the header comment of each edited file.
 
-Completion criterion: every modified file is necessary for the requested behavior or its verification.
+Completion criterion: every modified file is necessary for the requested behavior, its verification, or correcting the stale prose the change creates.
