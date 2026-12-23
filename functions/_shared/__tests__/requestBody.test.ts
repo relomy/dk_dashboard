@@ -79,6 +79,27 @@ describe.each(handlers)("%s request body", (_name, handler) => {
   });
 });
 
+describe.each(handlers.slice(2))(
+  "%s body check before origin check",
+  (_name, handler) => {
+    it("answers 400 for a non-object body even from a disallowed origin", async () => {
+      const response = await handler({
+        request: post("null", false, "https://evil.example"),
+        env,
+      } as Parameters<Handler>[0]);
+      expect(response.status).toBe(400);
+    });
+
+    it("rejects a disallowed origin once the body is an object", async () => {
+      const response = await handler({
+        request: post("{}", false, "https://evil.example"),
+        env,
+      } as Parameters<Handler>[0]);
+      expect(response.status).toBe(403);
+    });
+  },
+);
+
 describe("readJsonObject", () => {
   it("returns an object body", async () => {
     expect(await readJsonObject(post('{"a":1}'))).toEqual({ a: 1 });
