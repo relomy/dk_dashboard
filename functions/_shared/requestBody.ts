@@ -1,5 +1,9 @@
 export type JsonObject = Record<string, unknown>;
 
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /**
  * Reads the request body as `unknown` and accepts only a JSON object.
  * Returns null for malformed JSON, `null`, arrays and scalars.
@@ -14,11 +18,7 @@ export async function readJsonObject(
     return null;
   }
 
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return null;
-  }
-
-  return parsed as JsonObject;
+  return isJsonObject(parsed) ? parsed : null;
 }
 
 export function stringField(body: JsonObject, key: string): string | undefined {
