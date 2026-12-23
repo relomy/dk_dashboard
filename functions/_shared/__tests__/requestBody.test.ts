@@ -25,10 +25,14 @@ const env = {
   ALLOWED_ORIGINS: "https://preview.dashboard.pages.dev",
 };
 
-function post(rawBody: string, withCsrfHeader = false): Request {
+function post(
+  rawBody: string,
+  withCsrfHeader = false,
+  origin = "https://preview.dashboard.pages.dev",
+): Request {
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    Origin: "https://preview.dashboard.pages.dev",
+    Origin: origin,
     Cookie: "csrf_token=abc",
   };
   if (withCsrfHeader) {
@@ -63,6 +67,15 @@ describe.each(handlers)("%s request body", (_name, handler) => {
     } as Parameters<Handler>[0]);
     expect(response.status).toBe(403);
     expect(JSON.stringify(await response.json())).toContain("csrf_failed");
+  });
+
+  it("still accepts a valid header token when the body csrf_token is not a string", async () => {
+    const response = await handler({
+      request: post(JSON.stringify({ csrf_token: 1 }), true),
+      env,
+    } as Parameters<Handler>[0]);
+    expect(response.status).toBe(401);
+    expect(JSON.stringify(await response.json())).not.toContain("csrf_failed");
   });
 });
 
