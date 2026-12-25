@@ -1,3 +1,4 @@
+import { CSRF_COOKIE } from "./sessionCookies";
 import type { ValidationResult } from "./types";
 
 interface CsrfOptions {
@@ -46,7 +47,7 @@ export function validateCsrfDoubleSubmit(
   request: Request,
   options: CsrfOptions = {},
 ): CsrfValidationResult {
-  const cookieName = options.cookieName ?? "csrf_token";
+  const cookieName = options.cookieName ?? CSRF_COOKIE;
   const headerName = options.headerName ?? "x-csrf-token";
 
   const cookieToken = parseCookieValue(
