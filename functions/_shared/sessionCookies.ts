@@ -1,8 +1,6 @@
 import { buildCookie, readCookie } from "./cookies";
 import { bytesToBase64Url, hashSessionToken } from "./security";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "./session";
-
-export const CSRF_COOKIE = "csrf_token";
+import { CSRF_COOKIE, SESSION_COOKIE, SESSION_TTL_SECONDS } from "./session";
 
 export function randomToken(bytes = 32): string {
   const tokenBytes = new Uint8Array(bytes);

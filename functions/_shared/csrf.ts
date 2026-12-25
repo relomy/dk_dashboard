@@ -1,4 +1,4 @@
-import { CSRF_COOKIE } from "./sessionCookies";
+import { CSRF_COOKIE } from "./session";
 import type { ValidationResult } from "./types";
 
 interface CsrfOptions {
