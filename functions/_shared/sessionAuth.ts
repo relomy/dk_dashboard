@@ -31,7 +31,7 @@ export type SessionAuthResult =
   | { ok: true; session: AuthenticatedSession }
   | { ok: false; response: Response };
 
-function asBoolean(value: unknown): boolean {
+export function asBoolean(value: unknown): boolean {
   return value === true || value === 1 || value === "1";
 }
 
