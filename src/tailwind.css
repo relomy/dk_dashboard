@@ -270,7 +270,7 @@
     --secondary: #45475a; /* surface1 */
     --secondary-foreground: #cdd6f4;
     --muted: #45475a;
-    --muted-foreground: #a6adc8; /* subtext0 */
+    --muted-foreground: #b8bfda; /* between subtext0 and subtext1, for AA on surface1 */
     --accent: #45475a;
     --accent-foreground: #cdd6f4;
     --destructive: #f38ba8; /* red */
@@ -310,10 +310,10 @@
     --panel-cashing: #2b3a3c;
     --panel-non-cashing: #40293b;
 
-    /* Data Status: fresh = teal, stale = yellow, error = red. */
+    /* Data Status: fresh = teal, stale = yellow, error = maroon. */
     --status-fresh: var(--game-in-progress);
     --status-stale: #f9e2af;
-    --status-error: #f38ba8;
+    --status-error: #eba0ac;
 
     /* Ownership intensity: translucent yellow. */
     --own-1: rgb(249 226 175 / 12%);

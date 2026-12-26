@@ -47,7 +47,7 @@ Both themes are dark. The values are tokens in `src/tailwind.css`; components us
 ### Exception: data Status and load errors
 
 Data Status reports on the system, not on a contest, so it may use green, amber and rose: `status-fresh` (the
-in-progress emerald), `status-stale` (amber) and `status-error` (rose). Load and request errors use `status-error` too.
+in-progress emerald), `status-stale` (amber) and `status-error` (rose; maroon in Mocha). Load and request errors use `status-error` too.
 Use only the `status-*` tokens for these, never a cashing or cash-line token, and always pair them with words or an
 accessible label.
 

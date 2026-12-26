@@ -27,7 +27,7 @@ export interface CardPill {
 
 export interface CardStatLine {
   text: string;
-  /** True for the "No stats yet" placeholder, which the card mutes further. */
+  /** True for the "No stats yet" placeholder. */
   placeholder: boolean;
 }
 

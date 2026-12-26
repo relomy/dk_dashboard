@@ -88,14 +88,7 @@ function ExpandableCard({
           </span>
         </span>
         <span className="flex w-full min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate",
-              view.statLine?.placeholder && "text-muted-foreground/60",
-            )}
-          >
-            {view.statLine?.text}
-          </span>
+          <span className="min-w-0 flex-1 truncate">{view.statLine?.text}</span>
           <span
             className={cn(
               OWN_COLUMN_WIDTH,
