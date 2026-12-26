@@ -89,7 +89,7 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
   );
 }
 
-function AccountCard() {
+function UserCard() {
   const { user, logout } = useAuth();
 
   return (
@@ -201,7 +201,7 @@ function Settings() {
         Settings
       </h1>
 
-      <AccountCard />
+      <UserCard />
 
       <ThemeCard />
 
