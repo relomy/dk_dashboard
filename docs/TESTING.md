@@ -10,7 +10,7 @@
 Before claiming completion:
 
 1. For behavior changes, run tests covering the changed behavior with `npm test` or a narrower Vitest command. Documentation-only changes may skip tests.
-2. For source changes, run `npm run lint` and `npm run format:check`. `npm run format` applies Oxfmt formatting. For documentation changes, run `npx oxfmt --check` on the changed Markdown files.
+2. For source changes, run `npm run lint` and `npm run format:check`. `npm run format` applies Oxfmt formatting. Both cover TypeScript and Markdown; for documentation-only changes, `npm run format:check` is enough.
 3. Run `npm run build` for application source or build-configuration changes.
 4. Run `npm run check:functions` when changing `functions/` or shared worker types.
 5. For changes to the Live view (`src/routes/Live.tsx`, `src/lib/live*`) or snapshot handling (`src/lib/types.ts`, the snapshot model and its helpers), run the prod check and include its report in the PR (see below).
@@ -20,11 +20,13 @@ Completion criterion: all applicable checks have passed, or each failure and its
 
 ## TypeScript tooling
 
-- The pre-commit hook formats, lints and typechecks staged TypeScript and checks
+- The pre-commit hook formats, lints and typechecks staged TypeScript, formats
+  staged Markdown, and checks
   the token budget, in about a second. It does not run tests: run the tests in
   item 1 yourself, and CI runs the full suite on every PR.
-- Oxfmt formats dashboard TypeScript in CI and in the staged-file hook. The
-  local config keeps the existing file scope and excludes generated types.
+- Oxfmt formats dashboard TypeScript and all Markdown in CI and in the
+  staged-file hook. The scripts keep the existing TypeScript file scope and
+  exclude generated types.
 
 - The lockfile pins the Git-tagged `ts-standard` release. When bumping the tag,
   update its exact peer versions together and verify a clean Node 22 install.

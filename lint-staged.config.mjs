@@ -3,6 +3,7 @@
 // read a file a fixer is still writing. Do not move them under their own glob key; lint-staged runs
 // separate keys concurrently.
 export default {
+  "*.md": "oxfmt --no-error-on-unmatched-pattern",
   "*.{ts,tsx}": [
     "oxfmt --no-error-on-unmatched-pattern",
     "oxlint --fix --deny-warnings --no-error-on-unmatched-pattern",
