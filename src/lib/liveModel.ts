@@ -55,6 +55,7 @@ export type {
 export type { PlayerRef } from "./livePlayers";
 export {
   classifyGameStatus,
+  countedPoints,
   isSamePlayer,
   LOCKED_SLOT_DETAIL,
 } from "./livePlayers";

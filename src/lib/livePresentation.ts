@@ -1,4 +1,5 @@
 import {
+  countedPoints,
   isSamePlayer,
   type GameStatus,
   type GolferLiveGolf,
@@ -9,8 +10,8 @@ import {
 } from "./liveModel";
 import { formatToPar } from "./format";
 
-// How the Live views label and show what the view model holds: train closeness, the lineup
-// ownership hint, lineup groups, HAVE/FADE and hidden values.
+// How the Live views label and show what the view model holds: train closeness, lineup
+// ownership and coverage, lineup groups, HAVE/FADE and hidden values.
 
 /** "identical" when every slot is shared, else "share N of M"; null when the producer gave no `min_shared_slots`. */
 export function trainClosenessLabel(
@@ -22,30 +23,60 @@ export function trainClosenessLabel(
     : `share ${closeness.minShared} of ${closeness.slotCount}`;
 }
 
-/** Average per-player ownership of a lineup (summed ownership over its slot count). Null without either. */
+/** The slots whose ownership the summed lineup ownership covers: not locked ones, nor players without it. */
+function ownershipCovers(player: Pick<LiveLineupPlayer, "ownershipPct">) {
+  return player.ownershipPct !== null;
+}
+
+/**
+ * Average per-player ownership of a lineup: summed ownership over the slots whose ownership is known,
+ * which is what the producer sums. Null without a sum or a known slot.
+ */
 export function averageLineupOwnership(
   lineupOwnershipPct: number | null,
-  slotCount: number,
+  players: ReadonlyArray<Pick<LiveLineupPlayer, "ownershipPct">>,
 ): number | null {
-  if (lineupOwnershipPct === null || slotCount <= 0) return null;
-  return lineupOwnershipPct / slotCount;
+  const known = players.filter(ownershipCovers).length;
+  if (lineupOwnershipPct === null || known === 0) return null;
+  return lineupOwnershipPct / known;
 }
 
 export type LineupOwnershipHint = "chalky" | "balanced" | "contrarian";
 
 /**
- * How chalky a lineup is, from its summed ownership over its slot count (the prototype's thresholds):
- * an average of 50% a slot or more is chalky, 20% or less is contrarian. Null without ownership or slots.
+ * How chalky a lineup is, from its average ownership (the prototype's thresholds): 50% a player or more
+ * is chalky, 20% or less is contrarian. Null without an average.
  */
 export function lineupOwnershipHint(
   lineupOwnershipPct: number | null,
-  slotCount: number,
+  players: ReadonlyArray<Pick<LiveLineupPlayer, "ownershipPct">>,
 ): LineupOwnershipHint | null {
-  const average = averageLineupOwnership(lineupOwnershipPct, slotCount);
+  const average = averageLineupOwnership(lineupOwnershipPct, players);
   if (average === null) return null;
   if (average >= 50) return "chalky";
   if (average <= 20) return "contrarian";
   return "balanced";
+}
+
+/** "7 of 9 players" for a figure of a lineup with a locked slot; null when nothing is locked. */
+function coverageLabel(
+  players: LiveLineupPlayer[],
+  covers: (player: LiveLineupPlayer) => boolean,
+): string | null {
+  if (!players.some((player) => player.locked)) return null;
+  return `${players.filter(covers).length} of ${players.length} players`;
+}
+
+export function ownershipCoverageLabel(
+  players: LiveLineupPlayer[],
+): string | null {
+  return coverageLabel(players, ownershipCovers);
+}
+
+export function projectionCoverageLabel(
+  players: LiveLineupPlayer[],
+): string | null {
+  return coverageLabel(players, (player) => countedPoints(player) !== null);
 }
 
 export interface LineupGroup {

@@ -15,6 +15,6 @@ it("hides PMR once the contest is final", async () => {
   contestOf(snapshot).state = "completed";
   await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-  expect(stat("Lineup own").getByText("41.5% avg")).toBeInTheDocument();
+  expect(stat("Lineup own").getByText("62.25% avg")).toBeInTheDocument();
   expect(screen.queryByRole("group", { name: "PMR" })).not.toBeInTheDocument();
 });
