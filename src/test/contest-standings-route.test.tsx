@@ -1,15 +1,6 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { contest, renderAt, stubApi, type Row } from "./myContestsTestKit";
-
-function tie(rank: number, names: string[], points: number): Row[] {
-  return names.map((name) => ({
-    name,
-    rank,
-    points,
-    payout_cents: rank <= 5 ? 500 : 0,
-  }));
-}
+import { contest, renderAt, stubApi, tie, type Row } from "./myContestsTestKit";
 
 const entries: Row[] = [
   { name: "top", rank: 1, points: 200, payout_cents: 10_000 },

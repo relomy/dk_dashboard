@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import App from "../App";
@@ -104,4 +104,19 @@ export function field(
           payout_cents: rank <= paid ? 1000 : 0,
         };
   });
+}
+
+/** The entries of one tie: every name at `rank` with the same points, paying 500 cents up to rank 5. */
+export function tie(rank: number, names: string[], points: number): Row[] {
+  return names.map((name) => ({
+    name,
+    rank,
+    points,
+    payout_cents: rank <= 5 ? 500 : 0,
+  }));
+}
+
+/** The My contests row link whose name matches. */
+export function linkFor(name: string) {
+  return screen.getByRole("link", { name: new RegExp(name) });
 }

@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { contest, field, renderAt, stubApi } from "./myContestsTestKit";
+import {
+  contest,
+  field,
+  linkFor,
+  renderAt,
+  stubApi,
+} from "./myContestsTestKit";
 
 const results = {
   schema_version: 1,
@@ -47,10 +53,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
-function linkFor(name: string) {
-  return screen.getByRole("link", { name: new RegExp(name) });
-}
 
 it("names the username and counts cashed contests only where paid places are known", async () => {
   renderAt("/my-contests");
