@@ -54,7 +54,7 @@ export interface LiveVip {
   rank: number | null;
   /** The normalized lineup points, then the standings row's. */
   points: number | null;
-  /** Points if the lineup scores as projected: final points for finished players, else the real-time projection. */
+  /** Points if the lineup scores as projected: final points for finished players, else the real-time projection; a Showdown Captain counts 1.5×. */
   projectedPoints: number | null;
   /** The normalized lineup PMR, then the standings row's. */
   pmr: number | null;
