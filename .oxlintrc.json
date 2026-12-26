@@ -81,7 +81,12 @@
           {
             "allowConstantExport": true
           }
-        ]
+        ],
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error"
       }
     },
     {
@@ -188,7 +193,9 @@
     {
       "files": [
         "scripts/__tests__/checkTokenBudget.test.ts",
-        "scripts/contract/lib/syncContract.ts"
+        "scripts/contract/lib/syncContract.ts",
+        "src/test/live-golf-cut.test.tsx",
+        "src/test/live-golf.test.tsx"
       ],
       "rules": {
         "typescript/no-unsafe-argument": "off"
@@ -206,6 +213,28 @@
         "src/lib/__tests__/shiftsFeed.test.ts",
         "src/lib/__tests__/shiftsTestKit.ts",
         "src/lib/__tests__/shiftsTimeline.test.ts",
+        "src/test/live-golf-chances.test.tsx",
+        "src/test/live-golf-cut.test.tsx",
+        "src/test/live-golf.test.tsx",
+        "src/test/live-lineup-card-expand.test.tsx",
+        "src/test/live-lineup-card-matchup.test.tsx",
+        "src/test/live-lineup-card.test.tsx",
+        "src/test/live-players-layout.test.tsx",
+        "src/test/live-players.test.tsx",
+        "src/test/live-route-leverage.test.tsx",
+        "src/test/live-route-players.test.tsx",
+        "src/test/live-route.test.tsx",
+        "src/test/live-train-states.test.tsx",
+        "src/test/live-train.test.tsx",
+        "src/test/live-vip-final.test.tsx",
+        "src/test/live-vip-lineup.test.tsx",
+        "src/test/live-vip-meter.test.tsx",
+        "src/test/live-vip.test.tsx",
+        "src/test/liveHarness.tsx",
+        "src/test/liveVipTestKit.tsx",
+        "src/test/shifts-banner-shell.test.tsx",
+        "src/test/shifts-entry-shell.test.tsx",
+        "src/test/shifts-recording.test.tsx",
         "src/test/timelineHistory.ts"
       ],
       "rules": {
@@ -222,7 +251,18 @@
         "src/lib/__tests__/liveModelVipCard.test.ts",
         "src/lib/__tests__/shiftsCash.test.ts",
         "src/lib/__tests__/shiftsFeed.test.ts",
-        "src/lib/__tests__/shiftsTestKit.ts"
+        "src/lib/__tests__/shiftsTestKit.ts",
+        "src/test/live-golf-chances.test.tsx",
+        "src/test/live-golf-cut.test.tsx",
+        "src/test/live-golf.test.tsx",
+        "src/test/live-players-layout.test.tsx",
+        "src/test/live-route-leverage.test.tsx",
+        "src/test/live-route.test.tsx",
+        "src/test/live-vip-lineup.test.tsx",
+        "src/test/live-vip.test.tsx",
+        "src/test/liveHarness.tsx",
+        "src/test/liveVipTestKit.tsx",
+        "src/test/shifts-banner-shell.test.tsx"
       ],
       "rules": {
         "typescript/no-unsafe-call": "off"
@@ -243,6 +283,27 @@
         "src/lib/__tests__/timelineSource.test.ts",
         "src/lib/__tests__/timelineSourceRefresh.test.ts",
         "src/lib/__tests__/timelineSourceWindow.test.ts",
+        "src/test/live-golf-chances.test.tsx",
+        "src/test/live-golf-cut.test.tsx",
+        "src/test/live-golf.test.tsx",
+        "src/test/live-lineup-card.test.tsx",
+        "src/test/live-players-layout.test.tsx",
+        "src/test/live-players.test.tsx",
+        "src/test/live-route-leverage.test.tsx",
+        "src/test/live-route.test.tsx",
+        "src/test/live-train-states.test.tsx",
+        "src/test/live-train.test.tsx",
+        "src/test/live-vip-final.test.tsx",
+        "src/test/live-vip-lineup.test.tsx",
+        "src/test/live-vip.test.tsx",
+        "src/test/liveHarness.tsx",
+        "src/test/liveRouteTestKit.tsx",
+        "src/test/liveTrainTestKit.tsx",
+        "src/test/liveVipTestKit.tsx",
+        "src/test/shifts-banner-shell.test.tsx",
+        "src/test/shifts-entry-shell.test.tsx",
+        "src/test/shifts-recording.test.tsx",
+        "src/test/shifts-timeline-tab.test.tsx",
         "src/test/timelineHistory.ts"
       ],
       "rules": {
@@ -255,6 +316,14 @@
         "src/lib/__tests__/liveModelTrains.test.ts",
         "src/lib/__tests__/shiftsFeed.test.ts",
         "src/lib/__tests__/shiftsTestKit.ts",
+        "src/test/live-golf-cut.test.tsx",
+        "src/test/live-golf.test.tsx",
+        "src/test/live-lineup-card.test.tsx",
+        "src/test/live-vip-lineup.test.tsx",
+        "src/test/liveHarness.tsx",
+        "src/test/shifts-banner-shell.test.tsx",
+        "src/test/shifts-entry-shell.test.tsx",
+        "src/test/shifts-recording.test.tsx",
         "src/test/timelineHistory.ts"
       ],
       "rules": {
