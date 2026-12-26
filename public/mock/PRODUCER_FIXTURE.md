@@ -132,6 +132,13 @@ Not a producer capture. A copy of `contract/goldens/nfl_mid_slate.json` where on
 `stats_text` and points, so a reviewer can see a live card at narrow widths (relomy/dk_dashboard#255).
 No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixture:refresh`.
 
+## `snapshots/live-mock-nba-showdown-captain.json`
+
+Not a producer capture. A byte-for-byte copy of `contract/goldens/nba_showdown.json`, in which a Showdown Captain's
+lineup row carries 1.5x the Flex price the pool holds (Victor Wembanyama is $16,500 in the row and $11,000 in the pool),
+so a reviewer can see the Captain's own price on a lineup card (relomy/dk_dashboard#309). The real NFL Showdown capture
+above has the Flex price in its CPT rows. Do not refresh it with `fixture:refresh`.
+
 ## `results/recent.json`
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
