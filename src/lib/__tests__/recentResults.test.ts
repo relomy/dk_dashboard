@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import mockResults from "../../../public/mock/results/recent.json";
 import {
   buildStandings,
+  distanceToCashLine,
   findUserEntries,
   formatContestDate,
   sportLabel,
@@ -204,4 +205,31 @@ it("sizes a folded tie: others besides the user, and shared points and payout on
   ]);
   expect(mixed?.others).toBe(4);
   expect(mixed?.shared).toBeNull();
+});
+
+it("does not call an uncashed entry on the cash line, even with the cash line's points", () => {
+  const entry = (name: string, rank: number, points: number) => ({
+    name,
+    rank,
+    points,
+    payoutCents: null,
+  });
+  const finished = {
+    contestId: "c",
+    sport: "NFL",
+    name: "C",
+    startTime: null,
+    paidPlaces: 2,
+    entries: [entry("a", 1, 100), entry("b", 2, 90), entry("me", 3, 90)],
+  };
+  const [, cashed, missed] = finished.entries;
+
+  expect(distanceToCashLine(finished, cashed)).toEqual({
+    kind: "on",
+    label: "On the cash line",
+  });
+  expect(distanceToCashLine(finished, missed)).toEqual({
+    kind: "below",
+    label: "Missed by 0.00",
+  });
 });

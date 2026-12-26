@@ -73,7 +73,7 @@ export function distanceToCashLine(
     return null;
   }
   const diff = Math.round((entry.points - line) * 100) / 100;
-  if (diff === 0) {
+  if (diff === 0 && isCashed(contest, entry) !== false) {
     return { kind: "on", label: "On the cash line" };
   }
   return diff > 0
