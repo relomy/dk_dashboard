@@ -74,6 +74,9 @@ function parseContest(value: unknown): FinishedContest | null {
   if (!contestId || !sport || !name || !startTime) {
     return null;
   }
+  if (Number.isNaN(Date.parse(startTime))) {
+    return null;
+  }
   const entries = value.entries
     .map(parseEntry)
     .filter((entry): entry is ResultEntry => entry !== null)
