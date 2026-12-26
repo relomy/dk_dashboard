@@ -212,7 +212,7 @@ describe("VIP lineup players", () => {
         matchup: null,
         ownershipPct: 84.67,
         value: 2.07,
-        salary: 6500,
+        salary: 3500,
         valueIcon: null,
         stats: "1 TD",
         liveGolf: null,

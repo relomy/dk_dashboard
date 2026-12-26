@@ -31,7 +31,6 @@
   "sports.*.contests[].standings[].is_vip": "VIPs come from vip_lineups; standings rows are not marked as VIPs",
   "sports.*.contests[].standings[].remaining_salary": "No Live panel shows salary remaining yet",
   "sports.*.contests[].vip_lineups[].players_live[].is_live": "A lineup player's game status comes from the matched pool player's game_status; is_live repeats whether that player is active",
-  "sports.*.contests[].vip_lineups[].players_live[].salary": "Lineup cards take salary from the matched pool player, not from this row, so the row's own salary is never read",
   "sports.*.draftkings_sport": "The DraftKings sport of the variant (GOLF for pgashowdown); the sport key already scopes the Live view and golf is still decided from a sport list. Reading it is #225",
   "sports.*.games[].away": "The Live view shows no game strip yet; the games[] fields are read when #278 lands",
   "sports.*.games[].competition_id": "The Live view shows no game strip yet; the games[] fields are read when #278 lands",
