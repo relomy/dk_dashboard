@@ -34,8 +34,11 @@ Completion criterion: all applicable checks have passed, or each failure and its
   Deps, and Vite Fast Refresh checks. Exhaustive Deps blocks lint. The Fast
   Refresh check exempts shadcn primitives, which export variant helpers alongside
   components. ESLint still runs the remaining React Hooks recommended rules.
-  The shared typed unsafe rules and the needless-assertion rule apply to `.ts`
-  files. Review the React category defaults when bumping Oxlint so the local
+  The shared typed `unsafe-*` rules apply to `.ts` files and, through a local
+  override, to `.tsx` files; the needless-assertion rule applies to `.ts` files
+  only. Test files that fail an `unsafe-*` rule are listed in a per-rule `off`
+  override in `.oxlintrc.json`. Those lists may only shrink: fix new findings,
+  and remove a file once it passes the rule. Review the React category defaults when bumping Oxlint so the local
   rule scope stays intentional.
 - The shared size rules, `eslint/max-lines-per-function` (200 lines, blank lines
   and comments not counted) and `eslint/complexity` (40), apply to production

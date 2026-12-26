@@ -3,17 +3,31 @@
 import * as React from "react";
 import { cn } from "cn";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/**
+ * `scrollBox` wraps the table in an `overflow-x-auto` box. Turn it off when the table's headings must stick to
+ * the page: `position: sticky` follows the nearest scroll box, so the wrapper would stop it.
+ */
+function Table({
+  className,
+  scrollBox = true,
+  ...props
+}: React.ComponentProps<"table"> & { scrollBox?: boolean }) {
+  const table = (
+    <table
+      data-slot="table"
+      className={cn("w-full caption-bottom text-sm", className)}
+      {...props}
+    />
+  );
+  if (!scrollBox) {
+    return table;
+  }
   return (
     <div
       data-slot="table-container"
       className="relative w-full overflow-x-auto"
     >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
+      {table}
     </div>
   );
 }

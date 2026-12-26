@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, matchPath, Outlet, useLocation } from "react-router-dom";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { TopBarSlotContext } from "../context/TopBarSlotContext";
@@ -20,8 +20,13 @@ function sportFromPath(pathname: string): string | null {
   return match?.params.sport ?? null;
 }
 
+/** Set on the shell to the sticky header's height, so a page can park its own sticky parts below the header. */
+const HEADER_HEIGHT_VAR = "--app-header-height";
+
 function AppShell() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const shell = useRef<HTMLDivElement | null>(null);
+  const header = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
@@ -37,10 +42,30 @@ function AppShell() {
   const shiftsSport =
     (currentSport ?? readLastViewedSport())?.toLowerCase() ?? null;
 
+  useEffect(() => {
+    const shellEl = shell.current;
+    const headerEl = header.current;
+    if (!shellEl || !headerEl) {
+      return;
+    }
+    const publish = () =>
+      shellEl.style.setProperty(
+        HEADER_HEIGHT_VAR,
+        `${headerEl.offsetHeight}px`,
+      );
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(headerEl);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <ShiftsProvider sport={shiftsSport}>
-      <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
+      <div ref={shell} className="flex min-h-screen flex-col">
+        <header
+          ref={header}
+          className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur"
+        >
           <div className="flex items-center gap-3 px-4 py-2 text-xs">
             <Link to="/" className="shrink-0 font-mono font-bold text-cashing">
               DK/LIVE
