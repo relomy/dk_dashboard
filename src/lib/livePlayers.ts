@@ -117,7 +117,7 @@ export function buildLineupPlayers(
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
         value: numberOrNull(pooled?.value),
-        salary: numberOrNull(pooled?.salary),
+        salary: numberOrNull(player.salary ?? pooled?.salary),
         valueIcon: readValueIcon(pooled?.value_icon),
         stats: nonEmptyString(pooled?.stats_text),
         liveGolf: liveGolfOf(pooled),
