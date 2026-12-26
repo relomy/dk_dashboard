@@ -20,4 +20,19 @@ describe("auth schema migration contract", () => {
     expect(sql).toContain("token_hash");
     expect(sql).toContain("must_change_password");
   });
+
+  it("adds a nullable draftkings_username column and keeps it out of the session lookup", async () => {
+    const sql = await readSql(
+      "../../../migrations/0003_users_draftkings_username.sql",
+    );
+    expect(sql).toMatch(
+      /ALTER TABLE users ADD COLUMN draftkings_username TEXT;/,
+    );
+    expect(sql).not.toMatch(/NOT NULL/i);
+
+    const sessionAuth = await readSql("../sessionAuth.ts");
+    const me = await readSql("../../api/auth/me.ts");
+    expect(sessionAuth).not.toContain("draftkings_username");
+    expect(me).not.toContain("draftkings_username");
+  });
 });
