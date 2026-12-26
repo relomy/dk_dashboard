@@ -1,6 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import mockResults from "../../../public/mock/results/recent.json";
 import {
+  buildStandings,
   findUserEntries,
   formatContestDate,
   sportLabel,
@@ -165,4 +166,42 @@ it("keeps a folded tie, an unknown date and unknown paid places in the mock resu
   expect(Math.max(...ranks.values())).toBeGreaterThanOrEqual(5);
   expect(contests.some((c) => c.startTime === null)).toBe(true);
   expect(contests.some((c) => c.paidPlaces === null)).toBe(true);
+});
+
+it("sizes a folded tie: others besides the user, and shared points and payout only when all match", () => {
+  const entry = (name: string, points: number, payoutCents: number | null) => ({
+    name,
+    rank: 1,
+    points,
+    payoutCents,
+  });
+  const contestOf = (entries: ReturnType<typeof entry>[]) => ({
+    contestId: "c",
+    sport: "NFL",
+    name: "C",
+    startTime: null,
+    paidPlaces: null,
+    entries,
+  });
+  const tieOf = (entries: ReturnType<typeof entry>[]) => {
+    const item = buildStandings(
+      contestOf(entries),
+      (e) => e.name === "me",
+    ).find((i) => i.kind === "tie");
+    return item?.kind === "tie" ? item : null;
+  };
+
+  const same = tieOf([
+    entry("me", 90, null),
+    ...["a", "b", "c", "d"].map((n) => entry(n, 90, null)),
+  ]);
+  expect(same?.others).toBe(4);
+  expect(same?.shared).toEqual({ points: 90, payoutCents: null });
+
+  const mixed = tieOf([
+    entry("me", 90, 500),
+    ...["a", "b", "c", "d"].map((n) => entry(n, 90, 0)),
+  ]);
+  expect(mixed?.others).toBe(4);
+  expect(mixed?.shared).toBeNull();
 });

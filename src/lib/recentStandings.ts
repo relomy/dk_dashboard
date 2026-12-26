@@ -194,6 +194,10 @@ export type StandingsItem =
       /** User's entries first, then the rest in rank order. */
       entries: ResultEntry[];
       mineCount: number;
+      /** Entries in the tie that are not the user's. */
+      others: number;
+      /** Points and payout when every entry in the tie has the same ones, else null. */
+      shared: { points: number | null; payoutCents: number | null } | null;
     }
   | { kind: "divider"; label: string };
 
@@ -217,12 +221,23 @@ export function buildStandings(
     const rankLabel = rankLabelOf(rank, tie.length);
     if (tie.length >= FOLD_AT) {
       const mine = tie.filter(isMine);
+      const first = tie[0];
+      const same = tie.every(
+        (entry) =>
+          entry.points === first?.points &&
+          entry.payoutCents === first?.payoutCents,
+      );
       items.push({
         kind: "tie",
         key: `tie-${rank}`,
         rankLabel,
         entries: [...mine, ...tie.filter((entry) => !isMine(entry))],
         mineCount: mine.length,
+        others: tie.length - mine.length,
+        shared:
+          same && first
+            ? { points: first.points, payoutCents: first.payoutCents }
+            : null,
       });
     } else {
       for (const entry of tie) {

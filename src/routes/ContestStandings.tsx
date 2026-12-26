@@ -80,12 +80,6 @@ function TieRows({
   jumpTarget: boolean;
   isMine: (entry: ResultEntry) => boolean;
 }) {
-  const first = item.entries[0];
-  const same = item.entries.every(
-    (entry) =>
-      entry.points === first?.points &&
-      entry.payoutCents === first?.payoutCents,
-  );
   const mine = item.mineCount > 0;
   return (
     <>
@@ -106,7 +100,7 @@ function TieRows({
               <>
                 {username}{" "}
                 <span className="rounded bg-cashing/25 px-1 text-xs">you</span>{" "}
-                and {item.entries.length - item.mineCount} others
+                and {item.others} others
               </>
             ) : (
               `${item.entries.length} entries`
@@ -114,10 +108,10 @@ function TieRows({
           </button>
         </TableCell>
         <TableCell className="text-right">
-          {same ? formatPoints(first?.points) : ""}
+          {item.shared ? formatPoints(item.shared.points) : ""}
         </TableCell>
         <TableCell className="text-right">
-          {same ? formatPayout(first?.payoutCents ?? null) : ""}
+          {item.shared ? formatPayout(item.shared.payoutCents) : ""}
         </TableCell>
       </TableRow>
       {open
