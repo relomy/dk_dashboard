@@ -30,7 +30,7 @@ Read during review. Each rule is a judgement call; lint, `tsc`, Oxfmt, the token
 
 ## Missing, empty and zero
 
-Missing section, empty section and zero are three states with three renderings: a missing object is "unavailable", a present-but-empty one is the empty state (`docs/API_CONTRACT.md`, `CashMeter`). Defaults for absent data keep that difference (`??`, an explicit `undefined` branch).
+Missing section, empty section and zero are three states with three renderings: a missing object is "unavailable", a present-but-empty one is the empty state (`docs/API_CONTRACT.md`, `CashMeter`). Defaults for absent data keep that difference (`??`, an explicit `undefined` branch). Lint (`typescript/prefer-nullish-coalescing`) rejects `||` on a nullable number or object; it ignores strings, booleans and bigints, so check those in review.
 
 ## Tests
 
