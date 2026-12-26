@@ -206,7 +206,9 @@ function ResultCard({
   entry: ResultEntry;
   username: string;
 }) {
-  const position = positionOf(contest, entry);
+  const position = positionOf(contest, entry, (other) =>
+    isUserEntry(other, username),
+  );
   return (
     <section
       aria-label="Your result"

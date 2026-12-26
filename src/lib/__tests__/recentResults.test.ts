@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import mockResults from "../../../public/mock/results/recent.json";
 import {
   buildStandings,
+  positionOf,
   distanceToCashLine,
   findUserEntries,
   formatContestDate,
@@ -232,4 +233,27 @@ it("does not call an uncashed entry on the cash line, even with the cash line's 
     kind: "below",
     label: "Missed by 0.00",
   });
+});
+
+it("counts only other people as tied with the user, not the user's own entries", () => {
+  const entry = (name: string) => ({
+    name,
+    rank: 1,
+    points: 90,
+    payoutCents: null,
+  });
+  const finished = {
+    contestId: "c",
+    sport: "NFL",
+    name: "C",
+    startTime: null,
+    paidPlaces: null,
+    entries: [entry("me"), entry("me (2/2)"), entry("a"), entry("b")],
+  };
+  const mine = (e: { name: string }) => e.name.startsWith("me");
+  const first = finished.entries[0];
+
+  expect(positionOf(finished, first, mine).tiedWith).toBe(2);
+  expect(positionOf(finished, first, mine).rankLabel).toBe("T1");
+  expect(positionOf(finished, first).tiedWith).toBe(3);
 });

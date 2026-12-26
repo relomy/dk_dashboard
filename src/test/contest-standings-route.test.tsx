@@ -50,6 +50,31 @@ it("shows the header facts and a result card for the user", async () => {
   expect(within(card).getByRole("img")).toBeInTheDocument();
 });
 
+it('counts only other people in "tied with" when the user holds several entries in the tie', async () => {
+  stubApi({
+    results: {
+      schema_version: 1,
+      contests: [
+        contest(
+          "c4",
+          "NFL",
+          "Two Mine",
+          "2026-12-20T17:00:00Z",
+          [
+            { name: "top", rank: 1, points: 200, payout_cents: 100 },
+            ...tie(2, ["friend", "friend (2/2)", "other"], 150),
+          ],
+          3,
+        ),
+      ],
+    },
+  });
+  renderAt("/my-contests/c4");
+
+  const card = await screen.findByRole("region", { name: "Your result" });
+  expect(card).toHaveTextContent("Rank T2 of 4 · tied with 1 others");
+});
+
 it("keeps room under the last row for the bottom bar at every width", async () => {
   renderAt("/my-contests/c1");
 
