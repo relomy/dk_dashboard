@@ -41,12 +41,32 @@ it("lists the user's contests newest first, matching names without regard to cap
   const rows = await screen.findAllByRole("row");
   expect(rows).toHaveLength(3);
   expect(rows[1]).toHaveTextContent(
-    "NFLNFL Sunday MillionOct 4, 2026600 of 60012.50—",
+    "NFLNFL Sunday MillionNFL · Oct 4, 2026Oct 4, 2026600 of 60012.50—",
   );
   expect(rows[2]).toHaveTextContent(
-    "GOLFGolf OpenOct 1, 20261 of 2480.50$1,500",
+    "GOLFGolf OpenGOLF · Oct 1, 2026Oct 1, 20261 of 2480.50$1,500",
   );
   expect(screen.queryByText("MLB Slate")).not.toBeInTheDocument();
+});
+
+it("keeps rank, points and payout in view on a narrow screen by moving sport and date under the contest name", async () => {
+  renderAt("/my-contests");
+
+  const note = await screen.findByText("NFL · Oct 4, 2026");
+  expect(note).toHaveClass("sm:hidden");
+  expect(screen.getByRole("columnheader", { name: "Sport" })).toHaveClass(
+    "hidden",
+    "sm:table-cell",
+  );
+  expect(screen.getByRole("columnheader", { name: "Date" })).toHaveClass(
+    "hidden",
+    "sm:table-cell",
+  );
+  for (const name of ["Rank", "Points", "Payout"]) {
+    expect(screen.getByRole("columnheader", { name })).not.toHaveClass(
+      "hidden",
+    );
+  }
 });
 
 it("opens the final standings with an entry ranked below 500 highlighted", async () => {

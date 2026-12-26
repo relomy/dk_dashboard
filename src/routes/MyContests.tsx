@@ -59,9 +59,9 @@ function MyContests() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Sport</TableHead>
+            <TableHead className="hidden sm:table-cell">Sport</TableHead>
             <TableHead>Contest</TableHead>
-            <TableHead>Date</TableHead>
+            <TableHead className="hidden sm:table-cell">Date</TableHead>
             <TableHead className="text-right">Rank</TableHead>
             <TableHead className="text-right">Points</TableHead>
             <TableHead className="text-right">Payout</TableHead>
@@ -70,16 +70,25 @@ function MyContests() {
         <TableBody>
           {rows.map(({ contest, best }) => (
             <TableRow key={contest.contestId}>
-              <TableCell>{contest.sport.toUpperCase()}</TableCell>
-              <TableCell>
+              <TableCell className="hidden sm:table-cell">
+                {contest.sport.toUpperCase()}
+              </TableCell>
+              <TableCell className="whitespace-normal">
                 <Link
                   to={`/my-contests/${encodeURIComponent(contest.contestId)}`}
                   className="underline"
                 >
                   {contest.name}
                 </Link>
+                {/* Sport and Date columns are hidden below sm, so they sit here and rank, points and payout fit. */}
+                <div className="text-xs text-muted-foreground sm:hidden">
+                  {contest.sport.toUpperCase()} ·{" "}
+                  {formatContestDate(contest.startTime)}
+                </div>
               </TableCell>
-              <TableCell>{formatContestDate(contest.startTime)}</TableCell>
+              <TableCell className="hidden sm:table-cell">
+                {formatContestDate(contest.startTime)}
+              </TableCell>
               <TableCell className="text-right">
                 {best.rank} of {contest.entries.length}
               </TableCell>
