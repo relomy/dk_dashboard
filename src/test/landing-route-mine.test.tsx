@@ -88,6 +88,23 @@ it("focuses the best-ranked lineup when several lineups match", async () => {
   ).toBeInTheDocument();
 });
 
+it("ranks a lineup without its own rank by its standings rank", async () => {
+  const snapshot = load();
+  const contest = snapshot.sports.cfb.contests[0];
+  const [first, second] = contest.standings;
+  contest.vip_lineups = [
+    { display_name: "Dana (2/2)", entry_key: second.entry_key },
+    { display_name: "Dana (1/2)", entry_key: first.entry_key },
+  ];
+  stubApi(snapshot, "dana");
+  renderApp("/");
+
+  await screen.findByRole("heading", { name: /live: cfb/i }, APP_READY);
+  expect(
+    await screen.findByRole("heading", { name: /dana \(1\/2\)/i }),
+  ).toBeInTheDocument();
+});
+
 it("opens the first live sport when the username fails to load", async () => {
   const snapshot = load();
   addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);

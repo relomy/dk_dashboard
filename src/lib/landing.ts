@@ -1,4 +1,6 @@
 import { resolvePrimaryContest } from "./liveModel";
+import { buildPerVipIndex, resolveVipMetricMatchKey } from "./perVipKeys";
+import { numberOrNull } from "./playerPool";
 import { isUserName } from "./recentResults";
 import type { Snapshot } from "./types";
 
@@ -78,8 +80,9 @@ export function chooseLandingSport(
 
 /**
  * The live primary contest's VIP lineup that belongs to the DraftKings username, as a link to its VIPs view.
- * Contests are tried last-viewed sport first, then in tab order; within a contest the best rank wins, and a
- * lineup without a rank comes after every ranked one. Null when no live primary contest has such a lineup.
+ * Contests are tried last-viewed sport first, then in tab order; within a contest the best rank wins (the lineup's
+ * rank, else its standings rank, as the VIPs view shows it), and an unranked lineup comes after every ranked one.
+ * Null when no live primary contest has such a lineup.
  */
 export function findMyLiveLineup(
   snapshot: Snapshot,
@@ -94,16 +97,19 @@ export function findMyLiveLineup(
   for (const sport of ordered) {
     const contest = primaryContestOf(snapshot, sport);
     if (contest?.state !== "live") continue;
+    const standingsByKey = buildPerVipIndex(contest.standings);
     let best: { vipKey: string; rank: number } | null = null;
     for (const lineup of contest.vip_lineups) {
       if (!lineup.display_name || !isUserName(lineup.display_name, username))
         continue;
       const vipKey =
         lineup.entry_key || lineup.vip_entry_key || lineup.display_name;
+      const metricKey = resolveVipMetricMatchKey(lineup);
+      const standing = metricKey ? standingsByKey.get(metricKey) : undefined;
       const rank =
-        typeof lineup.rank === "number"
-          ? lineup.rank
-          : Number.POSITIVE_INFINITY;
+        numberOrNull(lineup.rank) ??
+        numberOrNull(standing?.rank) ??
+        Number.POSITIVE_INFINITY;
       if (!best || rank < best.rank) best = { vipKey, rank };
     }
     if (best) return { sport, vipKey: best.vipKey };
