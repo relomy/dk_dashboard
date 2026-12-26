@@ -12,14 +12,14 @@ import type { PhoneDetail, PlayerColumn } from "./playersLayout";
 // Golf's own columns and phone items. The shared columns (Salary to VIPs) stay in playersLayout.
 
 /** Golf's own numeric columns pad less, so the table fits a 1440 px desktop. */
-const GOLF_CELL = "px-1.5 py-1.5 text-right font-mono text-xs tabular-nums";
+const GOLF_CELL = "px-1.5 py-1.5 text-right text-xs tabular-nums";
 
 const GOLF_POS: PlayerColumn = {
   key: "pos",
   header: "Pos",
   align: "left",
   headerClass: "px-2",
-  cellClass: "px-2 py-1.5 font-mono text-[11px] text-muted-foreground",
+  cellClass: "px-2 py-1.5 text-[11px] text-muted-foreground",
   render: (player) => player.liveGolf?.position ?? DASH,
 };
 
@@ -57,7 +57,7 @@ const THRU: PlayerColumn = {
   align: "right",
   headerClass: "px-1.5",
   cellClass:
-    "px-1.5 py-1.5 text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+    "px-1.5 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums",
   render: (player) => thruOrTeeTime(player.liveGolf) ?? DASH,
 };
 

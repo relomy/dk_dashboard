@@ -28,7 +28,7 @@ function SportTabs({
             to={`/live/${sport}`}
             aria-current={current ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs uppercase hover:text-foreground",
+              "flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs uppercase hover:text-foreground",
               current
                 ? "bg-secondary text-foreground"
                 : "text-muted-foreground",

@@ -21,7 +21,7 @@ function PageMessage({
         role={tone === "error" ? "alert" : "status"}
         className={cn(
           "max-w-md space-y-2 text-center text-sm",
-          tone === "error" ? "text-non-cashing" : "text-muted-foreground",
+          tone === "error" ? "text-status-error" : "text-muted-foreground",
         )}
       >
         {children}

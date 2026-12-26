@@ -74,15 +74,15 @@ function Health() {
           )}
         >
           <p className="text-xs text-muted-foreground">Snapshot age</p>
-          <p className="font-mono text-3xl font-semibold tabular-nums">
+          <p className="text-3xl font-semibold tabular-nums">
             {formatAgeValue(snapshotAgeSeconds)}
           </p>
           {hasLiveStale ? (
-            <p className="text-sm font-medium text-cash-line">
+            <p className="text-sm font-medium text-status-stale">
               Snapshot is stale
             </p>
           ) : null}
-          <p className="font-mono text-xs text-muted-foreground tabular-nums">
+          <p className="text-xs text-muted-foreground tabular-nums">
             {snapshotAgeSeconds ?? "unknown"} seconds since last update
           </p>
         </div>
@@ -112,7 +112,7 @@ function Health() {
                 )}
               >
                 <p className="text-xs">{statusLabel[status]}</p>
-                <p className="font-mono text-2xl font-semibold tabular-nums">
+                <p className="text-2xl font-semibold tabular-nums">
                   {statusCounts[status]}
                 </p>
               </div>
@@ -141,12 +141,10 @@ function Health() {
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-mono font-semibold uppercase">
-                    {item.sport}
-                  </p>
+                  <p className="font-semibold uppercase">{item.sport}</p>
                   <StatusPill status={item.status} />
                 </div>
-                <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   Updated at: {new Date(item.updatedAt).toLocaleString()}
                 </p>
               </li>
@@ -174,13 +172,13 @@ function Health() {
             <TableBody>
               {sports.map((item) => (
                 <TableRow key={item.sport}>
-                  <TableCell className="font-mono font-medium uppercase">
+                  <TableCell className="font-medium uppercase">
                     {item.sport}
                   </TableCell>
                   <TableCell>
                     <StatusPill status={item.status} />
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                  <TableCell className="text-xs text-muted-foreground tabular-nums">
                     {item.updatedAt}
                   </TableCell>
                 </TableRow>
@@ -200,7 +198,7 @@ function Health() {
         >
           Snapshot context
         </h2>
-        <dl className="grid gap-x-6 gap-y-1 font-mono text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
+        <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-[auto_minmax(0,1fr)]">
           <dt className="text-muted-foreground">Latest snapshot path</dt>
           <dd className="break-all">{outcome.latestPath}</dd>
           <dt className="text-muted-foreground">Snapshot timestamp</dt>

@@ -27,7 +27,7 @@ function ContestCard({
         <h3 className="min-w-0 flex-1 font-medium break-words">
           {contest.name}
         </h3>
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="text-xs text-muted-foreground tabular-nums">
           {formatMoney(contest.entry_fee_cents, contest.currency, wholeDollars)}
         </span>
         <Badge
@@ -37,7 +37,7 @@ function ContestCard({
           {formatContestState(contestState)}
         </Badge>
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 font-mono text-xs text-muted-foreground tabular-nums">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 text-xs text-muted-foreground tabular-nums">
         <p>Field size: {contest.max_entries}</p>
         {typeof contest.max_entries_per_user === "number" ? (
           <p>Max per user: {contest.max_entries_per_user}</p>
@@ -82,7 +82,6 @@ function ContestCard({
                     {cashingStatus ? (
                       <Badge
                         className={cn(
-                          "font-mono",
                           cashingStatus.positive
                             ? "bg-cashing-muted text-cashing-foreground"
                             : "bg-non-cashing-muted text-non-cashing-foreground",
@@ -95,7 +94,7 @@ function ContestCard({
                   <ol className="flex flex-col gap-0.5 text-xs">
                     {(lineup.players_live ?? []).map((slot, index) => (
                       <li key={`${lineupKey}-${index}`} className="flex gap-2">
-                        <span className="w-9 shrink-0 font-mono text-muted-foreground">
+                        <span className="w-9 shrink-0 text-muted-foreground">
                           {slot.slot}
                         </span>
                         <span className="min-w-0 break-words">

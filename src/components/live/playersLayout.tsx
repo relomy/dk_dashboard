@@ -73,7 +73,7 @@ const POS: PlayerColumn = {
   key: "pos",
   header: "Pos",
   align: "left",
-  cellClass: "px-3 py-1.5 font-mono text-[11px] text-muted-foreground",
+  cellClass: "px-3 py-1.5 text-[11px] text-muted-foreground",
   render: (player) => player.position,
 };
 
@@ -115,7 +115,7 @@ const SALARY: PlayerColumn = {
   sortKey: "salary",
   headerClass: "hidden lg:table-cell",
   cellClass:
-    "hidden px-3 py-1.5 text-right font-mono text-xs text-muted-foreground tabular-nums lg:table-cell",
+    "hidden px-3 py-1.5 text-right text-xs text-muted-foreground tabular-nums lg:table-cell",
   render: (player) => formatSalary(player.salary),
 };
 
@@ -133,7 +133,7 @@ const POINTS: PlayerColumn = {
   header: "Pts",
   align: "right",
   sortKey: "points",
-  cellClass: "px-3 py-1.5 text-right font-mono font-semibold tabular-nums",
+  cellClass: "px-3 py-1.5 text-right font-semibold tabular-nums",
   render: (player) => formatPointsShort(player.points),
 };
 

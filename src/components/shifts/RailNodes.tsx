@@ -117,7 +117,7 @@ export function SeenMark({ stamp }: { stamp: string }) {
   return (
     <li
       role="presentation"
-      className="flex items-center gap-2 py-1 font-mono text-xs text-muted-foreground"
+      className="flex items-center gap-2 py-1 text-xs text-muted-foreground"
     >
       <hr
         aria-label={`You last looked at ${stamp}`}

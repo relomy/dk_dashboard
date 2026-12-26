@@ -128,7 +128,7 @@ function PhoneList({
                 </span>
               </span>
               <OwnCell own={player.ownershipPct} />
-              <span className="text-right font-mono text-sm font-semibold tabular-nums">
+              <span className="text-right text-sm font-semibold tabular-nums">
                 {formatPointsShort(player.points)}
               </span>
               <span className="text-right">

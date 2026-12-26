@@ -56,14 +56,7 @@ export function MoveRow({
       className="flex items-baseline justify-between gap-2"
     >
       <span className="text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          "flex items-center gap-1 font-mono tabular-nums",
-          change !== 0 &&
-            !neutral &&
-            (improved ? "text-cashing" : "text-non-cashing"),
-        )}
-      >
+      <span className="flex items-center gap-1 tabular-nums">
         {format(from)} → {format(to)}
         {places && change !== 0 ? (
           <span className="text-xs">({Math.abs(change)} places)</span>
@@ -122,10 +115,10 @@ function deltaText(move: number | null): string {
   return move === 0 ? formatPoints(0) : formatSigned(move);
 }
 
-/** Rising points are good, falling are bad, as for the VIP's own points; a held or unknown move reads neutral. */
+/** A move reads in ink, its direction in the sign; a held or unknown one is muted. */
 function deltaTone(move: number | null): string {
   if (move === null || move === 0) return "text-muted-foreground";
-  return move > 0 ? "text-cashing" : "text-non-cashing";
+  return "text-foreground";
 }
 
 /** The VIP's whole lineup diff behind a collapsed row. Rows keep the order the feed gives them. */
@@ -176,12 +169,7 @@ export function LineupDiff({ lineup }: { lineup: LineupSlotDiff[] }) {
                       {hidden ? "Still hidden" : slot.name}
                     </span>
                     {slot.locked.from && !slot.locked.to ? (
-                      <Badge
-                        variant="outline"
-                        className="border-cash-line text-cash-line"
-                      >
-                        Revealed
-                      </Badge>
+                      <Badge variant="outline">Revealed</Badge>
                     ) : null}
                     {hidden ? null : (
                       <span className="text-xs text-muted-foreground">
@@ -196,7 +184,7 @@ export function LineupDiff({ lineup }: { lineup: LineupSlotDiff[] }) {
                   ) : null}
                 </div>
                 {hidden ? null : (
-                  <span className="hidden font-mono text-xs text-muted-foreground tabular-nums sm:block">
+                  <span className="hidden text-xs text-muted-foreground tabular-nums sm:block">
                     {slot.points.from === null
                       ? DASH
                       : formatPoints(slot.points.from)}{" "}
@@ -206,7 +194,7 @@ export function LineupDiff({ lineup }: { lineup: LineupSlotDiff[] }) {
                 {hidden ? null : (
                   <span
                     className={cn(
-                      "w-14 shrink-0 text-right font-mono text-xs tabular-nums",
+                      "w-14 shrink-0 text-right text-xs tabular-nums",
                       deltaTone(slot.pointsMove),
                     )}
                   >

@@ -26,7 +26,7 @@ export function TrainRailRows({
             active={train.id === activeId}
             variant="rail"
           >
-            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted font-mono text-[11px] font-bold text-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[11px] font-bold text-foreground">
               {`×${train.entries}`}
             </span>
             <span className="min-w-0 flex-1">
@@ -35,7 +35,7 @@ export function TrainRailRows({
                   {closeness}
                 </span>
               ) : null}
-              <span className="block font-mono text-[11px] text-muted-foreground">
+              <span className="block text-[11px] text-muted-foreground">
                 {`best ${formatRank(train.rank)} · ${formatPmr(train.pmr)} PMR`}
               </span>
             </span>
@@ -69,7 +69,7 @@ export function TrainChips({
           variant="chip"
           className="px-3"
         >
-          <span className="font-mono">{`×${train.entries}`}</span>
+          <span>{`×${train.entries}`}</span>
           <span className="text-muted-foreground">
             {trainClosenessLabel(train.closeness)}
           </span>
@@ -143,7 +143,7 @@ export function TrainView({
               />
               <span className="sr-only">{overlap.name}</span>
               shares{" "}
-              <span className="font-mono text-foreground">{`${overlap.shared}/${train.players.length}`}</span>
+              <span className="text-foreground">{`${overlap.shared}/${train.players.length}`}</span>
             </li>
           ))}
         </ul>

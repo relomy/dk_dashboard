@@ -12,7 +12,7 @@ function StatusPill({
   className?: string;
 }) {
   return (
-    <Badge className={cn("font-mono", statusTone[status].badge, className)}>
+    <Badge className={cn(statusTone[status].badge, className)}>
       <span
         aria-hidden="true"
         className={cn("size-1.5 rounded-full", statusTone[status].dot)}

@@ -26,7 +26,7 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
         <button
           type="button"
           aria-label="User menu"
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-mono text-[10px] font-bold text-secondary-foreground ring-1 ring-border hover:ring-ring"
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground ring-1 ring-border hover:ring-ring"
         >
           {initials}
         </button>

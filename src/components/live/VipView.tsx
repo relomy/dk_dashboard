@@ -58,13 +58,11 @@ export function VipRailRows({
             <span className="block truncate text-sm font-medium">
               {vip.name}
             </span>
-            <span className="block font-mono text-[11px] text-muted-foreground">
+            <span className="block text-[11px] text-muted-foreground">
               {formatRank(vip.rank)} · {formatPmr(vip.pmr)} PMR
             </span>
           </span>
-          <span
-            className={cn("font-mono text-xs tabular-nums", distanceTone(vip))}
-          >
+          <span className={cn("text-xs tabular-nums", distanceTone(vip))}>
             {formatSigned(vip.distanceToCash.points)}
           </span>
         </ViewLink>
@@ -102,9 +100,7 @@ export function VipChips({
             className="size-5 rounded-full text-[9px]"
           />
           {vip.name}
-          <span className={cn("font-mono", distanceTone(vip))}>
-            {formatRank(vip.rank)}
-          </span>
+          <span className={cn(distanceTone(vip))}>{formatRank(vip.rank)}</span>
         </ViewLink>
       ))}
     </nav>
@@ -221,7 +217,7 @@ function TrainNotice({
       to={{ search: href }}
       className="mt-4 flex w-full items-center gap-2 rounded-lg border bg-card/60 px-3 py-2 text-left text-xs text-muted-foreground hover:border-ring"
     >
-      <span className="font-mono text-foreground">{`${overlap.shared}/${overlap.slotCount}`}</span>
+      <span className="text-foreground">{`${overlap.shared}/${overlap.slotCount}`}</span>
       {`shared with a ×${overlap.entries} train`}
       {overlap.rank === null ? null : ` (best #${overlap.rank})`}
       <span aria-hidden="true" className="ml-auto">

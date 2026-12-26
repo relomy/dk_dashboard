@@ -260,7 +260,7 @@ function Settings() {
                         : "Saved profile"}
                     </Badge>
                   </div>
-                  <p className="font-mono text-xs break-words text-muted-foreground">
+                  <p className="text-xs break-words text-muted-foreground">
                     contains: {profile.rules.contains ?? "-"} | exact:{" "}
                     {profile.rules.exact ?? "-"} | username:{" "}
                     {profile.rules.username ?? "-"}

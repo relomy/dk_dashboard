@@ -40,7 +40,7 @@ function TotalOwnershipBar({ total }: { total: LiveTotalOwnership }) {
         <span className="font-semibold tracking-widest uppercase">
           Total ownership
         </span>
-        <span className="font-mono tabular-nums">{formatPct(total.total)}</span>
+        <span className="tabular-nums">{formatPct(total.total)}</span>
       </div>
       <div className="flex h-2 overflow-hidden rounded-full bg-muted">
         {parts.map((part) => (
@@ -63,9 +63,7 @@ function TotalOwnershipBar({ total }: { total: LiveTotalOwnership }) {
                 className={cn("size-2 rounded-sm", part.className)}
               />
               <span>{part.label}</span>{" "}
-              <span className="font-mono text-foreground">
-                {Math.round(part.share)}%
-              </span>
+              <span className="text-foreground">{Math.round(part.share)}%</span>
             </li>
           ))}
         </ul>

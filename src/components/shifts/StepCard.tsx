@@ -172,7 +172,7 @@ function ContestRow({
           {standings.map((standing) => (
             <li key={standing.vipKey} className="flex justify-between gap-2">
               <span>{vipName(model, standing.vipKey, username)}</span>
-              <span className="font-mono tabular-nums">
+              <span className="tabular-nums">
                 {formatRank(standing.rank.to)} ·{" "}
                 {formatPoints(standing.points.to)} ·{" "}
                 {standing.cashing ? "Cashing" : "Not cashing"}
@@ -257,7 +257,7 @@ export function StepCard({
       className="min-w-0 outline-none"
     >
       <Card size="sm" className="gap-0 py-0">
-        <header className="flex items-center justify-between border-b border-border px-3 py-1.5 font-mono text-xs text-muted-foreground">
+        <header className="flex items-center justify-between border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
           <time dateTime={step.snapshotAt}>{clockOf(step.snapshotAt)}</time>
         </header>
         {compact ? (

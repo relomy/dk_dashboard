@@ -21,7 +21,7 @@ const HUE_CLASS: Record<PositionHue, string> = {
 const CELL_HEIGHT = "h-[21px]";
 
 const CHIP_BOX =
-  "inline-flex h-[17px] min-w-8 items-center justify-center font-mono text-[10px] leading-none font-bold";
+  "inline-flex h-[17px] min-w-8 items-center justify-center text-[10px] leading-none font-bold";
 
 /**
  * An outlined chip for a lineup position, one hue per position family. The Showdown Captain (CPT)
@@ -56,7 +56,7 @@ const CARD_OWN_CLASS = ["bg-own-1", "bg-own-2", "bg-own-3"] as const;
  * is not 0%: it is a neutral muted box (`data-own="missing"`), while 0% keeps the own-1 tint.
  */
 export function CardOwnCell({ own }: { own: CardOwn }) {
-  const box = `inline-flex ${CELL_HEIGHT} w-10 items-center justify-center rounded px-1 font-mono text-xs leading-none tabular-nums`;
+  const box = `inline-flex ${CELL_HEIGHT} w-10 items-center justify-center rounded px-1 text-xs leading-none tabular-nums`;
   if (own.step === null) {
     return (
       <span
@@ -74,7 +74,7 @@ export function CardOwnCell({ own }: { own: CardOwn }) {
   );
 }
 
-const PILL_BASE = `inline-flex ${CELL_HEIGHT} min-w-10 items-center justify-center rounded border px-1.5 font-mono text-xs leading-none tabular-nums`;
+const PILL_BASE = `inline-flex ${CELL_HEIGHT} min-w-10 items-center justify-center rounded border px-1.5 text-xs leading-none tabular-nums`;
 
 /**
  * The card's value pill, from the view's pill. Final: actual value in its tier. Live with a projection:

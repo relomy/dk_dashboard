@@ -76,9 +76,7 @@ function SportSection({
   return (
     <article className="card-surface flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-mono text-base font-semibold">
-          {sport.toUpperCase()}
-        </h2>
+        <h2 className="text-base font-semibold">{sport.toUpperCase()}</h2>
         <div className="flex items-center gap-3">
           <StatusPill status={data.status} />
           <Link
@@ -97,7 +95,7 @@ function SportSection({
             type="button"
             variant="outline"
             size="xs"
-            className="font-mono tabular-nums"
+            className="tabular-nums"
             onClick={() => jumpToState(state)}
             disabled={grouped[state].length === 0}
           >
@@ -168,7 +166,7 @@ function SportSection({
         <summary className="cursor-pointer text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Sport health
         </summary>
-        <div className="mt-2 flex flex-col gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+        <div className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
           <p>Players tracked: {data.players.length}</p>
           <p>Sport updated: {new Date(data.updated_at).toLocaleString()}</p>
         </div>
@@ -185,7 +183,7 @@ function SnapshotOverview({
 }: SnapshotOverviewProps) {
   return (
     <>
-      <p className="font-mono text-xs text-muted-foreground tabular-nums">
+      <p className="text-xs text-muted-foreground tabular-nums">
         Last updated: {new Date(snapshot.generated_at).toLocaleString()}
       </p>
       <div className="flex flex-col gap-3">
