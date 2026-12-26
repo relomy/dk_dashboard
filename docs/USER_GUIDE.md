@@ -1,16 +1,19 @@
 # User Guide
 
 ## First-time setup
+
 1. Open the app.
 2. Sign in with your dashboard username/password.
 3. If prompted, change your temporary password before continuing.
 
 ## Getting an account
+
 - Accounts are created by an owner user.
 - If you do not have credentials, ask the dashboard owner to create your user in `/admin/users`.
 - Owners are bootstrapped from operations commands; this is not self-service in the UI.
 
 ## Main pages
+
 - `Latest`: current snapshot across sports. Use refresh, VIP filter, and drill into sport pages.
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
 - `Sport`: one sport view with contests grouped by state and player pool search/sort.
@@ -20,6 +23,7 @@
 - `Settings`: manage local profiles used for VIP lineup filtering.
 
 ## Live page behavior
+
 - Resolves one contest per sport using `is_primary` first, then `primary_contest` key/id fallback.
 - VIP cashing precedence:
   - use `contest.metrics.distance_to_cash.per_vip` row when present
@@ -28,6 +32,7 @@
 - Runtime fixture contract is envelope-only (`schema_version` + `sports[...]` payload); legacy raw shapes are rejected in contract tests.
 
 ## Live page views
+
 - Players (default): the player ownership table with game status, ownership, points, value, DraftKings
   hot/cold markers (only when the feed sends `value_icon`) and the VIPs rostering each player.
 - Golf: the Players table's Pos is the leaderboard position, with To Par, Today (the round's score) and Thru (the tee
@@ -49,6 +54,7 @@
 - A snapshot whose `schema_version` is not 3 shows an unsupported-format message (ADR 0002).
 
 ## Shifts Timeline
+
 - Open the `Timeline` tab on the Shifts page; it has its own address, `/shifts/:sport/timeline`, so you can reload straight into it.
 - Nothing is loaded until you open the tab. Opening fetches the newest 5 snapshots of the day (today's History manifest, topped up from yesterday's when today is short) and shows the newest 4 Steps, newest first.
 - Each Step is a card on a vertical rail, timestamped with its snapshot time (shown in your local time). It has one row per VIP that shifted between that snapshot and the one before it: the rank, points and distance-to-cash moves, any cash crossing (with the cash line move that caused it) and a collapsed lineup diff you can expand (`Lineup · N of M changed`). A cash line move or a contest state change is listed in its own Step.
@@ -69,6 +75,7 @@
 - The Timeline never changes your Seen mark; it has no unseen state. A divider reading `Last looked · HH:MM` (with the date when it is an earlier day) shows where your Seen mark falls; if it is older than the loaded range, a note at the tail says `You last looked at HH:MM, earlier than shown`.
 
 ## Profiles and VIP filtering
+
 - Create multiple named profiles in `Settings`.
 - Rules (optional):
   - `contains`
@@ -80,11 +87,13 @@
   - `Active profile only`
 
 ## History deep links
+
 - History snapshot routes are timestamp-based (URL-safe), for example:
   - `/history/2026-02-13T18-25-00Z`
 - The app resolves this via the UTC-day manifest and exact `snapshot_at` match.
 
 ## Common troubleshooting
+
 - Login errors: verify username/password with your dashboard owner.
 - Session expired (401/403): sign in again.
 - Snapshot not found in history: timestamp not present in that manifest day.

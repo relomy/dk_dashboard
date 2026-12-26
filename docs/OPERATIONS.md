@@ -1,11 +1,13 @@
 # Operations
 
 ## Runtime model
+
 - Static SPA hosted on Cloudflare Pages.
 - Pages Functions serve same-origin `/api/latest`, `/api/snapshot` and `/api/results`.
 - Production API target is same-origin `/api/*`.
 
 ## Deploy (Cloudflare Pages)
+
 - Build command: `npm run build`
 - Output directory: `dist`
 - SPA fallback: `public/_redirects` contains:
@@ -15,6 +17,7 @@
 ```
 
 Pages Functions runtime configuration:
+
 - Add R2 binding `dk_dashboard_data` (bucket: `dk-dashboard-data`).
 - Add D1 binding `AUTH_DB`.
 - Add secret `SESSION_PEPPER` (required).
@@ -24,15 +27,18 @@ Pages Functions runtime configuration:
   - `500` JSON error envelope with `error.code = "server_misconfigured"`.
 
 ## Environment
+
 - `VITE_API_BASE_URL` (optional): override API base for dev/preview.
 - `VITE_USE_MOCK=true` (dev-only): route `/api/*` calls to `public/mock/*` fixtures.
 - `VITE_MOCK_SNAPSHOT_ONLY=true` (dev-only, optional): synthesize `/api/latest` locally and point directly to one snapshot.
 - `VITE_MOCK_SNAPSHOT_PATH` (dev-only, optional): snapshot path used by snapshot-only mode.
 
 ## Account bootstrap and recovery
+
 Use these commands from the `dk_dashboard` repo root.
 
 ### First owner account (production/remote D1)
+
 ```bash
 npm run auth:migrate:remote
 npm run auth:bootstrap-owner -- --username <owner_username> --remote
@@ -41,6 +47,7 @@ npm run auth:bootstrap-owner -- --username <owner_username> --remote
 Expected output includes a temporary password. Use it once to sign in, then complete forced password change.
 
 ### Owner password recovery (production/remote D1)
+
 ```bash
 npm run auth:reset-owner-password -- --username <owner_username> --confirm --remote
 ```
@@ -48,6 +55,7 @@ npm run auth:reset-owner-password -- --username <owner_username> --confirm --rem
 This rotates the owner password to a new temporary value and revokes existing sessions for that owner.
 
 ### Local reset for clean-room testing
+
 ```bash
 npm run auth:reset-local -- --username <owner_username>
 ```
@@ -55,10 +63,12 @@ npm run auth:reset-local -- --username <owner_username>
 This wipes local auth tables and reseeds one owner with a temporary password.
 
 ## Canonical fixtures
+
 - Live route fixture: `public/mock/snapshots/live-2026-10-04T18-41-34Z.json` (prod capture, NFL mid-slate plus golf; see `public/mock/PRODUCER_FIXTURE.md`). The Live route tests (`src/test/liveHarness.tsx`) load it by default; edge cases are variants derived in-test, and hand-built VIPs (`setVips`) are used only for cases it lacks, each with a one-line reason.
 - Mock-bundle fixture: `public/mock/snapshots/live-2026-10-03T20-48-31Z.json` (cfb, golf, mlb). In mock mode, `public/mock/latest.json` and `public/mock/manifest/2026-10-03.json` point to it, and the landing, history, sport, app-shell, auth, admin and health tests run on it because they need cfb and mlb, which the Live route fixture lacks. Its remaining users are listed in `public/mock/PRODUCER_FIXTURE.md`.
 
 ### Fixture-change guardrails
+
 - Keep fixture names contract-oriented (avoid version/date-coupled names for the canonical baseline).
 - Keep variant fixtures as minimal deltas from the canonical baseline; do not fork unrelated fields.
 - Do not add compatibility adapters in the UI for fixture drift. If the contract changes, update UI expectations and fixtures directly.
@@ -70,6 +80,7 @@ This wipes local auth tables and reseeds one owner with a temporary password.
   - `standings.rows[].payout_cents` presence implies cashing
 
 ## API assumptions
+
 - `GET /api/latest` returns latest metadata plus manifest paths.
 - `GET /api/snapshot?path=...` returns snapshot or manifest JSON by path.
 - `GET /api/results` returns `results/recent.json` unchanged, or `404` (`results_not_found`) when none is published yet.
@@ -86,6 +97,7 @@ This wipes local auth tables and reseeds one owner with a temporary password.
 ```
 
 ## Snapshot file placement
+
 For API-backed environments, store dashboard data in a single root directory:
 
 ```txt
@@ -98,23 +110,27 @@ For API-backed environments, store dashboard data in a single root directory:
 ```
 
 Path mapping rules:
+
 - `latest.json.latest_snapshot_path` must be a root-relative path into `snapshots/`.
 - `latest.json.manifest_today_path` and optional `manifest_yesterday_path` must be root-relative paths into `manifest/`.
 - Manifest entries `snapshots[].path` must be root-relative paths into `snapshots/`.
 - `GET /api/snapshot?path=...` should read `<data-root>/<path>` (with standard path traversal protections).
 
 Example:
+
 - `latest_snapshot_path = "snapshots/live-2026-10-03T20-48-31Z.json"`
 - `manifest_today_path = "manifest/2026-10-03.json"`
 - manifest entry `path = "snapshots/live-2026-10-03T20-48-31Z.json"`
 
 For dev mock mode, this same shape lives under `public/mock`:
+
 - `public/mock/latest.json`
 - `public/mock/manifest/YYYY-MM-DD.json`
 - `public/mock/snapshots/*.json`
 - `public/mock/results/recent.json` (served for `/api/results`)
 
 ## R2 data publish (remote)
+
 Upload the dashboard data root to the remote bucket with `--remote`:
 
 ```bash
@@ -131,6 +147,7 @@ done
 ```
 
 Notes:
+
 - `--remote` is required to publish to the actual Cloudflare bucket.
 - Wrangler must have `CLOUDFLARE_API_TOKEN` set in non-interactive environments.
 
@@ -150,7 +167,9 @@ The producer's schema and golden envelopes are pinned at a `relomy/dk_results` c
   responses are retried. If a run still fails, rerun it with `workflow_dispatch`.
 
 ## Validation checklist
+
 Before release:
+
 1. `npm test -- --run`
 2. `npm run build`
 3. Verify key flows manually:
@@ -164,19 +183,23 @@ Before release:
    - `/health` status visibility
 
 ## Snapshot v3 cutover
+
 - Production contract assumes canonical `schema_version: 3` snapshot artifacts only.
 - No UI compatibility layer should be added for older snapshot shapes.
 - Mock baseline is:
   - `public/mock/snapshots/live-2026-10-03T20-48-31Z.json`
 
 Release gate:
+
 1. `GET /api/latest` returns a `latest_snapshot_path` under `snapshots/`
 2. `GET /api/snapshot?path=<latest_snapshot_path>` returns a valid v3 envelope
 3. manifest entry path(s) resolve through `/api/snapshot?path=...`
 4. `/`, `/live/:sport`, `/sport/:sport`, `/history`, and `/health` all load against the published artifact set
 
 ## Rollback triggers
+
 Rollback immediately if:
+
 - `/api/latest` points to a missing snapshot path
 - `/api/snapshot?path=...` returns `404` for current latest or manifest path
 - `/` or `/live/:sport` fails to render against the latest published snapshot
@@ -184,6 +207,7 @@ Rollback immediately if:
 - a published snapshot is not a valid v3 envelope
 
 ## Rollback procedure
+
 Dashboard rollback is data-first:
 
 1. Repoint `latest.json` and the current manifest entry to the last known good snapshot artifact from `dk_results`.
@@ -197,6 +221,7 @@ Dashboard rollback is data-first:
 If the regression is code, revert the dashboard cutover commit(s), redeploy Pages, and repeat the API/UI smoke checks.
 
 ## Operational troubleshooting
+
 - 401/403 errors across routes:
   - likely missing/expired session; log in again.
 - `500 server_misconfigured` on auth/session routes:
@@ -213,6 +238,7 @@ If the regression is code, revert the dashboard cutover commit(s), redeploy Page
   - `primary_contest` exists but no contest in `sports[sport].contests` matches `is_primary`/key/id.
 
 ## API smoke checks
+
 Verify deployed endpoints after data publish:
 
 ```bash

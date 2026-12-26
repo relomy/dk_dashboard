@@ -3,17 +3,21 @@
 This dashboard is a static SPA and reads data from HTTP endpoints only.
 
 ## Authentication
+
 - `/api/latest`, `/api/snapshot` and `/api/results` require an authenticated session cookie.
 - Session auth is established through `/api/auth/*` endpoints (`csrf`, `login`, `me`, `logout`, `change-password`); `/api/account/draftkings-username` reads and sets the signed-in user's own DraftKings username.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## `GET /api/results`
+
 Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. dk_results owns the format (`docs/snapshot-schema/recent-results.md` in that repo). The dashboard reads `schema_version` (only `1`; any other is a load error) and `contests[]` with `contest_id`, `sport`, `name`, `start_time`, `paid_places` (integer or null) and `entries[]` of `name`, `rank`, `points` and `payout_cents`. A rank at or above `paid_places` is cashed; it is never worked out from payouts. A null `paid_places` hides the cash line, the tint, the distance and the paid places. It shows a null `start_time`, `points` or `payout_cents` as a dash, and drops a contest or entry missing any other field.
 
 ## `GET /api/latest`
+
 Returns metadata for the current snapshot and history manifests.
 
 ### Required fields
+
 - `latest_snapshot_path` (string)
 - `snapshot_at` (UTC ISO string)
 - `generated_at` (UTC ISO string)
@@ -21,9 +25,11 @@ Returns metadata for the current snapshot and history manifests.
 - `manifest_today_path` (string)
 
 ### Optional fields
+
 - `manifest_yesterday_path` (string)
 
 ### Example
+
 ```json
 {
   "latest_snapshot_path": "snapshots/live-2026-10-03T20-48-31Z.json",
@@ -36,29 +42,36 @@ Returns metadata for the current snapshot and history manifests.
 ```
 
 ## `GET /api/snapshot?path=...`
+
 Returns JSON at the requested storage path. The path may reference either a full snapshot or a manifest.
 
 ### Common paths
+
 - Snapshot: `snapshots/live-2026-10-03T20-48-31Z.json`
 - Manifest: `manifest/2026-10-03.json`
 
 ### Notes
+
 - The app treats timestamps as UTC in transport.
 - Historical deep links use timestamp routes and are resolved via UTC-day manifests.
 
 ### Dashboard Contract Fixture Lock (Stage 0)
+
 - Dashboard runtime/fixture contract is the snapshot envelope shape (`schema_version`, `snapshot_at`, `generated_at`, `sports[...]`).
 - Contract fixtures for tests should come from `export_snapshot`/`export_fixture` envelope outputs.
 - Legacy/raw payloads (for example `db_main --snapshot-out` root `contest`/`selection` shape) are out of scope for dashboard contract gating.
 
 ## Snapshot contract additions for `/live/:sport`
+
 The selected contest is explicitly identified per sport:
+
 - `sports[sport].primary_contest.contest_id`
 - `sports[sport].primary_contest.contest_key`
 - `sports[sport].primary_contest.selection_reason`
 - `sports[sport].primary_contest.selected_at`
 
 Contest-scoped live payload is expected on the selected contest:
+
 - `contest.is_primary` set to `true`
 - `contest.live_metrics.cash_line.cutoff_type`
 - `vip_lineup.live.cash_line_delta_points` aligned to that cutoff definition
@@ -70,10 +83,12 @@ Contest-scoped live payload is expected on the selected contest:
 - vip cashing semantics (authoritative): derive from `contest.metrics.distance_to_cash.per_vip` when present; fallback to `payout_cents` presence only when metrics are unavailable
 
 Section presence rules:
+
 - Missing object (`ownership_watchlist`, `train_clusters`, `standings`) => unavailable placeholder.
 - Present object with empty arrays => empty state (not unavailable).
 
 ## Error behavior expectations
+
 - `401`/`403`: unauthenticated/expired session (no retries).
 - Other non-2xx: request error.
 - Timeouts/network failures: retryable transient errors.

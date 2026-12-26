@@ -3,6 +3,7 @@
 Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 
 ## Key routes
+
 - `/`: landing view; opens Live for the last-viewed sport (otherwise the first sport with a live primary contest, then the first available sport). `/latest` redirects here.
 - `/live/:sport`: single-sport, primary-contest sweat page (VIP board, ownership remaining, train finder, secondary standings).
 - `/sport/:sport`: broader per-sport drilldown across contests ("All contests" in the user menu).
@@ -11,10 +12,12 @@ Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 - `/settings`: account info + local profile management.
 
 ## Local dev
+
 1. `npm i`
 2. `npm run dev`
 
 ## Mock mode
+
 Use mock fixtures in `public/mock` during local development:
 
 ```bash
@@ -22,6 +25,7 @@ VITE_USE_MOCK=true npm run dev
 ```
 
 Notes:
+
 - Mock mode is dev-only.
 - Optional API base override is available for dev/preview: `VITE_API_BASE_URL`.
 - Optional snapshot-only helper is available for real-data validation without manifests:
@@ -33,6 +37,7 @@ Notes:
 - In mock mode, auth backend calls are bypassed and the app uses a synthetic local `friend` session.
 
 ## Authentication model
+
 - Browser access keys are removed.
 - App users authenticate with username/password via same-origin auth endpoints and HttpOnly session cookies.
 - Required auth endpoints:
@@ -45,6 +50,7 @@ Notes:
 - Session and CSRF checks are enforced on auth/admin/account POST routes.
 
 ## Create First Owner Account
+
 Run this once per environment to create the initial owner login.
 
 ```bash
@@ -56,6 +62,7 @@ npm run auth:bootstrap-owner -- --username <owner_username> --remote
 ```
 
 Then:
+
 1. Sign in at your dashboard URL with the printed temporary password.
 2. Complete forced password change.
 3. Create friend accounts in `/admin/users`.
@@ -67,11 +74,14 @@ npm run auth:reset-owner-password -- --username <owner_username> --confirm --rem
 ```
 
 ## API contract (`/api/latest`, `/api/snapshot`, `/api/results`)
+
 The app expects same-origin endpoints in production.
 
 ### `GET /api/latest`
+
 Returns metadata for the latest snapshot and history manifests.
 Expected shape (minimum):
+
 - `latest_snapshot_path` (string)
 - `snapshot_at` (UTC ISO string)
 - `generated_at` (UTC ISO string)
@@ -80,11 +90,14 @@ Expected shape (minimum):
 - `manifest_yesterday_path` (optional string)
 
 ### `GET /api/snapshot?path=...`
+
 Returns JSON content addressed by `path`, for example:
+
 - snapshot: `snapshots/live-2026-10-03T20-48-31Z.json`
 - manifest: `manifest/2026-10-03.json`
 
 ### `GET /api/results`
+
 Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry's name, rank, points and payout. `404` (`results_not_found`) means none has been published yet.
 
 Error responses for `/api/latest`, `/api/snapshot` and `/api/results` use:
@@ -99,6 +112,7 @@ Error responses for `/api/latest`, `/api/snapshot` and `/api/results` use:
 ```
 
 ### Data file placement
+
 The dashboard expects `path` values from `/api/latest` and manifest entries to resolve under one data root:
 
 ```txt
@@ -116,10 +130,12 @@ The dashboard expects `path` values from `/api/latest` and manifest entries to r
 - `/api/snapshot?path=...` should treat `path` as a root-relative lookup within this data root.
 
 Auth:
+
 - `/api/latest`, `/api/snapshot` and `/api/results` require an authenticated session cookie.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## Cloudflare Pages deploy notes
+
 - Framework: static SPA + Pages Functions (for `/api/*`).
 - Build command: `npm run build`
 - Output directory: `dist`
@@ -130,6 +146,7 @@ Auth:
 ```
 
 Pages Functions runtime requirements:
+
 - R2 binding variable name: `dk_dashboard_data`
 - D1 binding variable name: `AUTH_DB`
 - Secret: `SESSION_PEPPER` (required)
@@ -137,6 +154,7 @@ Pages Functions runtime requirements:
 - Optional legacy key: `DASHBOARD_API_KEY` (not used by app user flows)
 
 Auth posture is fail-closed in deployed environments:
+
 - if `SESSION_PEPPER` is unset/empty, auth/session routes return `500` with `server_misconfigured`.
 
 Ensure same-origin `/api/*` routes are active in production.
