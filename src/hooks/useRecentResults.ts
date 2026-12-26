@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchJson } from "../lib/api";
 import { fetchDraftKingsUsername } from "../lib/authApi";
+import { draftKingsUsernameKey } from "./useDraftKingsUsername";
 import { parseRecentResults, type RecentResults } from "../lib/recentResults";
 
 /** `results` is null when no results file has been published yet, which is not an error. */
@@ -28,7 +29,7 @@ export function useRecentResults(enabled = true) {
 /** The name entries are matched on: the saved DraftKings username, else the login name. */
 export function useEffectiveUsername() {
   return useQuery({
-    queryKey: ["draftkings-username"],
+    queryKey: draftKingsUsernameKey,
     queryFn: fetchDraftKingsUsername,
     select: (value) => value.effective,
   });

@@ -1,9 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   type DraftKingsUsername,
   fetchDraftKingsUsername,
   saveDraftKingsUsername,
 } from "../lib/authApi";
+
+/** Cache key of the username that results are matched on (see `useEffectiveUsername`). */
+export const draftKingsUsernameKey = ["draftkings-username"] as const;
 
 /**
  * The signed-in user's saved DraftKings username and the text being edited.
@@ -14,6 +18,7 @@ export function useDraftKingsUsername() {
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const applyResult = (result: DraftKingsUsername) => {
     setSaved(result.saved);
@@ -43,6 +48,8 @@ export function useDraftKingsUsername() {
     saveDraftKingsUsername(value)
       .then((result) => {
         applyResult(result);
+        // Pages that match results on this name must not keep using the earlier one.
+        void queryClient.invalidateQueries({ queryKey: draftKingsUsernameKey });
         setMessage("Saved.");
       })
       .catch((error: unknown) => {

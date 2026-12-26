@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
 
@@ -161,4 +161,48 @@ it("shows no no-entries message when the file does not exist or an entry matches
     ).toBe(true),
   );
   expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
+});
+
+it("matches My contests on the username just saved, not a cached earlier one", async () => {
+  resultsBody = {
+    contests: [
+      {
+        contest_id: "c1",
+        sport: "NFL",
+        name: "NFL Sunday",
+        start_time: "2026-10-04T17:00:00Z",
+        entries: [{ name: "friend", rank: 1, points: 10, payout: null }],
+      },
+    ],
+  };
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+        })
+      }
+    >
+      <MemoryRouter initialEntries={["/my-contests"]}>
+        <Link to="/settings">Go to settings</Link>
+        <Link to="/my-contests">Go to my contests</Link>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByText("NFL Sunday");
+
+  fireEvent.click(screen.getByRole("link", { name: "Go to settings" }));
+  fireEvent.change(await screen.findByLabelText("DraftKings username"), {
+    target: { value: "nobody" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("Saved.");
+  fireEvent.click(screen.getByRole("link", { name: "Go to my contests" }));
+
+  expect(
+    await screen.findByText(
+      'No entries found for DraftKings username "nobody" in the last 30 days.',
+    ),
+  ).toBeInTheDocument();
 });
