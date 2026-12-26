@@ -179,7 +179,7 @@ function ShiftsPage({
   // The route owns the selected tab: arrow keys, Space, Enter and clicks all end in a navigation.
   const show = (value: string) => {
     if (value !== tab)
-      navigate(
+      void navigate(
         value === "timeline" ? `/shifts/${sport}/timeline` : `/shifts/${sport}`,
       );
   };

@@ -50,7 +50,7 @@ function Health() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => outcome.refresh()}
+          onClick={() => void outcome.refresh()}
         >
           Refresh
         </Button>

@@ -124,7 +124,7 @@ function History() {
                 if (!timeline.latest.snapshotAt) {
                   return;
                 }
-                navigate(
+                void navigate(
                   `/history/${formatHistoryTimestampForUrl(timeline.latest.snapshotAt)}`,
                 );
               }}
@@ -136,7 +136,7 @@ function History() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => timeline.yesterdayManifestQuery.refetch()}
+                onClick={() => void timeline.yesterdayManifestQuery.refetch()}
               >
                 Load yesterday
               </Button>
@@ -297,7 +297,7 @@ function History() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => refetchSnapshot()}
+          onClick={() => void refetchSnapshot()}
         >
           Refresh
         </Button>

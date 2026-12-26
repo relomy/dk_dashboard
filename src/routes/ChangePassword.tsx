@@ -42,7 +42,7 @@ function ChangePassword() {
         user.must_change_password ? undefined : currentPassword,
         newPassword,
       );
-      navigate("/", { replace: true });
+      void navigate("/", { replace: true });
     } catch (changeError) {
       if (changeError instanceof AuthApiError) {
         setError(changeError.message);
@@ -63,7 +63,7 @@ function ChangePassword() {
           : "Update your password for this account."
       }
     >
-      <form onSubmit={submit} className="grid gap-4">
+      <form onSubmit={(event) => void submit(event)} className="grid gap-4">
         {!user.must_change_password ? (
           <div className="grid gap-1.5">
             <Label htmlFor="current-password">Current password</Label>
