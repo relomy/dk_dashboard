@@ -160,7 +160,7 @@ export function ShiftsTimeline() {
 }
 
 const TAB_CLASS =
-  "rounded-md px-2 py-1 font-mono text-xs uppercase text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=active]:bg-secondary data-[state=active]:text-foreground";
+  "rounded-md px-2 py-1 text-xs uppercase text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=active]:bg-secondary data-[state=active]:text-foreground";
 
 /** The page shell: the heading and tab strip above the nested tab routes, which share the feed and model. */
 function ShiftsPage({

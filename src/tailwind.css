@@ -67,6 +67,11 @@
     --color-non-cashing-muted: var(--non-cashing-muted);
     --color-cash-line: var(--cash-line);
     --color-cash-line-muted: var(--cash-line-muted);
+    --color-panel-cashing: var(--panel-cashing);
+    --color-panel-non-cashing: var(--panel-non-cashing);
+    --color-status-fresh: var(--status-fresh);
+    --color-status-stale: var(--status-stale);
+    --color-status-error: var(--status-error);
     --color-pos-blue: var(--pos-blue);
     --color-pos-orange: var(--pos-orange);
     --color-pos-lime: var(--pos-lime);
@@ -108,20 +113,20 @@
  */
 .dark {
     /* shadcn surfaces and text (neutral base color) */
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
+    --background: oklch(0.155 0.004 130);
+    --foreground: oklch(0.975 0.004 120);
     --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
+    --card-foreground: var(--foreground);
     --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
+    --popover-foreground: var(--foreground);
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);
     --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
+    --secondary-foreground: var(--foreground);
     --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted-foreground: oklch(0.735 0.008 120);
     --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --accent-foreground: var(--foreground);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
@@ -133,7 +138,7 @@
     --chart-5: oklch(0.269 0 0);
     --radius: 0.625rem;
     --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-foreground: var(--foreground);
     --sidebar-primary: oklch(0.488 0.243 264.376);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.269 0 0);
@@ -144,23 +149,35 @@
     /*
      * Meaning colors. Color carries meaning only: never use these decoratively,
      * and never use the neutral tokens above to say "good" or "bad".
-     * Values match Tailwind's palette (lime/rose/amber/sky/emerald/zinc) so the
-     * prototype's look is preserved.
+     * Cashing and not cashing are the visual refresh's own green and rose; the rest match
+     * Tailwind's palette (amber/sky/emerald/zinc).
      */
 
-    /* Cashing / positive: lime-green. */
-    --cashing: oklch(0.841 0.238 128.85); /* lime-400 */
-    --cashing-foreground: oklch(0.897 0.196 126.665); /* lime-300, text on cashing-muted */
-    --cashing-muted: oklch(0.841 0.238 128.85 / 15%); /* tinted background */
+    /* Cashing: green, and green means nothing else. */
+    --cashing: oklch(0.845 0.148 130);
+    --cashing-foreground: var(--cashing); /* text on cashing-muted */
+    --cashing-muted: oklch(0.845 0.148 130 / 15%); /* tinted background */
 
-    /* Non-cashing / negative: rose. */
-    --non-cashing: oklch(0.712 0.194 13.428); /* rose-400 */
-    --non-cashing-foreground: oklch(0.81 0.117 11.638); /* rose-300 */
-    --non-cashing-muted: oklch(0.712 0.194 13.428 / 15%);
+    /* Not cashing: rose. */
+    --non-cashing: oklch(0.755 0.135 14);
+    --non-cashing-foreground: var(--non-cashing);
+    --non-cashing-muted: oklch(0.755 0.135 14 / 15%);
 
     /* Cash line: amber. Marks the rank or points where cashing starts. */
     --cash-line: oklch(0.879 0.169 91.605); /* amber-300 */
     --cash-line-muted: oklch(0.879 0.169 91.605 / 15%);
+
+    /* Panel tints behind a VIP's or Train's position. */
+    --panel-cashing: oklch(0.232 0.026 135);
+    --panel-non-cashing: oklch(0.232 0.032 14);
+
+    /*
+     * Data Status. It reports on the system, not on a contest, so it is the one place green, amber
+     * and rose mean something else. Always shown with words or an accessible label.
+     */
+    --status-fresh: var(--game-in-progress);
+    --status-stale: oklch(0.879 0.169 91.605); /* amber-300 */
+    --status-error: oklch(0.755 0.135 14); /* rose */
 
     /*
      * Ownership intensity: an amber scale, 1 (low) to 5 (chalky), as translucent
@@ -253,7 +270,7 @@
     --secondary: #45475a; /* surface1 */
     --secondary-foreground: #cdd6f4;
     --muted: #45475a;
-    --muted-foreground: #bac2de; /* subtext1 */
+    --muted-foreground: #b8bfda; /* between subtext0 and subtext1, for AA on surface1 */
     --accent: #45475a;
     --accent-foreground: #cdd6f4;
     --destructive: #f38ba8; /* red */
@@ -288,6 +305,15 @@
     /* Cash line: yellow. */
     --cash-line: #f9e2af;
     --cash-line-muted: rgb(249 226 175 / 15%);
+
+    /* Panel tints. */
+    --panel-cashing: #2b3a3c;
+    --panel-non-cashing: #40293b;
+
+    /* Data Status: fresh = teal, stale = yellow, error = maroon. */
+    --status-fresh: var(--game-in-progress);
+    --status-stale: #f9e2af;
+    --status-error: #eba0ac;
 
     /* Ownership intensity: translucent yellow. */
     --own-1: rgb(249 226 175 / 12%);
@@ -393,8 +419,9 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Geist everywhere, with tabular figures so columns of numbers line up. */
   html {
-    @apply font-sans;
+    @apply font-sans tabular-nums;
   }
   /*
    * The UI was built and tuned at a 14px / 1.45 body, so keep that as the base

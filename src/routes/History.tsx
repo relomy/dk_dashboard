@@ -104,7 +104,7 @@ function History() {
 
       return (
         <DataPage title="History">
-          <p className="rounded-lg bg-non-cashing-muted px-3 py-2 text-non-cashing-foreground">
+          <p className="rounded-lg bg-status-error/15 px-3 py-2 text-status-error">
             {message}
           </p>
         </DataPage>
@@ -205,11 +205,11 @@ function History() {
               >
                 <Link
                   to={`/history/${formatHistoryTimestampForUrl(item.snapshot_at)}`}
-                  className="w-fit font-mono text-sm font-medium tabular-nums underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline"
+                  className="w-fit text-sm font-medium tabular-nums underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline"
                 >
                   {new Date(item.snapshot_at).toLocaleString()}
                 </Link>
-                <p className="font-mono text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Sports: {item.sports_present.join(", ") || "-"}
                 </p>
                 <ul
@@ -220,14 +220,14 @@ function History() {
                     ([sport, details]) => (
                       <li
                         key={`${item.snapshot_at}-${sport}`}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs"
+                        className="inline-flex items-center gap-1.5 text-xs"
                       >
                         {sport}: <StatusPill status={details.status} />
                       </li>
                     ),
                   )}
                 </ul>
-                <p className="font-mono text-xs text-muted-foreground tabular-nums">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   Contest counts:{" "}
                   {Object.entries(item.contest_counts_by_sport ?? {})
                     .map(([sport, count]) => `${sport} ${count}`)
@@ -270,7 +270,7 @@ function History() {
     return (
       <DataPage title="History">
         <p>Snapshot not found for {timestamp}.</p>
-        <p className="font-mono text-xs break-all text-muted-foreground">
+        <p className="text-xs break-all text-muted-foreground">
           Manifest checked: {manifestPath}
         </p>
       </DataPage>

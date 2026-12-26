@@ -21,6 +21,8 @@
 
 ## Typography Scale
 
+- Geist for all visible text and numbers, the logo included. No mono font.
+- Figures are tabular everywhere (set on `html`), so columns of numbers line up.
 - Page title: `28px/1.2`, semibold.
 - Section title: `20px/1.25`, semibold.
 - Subsection title: `16px/1.3`, semibold.
@@ -28,21 +30,26 @@
 - Meta/helper text: `12px/1.4`, medium/regular.
 - Use sentence case labels and concise wording.
 
-## Minimal Color Tokens
+## Color
 
-- Keep the palette intentionally small and semantic.
-- Core:
-  - `bg`: app/page background.
-  - `text`: primary readable text.
-  - `stroke`: neutral border and divider color.
-- States:
-  - `ok`: healthy/fresh state background + text pairing.
-  - `stale`: delayed/warning state background + text pairing.
-  - `error`: failure/problem state background + text pairing.
-- Rules:
-  - Use state colors only for state communication, not decoration.
-  - Always pair state color with text labels.
-  - Avoid introducing additional accent colors unless a specific UI need is identified.
+Both themes are dark. The values are tokens in `src/tailwind.css`; components use the tokens and never hard-code a color.
+
+- Neutrals: background, ink (`foreground`), dim (`muted-foreground`), card surfaces and borders. The logo, links, focus
+  rings, buttons, active navigation and the signed-in user's own rows are neutral. The active bottom tab is ink, and the
+  VIPs star fills when active.
+- Green (`cashing`) means cashing and nothing else.
+- Rose (`non-cashing`) means not cashing.
+- Amber means the cash line (`cash-line`) and ownership (`own-1` to `own-5`).
+- `panel-cashing` and `panel-non-cashing` tint the panel behind a VIP's or Train's position.
+- A movement (a rank or points delta, have or fade) is not a cashing state: it reads in ink, with a sign, arrow or word.
+- Value tiers, position chips, VIP identity and game status keep their own hues.
+
+### Exception: data Status and load errors
+
+Data Status reports on the system, not on a contest, so it may use green, amber and rose: `status-fresh` (the
+in-progress emerald), `status-stale` (amber) and `status-error` (rose; maroon in Mocha). Load and request errors use `status-error` too.
+Use only the `status-*` tokens for these, never a cashing or cash-line token, and always pair them with words or an
+accessible label.
 
 ## Borders, Radius, Shadow
 

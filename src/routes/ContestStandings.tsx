@@ -43,7 +43,7 @@ function othersLabel(count: number): string {
 
 function YouBadge() {
   return (
-    <Badge className="h-auto rounded bg-cashing/25 px-1 text-foreground">
+    <Badge className="h-auto rounded bg-foreground/20 px-1 text-foreground">
       you
     </Badge>
   );
@@ -66,7 +66,7 @@ function EntryRow({
     <TableRow
       data-mine={mine ? "true" : undefined}
       data-jump-target={jumpTarget ? "true" : undefined}
-      className={mine ? "bg-cashing/15 font-medium" : undefined}
+      className={mine ? "bg-foreground/10 font-medium" : undefined}
     >
       <TableCell className="text-right">{rankLabel}</TableCell>
       <TableCell
@@ -104,7 +104,7 @@ function TieRows({
       <TableRow
         data-mine={mine ? "true" : undefined}
         data-jump-target={jumpTarget ? "true" : undefined}
-        className={mine ? "bg-cashing/15 font-medium" : undefined}
+        className={mine ? "bg-foreground/10 font-medium" : undefined}
       >
         <TableCell className="text-right">{item.rankLabel}</TableCell>
         <TableCell className="whitespace-normal">

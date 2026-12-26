@@ -23,7 +23,7 @@ function AuthLayout({
     <div className="flex min-h-dvh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <span className="font-mono text-xs font-bold text-cashing">
+          <span className="text-xs font-bold tracking-tight text-foreground">
             DK/LIVE
           </span>
           <h1 className="font-heading text-lg leading-snug font-semibold">

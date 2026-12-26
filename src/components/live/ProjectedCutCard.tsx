@@ -33,7 +33,7 @@ function ProjectedCutCard({ cut }: { cut: LiveProjectedCut }) {
               key={scoreToPar}
               aria-current={likeliest ? "true" : undefined}
               className={cn(
-                "grid grid-cols-[2.5rem_1fr_3.5rem] items-center gap-2 font-mono text-xs tabular-nums",
+                "grid grid-cols-[2.5rem_1fr_3.5rem] items-center gap-2 text-xs tabular-nums",
                 likeliest
                   ? "font-semibold text-foreground"
                   : "text-muted-foreground",

@@ -84,17 +84,17 @@ function SwingPlayers({
                 {mark ? (
                   <span
                     className={cn(
-                      "w-12 shrink-0 rounded px-1 text-center font-mono text-[10px] font-bold",
+                      "w-12 shrink-0 rounded border px-1 text-center text-[10px] font-bold",
                       mark === "have"
-                        ? "bg-cashing-muted text-cashing-foreground"
-                        : "bg-non-cashing-muted text-non-cashing-foreground",
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-foreground/40 text-foreground",
                     )}
                   >
                     {mark === "have" ? "HAVE" : "FADE"}
                   </span>
                 ) : null}
                 <span className="min-w-0 flex-1 truncate">{player.name}</span>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   {formatPct(player.ownershipRemainingPct)}
                 </span>
               </li>
@@ -166,7 +166,7 @@ function LeverageVsField({
             >
               <div className="mb-1 flex justify-between gap-2">
                 <span className="truncate">{vip.name}</span>
-                <span className="flex shrink-0 items-center gap-2 font-mono tabular-nums">
+                <span className="flex shrink-0 items-center gap-2 tabular-nums">
                   {leverage?.partial ? (
                     <span
                       title="A locked or unresolved slot undercounts this VIP's remaining ownership"
@@ -229,7 +229,7 @@ function OwnershipLeaders({ model }: { model: LiveModel }) {
       ) : leaders.data.entries.length === 0 ? (
         <Note>No ownership leaders yet.</Note>
       ) : (
-        <table className="mt-2 w-full font-mono text-xs tabular-nums">
+        <table className="mt-2 w-full text-xs tabular-nums">
           <thead className="text-[10px] tracking-wider text-muted-foreground uppercase">
             <tr>
               <th className="py-1 text-left font-normal">
@@ -302,7 +302,7 @@ function NonCashingSummary({ model }: { model: LiveModel }) {
                   className="flex justify-between gap-2 rounded px-2 py-1 text-sm"
                 >
                   <span className="min-w-0 truncate">{player.name}</span>
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {formatPct(player.ownershipRemainingPct)}
                   </span>
                 </li>

@@ -57,7 +57,7 @@ export function OwnCell({ own }: { own: number | null }) {
   return (
     <span
       className={cn(
-        "block rounded px-2 py-1 text-right font-mono text-xs tabular-nums",
+        "block rounded px-2 py-1 text-right text-xs tabular-nums",
         ownStep(own),
       )}
     >
@@ -70,14 +70,12 @@ export function OwnCell({ own }: { own: number | null }) {
 export function ValuePill({ value }: { value: number | null }) {
   const tier = classifyValueTier(value);
   if (value === null || tier === "unknown") {
-    return (
-      <span className="font-mono text-xs text-muted-foreground">{DASH}</span>
-    );
+    return <span className="text-xs text-muted-foreground">{DASH}</span>;
   }
   return (
     <span
       className={cn(
-        "inline-block min-w-10 rounded px-1.5 py-0.5 text-center font-mono text-xs tabular-nums",
+        "inline-block min-w-10 rounded px-1.5 py-0.5 text-center text-xs tabular-nums",
         TIER_TONE[tier].fill,
         TIER_TONE[tier].text,
       )}
@@ -93,7 +91,7 @@ export function TeamChip({ team }: { team: string }) {
   for (const char of team) hue = (hue * 31 + char.charCodeAt(0)) % 360;
   return (
     <span
-      className="w-10 shrink-0 rounded-sm px-1 text-center font-mono text-[10px] font-bold text-white"
+      className="w-10 shrink-0 rounded-sm px-1 text-center text-[10px] font-bold text-white"
       style={{ backgroundColor: `hsl(${hue} 55% 35%)` }}
     >
       {team}
@@ -193,9 +191,7 @@ export function Stat({
       >
         {label}
       </div>
-      <div
-        className={cn("font-mono text-2xl font-semibold tabular-nums", tone)}
-      >
+      <div className={cn("text-2xl font-semibold tabular-nums", tone)}>
         {value}
       </div>
       {sub ? (

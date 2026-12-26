@@ -7,30 +7,30 @@ export const statusLabel: Record<SportStatus, string> = {
 };
 
 /**
- * A data Status's meaning color as Tailwind classes: Fresh = cashing, Stale = cash line,
- * Error = non-cashing. `dot` fills a marker, `badge` tints a pill, `border` outlines a tile
- * and `accentBorder` colors a left border.
+ * A data Status's color as Tailwind classes, from the `status-*` tokens: a Status reports on the
+ * system, so it never borrows a contest's meaning colors. `dot` fills a marker, `badge` tints a
+ * pill, `border` outlines a tile and `accentBorder` colors a left border.
  */
 export const statusTone: Record<
   SportStatus,
   { dot: string; badge: string; border: string; accentBorder: string }
 > = {
   ok: {
-    dot: "bg-cashing",
-    badge: "bg-cashing-muted text-cashing-foreground",
-    border: "border-cashing/40",
-    accentBorder: "border-l-cashing",
+    dot: "bg-status-fresh",
+    badge: "bg-status-fresh/15 text-status-fresh",
+    border: "border-status-fresh/40",
+    accentBorder: "border-l-status-fresh",
   },
   stale: {
-    dot: "bg-cash-line",
-    badge: "bg-cash-line-muted text-cash-line",
-    border: "border-cash-line/40",
-    accentBorder: "border-l-cash-line",
+    dot: "bg-status-stale",
+    badge: "bg-status-stale/15 text-status-stale",
+    border: "border-status-stale/40",
+    accentBorder: "border-l-status-stale",
   },
   error: {
-    dot: "bg-non-cashing",
-    badge: "bg-non-cashing-muted text-non-cashing-foreground",
-    border: "border-non-cashing/40",
-    accentBorder: "border-l-non-cashing",
+    dot: "bg-status-error",
+    badge: "bg-status-error/15 text-status-error",
+    border: "border-status-error/40",
+    accentBorder: "border-l-status-error",
   },
 };

@@ -17,30 +17,28 @@ export function GolfPlayerCard({ player }: { player: LiveLineupPlayer }) {
     <li className={cn("rounded-lg border bg-card p-3", final && "opacity-60")}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-mono text-[10px] text-muted-foreground">
-            {player.slot}
-          </div>
+          <div className="text-[10px] text-muted-foreground">{player.slot}</div>
           <div className="flex min-w-0 items-center gap-1 font-medium">
             <span className="truncate">{player.name}</span>
             <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
             <ValueIconMark icon={player.valueIcon} className="text-sm" />
             {liveGolf ? (
-              <span className="shrink-0 font-mono text-[11px] font-normal text-muted-foreground">
+              <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
                 {liveGolf}
               </span>
             ) : null}
           </div>
         </div>
         <div className="text-right">
-          <div className="font-mono text-lg font-semibold tabular-nums">
+          <div className="text-lg font-semibold tabular-nums">
             {formatPoints(player.points)}
           </div>
           {player.projection !== null && !final ? (
-            <div className="font-mono text-[10px] text-muted-foreground">{`proj ${formatPoints(player.projection)}`}</div>
+            <div className="text-[10px] text-muted-foreground">{`proj ${formatPoints(player.projection)}`}</div>
           ) : null}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span>{player.clock}</span>
         <span className="flex items-center gap-2">
           {player.ownershipPct === null ? null : (

@@ -17,8 +17,9 @@ browser and applies before first paint.
   (`.dark[data-theme="..."]`) that defines every token the default block defines.
 - **One registry.** Themes are listed once in a typed registry; the Settings control and the code that applies a theme both
   read it. Adding a theme is one registry entry plus one token block, with no component change.
-- **Meaning colors keep their meanings.** A theme maps cashing, non-cashing, cash line, value tiers, VIP identity and game
-  status onto its own palette; the rules in `src/tailwind.css` about never using them decoratively still hold.
+- **Meaning colors keep their meanings.** A theme maps cashing, non-cashing, cash line, the two panel tints, data
+  Status, value tiers, VIP identity and game status onto its own palette; the rules in `src/tailwind.css` about never
+  using them decoratively still hold.
 - **No light theme.** This ADR does not add a light palette. That would be a separate decision.
 
 ## Consequences

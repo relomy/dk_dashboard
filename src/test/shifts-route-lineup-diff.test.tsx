@@ -128,7 +128,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(within(hidden).queryByText("Revealed")).toBeNull();
   });
 
-  it("colours each delta by the way the player moved, and dims unchanged players with a delta of 0.00", async () => {
+  it("shows each delta's direction by its sign in neutral ink, and dims unchanged players with a delta of 0.00", async () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5),
       slot("s2", "Travis Kelce", {
@@ -148,10 +148,13 @@ describe("the lineup diff on a VIP card", () => {
       await screen.findByRole("button", { name: /lineup · 2 of 4 changed/i }),
     );
     const [up, down, same, swapped] = screen.getAllByRole("listitem");
-    expect(within(up).getByText("+4.5").className).toMatch(/text-cashing/);
-    expect(within(down).getByText("−3").className).toMatch(/text-non-cashing/);
-    const zero = within(same).getByText("0.00");
-    expect(zero.className).not.toMatch(/text-(non-)?cashing/);
+    for (const delta of [
+      within(up).getByText("+4.5"),
+      within(down).getByText("−3"),
+      within(same).getByText("0.00"),
+    ]) {
+      expect(delta.className).not.toMatch(/text-(non-)?cashing/);
+    }
     expect(within(swapped).getByText("—")).toBeTruthy();
     expect(up.className).not.toMatch(/opacity-50/);
     expect(down.className).not.toMatch(/opacity-50/);

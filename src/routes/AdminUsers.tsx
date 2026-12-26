@@ -211,7 +211,7 @@ function AdminUsers() {
       {statusMessage ? (
         <p
           role="status"
-          className="rounded-lg border border-cash-line/40 bg-cash-line-muted px-3 py-2 font-mono text-sm break-all"
+          className="rounded-lg border bg-muted px-3 py-2 text-sm break-all"
         >
           {statusMessage}
         </p>
@@ -321,7 +321,7 @@ function AdminUsers() {
                     <TableCell className="max-sm:hidden">
                       {item.must_change_password ? "yes" : "no"}
                     </TableCell>
-                    <TableCell className="font-mono text-muted-foreground max-sm:hidden">
+                    <TableCell className="text-muted-foreground max-sm:hidden">
                       {item.last_login_at ?? "—"}
                     </TableCell>
                     <TableCell className="whitespace-normal">

@@ -56,7 +56,7 @@ function CashMeter({
         ))}
       </div>
       {focused ? (
-        <div className="relative h-4 font-mono text-[10px] font-semibold">
+        <div className="relative h-4 text-[10px] font-semibold">
           <span
             style={{ left: position(focused.rank) }}
             className="absolute mt-0.5 -translate-x-1/2 whitespace-nowrap text-foreground"
@@ -65,7 +65,7 @@ function CashMeter({
           </span>
         </div>
       ) : null}
-      <div className="relative mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
+      <div className="relative mt-1 flex justify-between text-[10px] text-muted-foreground">
         <span>#1</span>
         <span
           style={{ left: position(cashRank) }}

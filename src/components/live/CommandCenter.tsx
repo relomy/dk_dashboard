@@ -58,7 +58,7 @@ function FinalMarker({
       aria-label="Contest state"
       className="flex min-h-[var(--final-marker-height)] items-center gap-2 border-b px-4 text-xs"
     >
-      <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono font-semibold tracking-widest uppercase">
+      <span className="rounded-sm bg-muted px-1.5 py-0.5 font-semibold tracking-widest uppercase">
         Final
       </span>
       {age ? (
@@ -79,7 +79,7 @@ function TopBarReadout({ model }: { model: LiveModel }) {
       <span className="hidden max-w-xs truncate text-muted-foreground xl:block">
         {model.contest.name}
       </span>
-      <span className="font-mono whitespace-nowrap text-muted-foreground">
+      <span className="whitespace-nowrap text-muted-foreground">
         CASH{" "}
         <span className="text-cash-line">
           {formatPoints(model.cashLine.points)}
@@ -122,7 +122,7 @@ function RailLink({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{label}</span>
-        <span className="block font-mono text-[11px] text-muted-foreground">
+        <span className="block text-[11px] text-muted-foreground">
           {detail}
         </span>
       </span>
@@ -165,10 +165,18 @@ function PhoneTabBar({
           className={cn(
             // The bar sits on the screen's bottom edge, so the focus ring is drawn inside.
             "flex flex-col items-center gap-0.5 py-2 text-[11px] [--focus-offset:-2px]",
-            view === tab ? "text-cashing" : "text-muted-foreground",
+            view === tab
+              ? "font-semibold text-foreground"
+              : "text-muted-foreground",
           )}
         >
-          <Icon className="size-5" aria-hidden="true" />
+          <Icon
+            className={cn(
+              "size-5",
+              view === tab && tab === "vips" && "fill-current",
+            )}
+            aria-hidden="true"
+          />
           {label}
         </Link>
       ))}

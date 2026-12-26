@@ -27,7 +27,7 @@ function ShiftsEntryLink({ feed, sport }: { feed: ShiftsFeed; sport: string }) {
       className="flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground hover:text-foreground"
     >
       <Bell aria-hidden="true" className="size-4" />
-      <span aria-hidden="true" className="hidden font-mono uppercase sm:inline">
+      <span aria-hidden="true" className="hidden uppercase sm:inline">
         Shifts
       </span>
       {unseen > 0 ? (

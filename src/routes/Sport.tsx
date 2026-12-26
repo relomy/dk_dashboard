@@ -24,7 +24,7 @@ import { buildPlayerPool } from "../lib/playerPool";
 import type { Player, SportSnapshot } from "../lib/types";
 import { filterVipLineups } from "../lib/vipMatcher";
 
-const numericCell = "text-right font-mono tabular-nums";
+const numericCell = "text-right tabular-nums";
 
 function PlayerPoolTable({ players }: { players: Player[] }) {
   const [search, setSearch] = useState("");
@@ -90,10 +90,10 @@ function PlayerPoolTable({ players }: { players: Player[] }) {
                 <TableCell className="max-w-32 font-medium whitespace-normal sm:max-w-none">
                   {player.name}
                 </TableCell>
-                <TableCell className="font-mono text-muted-foreground">
+                <TableCell className="text-muted-foreground">
                   {player.team}
                 </TableCell>
-                <TableCell className="font-mono text-muted-foreground">
+                <TableCell className="text-muted-foreground">
                   {player.position}
                 </TableCell>
                 <TableCell className={numericCell}>
@@ -200,7 +200,7 @@ function Sport() {
         </>
       }
     >
-      <div className="flex flex-col gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+      <div className="flex flex-col gap-1 text-xs text-muted-foreground tabular-nums">
         <p>
           Snapshot at: {new Date(outcome.snapshot.snapshot_at).toLocaleString()}
         </p>

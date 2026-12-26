@@ -11,7 +11,6 @@ function BehindBadge({ minutes }: { minutes: number | null }) {
   return (
     <Badge
       variant="outline"
-      className="font-mono"
       title={`Live golf from DataGolf is ${minutes} minutes older than this snapshot`}
     >
       <Clock aria-hidden="true" />

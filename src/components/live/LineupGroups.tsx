@@ -76,29 +76,19 @@ function ExpandableCard({
             </span>
           ) : null}
           {view.live ? (
-            <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground">
+            <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
               <GameStatusDot status="in-progress" />
               {view.clock}
             </span>
           ) : null}
           <span
-            className={cn(
-              "ml-auto font-mono leading-none tabular-nums",
-              POINTS_TEXT,
-            )}
+            className={cn("ml-auto leading-none tabular-nums", POINTS_TEXT)}
           >
             {view.points}
           </span>
         </span>
         <span className="flex w-full min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate",
-              view.statLine?.placeholder && "text-muted-foreground/60",
-            )}
-          >
-            {view.statLine?.text}
-          </span>
+          <span className="min-w-0 flex-1 truncate">{view.statLine?.text}</span>
           <span
             className={cn(
               OWN_COLUMN_WIDTH,
@@ -125,7 +115,7 @@ function ExpandableCard({
           className="space-y-0.5 px-3 pb-2 text-[11px] text-muted-foreground"
         >
           {detail.line ? (
-            <p className="font-mono text-foreground">{detail.line}</p>
+            <p className="text-foreground">{detail.line}</p>
           ) : null}
           {detail.captainHint ? <p>{detail.captainHint}</p> : null}
           {detail.legend ? <p>{detail.legend}</p> : null}

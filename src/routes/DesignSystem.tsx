@@ -35,6 +35,14 @@ const MEANING_SWATCHES: Array<{ label: string; className: string }> = [
   { label: "cashing", className: "bg-cashing" },
   { label: "non-cashing", className: "bg-non-cashing" },
   { label: "cash line", className: "bg-cash-line" },
+  { label: "panel cashing", className: "bg-panel-cashing text-cashing" },
+  {
+    label: "panel not cashing",
+    className: "bg-panel-non-cashing text-non-cashing",
+  },
+  { label: "status fresh", className: "bg-status-fresh text-background" },
+  { label: "status stale", className: "bg-status-stale text-background" },
+  { label: "status error", className: "bg-status-error text-background" },
   { label: "own 1", className: "bg-own-1" },
   { label: "own 2", className: "bg-own-2" },
   { label: "own 3", className: "bg-own-3" },
@@ -86,7 +94,7 @@ export default function DesignSystem() {
           {MEANING_SWATCHES.map(({ label, className }) => (
             <span
               key={label}
-              className={`rounded px-2 py-1 font-mono text-xs tabular-nums ${className}`}
+              className={`rounded px-2 py-1 text-xs tabular-nums ${className}`}
             >
               {label}
             </span>
