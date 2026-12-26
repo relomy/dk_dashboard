@@ -100,3 +100,82 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: npm run check:pure-move -- "$BASE_SHA"
+
+  # A bump PR that changes only the pin merges itself (ADR-0005). This job holds the merge token: it must
+  # never check out or run anything from the PR. Deleting it turns auto-merge off.
+  merge-pin-bump:
+    name: Merge a pin-only producer bump
+    needs: [build, lint-test]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.head_ref == 'bump/producer-contract' &&
+      github.base_ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A title edit starts a second CI run on the same head; one merge attempt at a time.
+    concurrency: merge-pin-bump-${{ github.event.pull_request.head.sha }}
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+      statuses: read
+
+    steps:
+      - name: Merge if only the pin changed and every check passed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The merge uses the PAT: a merge made with GITHUB_TOKEN would not start main's push CI.
+          MERGE_TOKEN: ${{ secrets.PRODUCER_BUMP_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SELF: Merge a pin-only producer bump
+          # Skipped unless the PR title says "under token budget", which a bump's never does.
+          MAY_SKIP: npm run check:pure-move
+          # Check names that must be present and green. A renamed job leaves bump PRs open until listed here.
+          EXPECTED: |
+            npm ci + npm run check:functions + npm run build
+            npm ci + npm run lint + npm test
+            Cloudflare Pages
+        run: |
+          files=$(gh api "repos/$GH_REPO/compare/main...$HEAD_SHA" --jq '.files[] | [.status, .filename] | @tsv')
+          if [ "$files" != $'modified\tcontract/producer-pin.json' ]; then
+            printf 'Not only the pin changed; this PR waits for a person.\n%s\n' "$files"
+            exit 0
+          fi
+
+          deadline=$((SECONDS + 900))
+          while true; do
+            # One "name<TAB>result" line for each check run and commit status on this commit.
+            checks=$(
+              gh api --paginate "repos/$GH_REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+                --jq '.check_runs[] | select(.name != env.SELF) |
+                  [.name, (if .status == "completed" then .conclusion else "pending" end)] | @tsv'
+              gh api "repos/$GH_REPO/commits/$HEAD_SHA/status" --jq '.statuses[] | [.context, .state] | @tsv'
+            )
+            bad=$(awk -F'\t' '$2 != "success" && $2 != "pending" && !($2 == "skipped" && $1 == ENVIRON["MAY_SKIP"])' <<<"$checks")
+            if [ -n "$bad" ]; then
+              printf 'Leaving the PR open; checks did not pass:\n%s\n' "$bad"
+              exit 1
+            fi
+            waiting=$(awk -F'\t' '$2 == "pending" { print $1 }' <<<"$checks")
+            while read -r name; do
+              grep -qxF "$name"$'\tsuccess' <<<"$checks" || waiting+=$'\n'"$name"
+            done <<<"${EXPECTED%$'\n'}"
+            [ -z "$waiting" ] && break
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              printf 'Leaving the PR open; timed out waiting for:\n%s\n' "$waiting"
+              exit 1
+            fi
+            sleep 20
+          done
+
+          # A newer push, a retarget or an earlier run's merge means there is nothing left for this run to do.
+          current=$(gh pr view "$PR" --json state,baseRefName,headRefOid --jq '[.state, .baseRefName, .headRefOid] | @tsv')
+          if [ "$current" != $'OPEN\tmain\t'"$HEAD_SHA" ]; then
+            echo "The PR is no longer open at $HEAD_SHA against main: $current"
+            exit 0
+          fi
+          GH_TOKEN="$MERGE_TOKEN" gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"

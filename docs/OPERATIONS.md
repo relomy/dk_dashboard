@@ -160,8 +160,13 @@ The producer's schema and golden envelopes are pinned at a `relomy/dk_results` c
 - `.github/workflows/producer-bump.yml` runs daily and on manual dispatch. When producer `main` is ahead of the
   pin it syncs, force-pushes `bump/producer-contract`, and opens or updates the one bump PR. It uses a
   fine-grained personal access token for the push and PR so the normal `CI Build` checks start automatically.
+- A bump PR whose only changed file is `contract/producer-pin.json` merges itself: the `merge-pin-bump` job in
+  `.github/workflows/ci-build.yml` squash-merges it once every check on its head commit has passed. Any other
+  change, or a failed or missing check, leaves the PR open for a person. A hand-opened PR from
+  `bump/producer-contract` qualifies too. To hold a bump, close the PR before its checks finish; to turn
+  auto-merge off, delete the job.
 - Store the token as the Actions secret `PRODUCER_BUMP_TOKEN`. Scope it to this repository with **Contents**
-  and **Pull requests** read/write access. Replace the secret when the token is rotated.
+  and **Pull requests** read/write access (the merge uses it too). Replace the secret when the token is rotated.
 - The goldens are listed through the GitHub contents API. In CI the sync sends `GITHUB_TOKEN`, because anonymous
   requests share a 60-an-hour limit per runner IP; locally it runs anonymously. Transient 429 and 5xx
   responses are retried. If a run still fails, rerun it with `workflow_dispatch`.
