@@ -25,13 +25,13 @@ The browsable list of past snapshots, resolved through manifests.
 ### Freshness and lifecycle
 
 **Status**:
-A sport's data freshness — fresh, stale, or error. Describes the *data*, not a
+A sport's data freshness — fresh, stale, or error. Describes the _data_, not a
 contest.
 _Avoid_: state
 
 **State**:
 A contest's lifecycle position — upcoming, live, completed, or cancelled.
-Describes the *contest*, not data freshness.
+Describes the _contest_, not data freshness.
 _Avoid_: status
 
 **Health**:
@@ -217,7 +217,7 @@ _Avoid_: in the money
 
 **Distance to cash**:
 A projected, positional signal: how far a VIP's entry sits above or below the
-cash line right now, measured in points or rank. It says *whether* an entry is
+cash line right now, measured in points or rank. It says _whether_ an entry is
 on track, not how much it wins.
 
 **Payout**:
