@@ -26,6 +26,7 @@ The dashboard checks itself against the producer's published contract, at PR tim
   detector with its reviewed allowlist, run on every input.
 - **Bump PRs.** A scheduled workflow compares the pin with the producer's `main` and opens or updates one PR
   that takes the new version. That PR's full CI is the compatibility verdict.
+  When the pin is the only changed file and every check passes, CI merges the PR without a person.
 
 We rejected:
 
@@ -37,7 +38,8 @@ We rejected:
 
 ## Consequences
 
-A producer change reaches the dashboard as a reviewable bump PR, red when the dashboard no longer fits.
+A producer change reaches the dashboard as a bump PR, red when the dashboard no longer fits and reviewable when it changes
+more than the pin.
 Generated types alone do not catch a value that is present but unusable (a string `rank` still compiles
 through the dashboard's lenient value helpers), so the contract suite's invariants on real producer output
 remain the guard for that. The pin means the dashboard can lag the producer; the bump PR is how it learns.
