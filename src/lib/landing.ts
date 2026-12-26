@@ -1,4 +1,7 @@
 import { resolvePrimaryContest } from "./liveModel";
+import { buildPerVipIndex, resolveVipMetricMatchKey } from "./perVipKeys";
+import { numberOrNull } from "./playerPool";
+import { isUserName } from "./recentResults";
 import type { Snapshot } from "./types";
 
 const LAST_SPORT_KEY = "dk_dashboard_last_sport";
@@ -73,4 +76,47 @@ export function chooseLandingSport(
   if (lastViewed && sports.includes(lastViewed)) return lastViewed;
 
   return sports[0] ?? null;
+}
+
+/**
+ * The live primary contest's VIP lineup that belongs to the DraftKings username, as a link to its VIPs view.
+ * Contests are tried last-viewed sport first, then in tab order; within a contest the best rank wins (the lineup's
+ * rank, else its standings rank, as the VIPs view shows it), and an unranked lineup comes after every ranked one.
+ * Null when no live primary contest has such a lineup.
+ */
+export function findMyLiveLineup(
+  snapshot: Snapshot,
+  username: string,
+  lastViewed: string | null,
+): { sport: string; vipKey: string } | null {
+  const sports = Object.keys(snapshot.sports);
+  const ordered =
+    lastViewed && sports.includes(lastViewed)
+      ? [lastViewed, ...sports.filter((sport) => sport !== lastViewed)]
+      : sports;
+  for (const sport of ordered) {
+    const contest = primaryContestOf(snapshot, sport);
+    if (contest?.state !== "live") continue;
+    const standingsByKey = buildPerVipIndex(
+      Array.isArray(contest.standings) ? contest.standings : [],
+    );
+    let best: { vipKey: string; rank: number } | null = null;
+    for (const lineup of Array.isArray(contest.vip_lineups)
+      ? contest.vip_lineups
+      : []) {
+      if (!lineup.display_name || !isUserName(lineup.display_name, username))
+        continue;
+      const vipKey =
+        lineup.entry_key || lineup.vip_entry_key || lineup.display_name;
+      const metricKey = resolveVipMetricMatchKey(lineup);
+      const standing = metricKey ? standingsByKey.get(metricKey) : undefined;
+      const rank =
+        numberOrNull(lineup.rank) ??
+        numberOrNull(standing?.rank) ??
+        Number.POSITIVE_INFINITY;
+      if (!best || rank < best.rank) best = { vipKey, rank };
+    }
+    if (best) return { sport, vipKey: best.vipKey };
+  }
+  return null;
 }

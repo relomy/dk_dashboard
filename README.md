@@ -4,7 +4,7 @@ Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 
 ## Key routes
 
-- `/`: landing view; opens Live for the last-viewed sport (otherwise the first sport with a live primary contest, then the first available sport). `/latest` redirects here.
+- `/`: landing view; opens the VIPs view on your own lineup in a live primary contest (matched on your DraftKings username; the last-viewed sport first, then tab order, the best-ranked lineup). Otherwise it opens Live for the first sport with a live primary contest, then the sport whose primary contest completed last, then the last-viewed sport, then the first available sport. `/latest` redirects here.
 - `/live/:sport`: single-sport, primary-contest sweat page (VIP board, ownership remaining, train finder, secondary standings).
 - `/sport/:sport`: broader per-sport drilldown across contests ("All contests" in the user menu).
 - `/history` and `/history/:timestamp`: manifest-driven history list and snapshot deep links.
@@ -37,6 +37,9 @@ Notes:
 - To check a Showdown Captain's own price on a lineup card, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
   then open `/live/nbashowdown?view=vips` and expand Victor Wembanyama's card.
+- To check that Home opens on the user's own lineup, use the synthetic snapshot whose VIP lineups are named for the mock user. It is not a producer capture:
+  `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-my-lineup.json npm run dev`,
+  then open `/`; it lands on `/live/nfl?view=vips&vip=e08`. Home treats a snapshot that old as stale, so set the browser clock to just after its `snapshot_at` (2026-10-04T12:00Z) to see the redirect.
 - In mock mode, auth backend calls are bypassed and the app uses a synthetic local `friend` session.
 
 ## Authentication model

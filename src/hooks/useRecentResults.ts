@@ -26,11 +26,15 @@ export function useRecentResults(enabled = true) {
   });
 }
 
-/** The name entries are matched on: the saved DraftKings username, else the login name. */
-export function useEffectiveUsername() {
+/**
+ * The name entries are matched on: the saved DraftKings username, else the login name.
+ * `retry: false` is for a page that must not wait on a second attempt after a failure.
+ */
+export function useEffectiveUsername(options: { retry?: false } = {}) {
   return useQuery({
     queryKey: draftKingsUsernameKey,
     queryFn: fetchDraftKingsUsername,
     select: (value) => value.effective,
+    ...options,
   });
 }

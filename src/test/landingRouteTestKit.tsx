@@ -26,11 +26,19 @@ afterEach(() => {
   cleanup();
 });
 
-export function load(): Snapshot {
-  return structuredClone(producerSnapshot) as unknown as Snapshot;
+/** A copy of the producer fixture, or of another mock snapshot, to change per test. */
+export function load(fixture: unknown = producerSnapshot): Snapshot {
+  return structuredClone(fixture) as unknown as Snapshot;
 }
 
-export function stubApi(snapshot: Snapshot) {
+/** Passed as the username to make its request never settle. */
+export const NEVER_ANSWERS = Symbol("never answers");
+
+/** `username` is the effective DraftKings username; null makes that request fail. */
+export function stubApi(
+  snapshot: Snapshot,
+  username: string | null | typeof NEVER_ANSWERS = null,
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
@@ -47,6 +55,19 @@ export function stubApi(snapshot: Snapshot) {
           }),
           { status: 200 },
         );
+      }
+      if (url.includes("/api/account/draftkings-username")) {
+        if (username === NEVER_ANSWERS) return new Promise<Response>(() => {});
+        return username === null
+          ? new Response("{}", { status: 500 })
+          : new Response(
+              JSON.stringify({
+                draftkings_username: null,
+                login_username: "dana",
+                effective_username: username,
+              }),
+              { status: 200 },
+            );
       }
       if (url.includes("/api/latest")) {
         return new Response(
@@ -71,12 +92,15 @@ export function stubApi(snapshot: Snapshot) {
   );
 }
 
-export function renderApp(path: string) {
+export function renderApp(
+  path: string,
+  queries: { retry?: number | false } = { retry: false },
+) {
   vi.spyOn(Date, "now").mockReturnValue(
     Date.parse("2026-10-03T20:48:31Z") + 60_000,
   );
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries },
   });
   return render(
     <QueryClientProvider client={queryClient}>
