@@ -97,7 +97,9 @@ export function findMyLiveLineup(
   for (const sport of ordered) {
     const contest = primaryContestOf(snapshot, sport);
     if (contest?.state !== "live") continue;
-    const standingsByKey = buildPerVipIndex(contest.standings);
+    const standingsByKey = buildPerVipIndex(
+      Array.isArray(contest.standings) ? contest.standings : [],
+    );
     let best: { vipKey: string; rank: number } | null = null;
     for (const lineup of contest.vip_lineups) {
       if (!lineup.display_name || !isUserName(lineup.display_name, username))

@@ -158,3 +158,13 @@ it("leaves an explicit Live link alone", async () => {
 
   await opened("/live/golf");
 });
+
+it("still finds the user's lineup when an earlier live contest has no standings", async () => {
+  const snapshot = load();
+  addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);
+  Reflect.deleteProperty(snapshot.sports.cfb.contests[0], "standings");
+  stubApi(snapshot, "dana");
+  renderApp("/");
+
+  await opened("/live/mlb");
+});
