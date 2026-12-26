@@ -4,7 +4,7 @@ Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 
 ## Key routes
 
-- `/`: landing view; opens Live for the last-viewed sport (otherwise the first sport with a live primary contest, then the first available sport). `/latest` redirects here.
+- `/`: landing view; opens the VIPs view on your own lineup in a live primary contest (matched on your DraftKings username; the last-viewed sport first, then tab order, the best-ranked lineup). Otherwise it opens Live for the first sport with a live primary contest, then the sport whose primary contest completed last, then the last-viewed sport, then the first available sport. `/latest` redirects here.
 - `/live/:sport`: single-sport, primary-contest sweat page (VIP board, ownership remaining, train finder, secondary standings).
 - `/sport/:sport`: broader per-sport drilldown across contests ("All contests" in the user menu).
 - `/history` and `/history/:timestamp`: manifest-driven history list and snapshot deep links.
