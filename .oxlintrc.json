@@ -68,7 +68,17 @@
     "react/use-memo": "off",
     "react/void-dom-elements-no-children": "off",
     "react/void-use-memo": "off",
-    "react/rules-of-hooks": "error"
+    "react/rules-of-hooks": "error",
+    "typescript/prefer-nullish-coalescing": [
+      "error",
+      {
+        "ignorePrimitives": {
+          "bigint": true,
+          "boolean": true,
+          "string": true
+        }
+      }
+    ]
   },
   "overrides": [
     {
