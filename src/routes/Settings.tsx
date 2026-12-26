@@ -40,7 +40,7 @@ function buildRules(input: {
 function DraftKingsUsernameField({ loginName }: { loginName: string }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -53,7 +53,7 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
       })
       .catch(() => {
         if (active) {
-          setStatus("Could not load your DraftKings username.");
+          setMessage("Could not load your DraftKings username.");
         }
       });
     return () => {
@@ -62,15 +62,15 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
   }, []);
 
   const save = (value: string | null) => {
-    setStatus(null);
+    setMessage(null);
     saveDraftKingsUsername(value)
       .then((result) => {
         setSaved(result.saved);
         setDraft(result.saved ?? "");
-        setStatus("Saved.");
+        setMessage("Saved.");
       })
       .catch((error: unknown) => {
-        setStatus(
+        setMessage(
           error instanceof Error
             ? error.message
             : "Could not save your DraftKings username.",
@@ -110,9 +110,9 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
           Use login name
         </Button>
       </div>
-      {status ? (
+      {message ? (
         <p role="status" className="text-xs text-muted-foreground">
-          {status}
+          {message}
         </p>
       ) : null}
     </form>
