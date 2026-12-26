@@ -59,6 +59,14 @@ it("shows the header facts and a result card for the user", async () => {
   expect(within(card).getByRole("img")).toBeInTheDocument();
 });
 
+it("keeps room under the last row for the bottom bar at every width", async () => {
+  renderAt("/my-contests/c1");
+
+  const heading = await screen.findByRole("heading", { name: "Big Tie" });
+  // `sm:p-6` would reset the bottom padding from 640px up, so the page needs its own `sm:pb-24`.
+  expect(heading.closest(".max-w-4xl")).toHaveClass("pb-24", "sm:pb-24");
+});
+
 it("folds a tie of 5 or more, but not one of 4", async () => {
   renderAt("/my-contests/c1");
 

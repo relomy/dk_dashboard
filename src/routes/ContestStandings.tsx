@@ -351,7 +351,7 @@ function ContestStandings() {
 
   return (
     <div
-      className={`mx-auto grid w-full max-w-4xl gap-4 p-4 sm:p-6 ${mineEntry ? "pb-24" : ""}`}
+      className={`mx-auto grid w-full max-w-4xl gap-4 p-4 sm:p-6 ${mineEntry ? "pb-24 sm:pb-24" : ""}`}
     >
       <div className="grid gap-1">
         <Link to="/my-contests" className="text-xs underline">
