@@ -2,7 +2,7 @@
 
 ## Context
 
-The planned "My contests" page (#66) finds a user's entries by their DraftKings username. The dashboard login name can
+The "My contests" page (#66) finds a user's entries by their DraftKings username. The dashboard login name can
 differ from it, so each User needs somewhere to keep their DraftKings name.
 
 ## Decision

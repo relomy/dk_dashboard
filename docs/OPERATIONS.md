@@ -2,7 +2,7 @@
 
 ## Runtime model
 - Static SPA hosted on Cloudflare Pages.
-- Pages Functions serve same-origin `/api/latest` and `/api/snapshot`.
+- Pages Functions serve same-origin `/api/latest`, `/api/snapshot` and `/api/results`.
 - Production API target is same-origin `/api/*`.
 
 ## Deploy (Cloudflare Pages)
@@ -72,7 +72,8 @@ This wipes local auth tables and reseeds one owner with a temporary password.
 ## API assumptions
 - `GET /api/latest` returns latest metadata plus manifest paths.
 - `GET /api/snapshot?path=...` returns snapshot or manifest JSON by path.
-- Both endpoints require an authenticated session cookie.
+- `GET /api/results` returns `results/recent.json` unchanged, or `404` (`results_not_found`) when none is published yet.
+- All three endpoints require an authenticated session cookie.
 - Error format for `400/401/404/500`:
 
 ```json
@@ -111,6 +112,7 @@ For dev mock mode, this same shape lives under `public/mock`:
 - `public/mock/latest.json`
 - `public/mock/manifest/YYYY-MM-DD.json`
 - `public/mock/snapshots/*.json`
+- `public/mock/results/recent.json` (served for `/api/results`)
 
 ## R2 data publish (remote)
 Upload the dashboard data root to the remote bucket with `--remote`:
