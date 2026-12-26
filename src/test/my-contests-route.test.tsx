@@ -1,28 +1,41 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { contest, renderAt, stubApi } from "./myContestsTestKit";
-
-const field = Array.from({ length: 600 }, (_, index) => ({
-  name: `player${index + 1}`,
-  rank: index + 1,
-  points: 300 - index / 10,
-  payout_cents: index < 3 ? 10_000 : 0,
-}));
+import { contest, field, renderAt, stubApi } from "./myContestsTestKit";
 
 const results = {
   schema_version: 1,
   contests: [
-    contest("c-old", "GOLF", "Golf Open", "2026-10-01T11:00:00Z", [
-      { name: "Friend", rank: 1, points: 480.5, payout_cents: 150_050 },
-      { name: "other", rank: 2, points: 400, payout_cents: null },
-    ]),
-    contest("c-big", "NFL", "NFL Sunday Million", "2026-10-04T17:00:00Z", [
-      ...field.slice(0, 599),
-      { name: "FRIEND", rank: 600, points: 12.5, payout_cents: null },
-    ]),
-    contest("c-none", "MLB", "MLB Slate", "2026-10-03T23:00:00Z", [
+    contest(
+      "c-old",
+      "GOLF",
+      "Open C",
+      "2026-12-19T17:00:00Z",
+      [
+        ...field(10, 5, 8, 0),
+        { name: "twin", rank: 8, points: 92, payout_cents: 0 },
+      ],
+      5,
+    ),
+    contest(
+      "c-early",
+      "MLB",
+      "Slate B",
+      "2026-12-20T12:00:00Z",
+      field(10, 5, 5, null),
+      5,
+    ),
+    contest(
+      "c-late",
+      "NFLSHOWDOWN",
+      "Showdown A",
+      "2026-12-20T17:00:00Z",
+      field(10, 5, 2, 1000),
+      5,
+    ),
+    contest("c-none", "MLB", "Not mine", "2026-12-21T17:00:00Z", [
       { name: "someone", rank: 1, points: 10, payout_cents: 500 },
     ]),
+    contest("c-unknown", "NFL", "Mystery D", null, field(10, 0, 4, 0), null),
   ],
 };
 
@@ -35,68 +48,86 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("lists the user's contests newest first, matching names without regard to capitals", async () => {
+function linkFor(name: string) {
+  return screen.getByRole("link", { name: new RegExp(name) });
+}
+
+it("names the username and counts cashed contests only where paid places are known", async () => {
   renderAt("/my-contests");
 
-  const rows = await screen.findAllByRole("row");
-  expect(rows).toHaveLength(3);
-  expect(rows[1]).toHaveTextContent(
-    "NFLNFL Sunday MillionNFL · Oct 4, 2026Oct 4, 2026600 of 60012.50—",
+  expect(await screen.findByText(/last 30 days/)).toHaveTextContent(
+    "friend · last 30 days · cashed 2 of 3",
   );
-  expect(rows[2]).toHaveTextContent(
-    "GOLFGolf OpenGOLF · Oct 1, 2026Oct 1, 20261 of 2480.50$1,500.50",
-  );
-  expect(screen.queryByText("MLB Slate")).not.toBeInTheDocument();
 });
 
-it("keeps rank, points and payout in view on a narrow screen by moving sport and date under the contest name", async () => {
+it("groups contests by start day, newest first, with unknown dates last", async () => {
   renderAt("/my-contests");
 
-  const note = await screen.findByText("NFL · Oct 4, 2026");
-  expect(note).toHaveClass("sm:hidden");
-  expect(screen.getByRole("columnheader", { name: "Sport" })).toHaveClass(
-    "hidden",
-    "sm:table-cell",
-  );
-  expect(screen.getByRole("columnheader", { name: "Date" })).toHaveClass(
-    "hidden",
-    "sm:table-cell",
-  );
-  for (const name of ["Rank", "Points", "Payout"]) {
-    expect(screen.getByRole("columnheader", { name })).not.toHaveClass(
-      "hidden",
-    );
-  }
-});
-
-it("opens the final standings with an entry ranked below 500 highlighted", async () => {
-  renderAt("/my-contests");
-  fireEvent.click(
-    await screen.findByRole("link", { name: "NFL Sunday Million" }),
-  );
-
-  const mine = await screen.findByText("FRIEND");
-  const row = mine.closest("tr");
-  expect(row).toHaveAttribute("data-mine", "true");
-  expect(row).toHaveTextContent("600FRIEND12.50—");
-  const rows = screen.getAllByRole("row");
-  expect(rows).toHaveLength(601);
-  expect(within(rows[1]!).getByText("player1")).toBeInTheDocument();
-  expect(rows[1]).not.toHaveAttribute("data-mine");
+  await screen.findByText("Showdown A");
   expect(
-    screen.getByRole("button", { name: "Jump to my entry" }),
-  ).toBeInTheDocument();
+    screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+  ).toEqual(["Sun, Dec 20", "Sat, Dec 19", "Date unknown"]);
+  expect(
+    within(screen.getByRole("main"))
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual([
+    expect.stringContaining("Showdown A"),
+    expect.stringContaining("Slate B"),
+    expect.stringContaining("Open C"),
+    expect.stringContaining("Mystery D"),
+  ]);
+  expect(screen.queryByText("Not mine")).not.toBeInTheDocument();
 });
 
-it("shows the whole field in rank order on the final standings", async () => {
-  renderAt("/my-contests/c-old");
+it("shows sport, rank and distance above the cash line, with a payout in green", async () => {
+  renderAt("/my-contests");
 
-  expect(
-    await screen.findByRole("heading", { name: "Golf Open" }),
-  ).toBeInTheDocument();
-  const rows = screen.getAllByRole("row");
-  expect(rows[1]).toHaveTextContent("1Friend480.50$1,500.50");
-  expect(rows[2]).toHaveTextContent("2other400.00—");
+  await screen.findByText("Showdown A");
+  const row = linkFor("Showdown A");
+  expect(row).toHaveTextContent("NFL Showdown · 2 of 10");
+  expect(row).toHaveTextContent("3.00 above cash line");
+  expect(within(row).getByText("$10")).toHaveClass("text-cashing");
+  expect(row).toHaveAttribute("href", "/my-contests/c-late");
+  expect(within(row).getByRole("img")).toHaveAccessibleName(
+    "Rank 2 of 10, 5 paid places, 3.00 above cash line",
+  );
+  expect(within(row).getByTestId("paid-tint")).toBeInTheDocument();
+});
+
+it("says on the cash line, and shows a dash for a cashed entry with a null payout", async () => {
+  renderAt("/my-contests");
+
+  await screen.findByText("Slate B");
+  const row = linkFor("Slate B");
+  expect(row).toHaveTextContent("MLB · 5 of 10");
+  expect(row).toHaveTextContent("On the cash line");
+  expect(row).toHaveTextContent("—");
+  expect(row).not.toHaveTextContent("No payout");
+});
+
+it("marks tied ranks with T, says missed by, and shows No payout for zero", async () => {
+  renderAt("/my-contests");
+
+  await screen.findByText("Open C");
+  const row = linkFor("Open C");
+  expect(row).toHaveTextContent("GOLF · T8 of 11");
+  expect(row).toHaveTextContent("Missed by 3.00");
+  expect(row).toHaveTextContent("No payout");
+});
+
+it("leaves out tint and distance when paid places are unknown", async () => {
+  renderAt("/my-contests");
+
+  await screen.findByText("Mystery D");
+  const row = linkFor("Mystery D");
+  expect(row).toHaveTextContent("NFL · 4 of 10");
+  expect(row).not.toHaveTextContent("cash line");
+  expect(row).not.toHaveTextContent("Missed");
+  expect(within(row).queryByTestId("paid-tint")).not.toBeInTheDocument();
+  expect(within(row).getByRole("img")).toHaveAccessibleName(
+    "Rank 4 of 10, paid places unknown",
+  );
 });
 
 it("says which DraftKings username was used when no entry matches, with a link to Settings", async () => {
@@ -125,30 +156,6 @@ it("says no results have been published when the file does not exist", async () 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-it("says results are kept for 30 days when the contest is not in the file", async () => {
-  renderAt("/my-contests/nope");
-
-  expect(
-    await screen.findByText(/Results are kept for 30 days\./),
-  ).toBeInTheDocument();
-});
-
-it("shows a dash for a null payout, never $0", async () => {
-  renderAt("/my-contests/c-big");
-
-  await screen.findByText("FRIEND");
-  expect(screen.getByText("FRIEND").closest("tr")).not.toHaveTextContent("$0");
-  expect(screen.getByText("FRIEND").closest("tr")).toHaveTextContent("—");
-});
-
-it("shows $0 for an entry the producer says won nothing", async () => {
-  renderAt("/my-contests/c-big");
-
-  expect((await screen.findByText("player4")).closest("tr")).toHaveTextContent(
-    "4player4299.70$0",
-  );
-});
-
 it("says results could not be loaded when the file has an unknown format, not that nothing matched", async () => {
   vi.unstubAllGlobals();
   stubApi({ results: { ...results, schema_version: 2 } });
@@ -162,7 +169,7 @@ it("says results could not be loaded when the file has an unknown format, not th
 
 it("lists My contests in the user menu", async () => {
   renderAt("/my-contests");
-  await screen.findAllByRole("row");
+  await screen.findByText("Showdown A");
   fireEvent.pointerDown(screen.getByRole("button", { name: "User menu" }), {
     button: 0,
     ctrlKey: false,

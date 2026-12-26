@@ -138,4 +138,4 @@ No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixtu
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
 30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
 its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
-of that name, one with a null payout.
+of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.

@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import {
   findUserEntries,
   formatContestDate,
+  sportLabel,
   formatPayout,
   isUserEntry,
   parseRecentResults,
@@ -49,7 +50,7 @@ it("shows the contest date in the viewer's local time, not UTC", () => {
   process.env.TZ = "America/New_York";
 
   // 9pm on Oct 4 in New York is already Oct 5 in UTC.
-  expect(formatContestDate("2026-10-05T01:00:00Z")).toBe("Oct 4, 2026");
+  expect(formatContestDate("2026-10-05T01:00:00Z")).toBe("Oct 4");
 });
 
 it("reads a contest in the format dk_results publishes", () => {
@@ -82,6 +83,7 @@ it("reads a contest in the format dk_results publishes", () => {
       sport: "NFLShowdown",
       name: "NFL Showdown $25 Double Up",
       startTime: "2026-12-20T01:15:00Z",
+      paidPlaces: 2,
       entries: [
         { name: "a", rank: 1, points: 101.5, payoutCents: 4500 },
         { name: "b", rank: 2, points: null, payoutCents: null },
@@ -119,4 +121,34 @@ it.each([
 
 it("shows a dash for an unknown contest date", () => {
   expect(formatContestDate(null)).toBe("—");
+});
+
+it("reads a null or invalid paid_places as unknown", () => {
+  const read = (paid: unknown) =>
+    parseRecentResults({
+      schema_version: 1,
+      contests: [
+        {
+          contest_id: "1",
+          sport: "NFL",
+          name: "n",
+          start_time: null,
+          paid_places: paid,
+          entries: [],
+        },
+      ],
+    }).contests[0]?.paidPlaces;
+
+  expect(read(null)).toBeNull();
+  expect(read(2.5)).toBeNull();
+  expect(read(0)).toBe(0);
+});
+
+it.each([
+  ["NFLSHOWDOWN", "NFL Showdown"],
+  ["NFLShowdown", "NFL Showdown"],
+  ["NFL", "NFL"],
+  ["GOLF", "GOLF"],
+])("reads sport %s as %s", (sport, expected) => {
+  expect(sportLabel(sport)).toBe(expected);
 });

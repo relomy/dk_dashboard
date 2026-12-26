@@ -17,8 +17,10 @@ export function contest(
   name: string,
   startTime: string | null,
   entries: Row[],
+  paidPlaces: number | null = null,
 ) {
   return {
+    paid_places: paidPlaces,
     contest_id: id,
     sport,
     name,
@@ -77,4 +79,29 @@ export function renderAt(path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+/** Ranks 1..n, points 100 - rank, and `payout_cents` 1000 for the first `paid` ranks; `friend` replaces that rank's entry. */
+export function field(
+  n: number,
+  paid: number,
+  friend: number,
+  friendPayout: number | null,
+): Row[] {
+  return Array.from({ length: n }, (_, index) => {
+    const rank = index + 1;
+    return rank === friend
+      ? {
+          name: "Friend",
+          rank,
+          points: 100 - rank,
+          payout_cents: friendPayout,
+        }
+      : {
+          name: `player${rank}`,
+          rank,
+          points: 100 - rank,
+          payout_cents: rank <= paid ? 1000 : 0,
+        };
+  });
 }
