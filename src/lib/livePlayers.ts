@@ -142,7 +142,10 @@ export function projectLineup(players: LiveLineupPlayer[]): number | null {
     const counted =
       player.gameStatus === "final" ? points : (player.projection ?? points);
     return (
-      sum + (player.slot === "CPT" ? counted * CAPTAIN_MULTIPLIER : counted)
+      sum +
+      (player.slot.trim().toUpperCase() === "CPT"
+        ? counted * CAPTAIN_MULTIPLIER
+        : counted)
     );
   }, 0);
 }
