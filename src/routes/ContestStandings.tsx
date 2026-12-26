@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import PageMessage from "../components/PageMessage";
+import Payout from "../components/Payout";
 import PositionBar from "../components/PositionBar";
 import {
   useEffectiveUsername,
@@ -22,7 +24,6 @@ import { formatPoints } from "../lib/format";
 import {
   buildStandings,
   formatContestDate,
-  formatPayout,
   isUserEntry,
   positionOf,
   searchEntries,
@@ -35,6 +36,10 @@ import {
 /** Sticky headings stop below the app header; `AppShell` publishes its height (the 2.8rem is only a fallback). */
 const HEAD_CLASS =
   "sticky top-[var(--app-header-height,2.8rem)] z-10 bg-background";
+
+function othersLabel(count: number): string {
+  return `${count} ${count === 1 ? "other" : "others"}`;
+}
 
 function YouBadge() {
   return (
@@ -71,7 +76,7 @@ function EntryRow({
       </TableCell>
       <TableCell className="text-right">{formatPoints(entry.points)}</TableCell>
       <TableCell className="text-right">
-        {formatPayout(entry.payoutCents)}
+        <Payout cents={entry.payoutCents} />
       </TableCell>
     </TableRow>
   );
@@ -93,6 +98,7 @@ function TieRows({
   isMine: (entry: ResultEntry) => boolean;
 }) {
   const mine = item.mineCount > 0;
+  const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <>
       <TableRow
@@ -110,18 +116,19 @@ function TieRows({
           >
             {mine ? (
               <>
-                {username} <YouBadge /> and {item.others} others
+                {username} <YouBadge /> and {othersLabel(item.others)}
               </>
             ) : (
               `${item.entries.length} entries`
             )}
+            <Chevron aria-hidden className="ml-1 inline size-4" />
           </button>
         </TableCell>
         <TableCell className="text-right">
           {item.shared ? formatPoints(item.shared.points) : ""}
         </TableCell>
         <TableCell className="text-right">
-          {item.shared ? formatPayout(item.shared.payoutCents) : ""}
+          {item.shared ? <Payout cents={item.shared.payoutCents} /> : null}
         </TableCell>
       </TableRow>
       {open
@@ -215,21 +222,23 @@ function ResultCard({
       aria-label="Your result"
       className="grid gap-2 rounded-lg border p-3"
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="font-medium">
-          {username} <YouBadge />
+      <p className="font-medium">
+        {username} <YouBadge />
+      </p>
+      <p className="flex items-baseline justify-between gap-3 text-2xl font-semibold">
+        <span>
+          <span className="sr-only">Rank </span>
+          {position.rankLabel}{" "}
+          <span className="text-sm font-normal text-muted-foreground">
+            of {position.fieldSize}
+          </span>
         </span>
-        <span className="text-sm font-semibold">
-          {formatPayout(entry.payoutCents)}
-        </span>
-      </div>
-      <p className="text-sm">
-        Rank {position.rankLabel} of {position.fieldSize}
-        {position.tiedWith > 0
-          ? ` · tied with ${position.tiedWith} others`
-          : ""}
+        <Payout cents={entry.payoutCents} />
       </p>
       <p className="text-xs text-muted-foreground">
+        {position.tiedWith > 0
+          ? `Tied with ${othersLabel(position.tiedWith)} · `
+          : ""}
         {formatPoints(entry.points)} points
         {position.distance ? ` · ${position.distance.label}` : ""}
       </p>
@@ -332,7 +341,7 @@ function Standings({
             <span>
               {positionOf(contest, mineEntry).rankLabel} ·{" "}
               {formatPoints(mineEntry.points)} ·{" "}
-              {formatPayout(mineEntry.payoutCents)}
+              <Payout cents={mineEntry.payoutCents} />
             </span>
             <Button
               type="button"

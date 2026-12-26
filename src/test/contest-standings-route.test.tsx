@@ -46,8 +46,11 @@ it("shows the header facts and a result card for the user", async () => {
   );
   const card = screen.getByRole("region", { name: "Your result" });
   expect(card).toHaveTextContent("friend you");
-  expect(card).toHaveTextContent("Rank T3 of 18 · tied with 5 others");
-  expect(card).toHaveTextContent("150.00 points · On the cash line");
+  expect(card).toHaveTextContent("Rank T3 of 18");
+  expect(card).toHaveTextContent(
+    "Tied with 5 others · 150.00 points · On the cash line",
+  );
+  expect(within(card).getByText("$5")).toHaveClass("text-cashing");
   expect(within(card).getByRole("img")).toBeInTheDocument();
 });
 
@@ -73,7 +76,7 @@ it('counts only other people in "tied with" when the user holds several entries 
   renderAt("/my-contests/c4");
 
   const card = await screen.findByRole("region", { name: "Your result" });
-  expect(card).toHaveTextContent("Rank T2 of 4 · tied with 1 others");
+  expect(card).toHaveTextContent("Tied with 1 other · 150.00 points");
 });
 
 it("parks the table headings below the app header, whatever its height", async () => {
@@ -103,6 +106,20 @@ it("parks the table headings below the app header, whatever its height", async (
   height = 72;
   notify();
   expect(shell?.style.getPropertyValue("--app-header-height")).toBe("72px");
+});
+
+it("shows payouts in green in the table, and zero or unknown ones muted", async () => {
+  renderAt("/my-contests/c1");
+
+  const row = async (name: string) =>
+    within((await screen.findByText(name)).closest("tr")!);
+  expect((await row("top")).getByText("$100")).toHaveClass("text-cashing");
+  expect((await row("ninth")).getByText("$0")).toHaveClass(
+    "text-muted-foreground",
+  );
+  expect((await row("second")).getByText("—")).toHaveClass(
+    "text-muted-foreground",
+  );
 });
 
 it("keeps room under the last row for the bottom bar at every width", async () => {

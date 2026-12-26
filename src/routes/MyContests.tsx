@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import NoEntriesMessage from "../components/NoEntriesMessage";
 import PageMessage from "../components/PageMessage";
+import Payout from "../components/Payout";
 import PositionBar from "../components/PositionBar";
 import {
   useEffectiveUsername,
@@ -9,21 +10,10 @@ import {
 import {
   cashedSummary,
   findUserEntries,
-  formatPayout,
   groupContestsByDay,
   sportLabel,
   type ContestRow,
 } from "../lib/recentResults";
-
-function payoutClass(cents: number | null): string {
-  return cents !== null && cents > 0
-    ? "font-semibold text-cashing"
-    : "text-muted-foreground";
-}
-
-function payoutText(cents: number | null): string {
-  return cents === 0 ? "No payout" : formatPayout(cents);
-}
 
 function distanceClass(kind: "above" | "on" | "below"): string {
   return kind === "below" ? "text-non-cashing" : "text-cashing";
@@ -38,9 +28,11 @@ function ContestLink({ row }: { row: ContestRow }) {
     >
       <span className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 font-medium">{contest.name}</span>
-        <span className={`shrink-0 text-sm ${payoutClass(entry.payoutCents)}`}>
-          {payoutText(entry.payoutCents)}
-        </span>
+        <Payout
+          cents={entry.payoutCents}
+          zeroLabel="No payout"
+          className={`shrink-0 text-sm ${entry.payoutCents ? "font-semibold" : ""}`}
+        />
       </span>
       <PositionBar position={position} />
       <span className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
