@@ -114,7 +114,7 @@ function ContestStandings() {
                 {formatPoints(entry.points)}
               </TableCell>
               <TableCell className="text-right">
-                {formatPayout(entry.payout)}
+                {formatPayout(entry.payoutCents)}
               </TableCell>
             </TableRow>
           ))}

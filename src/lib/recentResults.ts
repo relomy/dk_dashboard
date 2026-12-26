@@ -1,23 +1,28 @@
 /**
  * Finished contests from `results/recent.json` (served by `/api/results`) and the one place that
  * finds a user's entries in them. The list page, the final-standings page and Settings all use
- * `findUserEntries`, so they agree on who "my" entries are.
+ * `findUserEntries`, so they agree on who "my" entries are. dk_results owns the file's format:
+ * `docs/snapshot-schema/recent-results.md` in that repo.
  */
+
+/** The only `schema_version` this module reads. */
+const SCHEMA_VERSION = 1;
 
 export interface ResultEntry {
   name: string;
   rank: number;
-  points: number;
-  /** Null when the entry won nothing the producer recorded; show a dash, never $0. */
-  payout: number | null;
+  /** Null when the standings show none. */
+  points: number | null;
+  /** Zero when the entry won nothing; null when the producer could not settle it, so never show that as $0. */
+  payoutCents: number | null;
 }
 
 export interface FinishedContest {
   contestId: string;
   sport: string;
   name: string;
-  /** ISO timestamp the contest started. */
-  startTime: string;
+  /** ISO timestamp the contest started; null when unknown. */
+  startTime: string | null;
   /** Entries in rank order. */
   entries: ResultEntry[];
 }
@@ -55,11 +60,15 @@ function parseEntry(value: unknown): ResultEntry | null {
   }
   const name = str(value.name);
   const rank = num(value.rank);
-  const points = num(value.points);
-  if (name === null || rank === null || points === null) {
+  if (name === null || rank === null) {
     return null;
   }
-  return { name, rank, points, payout: num(value.payout) };
+  return {
+    name,
+    rank,
+    points: num(value.points),
+    payoutCents: num(value.payout_cents),
+  };
 }
 
 function parseContest(value: unknown): FinishedContest | null {
@@ -70,13 +79,12 @@ function parseContest(value: unknown): FinishedContest | null {
   const contestId = typeof rawId === "number" ? String(rawId) : str(rawId);
   const sport = str(value.sport);
   const name = str(value.name);
-  const startTime = str(value.start_time);
-  if (!contestId || !sport || !name || !startTime) {
+  if (!contestId || !sport || !name) {
     return null;
   }
-  if (Number.isNaN(Date.parse(startTime))) {
-    return null;
-  }
+  const rawStart = str(value.start_time);
+  const startTime =
+    rawStart !== null && Number.isNaN(Date.parse(rawStart)) ? null : rawStart;
   const entries = value.entries
     .map(parseEntry)
     .filter((entry): entry is ResultEntry => entry !== null)
@@ -84,9 +92,16 @@ function parseContest(value: unknown): FinishedContest | null {
   return { contestId, sport, name, startTime, entries };
 }
 
-/** Reads the `/api/results` payload; contests or entries that lack required fields are dropped. */
+/**
+ * Reads the `/api/results` payload. Contests or entries that cannot be identified are dropped; an unknown
+ * `schema_version` throws, so a format change reads as a load error and not as "no entries".
+ */
 export function parseRecentResults(payload: unknown): RecentResults {
-  if (!isObject(payload) || !Array.isArray(payload.contests)) {
+  if (
+    !isObject(payload) ||
+    payload.schema_version !== SCHEMA_VERSION ||
+    !Array.isArray(payload.contests)
+  ) {
     throw new Error("Invalid results response.");
   }
   return {
@@ -96,9 +111,18 @@ export function parseRecentResults(payload: unknown): RecentResults {
   };
 }
 
-/** Whether an entry name is the DraftKings username, ignoring capitals and surrounding spaces. */
+/** DraftKings adds this to the username when a user has several entries in a contest: "name (2/150)". */
+const MULTI_ENTRY_SUFFIX = /\s*\(\d+\/\d+\)$/;
+
+/** Whether an entry belongs to the DraftKings username, ignoring capitals, outer spaces and a multi-entry suffix. */
 export function isUserEntry(entry: ResultEntry, username: string): boolean {
-  return entry.name.trim().toLowerCase() === username.trim().toLowerCase();
+  const owner = entry.name.trim().replace(MULTI_ENTRY_SUFFIX, "");
+  return owner.toLowerCase() === username.trim().toLowerCase();
+}
+
+/** Sort key for newest first; a contest with no start time goes last. */
+function startMs(contest: FinishedContest): number {
+  return contest.startTime === null ? 0 : Date.parse(contest.startTime);
 }
 
 /** The user's contests, newest first. Several entries in one contest make one line, led by the best rank. */
@@ -118,7 +142,7 @@ export function findUserEntries(
   }
   return found.sort(
     (a, b) =>
-      Date.parse(b.contest.startTime) - Date.parse(a.contest.startTime) ||
+      startMs(b.contest) - startMs(a.contest) ||
       a.contest.contestId.localeCompare(b.contest.contestId),
   );
 }
@@ -128,20 +152,23 @@ export function noEntriesMessage(username: string): string {
   return `No entries found for DraftKings username "${username}" in the last 30 days.`;
 }
 
-/** A payout in whole dollars, or a dash when the entry has none. A null payout is never $0. */
-export function formatPayout(payout: number | null): string {
-  if (payout === null) {
+/** A payout in dollars, with cents only when there are some, or a dash when it is unknown. */
+export function formatPayout(payoutCents: number | null): string {
+  if (payoutCents === null) {
     return "—";
   }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: payout % 1 === 0 ? 0 : 2,
-  }).format(payout);
+    maximumFractionDigits: payoutCents % 100 === 0 ? 0 : 2,
+  }).format(payoutCents / 100);
 }
 
-/** The contest's start date in the viewer's local time, such as "Oct 4, 2026". */
-export function formatContestDate(startTime: string): string {
+/** The contest's start date in the viewer's local time, such as "Oct 4, 2026", or a dash when unknown. */
+export function formatContestDate(startTime: string | null): string {
+  if (startTime === null) {
+    return "—";
+  }
   return new Date(startTime).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

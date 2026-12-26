@@ -96,7 +96,7 @@ function MyContests() {
                 {formatPoints(best.points)}
               </TableCell>
               <TableCell className="text-right">
-                {formatPayout(best.payout)}
+                {formatPayout(best.payoutCents)}
               </TableCell>
             </TableRow>
           ))}

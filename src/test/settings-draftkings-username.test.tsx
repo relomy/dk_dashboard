@@ -119,13 +119,14 @@ it("does not claim the login name is in use when the saved name cannot be loaded
 it("shows the no-entries message under the field when the saved name matches no entry", async () => {
   saved = "Saved_Name";
   resultsBody = {
+    schema_version: 1,
     contests: [
       {
         contest_id: "c1",
         sport: "NFL",
         name: "NFL Sunday",
         start_time: "2026-10-04T17:00:00Z",
-        entries: [{ name: "other", rank: 1, points: 10, payout: null }],
+        entries: [{ name: "other", rank: 1, points: 10, payout_cents: null }],
       },
     ],
   };
@@ -140,13 +141,14 @@ it("shows the no-entries message under the field when the saved name matches no 
 
 it("shows no no-entries message when the file does not exist or an entry matches", async () => {
   resultsBody = {
+    schema_version: 1,
     contests: [
       {
         contest_id: "c1",
         sport: "NFL",
         name: "NFL Sunday",
         start_time: "2026-10-04T17:00:00Z",
-        entries: [{ name: "FRIEND", rank: 1, points: 10, payout: null }],
+        entries: [{ name: "FRIEND", rank: 1, points: 10, payout_cents: null }],
       },
     ],
   };
@@ -165,13 +167,14 @@ it("shows no no-entries message when the file does not exist or an entry matches
 
 it("matches My contests on the username just saved, not a cached earlier one", async () => {
   resultsBody = {
+    schema_version: 1,
     contests: [
       {
         contest_id: "c1",
         sport: "NFL",
         name: "NFL Sunday",
         start_time: "2026-10-04T17:00:00Z",
-        entries: [{ name: "friend", rank: 1, points: 10, payout: null }],
+        entries: [{ name: "friend", rank: 1, points: 10, payout_cents: null }],
       },
     ],
   };

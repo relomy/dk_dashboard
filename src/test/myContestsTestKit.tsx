@@ -7,15 +7,15 @@ import App from "../App";
 export interface Row {
   name: string;
   rank: number;
-  points: number;
-  payout: number | null;
+  points: number | null;
+  payout_cents: number | null;
 }
 
 export function contest(
   id: string,
   sport: string,
   name: string,
-  startTime: string,
+  startTime: string | null,
   entries: Row[],
 ) {
   return {
