@@ -39,7 +39,8 @@ function buildRules(input: {
 }
 
 function DraftKingsUsernameField({ loginName }: { loginName: string }) {
-  const [saved, setSaved] = useState<string | null>(null);
+  // undefined: not loaded (or load failed); null: no name saved.
+  const [saved, setSaved] = useState<string | null | undefined>(undefined);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -92,11 +93,17 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
     >
       <Label htmlFor="draftkings-username">DraftKings username</Label>
       <p className="text-xs text-muted-foreground">
-        In use:{" "}
-        <strong className="font-medium text-foreground">
-          {saved ?? loginName}
-        </strong>
-        {saved === null ? <span> (your login name)</span> : null}
+        {saved === undefined ? (
+          <span>{message ? "In use: unavailable" : "Loading…"}</span>
+        ) : (
+          <>
+            In use:{" "}
+            <strong className="font-medium text-foreground">
+              {saved ?? loginName}
+            </strong>
+            {saved === null ? <span> (your login name)</span> : null}
+          </>
+        )}
       </p>
       <div className="flex flex-wrap gap-2">
         <Input
@@ -107,10 +114,15 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
           onChange={(event) => setDraft(event.target.value)}
           className="max-w-xs"
         />
-        <Button type="submit" variant="outline">
+        <Button type="submit" variant="outline" disabled={saved === undefined}>
           Save
         </Button>
-        <Button type="button" variant="secondary" onClick={() => save(null)}>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={saved === undefined}
+          onClick={() => save(null)}
+        >
           Use login name
         </Button>
       </div>

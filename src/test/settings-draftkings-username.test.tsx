@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
 
 let saved: string | null = null;
+let loadFails = false;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
@@ -29,6 +30,12 @@ beforeEach(() => {
         return json({ csrf_token: "csrf_1" });
       }
       if (url.includes("/api/account/draftkings-username")) {
+        if (loadFails) {
+          return json(
+            { error: { code: "internal", message: "Server error" } },
+            500,
+          );
+        }
         if (init?.method === "POST") {
           const body = JSON.parse(String(init.body)) as {
             draftkings_username: string | null;
@@ -50,6 +57,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   saved = null;
+  loadFails = false;
 });
 
 function renderSettings() {
@@ -87,4 +95,16 @@ it("shows a saved name from the server", async () => {
   saved = "Saved_Name";
   renderSettings();
   expect(await screen.findByDisplayValue("Saved_Name")).toBeInTheDocument();
+});
+
+it("does not claim the login name is in use when the saved name cannot be loaded", async () => {
+  loadFails = true;
+  renderSettings();
+
+  expect(
+    await screen.findByText("Could not load your DraftKings username."),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("(your login name)")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Use login name" })).toBeDisabled();
 });
