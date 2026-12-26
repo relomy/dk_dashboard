@@ -89,7 +89,7 @@ function lockedPlayer(key: string, slot: string): LiveLineupPlayer {
   return { key, slot, name: LOCKED_LABEL, locked: true, ...LOCKED_SLOT_DETAIL };
 }
 
-/** A slot identifies its player; the matched pool player supplies figures. Locked slots reveal no figures. */
+/** A slot identifies its player; the matched pool player supplies figures, except salary, which the row carries. Locked slots reveal no figures. */
 export function buildLineupPlayers(
   lineup: VipLineup,
   pool: PoolIndex,
@@ -117,7 +117,7 @@ export function buildLineupPlayers(
         matchup: matchupOf(pooled),
         ownershipPct: numberOrNull(pooled?.ownership_pct),
         value: numberOrNull(pooled?.value),
-        salary: numberOrNull(pooled?.salary),
+        salary: numberOrNull(player.salary ?? pooled?.salary),
         valueIcon: readValueIcon(pooled?.value_icon),
         stats: nonEmptyString(pooled?.stats_text),
         liveGolf: liveGolfOf(pooled),

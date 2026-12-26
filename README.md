@@ -34,6 +34,9 @@ Notes:
 - To check the player card at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Equanimeous St. Brown". It is derived from the `nfl_mid_slate` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-live-card.json npm run dev`,
   then open `/live/nfl?view=vips&vip=e08`.
+- To check a Showdown Captain's own price on a lineup card, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
+  `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
+  then open `/live/nbashowdown?view=vips` and expand Victor Wembanyama's card.
 - To check that Home opens on the user's own lineup, use the synthetic snapshot whose VIP lineups are named for the mock user. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-my-lineup.json npm run dev`,
   then open `/`; it lands on `/live/nfl?view=vips&vip=e08`. Home treats a snapshot that old as stale, so set the browser clock to just after its `snapshot_at` (2026-10-04T12:00Z) to see the redirect.

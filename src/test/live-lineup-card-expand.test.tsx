@@ -205,4 +205,15 @@ describe("lineup card expansion", () => {
     expect(wemby).not.toHaveTextContent("pts/$1k");
     expect(wemby).not.toHaveTextContent("on pace");
   });
+
+  it("shows the Captain's own price, not the Flex price, in the Showdown golden", async () => {
+    await renderLive(
+      structuredClone(nbaShowdownGolden) as Json,
+      "/live/nbashowdown?view=vips",
+    );
+    const wemby = cardOf("Victor Wembanyama");
+    fireEvent.click(within(wemby).getByRole("button"));
+    expect(wemby).toHaveTextContent("$16,500");
+    expect(wemby).not.toHaveTextContent("$11,000");
+  });
 });
