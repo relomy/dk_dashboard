@@ -8,7 +8,7 @@ This dashboard is a static SPA and reads data from HTTP endpoints only.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## `GET /api/results`
-Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. dk_results owns the format (`docs/snapshot-schema/recent-results.md` in that repo). The dashboard reads `schema_version` (only `1`; any other is a load error) and `contests[]` with `contest_id`, `sport`, `name`, `start_time` and `entries[]` of `name`, `rank`, `points` and `payout_cents`. It shows a null `start_time`, `points` or `payout_cents` as a dash, and drops a contest or entry missing any other field.
+Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. dk_results owns the format (`docs/snapshot-schema/recent-results.md` in that repo). The dashboard reads `schema_version` (only `1`; any other is a load error) and `contests[]` with `contest_id`, `sport`, `name`, `start_time`, `paid_places` (integer or null) and `entries[]` of `name`, `rank`, `points` and `payout_cents`. A rank at or above `paid_places` is cashed; it is never worked out from payouts. A null `paid_places` hides the cash line, the tint, the distance and the paid places. It shows a null `start_time`, `points` or `payout_cents` as a dash, and drops a contest or entry missing any other field.
 
 ## `GET /api/latest`
 Returns metadata for the current snapshot and history manifests.

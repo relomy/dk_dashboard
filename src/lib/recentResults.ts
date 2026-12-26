@@ -23,6 +23,8 @@ export interface FinishedContest {
   name: string;
   /** ISO timestamp the contest started; null when unknown. */
   startTime: string | null;
+  /** The last paid rank; null when the producer does not say, so nothing may be derived from payouts. */
+  paidPlaces: number | null;
   /** Entries in rank order. */
   entries: ResultEntry[];
 }
@@ -85,11 +87,16 @@ function parseContest(value: unknown): FinishedContest | null {
   const rawStart = str(value.start_time);
   const startTime =
     rawStart !== null && Number.isNaN(Date.parse(rawStart)) ? null : rawStart;
+  const rawPaid = num(value.paid_places);
+  const paidPlaces =
+    rawPaid !== null && Number.isInteger(rawPaid) && rawPaid >= 0
+      ? rawPaid
+      : null;
   const entries = value.entries
     .map(parseEntry)
     .filter((entry): entry is ResultEntry => entry !== null)
     .sort((a, b) => a.rank - b.rank);
-  return { contestId, sport, name, startTime, entries };
+  return { contestId, sport, name, startTime, paidPlaces, entries };
 }
 
 /**
@@ -164,7 +171,7 @@ export function formatPayout(payoutCents: number | null): string {
   }).format(payoutCents / 100);
 }
 
-/** The contest's start date in the viewer's local time, such as "Oct 4, 2026", or a dash when unknown. */
+/** The contest's start date in the viewer's local time, such as "Oct 4", or a dash when unknown. */
 export function formatContestDate(startTime: string | null): string {
   if (startTime === null) {
     return "—";
@@ -172,6 +179,7 @@ export function formatContestDate(startTime: string | null): string {
   return new Date(startTime).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    year: "numeric",
   });
 }
+
+export * from "./recentStandings";

@@ -1,24 +1,54 @@
 import { Link } from "react-router-dom";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import NoEntriesMessage from "../components/NoEntriesMessage";
 import PageMessage from "../components/PageMessage";
+import Payout from "../components/Payout";
+import PositionBar from "../components/PositionBar";
 import {
   useEffectiveUsername,
   useRecentResults,
 } from "../hooks/useRecentResults";
-import { formatPoints } from "../lib/format";
 import {
+  cashedSummary,
   findUserEntries,
-  formatContestDate,
-  formatPayout,
+  groupContestsByDay,
+  sportLabel,
+  type ContestRow,
 } from "../lib/recentResults";
+
+function distanceClass(kind: "above" | "on" | "below"): string {
+  return kind === "below" ? "text-non-cashing" : "text-cashing";
+}
+
+function ContestLink({ row }: { row: ContestRow }) {
+  const { contest, entry, position } = row;
+  return (
+    <Link
+      to={`/my-contests/${encodeURIComponent(contest.contestId)}`}
+      className="grid gap-2 rounded-lg border p-3 hover:bg-muted/50"
+    >
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 font-medium">{contest.name}</span>
+        <Payout
+          cents={entry.payoutCents}
+          zeroLabel="No payout"
+          className={`shrink-0 text-sm ${entry.payoutCents ? "font-semibold" : ""}`}
+        />
+      </span>
+      <PositionBar position={position} />
+      <span className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+        <span>
+          {sportLabel(contest.sport)} · {position.rankLabel} of{" "}
+          {position.fieldSize}
+        </span>
+        {position.distance ? (
+          <span className={distanceClass(position.distance.kind)}>
+            {position.distance.label}
+          </span>
+        ) : null}
+      </span>
+    </Link>
+  );
+}
 
 function MyContests() {
   const results = useRecentResults();
@@ -51,57 +81,29 @@ function MyContests() {
     );
   }
 
+  const groups = groupContestsByDay(rows);
+  const cashed = cashedSummary(rows);
+
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-4 p-4 sm:p-6">
-      <h1 className="font-heading text-lg font-semibold tracking-tight">
-        My contests
-      </h1>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="hidden sm:table-cell">Sport</TableHead>
-            <TableHead>Contest</TableHead>
-            <TableHead className="hidden sm:table-cell">Date</TableHead>
-            <TableHead className="text-right">Rank</TableHead>
-            <TableHead className="text-right">Points</TableHead>
-            <TableHead className="text-right">Payout</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map(({ contest, best }) => (
-            <TableRow key={contest.contestId}>
-              <TableCell className="hidden sm:table-cell">
-                {contest.sport.toUpperCase()}
-              </TableCell>
-              <TableCell className="whitespace-normal">
-                <Link
-                  to={`/my-contests/${encodeURIComponent(contest.contestId)}`}
-                  className="underline"
-                >
-                  {contest.name}
-                </Link>
-                {/* Sport and Date columns are hidden below sm, so they sit here and rank, points and payout fit. */}
-                <div className="text-xs text-muted-foreground sm:hidden">
-                  {contest.sport.toUpperCase()} ·{" "}
-                  {formatContestDate(contest.startTime)}
-                </div>
-              </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                {formatContestDate(contest.startTime)}
-              </TableCell>
-              <TableCell className="text-right">
-                {best.rank} of {contest.entries.length}
-              </TableCell>
-              <TableCell className="text-right">
-                {formatPoints(best.points)}
-              </TableCell>
-              <TableCell className="text-right">
-                {formatPayout(best.payoutCents)}
-              </TableCell>
-            </TableRow>
+      <div className="grid gap-1">
+        <h1 className="font-heading text-lg font-semibold tracking-tight">
+          My contests
+        </h1>
+        <p className="text-xs text-muted-foreground">
+          {username.data} · last 30 days{cashed ? ` · ${cashed}` : ""}
+        </p>
+      </div>
+      {groups.map((group) => (
+        <section key={group.heading} className="grid gap-2">
+          <h2 className="text-xs font-semibold text-muted-foreground">
+            {group.heading}
+          </h2>
+          {group.rows.map((row) => (
+            <ContestLink key={row.contest.contestId} row={row} />
           ))}
-        </TableBody>
-      </Table>
+        </section>
+      ))}
     </div>
   );
 }

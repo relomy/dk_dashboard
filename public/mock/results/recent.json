@@ -8,7 +8,7 @@
       "start_time": "2026-10-04T17:00:00Z",
       "completed_at": "2026-10-05T04:00:00Z",
       "entry_fee_cents": 2500,
-      "entry_count": 5,
+      "entry_count": 9,
       "paid_places": 3,
       "is_primary": true,
       "entries": [
@@ -16,7 +16,11 @@
         { "name": "Mock", "rank": 2, "points": 205.8, "payout_cents": 500000 },
         { "name": "fieldplayer", "rank": 3, "points": 201.1, "payout_cents": 250000 },
         { "name": "lateswap", "rank": 4, "points": 150.2, "payout_cents": 0 },
-        { "name": "mock", "rank": 5, "points": 120.6, "payout_cents": null }
+        { "name": "mock", "rank": 5, "points": 120.6, "payout_cents": null },
+        { "name": "tiedA", "rank": 5, "points": 120.6, "payout_cents": null },
+        { "name": "tiedB", "rank": 5, "points": 120.6, "payout_cents": null },
+        { "name": "tiedC", "rank": 5, "points": 120.6, "payout_cents": null },
+        { "name": "tiedD", "rank": 5, "points": 120.6, "payout_cents": null }
       ]
     },
     {
@@ -48,6 +52,22 @@
       "entries": [
         { "name": "pitcher", "rank": 1, "points": 160, "payout_cents": 100000 },
         { "name": "catcher", "rank": 2, "points": 150, "payout_cents": 0 }
+      ]
+    },
+    {
+      "contest_id": "mock-nba-1",
+      "sport": "NBA",
+      "name": "NBA $5K Mock Late Add",
+      "start_time": null,
+      "completed_at": "2026-10-06T04:00:00Z",
+      "entry_fee_cents": 2500,
+      "entry_count": 3,
+      "paid_places": null,
+      "is_primary": true,
+      "entries": [
+        { "name": "dunker", "rank": 1, "points": 230.5, "payout_cents": null },
+        { "name": "mock", "rank": 2, "points": 210, "payout_cents": null },
+        { "name": "passer", "rank": 3, "points": 190.25, "payout_cents": null }
       ]
     }
   ]
