@@ -138,6 +138,65 @@ function TieRows({
   );
 }
 
+function itemKey(item: StandingsItem, index: number): string {
+  if (item.kind === "tie") {
+    return item.key;
+  }
+  return item.kind === "divider"
+    ? `divider-${index}`
+    : `${item.entry.rank}-${item.entry.name}-${index}`;
+}
+
+/** One body row of the standings: a divider, a folded tie or a single entry. */
+function StandingsRow({
+  item,
+  username,
+  open,
+  onToggle,
+  jumpTarget,
+  isMine,
+}: {
+  item: StandingsItem;
+  username: string;
+  open: boolean;
+  onToggle: () => void;
+  jumpTarget: boolean;
+  isMine: (entry: ResultEntry) => boolean;
+}) {
+  if (item.kind === "divider") {
+    return (
+      <TableRow data-divider="true">
+        <TableCell
+          colSpan={4}
+          className="border-y border-cash-line bg-cash-line-muted text-center text-xs font-semibold"
+        >
+          {item.label}
+        </TableCell>
+      </TableRow>
+    );
+  }
+  if (item.kind === "tie") {
+    return (
+      <TieRows
+        item={item}
+        username={username}
+        open={open}
+        onToggle={onToggle}
+        jumpTarget={jumpTarget}
+        isMine={isMine}
+      />
+    );
+  }
+  return (
+    <EntryRow
+      entry={item.entry}
+      rankLabel={item.rankLabel}
+      mine={item.mine}
+      jumpTarget={jumpTarget}
+    />
+  );
+}
+
 function ResultCard({
   contest,
   entry,
@@ -246,42 +305,17 @@ function Standings({
                   mine={isMine(entry)}
                 />
               ))
-            : items.map((item, index) => {
-                if (item.kind === "divider") {
-                  return (
-                    <TableRow key={`divider-${index}`} data-divider="true">
-                      <TableCell
-                        colSpan={4}
-                        className="border-y border-cash-line bg-cash-line-muted text-center text-xs font-semibold"
-                      >
-                        {item.label}
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-                if (item.kind === "tie") {
-                  return (
-                    <TieRows
-                      key={item.key}
-                      item={item}
-                      username={username}
-                      open={open.has(item.key)}
-                      onToggle={() => toggle(item.key)}
-                      jumpTarget={index === firstMine}
-                      isMine={isMine}
-                    />
-                  );
-                }
-                return (
-                  <EntryRow
-                    key={`${item.entry.rank}-${item.entry.name}-${index}`}
-                    entry={item.entry}
-                    rankLabel={item.rankLabel}
-                    mine={item.mine}
-                    jumpTarget={index === firstMine}
-                  />
-                );
-              })}
+            : items.map((item, index) => (
+                <StandingsRow
+                  key={itemKey(item, index)}
+                  item={item}
+                  username={username}
+                  open={item.kind === "tie" && open.has(item.key)}
+                  onToggle={() => item.kind === "tie" && toggle(item.key)}
+                  jumpTarget={index === firstMine}
+                  isMine={isMine}
+                />
+              ))}
         </TableBody>
       </Table>
       {searching && found.length === 0 ? (
