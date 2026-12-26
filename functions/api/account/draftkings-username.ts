@@ -9,7 +9,7 @@ import { requireAuthenticatedSession } from "../../_shared/sessionAuth";
 import { generateId, jsonResponse } from "../../_shared/sessionCookies";
 import type { EnvBindings } from "../../_shared/types";
 
-export const MAX_DRAFTKINGS_USERNAME_LENGTH = 64;
+const MAX_DRAFTKINGS_USERNAME_LENGTH = 64;
 
 interface DraftKingsUsernameRow {
   draftkings_username: string | null;
@@ -79,7 +79,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(
       400,
       "invalid_request",
-      "DraftKings username must be at most 64 characters.",
+      `DraftKings username must be at most ${MAX_DRAFTKINGS_USERNAME_LENGTH} characters.`,
     );
   }
   const saved = trimmed === "" ? null : trimmed;
