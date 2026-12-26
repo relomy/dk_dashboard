@@ -179,6 +179,21 @@ describe("/api/account/draftkings-username", () => {
     expect(db.calls.some((c) => c.sql.startsWith("UPDATE users"))).toBe(false);
   });
 
+  it("POST counts characters, not UTF-16 units, against the 64 limit", async () => {
+    const ok = await run(
+      onRequestPost,
+      post({ draftkings_username: "😀".repeat(64) }),
+      createDb(null),
+    );
+    expect(ok.status).toBe(200);
+    const bad = await run(
+      onRequestPost,
+      post({ draftkings_username: "😀".repeat(65) }),
+      createDb(null),
+    );
+    expect(bad.status).toBe(400);
+  });
+
   it("POST refuses a non-string value", async () => {
     const res = await run(
       onRequestPost,

@@ -98,7 +98,6 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
         <Input
           id="draftkings-username"
           type="text"
-          maxLength={64}
           value={draft}
           placeholder={loginName}
           onChange={(event) => setDraft(event.target.value)}

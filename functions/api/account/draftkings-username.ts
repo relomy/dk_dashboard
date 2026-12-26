@@ -75,7 +75,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     );
   }
   const trimmed = raw === null ? "" : raw.trim();
-  if (trimmed.length > MAX_DRAFTKINGS_USERNAME_LENGTH) {
+  if (Array.from(trimmed).length > MAX_DRAFTKINGS_USERNAME_LENGTH) {
     return jsonError(
       400,
       "invalid_request",
