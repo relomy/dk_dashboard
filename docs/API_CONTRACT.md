@@ -3,9 +3,12 @@
 This dashboard is a static SPA and reads data from HTTP endpoints only.
 
 ## Authentication
-- `/api/latest` and `/api/snapshot` require an authenticated session cookie.
+- `/api/latest`, `/api/snapshot` and `/api/results` require an authenticated session cookie.
 - Session auth is established through `/api/auth/*` endpoints (`csrf`, `login`, `me`, `logout`, `change-password`); `/api/account/draftkings-username` reads and sets the signed-in user's own DraftKings username.
 - `401`/`403` should be treated as unauthenticated/expired session.
+
+## `GET /api/results`
+Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. The dashboard reads `contests[]` with `contest_id`, `sport`, `name`, `start_time` and `entries[]` of `name`, `rank`, `points` and `payout` (null when none), and drops anything missing those.
 
 ## `GET /api/latest`
 Returns metadata for the current snapshot and history manifests.

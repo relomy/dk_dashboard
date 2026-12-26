@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-10-06T06:00:00Z",
+  "contests": [
+    {
+      "contest_id": "mock-nfl-1",
+      "sport": "NFL",
+      "name": "NFL $50K Mock Sunday Million",
+      "start_time": "2026-10-04T17:00:00Z",
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 212.4, "payout": 10000 },
+        { "name": "Mock", "rank": 2, "points": 205.8, "payout": 5000 },
+        { "name": "fieldplayer", "rank": 3, "points": 201.1, "payout": 2500 },
+        { "name": "lateswap", "rank": 4, "points": 150.2, "payout": null },
+        { "name": "mock", "rank": 501, "points": 120.6, "payout": null }
+      ]
+    },
+    {
+      "contest_id": "mock-golf-1",
+      "sport": "GOLF",
+      "name": "GOLF $20K Mock Open",
+      "start_time": "2026-10-01T11:00:00Z",
+      "entries": [
+        { "name": "birdie", "rank": 1, "points": 480.5, "payout": 4000 },
+        { "name": "mock", "rank": 2, "points": 470, "payout": 1500 },
+        { "name": "bogey", "rank": 3, "points": 301.25, "payout": null }
+      ]
+    },
+    {
+      "contest_id": "mock-mlb-1",
+      "sport": "MLB",
+      "name": "MLB $10K Mock Slate",
+      "start_time": "2026-10-03T23:00:00Z",
+      "entries": [
+        { "name": "pitcher", "rank": 1, "points": 160, "payout": 1000 },
+        { "name": "catcher", "rank": 2, "points": 150, "payout": null }
+      ]
+    }
+  ]
+}

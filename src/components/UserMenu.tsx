@@ -62,6 +62,9 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
           <DropdownMenuItem disabled>All contests</DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
+          <Link to="/my-contests">My contests</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
           <Link to="/history">History</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

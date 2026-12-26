@@ -3,12 +3,12 @@
 These files were emitted by the real producer, not hand-written. Refresh them when the feed shape
 changes (for example when relomy/dk_results#156 adds metrics).
 
-| Fixture | R2 key (bucket `dk-dashboard-data`) |
-| --- | --- |
+| Fixture                                    | R2 key (bucket `dk-dashboard-data`)        |
+| ------------------------------------------ | ------------------------------------------ |
 | `snapshots/live-2026-10-06T04-21-19Z.json` | `snapshots/live-2026-10-06T04-21-19Z.json` |
 | `snapshots/live-2026-10-04T18-41-34Z.json` | `snapshots/live-2026-10-04T18-41-34Z.json` |
 | `snapshots/live-2026-10-03T20-48-31Z.json` | `snapshots/live-2026-10-03T20-48-31Z.json` |
-| `manifest/2026-10-03.json` | `manifest/2026-10-03.json` |
+| `manifest/2026-10-03.json`                 | `manifest/2026-10-03.json`                 |
 
 ## Refreshing a fixture
 
@@ -60,16 +60,15 @@ the first Showdown sample (relomy/dk_dashboard#49).
   the deployed revision is not recorded in the snapshot.
 - Pulled read-only from R2 on 2026-10-07 with `npm run fixture:refresh`.
 - `nflshowdown` is the only feed; there is no classic `nfl` feed in this snapshot. One contest: 459
-  entries, 200 paid, cash line at rank 184 (99.01 points), 37 trains, three VIPs (ranks 337, 184 and
-  184) with standings rows, and every VIP showing 0% ownership remaining and 0 PMR.
+  entries, 200 paid, cash line at rank 184 (99.01 points), 37 trains, three VIPs (ranks 337, 184 and 184) with standings rows, and every VIP showing 0% ownership remaining and 0 PMR.
 - `metrics.non_cashing.top_remaining_players` is `[]`: the producer lists only players with a game
   left, and none is. The detector reports an empty array as a leaf, so the allowlist names that path
   itself as well as the list's rows (`src/lib/liveUnreadAllowlist.json`).
 
-| Array | Rows |
-| --- | --- |
+| Array                                      | Rows      |
+| ------------------------------------------ | --------- |
 | `sports.nflshowdown.contests[0].standings` | 459 → 232 |
-| `sports.nflshowdown.players` | 56 → 27 |
+| `sports.nflshowdown.players`               | 56 → 27   |
 
 ## `snapshots/live-2026-10-04T18-41-34Z.json`
 
@@ -86,12 +85,12 @@ NFL mid-slate plus golf, captured for relomy/dk_dashboard#37.
   `threat.vip_vs_field_leverage` and `threat.top_swing_players`.
 - `golf`: two VIPs (ranks 72 and 78) with standings rows; no ownership watchlist.
 
-| Array | Rows |
-| --- | --- |
+| Array                               | Rows     |
+| ----------------------------------- | -------- |
 | `sports.golf.contests[0].standings` | 114 → 29 |
-| `sports.golf.players` | 124 → 27 |
-| `sports.nfl.contests[0].standings` | 500 → 52 |
-| `sports.nfl.players` | 629 → 45 |
+| `sports.golf.players`               | 124 → 27 |
+| `sports.nfl.contests[0].standings`  | 500 → 52 |
+| `sports.nfl.players`                | 629 → 45 |
 
 ## `snapshots/live-2026-10-03T20-48-31Z.json` (older)
 
@@ -118,10 +117,10 @@ bundle that points at it:
 - Trimmed by hand before the refresh command existed: standings keep the first 25 rows plus every
   watchlist row; players keep every train-signature player plus the 25 most owned.
 
-| Array | cfb | golf | mlb |
-| --- | --- | --- | --- |
+| Array                   | cfb      | golf     | mlb      |
+| ----------------------- | -------- | -------- | -------- |
 | `contests[0].standings` | 229 → 35 | 114 → 29 | 151 → 35 |
-| `players` | 867 → 34 | 124 → 26 | 359 → 27 |
+| `players`               | 867 → 34 | 124 → 26 | 359 → 27 |
 
 The draft PR is opened with the workflow's `GITHUB_TOKEN`, so the repository setting "Allow GitHub Actions to
 create and approve pull requests" must be on, and GitHub runs no CI on it until the first push to its branch.
@@ -132,3 +131,10 @@ Not a producer capture. A copy of `contract/goldens/nfl_mid_slate.json` where on
 "Equanimeous St. Brown" (a long name) and four players are `In Progress` with a `matchup`, `time_remaining_minutes`,
 `stats_text` and points, so a reviewer can see a live card at narrow widths (relomy/dk_dashboard#255).
 No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixture:refresh`.
+
+## `results/recent.json`
+
+Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
+30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
+its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
+of that name and an entry ranked 501, and some payouts are null.

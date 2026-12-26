@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider } from "./context/AuthProvider";
 import { ProfileProvider } from "./context/ProfileProvider";
 import { useAuth } from "./hooks/useAuth";
+import ContestStandings from "./routes/ContestStandings";
 import AdminUsers from "./routes/AdminUsers";
 import ChangePassword from "./routes/ChangePassword";
 import DesignSystem from "./routes/DesignSystem";
@@ -13,6 +14,7 @@ import History from "./routes/History";
 import Landing from "./routes/Landing";
 import Live from "./routes/Live";
 import Login from "./routes/Login";
+import MyContests from "./routes/MyContests";
 import Settings from "./routes/Settings";
 import Shifts, { ShiftsSummary, ShiftsTimeline } from "./routes/Shifts";
 import Sport from "./routes/Sport";
@@ -80,6 +82,11 @@ function App() {
             <Route path="/live/:sport" element={<LiveRoute />} />
             <Route path="/history" element={<History />} />
             <Route path="/history/:timestamp" element={<History />} />
+            <Route path="/my-contests" element={<MyContests />} />
+            <Route
+              path="/my-contests/:contestId"
+              element={<ContestStandings />}
+            />
             <Route path="/sport/:sport" element={<Sport />} />
             <Route path="/health" element={<Health />} />
             <Route path="/settings" element={<Settings />} />

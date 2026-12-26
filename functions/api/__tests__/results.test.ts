@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest";
+
+import { onRequestGet } from "../results";
+import type { EnvBindings } from "../../_shared/types";
+
+type QueryKind = "first" | "all" | "run";
+
+interface D1Call {
+  kind: QueryKind;
+  sql: string;
+  args: unknown[];
+}
+
+interface MockD1 {
+  prepare: D1Database["prepare"];
+  calls: D1Call[];
+}
+
+interface MockR2Object {
+  text: () => Promise<string>;
+}
+
+interface MockR2Bucket {
+  get: (key: string) => Promise<MockR2Object | null>;
+}
+
+function createMockDb(sessionRow: Record<string, unknown> | null): MockD1 {
+  const calls: D1Call[] = [];
+  return {
+    calls,
+    prepare(sql: string) {
+      return {
+        bind: (...args: unknown[]) => ({
+          first: async () => {
+            calls.push({ kind: "first", sql, args });
+            if (sql.includes("FROM sessions")) {
+              return sessionRow;
+            }
+            return null;
+          },
+          all: async () => {
+            calls.push({ kind: "all", sql, args });
+            return { results: [] as Record<string, unknown>[] };
+          },
+          run: async () => {
+            calls.push({ kind: "run", sql, args });
+            return {};
+          },
+        }),
+      } as ReturnType<D1Database["prepare"]>;
+    },
+  };
+}
+
+type TestEnv = Omit<EnvBindings, "dk_dashboard_data" | "AUTH_DB"> & {
+  dk_dashboard_data: MockR2Bucket;
+  AUTH_DB: MockD1;
+};
+
+function buildEnv(overrides: Partial<TestEnv> = {}): TestEnv {
+  return {
+    SESSION_PEPPER: "pepper_secret",
+    AUTH_DB: createMockDb({
+      session_id: "s1",
+      user_id: "u1",
+      username: "friend",
+      role: "friend",
+      must_change_password: 0,
+      password_hash: "pbkdf2_sha256$1$salt$hash",
+    }),
+    dk_dashboard_data: {
+      get: async () => null,
+    },
+    ...overrides,
+  };
+}
+
+async function invoke(
+  url: string,
+  env: TestEnv,
+  headers?: HeadersInit,
+): Promise<Response> {
+  return onRequestGet({
+    request: new Request(url, { headers }),
+    env,
+  } as Parameters<typeof onRequestGet>[0]);
+}
+
+describe("/api/results", () => {
+  it("returns 401 JSON error when session is missing", async () => {
+    const response = await invoke(
+      "https://example.com/api/results",
+      buildEnv(),
+    );
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "unauthenticated",
+        message: "Authentication required.",
+      },
+    });
+  });
+
+  it("returns 404 JSON error when results/recent.json is missing", async () => {
+    const response = await invoke(
+      "https://example.com/api/results",
+      buildEnv(),
+      { Cookie: "session_token=tok_1" },
+    );
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({
+      error: {
+        code: "results_not_found",
+        message: "results/recent.json not found in storage.",
+      },
+    });
+  });
+
+  it("returns the file unchanged, uncached, for the results/recent.json key", async () => {
+    const keys: string[] = [];
+    const raw = '{"contests": [ ]}';
+    const response = await invoke(
+      "https://example.com/api/results",
+      buildEnv({
+        dk_dashboard_data: {
+          get: async (key: string) => {
+            keys.push(key);
+            return { text: async () => raw };
+          },
+        },
+      }),
+      { Cookie: "session_token=tok_1" },
+    );
+
+    expect(keys).toEqual(["results/recent.json"]);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    await expect(response.text()).resolves.toBe(raw);
+  });
+});
