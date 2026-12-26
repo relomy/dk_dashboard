@@ -140,10 +140,9 @@ export function formatPayout(payout: number | null): string {
   }).format(payout);
 }
 
-/** The contest's start date in UTC, such as "Oct 4, 2026". */
+/** The contest's start date in the viewer's local time, such as "Oct 4, 2026". */
 export function formatContestDate(startTime: string): string {
   return new Date(startTime).toLocaleDateString("en-US", {
-    timeZone: "UTC",
     month: "short",
     day: "numeric",
     year: "numeric",

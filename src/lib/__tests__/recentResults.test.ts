@@ -1,5 +1,19 @@
-import { expect, it } from "vitest";
-import { findUserEntries, parseRecentResults } from "../recentResults";
+import { afterEach, expect, it } from "vitest";
+import {
+  findUserEntries,
+  formatContestDate,
+  parseRecentResults,
+} from "../recentResults";
+
+const originalTz = process.env.TZ;
+
+afterEach(() => {
+  if (originalTz === undefined) {
+    delete process.env.TZ;
+  } else {
+    process.env.TZ = originalTz;
+  }
+});
 
 function contest(id: string, startTime: string) {
   return {
@@ -25,4 +39,11 @@ it("drops a contest whose start_time is not a date, so the others stay newest fi
   expect(
     findUserEntries(results, "me").map((found) => found.contest.contestId),
   ).toEqual(["e", "c", "d", "a"]);
+});
+
+it("shows the contest date in the viewer's local time, not UTC", () => {
+  process.env.TZ = "America/New_York";
+
+  // 9pm on Oct 4 in New York is already Oct 5 in UTC.
+  expect(formatContestDate("2026-10-05T01:00:00Z")).toBe("Oct 4, 2026");
 });
