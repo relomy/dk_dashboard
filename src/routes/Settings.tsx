@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,10 @@ import { Label } from "@/components/ui/label";
 import { ThemeCard } from "../components/ThemeCard";
 import { useProfiles } from "../context/ProfileContext";
 import { useAuth } from "../hooks/useAuth";
+import {
+  fetchDraftKingsUsername,
+  saveDraftKingsUsername,
+} from "../lib/authApi";
 import type { ProfileMatchRules } from "../lib/profiles";
 
 function trimOptional(value: string): string | undefined {
@@ -33,6 +37,131 @@ function buildRules(input: {
   };
 }
 
+function DraftKingsUsernameField({ loginName }: { loginName: string }) {
+  const [saved, setSaved] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchDraftKingsUsername()
+      .then((result) => {
+        if (active) {
+          setSaved(result.saved);
+          setDraft(result.saved ?? "");
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStatus("Could not load your DraftKings username.");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const save = (value: string | null) => {
+    setStatus(null);
+    saveDraftKingsUsername(value)
+      .then((result) => {
+        setSaved(result.saved);
+        setDraft(result.saved ?? "");
+        setStatus("Saved.");
+      })
+      .catch((error: unknown) => {
+        setStatus(
+          error instanceof Error
+            ? error.message
+            : "Could not save your DraftKings username.",
+        );
+      });
+  };
+
+  return (
+    <form
+      className="grid gap-1.5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(draft);
+      }}
+    >
+      <Label htmlFor="draftkings-username">DraftKings username</Label>
+      <p className="text-xs text-muted-foreground">
+        In use:{" "}
+        <strong className="font-medium text-foreground">
+          {saved ?? loginName}
+        </strong>
+        {saved === null ? <span> (your login name)</span> : null}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          id="draftkings-username"
+          type="text"
+          maxLength={64}
+          value={draft}
+          placeholder={loginName}
+          onChange={(event) => setDraft(event.target.value)}
+          className="max-w-xs"
+        />
+        <Button type="submit" variant="outline">
+          Save
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => save(null)}>
+          Use login name
+        </Button>
+      </div>
+      {status ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {status}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+function AccountCard() {
+  const { user, logout } = useAuth();
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>
+          <h2>Account</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <div className="grid gap-1 text-sm text-muted-foreground">
+          <p>
+            Signed in as:{" "}
+            <strong className="font-medium text-foreground">
+              {user?.username ?? "unknown"}
+            </strong>
+          </p>
+          <p>
+            Role:{" "}
+            <strong className="font-medium text-foreground">
+              {user?.role ?? "friend"}
+            </strong>
+          </p>
+        </div>
+        <DraftKingsUsernameField loginName={user?.username ?? "unknown"} />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void logout();
+            }}
+          >
+            Sign out
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function Settings() {
   const {
     profiles,
@@ -42,8 +171,6 @@ function Settings() {
     updateProfile,
     deleteProfile,
   } = useProfiles();
-  const { user, logout } = useAuth();
-
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [contains, setContains] = useState("");
@@ -105,40 +232,7 @@ function Settings() {
         Settings
       </h1>
 
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>
-            <h2>Account</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <div className="grid gap-1 text-sm text-muted-foreground">
-            <p>
-              Signed in as:{" "}
-              <strong className="font-medium text-foreground">
-                {user?.username ?? "unknown"}
-              </strong>
-            </p>
-            <p>
-              Role:{" "}
-              <strong className="font-medium text-foreground">
-                {user?.role ?? "friend"}
-              </strong>
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                void logout();
-              }}
-            >
-              Sign out
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <AccountCard />
 
       <ThemeCard />
 

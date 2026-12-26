@@ -314,3 +314,53 @@ export async function reactivateAdminUser(userId: string): Promise<void> {
     },
   );
 }
+
+export interface DraftKingsUsername {
+  saved: string | null;
+  effective: string;
+}
+
+function parseDraftKingsUsername(value: unknown): DraftKingsUsername {
+  if (!isObject(value) || typeof value.effective_username !== "string") {
+    throw new Error("Invalid DraftKings username response.");
+  }
+  return {
+    saved:
+      typeof value.draftkings_username === "string"
+        ? value.draftkings_username
+        : null,
+    effective: value.effective_username,
+  };
+}
+
+export async function fetchDraftKingsUsername(): Promise<DraftKingsUsername> {
+  if (config.useMock) {
+    return { saved: null, effective: MOCK_AUTH_USER.username };
+  }
+
+  const payload = await requestJson<unknown>(
+    "/api/account/draftkings-username",
+    {
+      method: "GET",
+    },
+  );
+  return parseDraftKingsUsername(payload);
+}
+
+export async function saveDraftKingsUsername(
+  value: string | null,
+): Promise<DraftKingsUsername> {
+  if (config.useMock) {
+    const saved = value?.trim() || null;
+    return { saved, effective: saved ?? MOCK_AUTH_USER.username };
+  }
+
+  const payload = await requestJson<unknown>(
+    "/api/account/draftkings-username",
+    {
+      method: "POST",
+      body: { draftkings_username: value },
+    },
+  );
+  return parseDraftKingsUsername(payload);
+}

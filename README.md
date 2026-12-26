@@ -41,6 +41,7 @@ Notes:
   - `POST /api/auth/logout`
   - `GET /api/auth/me`
   - `POST /api/auth/change-password`
+  - `GET`/`POST /api/account/draftkings-username` (the signed-in user's own DraftKings username; migration `0003` adds its column)
 - Session and CSRF checks are enforced on auth/admin POST routes.
 
 ## Create First Owner Account

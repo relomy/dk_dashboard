@@ -4,7 +4,7 @@ This dashboard is a static SPA and reads data from HTTP endpoints only.
 
 ## Authentication
 - `/api/latest` and `/api/snapshot` require an authenticated session cookie.
-- Session auth is established through `/api/auth/*` endpoints (`csrf`, `login`, `me`, `logout`, `change-password`).
+- Session auth is established through `/api/auth/*` endpoints (`csrf`, `login`, `me`, `logout`, `change-password`); `/api/account/draftkings-username` reads and sets the signed-in user's own DraftKings username.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## `GET /api/latest`
