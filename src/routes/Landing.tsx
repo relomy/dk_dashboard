@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import PageMessage from "../components/PageMessage";
 import SnapshotNotReady from "../components/SnapshotNotReady";
@@ -11,11 +12,19 @@ import {
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { describeFreshness } from "../lib/snapshotStatus";
 
+/** How long Home waits for the DraftKings username before it opens the first live sport without it. */
+const USERNAME_WAIT_MS = 1500;
+
 /** The home page: sends the visitor to their own live lineup's VIPs view, else the Live view of the sport they should see first. */
 function Landing() {
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
-  const username = useEffectiveUsername();
+  const username = useEffectiveUsername({ retry: false });
+  const [gaveUpOnUsername, setGaveUpOnUsername] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setGaveUpOnUsername(true), USERNAME_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   if (outcome.kind !== "ready")
     return <SnapshotNotReady outcome={outcome} title="Live" />;
@@ -39,8 +48,9 @@ function Landing() {
     );
   }
 
-  if (username.isPending) return <PageMessage>Loading…</PageMessage>;
-  // A username that failed to load leaves the home page on the first live sport.
+  if (username.isPending && !gaveUpOnUsername)
+    return <PageMessage>Loading…</PageMessage>;
+  // A username that failed to load, or is too slow, leaves the home page on the first live sport.
   const mine = username.data
     ? findMyLiveLineup(snapshot, username.data, lastViewed)
     : null;

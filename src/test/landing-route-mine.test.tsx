@@ -1,10 +1,11 @@
 import { screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { Snapshot } from "../lib/types";
 import {
   APP_READY,
   currentPath,
   load,
+  NEVER_ANSWERS,
   renderApp,
   store,
   stubApi,
@@ -109,6 +110,30 @@ it("opens the first live sport when the username fails to load", async () => {
   const snapshot = load();
   addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);
   stubApi(snapshot, null);
+  renderApp("/");
+
+  await opened("/live/cfb");
+});
+
+it("does not retry a failed username before opening the first live sport", async () => {
+  const snapshot = load();
+  addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);
+  stubApi(snapshot, null);
+  renderApp("/", { retry: 1 });
+
+  await opened("/live/cfb");
+  const asked = vi
+    .mocked(fetch)
+    .mock.calls.filter(([url]) =>
+      String(url).includes("/api/account/draftkings-username"),
+    );
+  expect(asked).toHaveLength(1);
+});
+
+it("opens the first live sport when the username request never answers", async () => {
+  const snapshot = load();
+  addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);
+  stubApi(snapshot, NEVER_ANSWERS);
   renderApp("/");
 
   await opened("/live/cfb");
