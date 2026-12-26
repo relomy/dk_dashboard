@@ -44,6 +44,11 @@ export function cashLine(contest: FinishedContest): number | null {
   return line;
 }
 
+/** "T213" for a rank held by several entries, "213" for one held by a single entry. */
+function rankLabelOf(rank: number, entriesAtRank: number): string {
+  return `${entriesAtRank > 1 ? "T" : ""}${rank}`;
+}
+
 /** How many entries hold each rank. */
 function tieSizes(contest: FinishedContest): Map<number, number> {
   const sizes = new Map<number, number>();
@@ -97,7 +102,7 @@ export function positionOf(
 ): PositionView {
   const fieldSize = contest.entries.length;
   const tiedWith = (tieSizes(contest).get(entry.rank) ?? 1) - 1;
-  const rankLabel = `${tiedWith > 0 ? "T" : ""}${entry.rank}`;
+  const rankLabel = rankLabelOf(entry.rank, tiedWith + 1);
   const paidPct =
     contest.paidPlaces === null || fieldSize === 0
       ? null
@@ -209,7 +214,7 @@ export function buildStandings(
       end += 1;
     }
     const tie = entries.slice(index, end + 1);
-    const rankLabel = `${tie.length > 1 ? "T" : ""}${rank}`;
+    const rankLabel = rankLabelOf(rank, tie.length);
     if (tie.length >= FOLD_AT) {
       const mine = tie.filter(isMine);
       items.push({
@@ -252,6 +257,6 @@ export function searchEntries(
     .filter((entry) => entry.name.toLowerCase().includes(needle))
     .map((entry) => ({
       entry,
-      rankLabel: `${(sizes.get(entry.rank) ?? 1) > 1 ? "T" : ""}${entry.rank}`,
+      rankLabel: rankLabelOf(entry.rank, sizes.get(entry.rank) ?? 1),
     }));
 }
