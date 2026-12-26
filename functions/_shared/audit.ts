@@ -13,11 +13,11 @@ export interface AuditRecordWrite {
   createdAt: string;
 }
 
-export async function writeAuditEvent(
+export function auditEventStatement(
   db: D1Like,
   record: AuditRecordWrite,
-): Promise<void> {
-  await db
+): D1PreparedStatement {
+  return db
     .prepare(
       `INSERT INTO auth_audit_log (
         id, actor_user_id, action, target_user_id, metadata_json, ip_hash, user_agent, created_at
@@ -32,6 +32,12 @@ export async function writeAuditEvent(
       record.ipHash,
       record.userAgent,
       record.createdAt,
-    )
-    .run();
+    );
+}
+
+export async function writeAuditEvent(
+  db: D1Like,
+  record: AuditRecordWrite,
+): Promise<void> {
+  await auditEventStatement(db, record).run();
 }

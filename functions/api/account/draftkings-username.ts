@@ -1,4 +1,4 @@
-import { writeAuditEvent } from "../../_shared/audit";
+import { auditEventStatement } from "../../_shared/audit";
 import { jsonError } from "../../_shared/errors";
 import {
   guardOrigin,
@@ -85,22 +85,22 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   const saved = trimmed === "" ? null : trimmed;
 
   const nowIso = new Date().toISOString();
-  await env.AUTH_DB.prepare(
-    "UPDATE users SET draftkings_username = ?, updated_at = ? WHERE id = ?",
-  )
-    .bind(saved, nowIso, auth.session.userId)
-    .run();
-
-  await writeAuditEvent(env.AUTH_DB, {
-    id: generateId("audit"),
-    actorUserId: auth.session.userId,
-    action: "draftkings_username_change",
-    targetUserId: auth.session.userId,
-    metadataJson: JSON.stringify({ cleared: saved === null }),
-    ipHash: null,
-    userAgent: request.headers.get("user-agent"),
-    createdAt: nowIso,
-  });
+  // One batch, so the name is never saved without its audit event.
+  await env.AUTH_DB.batch([
+    env.AUTH_DB.prepare(
+      "UPDATE users SET draftkings_username = ?, updated_at = ? WHERE id = ?",
+    ).bind(saved, nowIso, auth.session.userId),
+    auditEventStatement(env.AUTH_DB, {
+      id: generateId("audit"),
+      actorUserId: auth.session.userId,
+      action: "draftkings_username_change",
+      targetUserId: auth.session.userId,
+      metadataJson: JSON.stringify({ cleared: saved === null }),
+      ipHash: null,
+      userAgent: request.headers.get("user-agent"),
+      createdAt: nowIso,
+    }),
+  ]);
 
   return jsonResponse(payload(auth.session.username, saved));
 };

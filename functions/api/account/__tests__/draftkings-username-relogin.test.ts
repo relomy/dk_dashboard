@@ -30,6 +30,9 @@ async function createStatefulDb() {
   const sessions: SessionRow[] = [];
 
   return {
+    async batch(statements: { run: () => Promise<unknown> }[]) {
+      await Promise.all(statements.map((statement) => statement.run()));
+    },
     prepare(sql: string) {
       return {
         bind: (...args: unknown[]) => ({

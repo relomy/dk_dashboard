@@ -7,13 +7,28 @@ interface Call {
   args: unknown[];
 }
 
-function createDb(saved: string | null) {
+interface Statement {
+  sql: string;
+  args: unknown[];
+  run: () => Promise<unknown>;
+}
+
+function createDb(saved: string | null, opts: { failAudit?: boolean } = {}) {
   const calls: Call[] = [];
   const db = {
     calls,
+    // Like D1, a batch applies all its statements or none of them.
+    async batch(statements: Statement[]) {
+      if (opts.failAudit && statements.some((s) => s.sql.includes("audit"))) {
+        throw new Error("D1 unavailable");
+      }
+      await Promise.all(statements.map((statement) => statement.run()));
+    },
     prepare(sql: string) {
       return {
         bind: (...args: unknown[]) => ({
+          sql,
+          args,
           first: async () => {
             calls.push({ sql, args });
             if (sql.includes("FROM sessions")) {
@@ -201,6 +216,14 @@ describe("/api/account/draftkings-username", () => {
       createDb(null),
     );
     expect(res.status).toBe(400);
+  });
+
+  it("POST saves the name and its audit event in one batch, so a failed audit event saves nothing", async () => {
+    const db = createDb(null, { failAudit: true });
+    await expect(
+      run(onRequestPost, post({ draftkings_username: "New" }), db),
+    ).rejects.toThrow("D1 unavailable");
+    expect(db.calls.some((c) => c.sql.startsWith("UPDATE users"))).toBe(false);
   });
 
   it.each([
