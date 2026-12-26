@@ -1,10 +1,15 @@
-import { buildCookie } from "../../_shared/cookies";
-import { validateCsrfDoubleSubmit } from "../../_shared/csrf";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
-import { validateStateChangingOrigin } from "../../_shared/origin";
+import { guardCsrf, guardOrigin } from "../../_shared/requestGuard";
 import { verifyPassword } from "../../_shared/password";
-import { requireSessionPepper, hashSessionToken } from "../../_shared/security";
+import { requireSessionPepper } from "../../_shared/security";
+import { asBoolean } from "../../_shared/sessionAuth";
+import {
+  generateId,
+  headersWithCookies,
+  issueSession,
+  jsonResponse,
+} from "../../_shared/sessionCookies";
 import type { EnvBindings } from "../../_shared/types";
 import {
   findUserByUsername,
@@ -12,29 +17,9 @@ import {
   pruneSessionsToLimit,
 } from "../../_shared/authRepo";
 import { writeAuditEvent } from "../../_shared/audit";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "../../_shared/session";
-
-const CSRF_COOKIE = "csrf_token";
-
-function randomToken(bytes = 32): string {
-  const tokenBytes = new Uint8Array(bytes);
-  crypto.getRandomValues(tokenBytes);
-
-  let binary = "";
-  for (const byte of tokenBytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  const base64 = btoa(binary);
-  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
 
 function nowIso(): string {
   return new Date().toISOString();
-}
-
-function asBoolean(value: unknown): boolean {
-  return value === true || value === 1 || value === "1";
 }
 
 function tempPasswordExpired(
@@ -64,9 +49,9 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   request,
   env,
 }) => {
-  const originCheck = validateStateChangingOrigin(request, env);
+  const originCheck = guardOrigin(request, env);
   if (!originCheck.ok) {
-    return jsonError(originCheck.status, originCheck.code, originCheck.message);
+    return originCheck.response;
   }
 
   const body = await readJsonObject(request);
@@ -74,11 +59,9 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
-  const csrfCheck = validateCsrfDoubleSubmit(request, {
-    bodyToken: stringField(body, "csrf_token"),
-  });
+  const csrfCheck = guardCsrf(request, stringField(body, "csrf_token"));
   if (!csrfCheck.ok) {
-    return jsonError(csrfCheck.status, csrfCheck.code, csrfCheck.message);
+    return csrfCheck.response;
   }
 
   const username =
@@ -113,20 +96,13 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   }
 
   const issuedAt = nowIso();
-  const sessionToken = randomToken(32);
-  const sessionTokenHash = await hashSessionToken(sessionToken, pepper.value);
-  const sessionId = `sess_${randomToken(16)}`;
-  const expiresAt = new Date(
-    Date.now() + SESSION_TTL_SECONDS * 1000,
-  ).toISOString();
-  const csrfToken = randomToken(24);
-  const secure = new URL(request.url).protocol === "https:";
+  const session = await issueSession(request, pepper.value);
 
   await insertSession(env.AUTH_DB, {
-    id: sessionId,
+    id: session.id,
     userId: user.id,
-    tokenHash: sessionTokenHash,
-    expiresAt,
+    tokenHash: session.tokenHash,
+    expiresAt: session.expiresAt,
     createdAt: issuedAt,
     rotatedFromSessionId: null,
     ipHash: null,
@@ -141,7 +117,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     .run();
 
   await writeAuditEvent(env.AUTH_DB, {
-    id: `audit_${randomToken(16)}`,
+    id: generateId("audit"),
     actorUserId: user.id,
     action: "login_success",
     targetUserId: user.id,
@@ -151,41 +127,15 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     createdAt: issuedAt,
   });
 
-  const headers = new Headers({
-    "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store",
-  });
-  headers.append(
-    "set-cookie",
-    buildCookie(SESSION_COOKIE, sessionToken, {
-      maxAgeSeconds: SESSION_TTL_SECONDS,
-      sameSite: "Lax",
-      secure,
-      httpOnly: true,
-    }),
-  );
-  headers.append(
-    "set-cookie",
-    buildCookie(CSRF_COOKIE, csrfToken, {
-      maxAgeSeconds: SESSION_TTL_SECONDS,
-      sameSite: "Lax",
-      secure,
-      httpOnly: false,
-    }),
-  );
-
-  return new Response(
-    JSON.stringify({
+  return jsonResponse(
+    {
       user: {
         id: user.id,
         username: user.username,
         role: user.role,
         must_change_password: asBoolean(user.must_change_password),
       },
-    }),
-    {
-      status: 200,
-      headers,
     },
+    headersWithCookies(session.setCookies),
   );
 };

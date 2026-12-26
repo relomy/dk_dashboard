@@ -1,32 +1,16 @@
-import { validateCsrfDoubleSubmit } from "../../_shared/csrf";
 import { jsonError } from "../../_shared/errors";
-import { validateStateChangingOrigin } from "../../_shared/origin";
+import { guardOriginAndCsrf } from "../../_shared/requestGuard";
 import {
   requireAuthenticatedSession,
   type AuthenticatedSession,
 } from "../../_shared/sessionAuth";
 import type { EnvBindings } from "../../_shared/types";
 
+export { generateId } from "../../_shared/sessionCookies";
+
 export type OwnerGuardResult =
   | { ok: true; session: AuthenticatedSession }
   | { ok: false; response: Response };
-
-function randomToken(bytes = 16): string {
-  const tokenBytes = new Uint8Array(bytes);
-  crypto.getRandomValues(tokenBytes);
-
-  let binary = "";
-  for (const byte of tokenBytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  const base64 = btoa(binary);
-  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-export function generateId(prefix: string): string {
-  return `${prefix}_${randomToken(16)}`;
-}
 
 export function generateTempPassword(length = 18): string {
   const alphabet =
@@ -46,30 +30,9 @@ export async function requireOwner(
   options: { csrfBodyToken?: string | null; requireCsrf?: boolean } = {},
 ): Promise<OwnerGuardResult> {
   if (options.requireCsrf ?? true) {
-    const originCheck = validateStateChangingOrigin(request, env);
-    if (!originCheck.ok) {
-      return {
-        ok: false,
-        response: jsonError(
-          originCheck.status,
-          originCheck.code,
-          originCheck.message,
-        ),
-      };
-    }
-
-    const csrfCheck = validateCsrfDoubleSubmit(request, {
-      bodyToken: options.csrfBodyToken ?? undefined,
-    });
-    if (!csrfCheck.ok) {
-      return {
-        ok: false,
-        response: jsonError(
-          csrfCheck.status,
-          csrfCheck.code,
-          csrfCheck.message,
-        ),
-      };
+    const checks = guardOriginAndCsrf(request, env, options.csrfBodyToken);
+    if (!checks.ok) {
+      return checks;
     }
   }
 

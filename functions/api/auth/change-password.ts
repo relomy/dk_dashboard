@@ -3,40 +3,29 @@ import {
   insertSession,
   revokeAllSessionsForUser,
 } from "../../_shared/authRepo";
-import { buildCookie } from "../../_shared/cookies";
-import { validateCsrfDoubleSubmit } from "../../_shared/csrf";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
-import { validateStateChangingOrigin } from "../../_shared/origin";
+import { guardCsrf, guardOrigin } from "../../_shared/requestGuard";
 import { hashPassword, verifyPassword } from "../../_shared/password";
-import { hashSessionToken, requireSessionPepper } from "../../_shared/security";
+import { requireSessionPepper } from "../../_shared/security";
 import { requireAuthenticatedSession } from "../../_shared/sessionAuth";
+import {
+  generateId,
+  headersWithCookies,
+  issueSession,
+  jsonResponse,
+} from "../../_shared/sessionCookies";
 import type { EnvBindings } from "../../_shared/types";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "../../_shared/session";
 
-const CSRF_COOKIE = "csrf_token";
 const MIN_PASSWORD_LENGTH = 12;
-
-function randomToken(bytes = 32): string {
-  const tokenBytes = new Uint8Array(bytes);
-  crypto.getRandomValues(tokenBytes);
-
-  let binary = "";
-  for (const byte of tokenBytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  const base64 = btoa(binary);
-  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
 
 export const onRequestPost: PagesFunction<EnvBindings> = async ({
   request,
   env,
 }) => {
-  const originCheck = validateStateChangingOrigin(request, env);
+  const originCheck = guardOrigin(request, env);
   if (!originCheck.ok) {
-    return jsonError(originCheck.status, originCheck.code, originCheck.message);
+    return originCheck.response;
   }
 
   const body = await readJsonObject(request);
@@ -44,11 +33,9 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(400, "invalid_request", "Invalid JSON body.");
   }
 
-  const csrfCheck = validateCsrfDoubleSubmit(request, {
-    bodyToken: stringField(body, "csrf_token"),
-  });
+  const csrfCheck = guardCsrf(request, stringField(body, "csrf_token"));
   if (!csrfCheck.ok) {
-    return jsonError(csrfCheck.status, csrfCheck.code, csrfCheck.message);
+    return csrfCheck.response;
   }
 
   const auth = await requireAuthenticatedSession(request, env);
@@ -101,18 +88,13 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
 
   await revokeAllSessionsForUser(env.AUTH_DB, auth.session.userId, nowIso);
 
-  const sessionToken = randomToken(32);
-  const sessionTokenHash = await hashSessionToken(sessionToken, pepper.value);
-  const sessionId = `sess_${randomToken(16)}`;
-  const expiresAt = new Date(
-    Date.now() + SESSION_TTL_SECONDS * 1000,
-  ).toISOString();
+  const session = await issueSession(request, pepper.value);
 
   await insertSession(env.AUTH_DB, {
-    id: sessionId,
+    id: session.id,
     userId: auth.session.userId,
-    tokenHash: sessionTokenHash,
-    expiresAt,
+    tokenHash: session.tokenHash,
+    expiresAt: session.expiresAt,
     createdAt: nowIso,
     rotatedFromSessionId: auth.session.sessionId,
     ipHash: null,
@@ -120,7 +102,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   });
 
   await writeAuditEvent(env.AUTH_DB, {
-    id: `audit_${randomToken(16)}`,
+    id: generateId("audit"),
     actorUserId: auth.session.userId,
     action: "password_change",
     targetUserId: auth.session.userId,
@@ -130,33 +112,5 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     createdAt: nowIso,
   });
 
-  const secure = new URL(request.url).protocol === "https:";
-  const csrfToken = randomToken(24);
-  const headers = new Headers({
-    "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store",
-  });
-  headers.append(
-    "set-cookie",
-    buildCookie(SESSION_COOKIE, sessionToken, {
-      maxAgeSeconds: SESSION_TTL_SECONDS,
-      sameSite: "Lax",
-      secure,
-      httpOnly: true,
-    }),
-  );
-  headers.append(
-    "set-cookie",
-    buildCookie(CSRF_COOKIE, csrfToken, {
-      maxAgeSeconds: SESSION_TTL_SECONDS,
-      sameSite: "Lax",
-      secure,
-      httpOnly: false,
-    }),
-  );
-
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers,
-  });
+  return jsonResponse({ ok: true }, headersWithCookies(session.setCookies));
 };

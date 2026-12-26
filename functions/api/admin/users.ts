@@ -3,6 +3,7 @@ import { createUser } from "../../_shared/authRepo";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import { hashPassword } from "../../_shared/password";
+import { asBoolean } from "../../_shared/sessionAuth";
 import type { EnvBindings } from "../../_shared/types";
 import {
   generateId,
@@ -10,10 +11,6 @@ import {
   plusHours,
   requireOwner,
 } from "./_helpers";
-
-function asBoolean(value: unknown): boolean {
-  return value === true || value === 1 || value === "1";
-}
 
 function normalizeUsername(value: unknown): string {
   if (typeof value !== "string") {

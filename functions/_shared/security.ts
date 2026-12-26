@@ -2,7 +2,7 @@ import type { ConfigResult, EnvBindings } from "./types";
 
 const TEXT_ENCODER = new TextEncoder();
 
-function bytesToBase64Url(bytes: Uint8Array): string {
+export function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
