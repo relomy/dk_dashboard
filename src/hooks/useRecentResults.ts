@@ -31,6 +31,5 @@ export function useEffectiveUsername() {
     queryKey: ["draftkings-username"],
     queryFn: fetchDraftKingsUsername,
     select: (value) => value.effective,
-    staleTime: 0,
   });
 }
