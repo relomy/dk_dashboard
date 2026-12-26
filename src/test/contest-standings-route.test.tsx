@@ -58,6 +58,18 @@ it("keeps room under the last row for the bottom bar at every width", async () =
   expect(heading.closest(".max-w-4xl")).toHaveClass("pb-24", "sm:pb-24");
 });
 
+it("builds the search label, the you badge and the table from the shared primitives", async () => {
+  renderAt("/my-contests/c1");
+
+  const card = await screen.findByRole("region", { name: "Your result" });
+  expect(screen.getByText("Find a name")).toHaveAttribute("data-slot", "label");
+  expect(within(card).getByText("you")).toHaveAttribute("data-slot", "badge");
+  // Sticky headings need a table that is not wrapped in the `overflow-x-auto` box.
+  const table = screen.getByRole("table");
+  expect(table).toHaveAttribute("data-slot", "table");
+  expect(table.closest('[data-slot="table-container"]')).toBeNull();
+});
+
 it("folds a tie of 5 or more, but not one of 4", async () => {
   renderAt("/my-contests/c1");
 

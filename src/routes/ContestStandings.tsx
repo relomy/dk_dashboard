@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
+  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -31,6 +34,14 @@ import {
 
 /** Sticky headings stop below the app header, which is not part of this page. */
 const HEAD_CLASS = "sticky top-[3.1rem] z-10 bg-background";
+
+function YouBadge() {
+  return (
+    <Badge className="h-auto rounded bg-cashing/25 px-1 text-foreground">
+      you
+    </Badge>
+  );
+}
 
 function EntryRow({
   entry,
@@ -98,9 +109,7 @@ function TieRows({
           >
             {mine ? (
               <>
-                {username}{" "}
-                <span className="rounded bg-cashing/25 px-1 text-xs">you</span>{" "}
-                and {item.others} others
+                {username} <YouBadge /> and {item.others} others
               </>
             ) : (
               `${item.entries.length} entries`
@@ -146,8 +155,7 @@ function ResultCard({
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-medium">
-          {username}{" "}
-          <span className="rounded bg-cashing/25 px-1 text-xs">you</span>
+          {username} <YouBadge />
         </span>
         <span className="text-sm font-semibold">
           {formatPayout(entry.payoutCents)}
@@ -209,9 +217,9 @@ function Standings({
   return (
     <>
       <div className="grid gap-1">
-        <label htmlFor="find-name" className="text-xs font-medium">
+        <Label htmlFor="find-name" className="text-xs">
           Find a name
-        </label>
+        </Label>
         <Input
           id="find-name"
           type="search"
@@ -219,7 +227,7 @@ function Standings({
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
-      <table className="w-full text-sm">
+      <Table scrollBox={false}>
         <TableHeader>
           <TableRow>
             <TableHead className={`${HEAD_CLASS} text-right`}>Rank</TableHead>
@@ -275,7 +283,7 @@ function Standings({
                 );
               })}
         </TableBody>
-      </table>
+      </Table>
       {searching && found.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No entries match "{query.trim()}".
