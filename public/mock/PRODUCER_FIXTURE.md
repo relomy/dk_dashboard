@@ -139,3 +139,4 @@ Not a producer capture: a hand-made, small stand-in for dk_results' `results/rec
 30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
 its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
 of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.
+The NBA contest has a null `start_time` and a null `paid_places`, so the "Date unknown" group and a contest with no cash line show in mock mode.

@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import mockResults from "../../../public/mock/results/recent.json";
 import {
   findUserEntries,
   formatContestDate,
@@ -151,4 +152,17 @@ it.each([
   ["GOLF", "GOLF"],
 ])("reads sport %s as %s", (sport, expected) => {
   expect(sportLabel(sport)).toBe(expected);
+});
+
+it("keeps a folded tie, an unknown date and unknown paid places in the mock results file", () => {
+  const { contests } = parseRecentResults(mockResults);
+  const ranks = new Map<number, number>();
+  for (const entry of contests.find((c) => c.contestId === "mock-nfl-1")
+    ?.entries ?? []) {
+    ranks.set(entry.rank, (ranks.get(entry.rank) ?? 0) + 1);
+  }
+
+  expect(Math.max(...ranks.values())).toBeGreaterThanOrEqual(5);
+  expect(contests.some((c) => c.startTime === null)).toBe(true);
+  expect(contests.some((c) => c.paidPlaces === null)).toBe(true);
 });
