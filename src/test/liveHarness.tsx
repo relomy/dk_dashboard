@@ -74,6 +74,8 @@ export interface VipSpec {
   delta?: number;
   /** Lineup ownership from the producer summary. */
   lineupOwn?: number;
+  /** The ownership summary's `is_partial`. */
+  partial?: boolean;
 }
 
 /** Replaces the sport's VIP lineups (and their per-VIP metrics) with hand-built ones shaped as the producer sends them. */
@@ -125,7 +127,7 @@ export function setVips(snapshot: Json, vips: VipSpec[], sport = SPORT) {
         entry_key: vip.key,
         vip_entry_key: vip.key,
         total_ownership_pct: vip.lineupOwn,
-        is_partial: false,
+        is_partial: vip.partial ?? false,
       })),
     };
   }

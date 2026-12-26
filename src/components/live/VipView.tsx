@@ -16,6 +16,8 @@ import type {
 import {
   averageLineupOwnership,
   lineupOwnershipHint,
+  ownershipCoverageLabel,
+  projectionCoverageLabel,
 } from "../../lib/livePresentation";
 import CashMeter from "./CashMeter";
 import LineupGroups from "./LineupGroups";
@@ -109,6 +111,11 @@ export function VipChips({
   );
 }
 
+/** A stat's sub-label, followed by how many players the figure covers when that needs saying. */
+function withCoverage(text: string, coverage: string | null): string {
+  return coverage === null ? text : `${text} · ${coverage}`;
+}
+
 /** The focused VIP: standing and lineup stats, the cash-line meter, and the lineup grouped by game status. */
 export function VipView({
   model,
@@ -120,10 +127,10 @@ export function VipView({
   /** The `search` of a link to a Train. */
   trainHref: (trainId: string) => string;
 }) {
-  const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players.length);
+  const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players);
   const averageOwnership = averageLineupOwnership(
     vip.lineupOwnershipPct,
-    vip.players.length,
+    vip.players,
   );
   return (
     <>
@@ -143,7 +150,10 @@ export function VipView({
           sub={
             vip.projectedPoints === null
               ? undefined
-              : `proj ${formatPoints(vip.projectedPoints)}`
+              : withCoverage(
+                  `proj ${formatPoints(vip.projectedPoints)}`,
+                  projectionCoverageLabel(vip.players),
+                )
           }
         />
         <Stat
@@ -170,7 +180,11 @@ export function VipView({
               ? DASH
               : `${formatPct(averageOwnership)} avg`
           }
-          sub={hint ?? "unavailable"}
+          sub={
+            hint === null
+              ? "unavailable"
+              : withCoverage(hint, ownershipCoverageLabel(vip.players))
+          }
         />
       </div>
 

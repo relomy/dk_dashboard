@@ -130,17 +130,22 @@ export function buildLineupPlayers(
 /** The pool holds base figures; a Showdown Captain scores 1.5× of them. */
 const CAPTAIN_MULTIPLIER = 1.5;
 
+/** A final player's points, else their real-time projection or the points so far; null with neither. */
+export function countedPoints(player: LiveLineupPlayer): number | null {
+  return player.gameStatus === "final"
+    ? player.points
+    : (player.projection ?? player.points);
+}
+
 /**
- * Final players count their points; the rest count their real-time projection, or the points so far.
+ * Sums each player's `countedPoints`; a locked slot adds nothing.
  * A Showdown Captain (`CPT`) counts 1.5×.
  * Null when no player carries a projection: the sum would only repeat the points already scored.
  */
 export function projectLineup(players: LiveLineupPlayer[]): number | null {
   if (!players.some((player) => player.projection !== null)) return null;
   return players.reduce((sum, player) => {
-    const points = player.points ?? 0;
-    const counted =
-      player.gameStatus === "final" ? points : (player.projection ?? points);
+    const counted = countedPoints(player) ?? 0;
     return (
       sum +
       (player.slot.trim().toUpperCase() === "CPT"

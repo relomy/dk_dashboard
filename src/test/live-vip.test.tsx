@@ -218,25 +218,27 @@ describe("VIP stats", () => {
   });
 
   it("shows lineup ownership with its hint", async () => {
-    // 373.51% over nine slots averages 41% a slot.
+    // 373.51% over the six revealed slots averages 62% a player.
     const snapshot = load();
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-    expect(stat("Lineup own").getByText("41.5% avg")).toBeInTheDocument();
-    expect(stat("Lineup own").getByText("balanced")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText("62.25% avg")).toBeInTheDocument();
+    expect(
+      stat("Lineup own").getByText("chalky · 6 of 9 players"),
+    ).toBeInTheDocument();
   });
 
-  it("hints chalky and contrarian from the average ownership per slot", async () => {
-    // The captured lineups all average 29-42% a slot, so two of them are given heavier and lighter ownership.
+  it("hints chalky and contrarian from the average ownership per revealed player", async () => {
+    // Two captured VIPs are given heavier and lighter ownership, over their revealed players.
     const snapshot = load();
     ownershipRow(snapshot, "cglenn91").total_ownership_pct = 500;
     ownershipRow(snapshot, EMPIRE).total_ownership_pct = 100;
     await renderLive(snapshot, VIPS);
-    expect(stat("Lineup own").getByText("chalky")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText(/^chalky/)).toBeInTheDocument();
 
     cleanup();
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
-    expect(stat("Lineup own").getByText("contrarian")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText(/^contrarian/)).toBeInTheDocument();
   });
 
   it("reads lineup ownership from the producer summary", async () => {
@@ -245,7 +247,7 @@ describe("VIP stats", () => {
     row.total_ownership_pct = 301.5;
     await renderLive(snapshot, vipView(snapshot, EMPIRE));
 
-    expect(stat("Lineup own").getByText("33.5% avg")).toBeInTheDocument();
+    expect(stat("Lineup own").getByText("50.25% avg")).toBeInTheDocument();
   });
 
   it("says lineup ownership is unavailable when the feed omits it", async () => {
