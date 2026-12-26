@@ -15,6 +15,7 @@ import { ThemeCard } from "../components/ThemeCard";
 import { useProfiles } from "../context/ProfileContext";
 import { useAuth } from "../hooks/useAuth";
 import {
+  type DraftKingsUsername,
   fetchDraftKingsUsername,
   saveDraftKingsUsername,
 } from "../lib/authApi";
@@ -42,13 +43,17 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
+  const applyResult = (result: DraftKingsUsername) => {
+    setSaved(result.saved);
+    setDraft(result.saved ?? "");
+  };
+
   useEffect(() => {
     let active = true;
     fetchDraftKingsUsername()
       .then((result) => {
         if (active) {
-          setSaved(result.saved);
-          setDraft(result.saved ?? "");
+          applyResult(result);
         }
       })
       .catch(() => {
@@ -65,8 +70,7 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
     setMessage(null);
     saveDraftKingsUsername(value)
       .then((result) => {
-        setSaved(result.saved);
-        setDraft(result.saved ?? "");
+        applyResult(result);
         setMessage("Saved.");
       })
       .catch((error: unknown) => {
