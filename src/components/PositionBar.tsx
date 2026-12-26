@@ -1,4 +1,4 @@
-import type { PositionView } from "../lib/recentStandings";
+import type { PositionView } from "../lib/recentResults";
 
 /** A thin bar across a finished contest's field: the paid part tinted, a marker at the user's rank. */
 function PositionBar({ position }: { position: PositionView }) {
