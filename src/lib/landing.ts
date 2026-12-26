@@ -101,7 +101,9 @@ export function findMyLiveLineup(
       Array.isArray(contest.standings) ? contest.standings : [],
     );
     let best: { vipKey: string; rank: number } | null = null;
-    for (const lineup of contest.vip_lineups) {
+    for (const lineup of Array.isArray(contest.vip_lineups)
+      ? contest.vip_lineups
+      : []) {
       if (!lineup.display_name || !isUserName(lineup.display_name, username))
         continue;
       const vipKey =

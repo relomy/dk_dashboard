@@ -168,3 +168,13 @@ it("still finds the user's lineup when an earlier live contest has no standings"
 
   await opened("/live/mlb");
 });
+
+it("still finds the user's lineup when an earlier live contest has no VIP lineups list", async () => {
+  const snapshot = load();
+  addLineups(snapshot, "mlb", [{ display_name: "Dana", entry_key: "dana-1" }]);
+  Reflect.deleteProperty(snapshot.sports.cfb.contests[0], "vip_lineups");
+  stubApi(snapshot, "dana");
+  renderApp("/");
+
+  await opened("/live/mlb");
+});
