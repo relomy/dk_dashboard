@@ -30,7 +30,8 @@ export function load(): Snapshot {
   return structuredClone(producerSnapshot) as unknown as Snapshot;
 }
 
-export function stubApi(snapshot: Snapshot) {
+/** `username` is the effective DraftKings username; null makes that request fail. */
+export function stubApi(snapshot: Snapshot, username: string | null = null) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
@@ -47,6 +48,18 @@ export function stubApi(snapshot: Snapshot) {
           }),
           { status: 200 },
         );
+      }
+      if (url.includes("/api/account/draftkings-username")) {
+        return username === null
+          ? new Response("{}", { status: 500 })
+          : new Response(
+              JSON.stringify({
+                draftkings_username: null,
+                login_username: "dana",
+                effective_username: username,
+              }),
+              { status: 200 },
+            );
       }
       if (url.includes("/api/latest")) {
         return new Response(

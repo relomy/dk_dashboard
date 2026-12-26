@@ -121,10 +121,14 @@ export function parseRecentResults(payload: unknown): RecentResults {
 /** DraftKings adds this to the username when a user has several entries in a contest: "name (2/150)". */
 const MULTI_ENTRY_SUFFIX = /\s*\(\d+\/\d+\)$/;
 
-/** Whether an entry belongs to the DraftKings username, ignoring capitals, outer spaces and a multi-entry suffix. */
-export function isUserEntry(entry: ResultEntry, username: string): boolean {
-  const owner = entry.name.trim().replace(MULTI_ENTRY_SUFFIX, "");
+/** Whether an entry name belongs to the DraftKings username, ignoring capitals, outer spaces and a multi-entry suffix. */
+export function isUserName(name: string, username: string): boolean {
+  const owner = name.trim().replace(MULTI_ENTRY_SUFFIX, "");
   return owner.toLowerCase() === username.trim().toLowerCase();
+}
+
+export function isUserEntry(entry: ResultEntry, username: string): boolean {
+  return isUserName(entry.name, username);
 }
 
 /** Sort key for newest first; a contest with no start time goes last. */
