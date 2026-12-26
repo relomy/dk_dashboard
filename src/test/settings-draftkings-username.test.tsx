@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
 
 let saved: string | null = null;
 let loadFails = false;
+let resultsBody: unknown = null;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
@@ -48,6 +49,11 @@ beforeEach(() => {
           effective_username: saved ?? "friend",
         });
       }
+      if (url.includes("/api/results")) {
+        return resultsBody === null
+          ? json({ error: { code: "results_not_found", message: "none" } }, 404)
+          : json(resultsBody);
+      }
       return json({ error: { code: "not_found", message: "Not found" } }, 404);
     }),
   );
@@ -58,6 +64,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   saved = null;
   loadFails = false;
+  resultsBody = null;
 });
 
 function renderSettings() {
@@ -107,4 +114,98 @@ it("does not claim the login name is in use when the saved name cannot be loaded
   expect(screen.queryByText("(your login name)")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Use login name" })).toBeDisabled();
+});
+
+it("shows the no-entries message under the field when the saved name matches no entry", async () => {
+  saved = "Saved_Name";
+  resultsBody = {
+    schema_version: 1,
+    contests: [
+      {
+        contest_id: "c1",
+        sport: "NFL",
+        name: "NFL Sunday",
+        start_time: "2026-10-04T17:00:00Z",
+        entries: [{ name: "other", rank: 1, points: 10, payout_cents: null }],
+      },
+    ],
+  };
+  renderSettings();
+
+  expect(
+    await screen.findByText(
+      'No entries found for DraftKings username "Saved_Name" in the last 30 days.',
+    ),
+  ).toBeInTheDocument();
+});
+
+it("shows no no-entries message when the file does not exist or an entry matches", async () => {
+  resultsBody = {
+    schema_version: 1,
+    contests: [
+      {
+        contest_id: "c1",
+        sport: "NFL",
+        name: "NFL Sunday",
+        start_time: "2026-10-04T17:00:00Z",
+        entries: [{ name: "FRIEND", rank: 1, points: 10, payout_cents: null }],
+      },
+    ],
+  };
+  renderSettings();
+
+  await screen.findByText("(your login name)");
+  await vi.waitFor(() =>
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([url]) => String(url).includes("/api/results")),
+    ).toBe(true),
+  );
+  expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
+});
+
+it("matches My contests on the username just saved, not a cached earlier one", async () => {
+  resultsBody = {
+    schema_version: 1,
+    contests: [
+      {
+        contest_id: "c1",
+        sport: "NFL",
+        name: "NFL Sunday",
+        start_time: "2026-10-04T17:00:00Z",
+        entries: [{ name: "friend", rank: 1, points: 10, payout_cents: null }],
+      },
+    ],
+  };
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+        })
+      }
+    >
+      <MemoryRouter initialEntries={["/my-contests"]}>
+        <Link to="/settings">Go to settings</Link>
+        <Link to="/my-contests">Go to my contests</Link>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await screen.findByText("NFL Sunday");
+
+  fireEvent.click(screen.getByRole("link", { name: "Go to settings" }));
+  fireEvent.change(await screen.findByLabelText("DraftKings username"), {
+    target: { value: "nobody" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("Saved.");
+  fireEvent.click(screen.getByRole("link", { name: "Go to my contests" }));
+
+  expect(
+    await screen.findByText(
+      'No entries found for DraftKings username "nobody" in the last 30 days.',
+    ),
+  ).toBeInTheDocument();
 });

@@ -11,10 +11,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import NoEntriesMessage from "../components/NoEntriesMessage";
 import { ThemeCard } from "../components/ThemeCard";
 import { useProfiles } from "../context/ProfileContext";
 import { useAuth } from "../hooks/useAuth";
 import { useDraftKingsUsername } from "../hooks/useDraftKingsUsername";
+import { useRecentResults } from "../hooks/useRecentResults";
+import { findUserEntries } from "../lib/recentResults";
 import type { ProfileMatchRules } from "../lib/profiles";
 
 function trimOptional(value: string): string | undefined {
@@ -36,6 +39,13 @@ function buildRules(input: {
 
 function DraftKingsUsernameField({ loginName }: { loginName: string }) {
   const { saved, draft, setDraft, message, save } = useDraftKingsUsername();
+  const results = useRecentResults(saved !== undefined);
+  const inUse = saved ?? loginName;
+  const publishedResults = results.data?.results ?? null;
+  const noEntries =
+    saved !== undefined &&
+    publishedResults !== null &&
+    findUserEntries(publishedResults, inUse).length === 0;
 
   return (
     <form
@@ -52,9 +62,7 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
         ) : (
           <>
             In use:{" "}
-            <strong className="font-medium text-foreground">
-              {saved ?? loginName}
-            </strong>
+            <strong className="font-medium text-foreground">{inUse}</strong>
             {saved === null ? <span> (your login name)</span> : null}
           </>
         )}
@@ -83,6 +91,11 @@ function DraftKingsUsernameField({ loginName }: { loginName: string }) {
       {message ? (
         <p role="status" className="text-xs text-muted-foreground">
           {message}
+        </p>
+      ) : null}
+      {noEntries ? (
+        <p className="text-xs text-muted-foreground">
+          <NoEntriesMessage username={inUse} />
         </p>
       ) : null}
     </form>

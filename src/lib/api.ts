@@ -46,6 +46,10 @@ export function buildApiUrl(
     return withBase("/mock/latest.json");
   }
 
+  if (useMock && path === "/api/results") {
+    return withBase("/mock/results/recent.json");
+  }
+
   if (useMock && path.startsWith("/api/snapshot?path=")) {
     const url = new URL(path, "http://local.dev");
     const snapshotPath = url.searchParams.get("path");

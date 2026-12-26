@@ -132,3 +132,10 @@ Not a producer capture. A copy of `contract/goldens/nfl_mid_slate.json` where on
 "Equanimeous St. Brown" (a long name) and four players are `In Progress` with a `matchup`, `time_remaining_minutes`,
 `stats_text` and points, so a reviewer can see a live card at narrow widths (relomy/dk_dashboard#255).
 No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixture:refresh`.
+
+## `results/recent.json`
+
+Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
+30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
+its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
+of that name, one with a null payout.

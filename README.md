@@ -66,7 +66,7 @@ If an owner already exists and you need recovery:
 npm run auth:reset-owner-password -- --username <owner_username> --confirm --remote
 ```
 
-## API contract (`/api/latest`, `/api/snapshot`)
+## API contract (`/api/latest`, `/api/snapshot`, `/api/results`)
 The app expects same-origin endpoints in production.
 
 ### `GET /api/latest`
@@ -84,7 +84,10 @@ Returns JSON content addressed by `path`, for example:
 - snapshot: `snapshots/live-2026-10-03T20-48-31Z.json`
 - manifest: `manifest/2026-10-03.json`
 
-Error responses for `/api/latest` and `/api/snapshot` use:
+### `GET /api/results`
+Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry's name, rank, points and payout. `404` (`results_not_found`) means none has been published yet.
+
+Error responses for `/api/latest`, `/api/snapshot` and `/api/results` use:
 
 ```json
 {
@@ -113,7 +116,7 @@ The dashboard expects `path` values from `/api/latest` and manifest entries to r
 - `/api/snapshot?path=...` should treat `path` as a root-relative lookup within this data root.
 
 Auth:
-- `/api/latest` and `/api/snapshot` require an authenticated session cookie.
+- `/api/latest`, `/api/snapshot` and `/api/results` require an authenticated session cookie.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## Cloudflare Pages deploy notes

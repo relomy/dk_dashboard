@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "contests": [
+    {
+      "contest_id": "mock-nfl-1",
+      "sport": "NFL",
+      "name": "NFL $50K Mock Sunday Million",
+      "start_time": "2026-10-04T17:00:00Z",
+      "completed_at": "2026-10-05T04:00:00Z",
+      "entry_fee_cents": 2500,
+      "entry_count": 5,
+      "paid_places": 3,
+      "is_primary": true,
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 212.4, "payout_cents": 1000000 },
+        { "name": "Mock", "rank": 2, "points": 205.8, "payout_cents": 500000 },
+        { "name": "fieldplayer", "rank": 3, "points": 201.1, "payout_cents": 250000 },
+        { "name": "lateswap", "rank": 4, "points": 150.2, "payout_cents": 0 },
+        { "name": "mock", "rank": 5, "points": 120.6, "payout_cents": null }
+      ]
+    },
+    {
+      "contest_id": "mock-golf-1",
+      "sport": "GOLF",
+      "name": "GOLF $20K Mock Open",
+      "start_time": "2026-10-01T11:00:00Z",
+      "completed_at": "2026-10-02T04:00:00Z",
+      "entry_fee_cents": 2500,
+      "entry_count": 3,
+      "paid_places": 2,
+      "is_primary": true,
+      "entries": [
+        { "name": "birdie", "rank": 1, "points": 480.5, "payout_cents": 400000 },
+        { "name": "mock", "rank": 2, "points": 470, "payout_cents": 150000 },
+        { "name": "bogey", "rank": 3, "points": 301.25, "payout_cents": 0 }
+      ]
+    },
+    {
+      "contest_id": "mock-mlb-1",
+      "sport": "MLB",
+      "name": "MLB $10K Mock Slate",
+      "start_time": "2026-10-03T23:00:00Z",
+      "completed_at": "2026-10-04T04:00:00Z",
+      "entry_fee_cents": 2500,
+      "entry_count": 2,
+      "paid_places": 1,
+      "is_primary": true,
+      "entries": [
+        { "name": "pitcher", "rank": 1, "points": 160, "payout_cents": 100000 },
+        { "name": "catcher", "rank": 2, "points": 150, "payout_cents": 0 }
+      ]
+    }
+  ]
+}
