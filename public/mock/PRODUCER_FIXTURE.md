@@ -132,6 +132,12 @@ Not a producer capture. A copy of `contract/goldens/nfl_mid_slate.json` where on
 `stats_text` and points, so a reviewer can see a live card at narrow widths (relomy/dk_dashboard#255).
 No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixture:refresh`.
 
+## `snapshots/live-mock-my-lineup.json`
+
+Not a producer capture. A copy of `snapshots/live-mock-nfl-live-card.json` where two VIP lineups are renamed to the mock
+user's name, `mock` (rank 8) and `mock (2/2)` (rank 10), in a live primary contest, so Home opens the VIPs view focused on
+the better one (relomy/dk_dashboard#310). Do not refresh it with `fixture:refresh`.
+
 ## `results/recent.json`
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last

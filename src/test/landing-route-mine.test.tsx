@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import myLineupSnapshot from "../../public/mock/snapshots/live-mock-my-lineup.json";
 import type { Snapshot } from "../lib/types";
 import {
   APP_READY,
@@ -37,6 +38,16 @@ it("opens the VIPs view focused on the user's lineup in a live primary contest",
   expect(currentPath()).toBe("/live/mlb");
   expect(
     await screen.findByRole("heading", { name: /dana/i }),
+  ).toBeInTheDocument();
+});
+
+it("opens the mock user's lineup from the my-lineup mock snapshot", async () => {
+  stubApi(load(myLineupSnapshot), "mock");
+  renderApp("/");
+
+  await screen.findByRole("heading", { name: /live: nfl/i }, APP_READY);
+  expect(
+    await screen.findByRole("heading", { name: /^mock$/i }),
   ).toBeInTheDocument();
 });
 

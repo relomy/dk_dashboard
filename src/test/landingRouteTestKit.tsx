@@ -26,8 +26,9 @@ afterEach(() => {
   cleanup();
 });
 
-export function load(): Snapshot {
-  return structuredClone(producerSnapshot) as unknown as Snapshot;
+/** A copy of the producer fixture, or of another mock snapshot, to change per test. */
+export function load(fixture: unknown = producerSnapshot): Snapshot {
+  return structuredClone(fixture) as unknown as Snapshot;
 }
 
 /** Passed as the username to make its request never settle. */
