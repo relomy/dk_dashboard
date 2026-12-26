@@ -21,7 +21,9 @@ describe("sport tabs", () => {
     const nba = await within(tabs).findByRole("link", { name: /nba/i });
     expect(nba).toHaveAccessibleName(/fresh/i);
 
-    act(() => vi.advanceTimersByTime(1_000));
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
     expect(nba).toHaveAccessibleName(/stale/i);
   });
 

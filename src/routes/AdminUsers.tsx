@@ -218,7 +218,7 @@ function AdminUsers() {
       ) : null}
 
       <Card size="sm">
-        <form onSubmit={submitCreate} className="grid gap-4">
+        <form onSubmit={(e) => void submitCreate(e)} className="grid gap-4">
           <CardHeader>
             <CardTitle>
               <h2>Create user</h2>
