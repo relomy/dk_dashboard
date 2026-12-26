@@ -34,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -73,6 +74,35 @@ it('counts only other people in "tied with" when the user holds several entries 
 
   const card = await screen.findByRole("region", { name: "Your result" });
   expect(card).toHaveTextContent("Rank T2 of 4 · tied with 1 others");
+});
+
+it("parks the table headings below the app header, whatever its height", async () => {
+  let height = 45;
+  let notify: () => void = () => {};
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        notify = callback;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+    () => height,
+  );
+  renderAt("/my-contests/c1");
+
+  const head = await screen.findByRole("columnheader", { name: "Rank" });
+  const shell = screen.getByRole("banner").parentElement;
+  expect(head.className).toContain("top-[var(--app-header-height,");
+  expect(shell?.style.getPropertyValue("--app-header-height")).toBe("45px");
+
+  height = 72;
+  notify();
+  expect(shell?.style.getPropertyValue("--app-header-height")).toBe("72px");
 });
 
 it("keeps room under the last row for the bottom bar at every width", async () => {

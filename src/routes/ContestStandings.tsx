@@ -32,8 +32,9 @@ import {
   type StandingsItem,
 } from "../lib/recentResults";
 
-/** Sticky headings stop below the app header, which is not part of this page. */
-const HEAD_CLASS = "sticky top-[3.1rem] z-10 bg-background";
+/** Sticky headings stop below the app header; `AppShell` publishes its height (the 2.8rem is only a fallback). */
+const HEAD_CLASS =
+  "sticky top-[var(--app-header-height,2.8rem)] z-10 bg-background";
 
 function YouBadge() {
   return (
