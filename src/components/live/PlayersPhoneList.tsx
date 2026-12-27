@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
+import type { LiveGame, LiveModel, LivePoolPlayer } from "../../lib/liveModel";
 import {
   queryPool,
   type PoolFilter,
@@ -15,6 +15,7 @@ import {
   sortsFor,
 } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
+import NoPlayers from "./NoPlayers";
 import { LINEUP_COLUMN } from "./presentation";
 import { FilterBar, SortBar } from "./PlayersPhoneControls";
 import { PlayerRow, type RowContext } from "./PlayersPhoneRow";
@@ -31,6 +32,7 @@ interface PhoneListProps {
   onSearch: (search: string) => void;
   vipsOf: RowContext["vipsOf"];
   avatarHref: RowContext["avatarHref"];
+  unrevealed: LiveGame | null;
 }
 
 /** The phone's Players: filters, sorts and unboxed rows led by the number sorted by. */
@@ -45,6 +47,7 @@ function PhoneList({
   onSearch,
   vipsOf,
   avatarHref,
+  unrevealed,
 }: PhoneListProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const { ref, remember } = useGlide(`${sort.key} ${sort.dir} ${filter}`);
@@ -100,14 +103,7 @@ function PhoneList({
       />
       {rows.length === 0 ? (
         <p className="px-4 py-3.5 text-sm text-muted-foreground">
-          No players match
-          {search.trim() ? (
-            <>
-              {" "}
-              <b className="font-semibold text-foreground">{search.trim()}</b>
-            </>
-          ) : null}
-          .
+          <NoPlayers search={search} unrevealed={unrevealed} />
         </p>
       ) : (
         <ul aria-label="Players">

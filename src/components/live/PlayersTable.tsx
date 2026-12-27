@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
+import type { LiveGame, LiveModel, LivePoolPlayer } from "../../lib/liveModel";
 import {
   queryPool,
   type PoolFilter,
@@ -14,6 +14,7 @@ import {
 } from "../../lib/playerList";
 import { SortArrow, type AvatarVip } from "./atoms";
 import BehindBadge from "./BehindBadge";
+import NoPlayers from "./NoPlayers";
 import type { ColumnContext, PlayerColumn } from "./playerColumns";
 import { FilterButtons } from "./PlayersPhoneControls";
 import { playersColumns } from "./playersLayout";
@@ -36,6 +37,7 @@ interface PlayersTableProps {
   onSearch: (search: string) => void;
   vipsOf: ColumnContext["vipsOf"];
   avatarHref: (vip: AvatarVip) => string;
+  unrevealed: LiveGame | null;
 }
 
 /** The desktop's Players: filters and search over an unboxed table of one-line rows. */
@@ -50,6 +52,7 @@ function PlayersTable({
   onSearch,
   vipsOf,
   avatarHref,
+  unrevealed,
 }: PlayersTableProps) {
   const { pool, liveGolf: golf, sport } = model;
   const { state } = model.contest;
@@ -183,14 +186,7 @@ function PlayersTable({
 
       {rows.length === 0 ? (
         <p className="px-3 py-3.5 text-sm text-muted-foreground @min-[620px]:px-7">
-          No players match
-          {search.trim() ? (
-            <>
-              {" "}
-              <b className="font-semibold text-foreground">{search.trim()}</b>
-            </>
-          ) : null}
-          .
+          <NoPlayers search={search} unrevealed={unrevealed} />
         </p>
       ) : null}
       {golf?.unmatched ? (

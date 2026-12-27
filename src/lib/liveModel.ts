@@ -3,6 +3,7 @@ import type {
   LiveSnapshot,
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
+import { buildGames } from "./liveGames";
 import { isGolfSport, summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
@@ -50,6 +51,7 @@ export type {
   LiveVipTrainOverlap,
   Section,
 } from "./liveModelTypes";
+export { gameStatusText, playsIn, type LiveGame } from "./liveGames";
 export type { PlayerRef } from "./livePlayers";
 export {
   classifyGameStatus,
@@ -128,6 +130,7 @@ export function buildLiveModel(
       },
       vips: buildVips(contest, trains, pool),
       pool: players,
+      games: buildGames(sportData),
       liveGolf: summarizeLiveGolf(sportKey, {
         players: sportData.players,
         pool: players,

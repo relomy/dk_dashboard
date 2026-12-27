@@ -1,3 +1,4 @@
+import type { LiveGame } from "./liveGames";
 import type { LineupSlot } from "./lineup";
 import type {
   GolferLiveGolf,
@@ -261,6 +262,8 @@ export interface LiveModel {
   vips: LiveVip[];
   /** Relevant players, ordered by ownership then points; search is applied by the view. */
   pool: LivePoolPlayer[];
+  /** The slate's games; empty when the snapshot carries none. */
+  games: LiveGame[];
   /** Set on the golf sports, whose Players view shows the leaderboard; null on every other sport. */
   liveGolf: LiveGolfSummary | null;
   /**

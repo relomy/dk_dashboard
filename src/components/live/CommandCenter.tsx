@@ -6,6 +6,7 @@ import { useIsPhone } from "../../hooks/useMediaQuery";
 import { formatAge, formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import TopBarSlot from "../TopBarSlot";
+import { GameTicker } from "./GameStrip";
 import LeveragePanel from "./LeveragePanel";
 import LeverageRail, { type LeverageFocus } from "./LeverageRail";
 import LiveRail from "./LiveRail";
@@ -151,7 +152,8 @@ function PhoneTabBar({
 
 /**
  * The Live Command center: a rail (tablet and up) or bottom tab bar (phones) picks what fills
- * the main area, and the view (and focused VIP or Train) lives in the URL. Players is the default.
+ * the main area, and the view (and focused VIP or Train, and chosen game) lives in the URL. Players is
+ * the default. The slate's games are a ticker above (phones) or a list in the rail.
  * The Leverage panel sits beside (desktop) or below (tablet) the main area, and is its own tab on phones.
  */
 function CommandCenter({
@@ -162,7 +164,17 @@ function CommandCenter({
   title: ReactNode;
 }) {
   const isPhone = useIsPhone();
-  const { view, vipKey, trainId, searchFor } = useLiveView();
+  const { view, vipKey, trainId, gameId, chooseGame, searchFor } =
+    useLiveView();
+  // One game needs no strip: a Showdown's panel already names it.
+  const games = model.games.length > 1 ? model.games : [];
+  const chosenGame = games.find((game) => game.id === gameId) ?? null;
+  const strip = {
+    games,
+    snapshotAt: model.snapshotAt,
+    chosen: chosenGame?.id ?? null,
+    onChoose: chooseGame,
+  };
   const trainRows =
     model.trains.availability === "available" ? model.trains.data.rows : null;
   const focusedVip = resolveFocusedVip(model.vips, vipKey);
@@ -240,6 +252,7 @@ function CommandCenter({
       <PlayersView
         model={model}
         isPhone={isPhone}
+        game={chosenGame}
         vipHref={(key) => searchFor("vips", { vip: key })}
       />
     );
@@ -258,6 +271,7 @@ function CommandCenter({
       <TopBarSlot>
         <TopBarReadout model={model} />
       </TopBarSlot>
+      {isPhone && games.length > 0 ? <GameTicker {...strip} /> : null}
       <FinalMarker contest={model.contest} snapshotAt={model.snapshotAt} />
 
       <div
@@ -275,6 +289,7 @@ function CommandCenter({
             focusedVip={focusedVip}
             focusedTrain={focusedTrain}
             listedTrains={listedTrains}
+            games={strip}
           />
         )}
 

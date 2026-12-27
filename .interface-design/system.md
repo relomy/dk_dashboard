@@ -154,4 +154,7 @@ accessible label.
   (below that it sits under the centre in two columns). The panel is flush with the top bar and left rail, and the
   selected rail row takes the panel's tint and joins it. Players yet to play sit beside the rest (about `1.75:1`) once
   the centre has room, and stack below it.
+- Games (Live, only with two or more): below `768px` a ticker under the top bar that scrolls sideways, two lines per
+  game; from `768px` a "Games" list at the foot of the left rail, one line per game. Live first, then upcoming,
+  unknown and final (dimmed); a filled dot is live, a hollow one upcoming. Choosing a game filters Players to it.
 - `list-panel` and `item-card` for timeline/profile lists.

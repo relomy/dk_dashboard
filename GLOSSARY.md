@@ -44,6 +44,11 @@ _Avoid_: final results, final scores
 
 ### Sports and contests
 
+**Game**:
+One match in a sport's slate, away at home, with its own **Game status**, which
+may be unknown.
+_Avoid_: competition, matchup (a player's side of a game)
+
 **Sport**:
 A DraftKings sport (e.g. NBA, NFL) that groups its own contests and player pool.
 
