@@ -133,7 +133,7 @@ describe("a running contest", () => {
     await after(500);
     const chosen = said();
     const at = search();
-    expect(chosen).toMatch(/^\d{1,2}:\d{2} PM, /);
+    expect(chosen).toMatch(/^\d{1,2}:\d{2} [AP]M, /);
 
     await after(MINUTE);
 
@@ -170,11 +170,18 @@ describe("a running contest", () => {
     });
     await open([earlier(), thinned()]);
     fireEvent.pointerDown(slider(), { pointerId: 1, clientX: 100 });
-    expect(said()).toMatch(/^2:25 PM, /);
+    // Times are said in the machine's zone, which differs between here and CI.
+    const time = (at: string) =>
+      new Date(at).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    const dragged = "2026-10-04T18:25:00Z";
+    expect(said()?.startsWith(`${time(dragged)}, `)).toBe(true);
 
     await after(MINUTE);
-    // 2:25 was thinned away, so the step beside it shows.
-    expect(said()).toMatch(/^2:20 PM, /);
+    // That step was thinned away, so the one beside it shows.
+    expect(said()?.startsWith(`${time("2026-10-04T18:20:00Z")}, `)).toBe(true);
 
     fireEvent.lostPointerCapture(slider(), { pointerId: 1 });
     await after(500);
