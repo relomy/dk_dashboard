@@ -67,7 +67,7 @@ function PhoneList({
       if (!next.delete(key)) next.add(key);
       return next;
     });
-  // The cut card above already says how far behind the golf is.
+  // The cut panel above already says how far behind the golf is.
   const behind =
     golf && golf.projectedCut?.behindMinutes == null
       ? golf.behindMinutes

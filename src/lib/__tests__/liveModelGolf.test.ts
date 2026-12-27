@@ -14,7 +14,7 @@ describe("Live golf behind badge", () => {
     expect(golfModel([{ thru: "9" }], 15)?.behindMinutes).toBe(15);
   });
 
-  it("shows the lag, on the table and the Projected cut card, while a golfer is mid-round", () => {
+  it("shows the lag, on the table and the cut panel, while a golfer is mid-round", () => {
     const summary = golfModel([{ thru: "9" }, { thru: "F" }], 720);
 
     expect(summary?.behindMinutes).toBe(720);

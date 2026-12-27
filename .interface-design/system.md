@@ -147,6 +147,9 @@ accessible label.
 - The ownership panel (Players): one bar per player, grouped final, in play, not started, most owned first; width and
   height both show ownership, with ownership DraftKings has not revealed hatched at the end. A drag or a hover reads a
   bar; a filter or a search dims the rest. It is one image with a text description.
+- The cut panel (golf Players, while a cut is projected) takes the ownership panel's place: one column per score to
+  par, shaded by its chance of being the cut, with a dot per owned golfer piled on their score, brighter when more owned.
+  Inside or outside the cut is never green or rose. It is one image with a text description.
 - Live desktop (from `768px`): a `256px` left rail for Players, VIPs and Trains, and from `1280px` a `320px` right rail
   (below that it sits under the centre in two columns). The panel is flush with the top bar and left rail, and the
   selected rail row takes the panel's tint and joins it. Players yet to play sit beside the rest (about `1.75:1`) once

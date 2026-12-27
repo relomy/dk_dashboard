@@ -15,8 +15,8 @@ import {
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
+import CutPanel from "./CutPanel";
 import OwnershipPanel from "./OwnershipPanel";
-import ProjectedCutCard from "./ProjectedCutCard";
 import { SortArrow, type AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
 import { playersLayout, type RowsProps } from "./playersLayout";
@@ -86,15 +86,17 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
 
   return (
     <div>
-      <OwnershipPanel
-        model={model}
-        lit={lit}
-        // The cut card needs air on a phone; the phone list brings its own.
-        className={cn(model.liveGolf?.projectedCut && "mb-3", "md:mb-4")}
-      />
       {model.liveGolf?.projectedCut ? (
-        <ProjectedCutCard cut={model.liveGolf.projectedCut} />
-      ) : null}
+        <CutPanel
+          cut={model.liveGolf.projectedCut}
+          pool={model.pool}
+          isPhone={isPhone}
+          lit={lit}
+          className="md:mb-4"
+        />
+      ) : (
+        <OwnershipPanel model={model} lit={lit} className="md:mb-4" />
+      )}
       {isPhone ? (
         <>
           <h2 className="sr-only">Players</h2>
