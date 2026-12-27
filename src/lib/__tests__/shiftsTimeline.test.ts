@@ -123,7 +123,7 @@ describe("timeline", () => {
     it("links a cash line move to the crossing it caused, in the same step", () => {
       const [step] = stepsOf([
         snap(0),
-        snap(5, nflModel({ EmpireMaker2: INSIDE }, cashLine(33.5, 505))),
+        snap(5, nflModel({ EmpireMaker2: INSIDE }, cashLine(29, 495))),
       ]);
       const items = itemsOf(step);
       const vip = items.find(

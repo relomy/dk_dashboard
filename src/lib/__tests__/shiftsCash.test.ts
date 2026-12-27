@@ -179,7 +179,8 @@ describe("crossing causes", () => {
   it("carries a cash line move in the same poll as the crossing cause", () => {
     const { feed } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }, cashLine(33.5, 505)), {
+    const outscored = { ...OUTSIDE, pts: 32 };
+    feed.record(nflModel({ EmpireMaker2: outscored }, cashLine(33.5, 505)), {
       visit: false,
     });
     expect(vipItems(feed)[0].crossing).toEqual({
@@ -189,6 +190,57 @@ describe("crossing causes", () => {
         rank: { from: 500, to: 505 },
       },
     });
+  });
+
+  // The seeded line is 31.24 points: a VIP's points now, held against it, say whether the line's move was enough.
+  it.each([
+    ["in", "the line rose", INSIDE, 40, 33.5],
+    ["out", "they would be below the old line too", OUTSIDE, 30, 33.5],
+    ["out", "the line fell", OUTSIDE, 40, 29],
+    ["in", "they would be above the old line too", INSIDE, 32, 29],
+    ["in", "the line rose past points below the old one", INSIDE, 30, 33.5],
+  ])("carries no cause for a move %s when %s", (path, _, side, pts, line) => {
+    const { feed } = seededFeed();
+    if (path === "out")
+      feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    feed.markSeen();
+    feed.record(
+      nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
+      { visit: false },
+    );
+    expect(vipItems(feed)[0].crossing).toEqual({ path, cause: null });
+  });
+
+  it.each([
+    [
+      "out",
+      "rose past points that equal the old one",
+      OUTSIDE,
+      31.239998,
+      33.5,
+    ],
+    ["in", "fell to points below the old one", INSIDE, 30, 29],
+  ])("blames the line for a move %s when it %s", (path, _, side, pts, line) => {
+    const { feed } = seededFeed();
+    if (path === "out")
+      feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    feed.markSeen();
+    feed.record(
+      nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
+      { visit: false },
+    );
+    expect(vipItems(feed)[0].crossing?.cause?.points).toEqual({
+      from: 31.239998,
+      to: line,
+    });
+  });
+
+  it("carries no cause when the VIP's points are unknown", () => {
+    const { feed } = seededFeed();
+    const unscored = nflModel({ EmpireMaker2: INSIDE }, cashLine(29, 495));
+    unscored.vips = unscored.vips.map((vip) => ({ ...vip, points: null }));
+    feed.record(unscored, { visit: false });
+    expect(vipItems(feed)[0].crossing?.cause).toBeNull();
   });
 
   it("carries no cause when the line did not move in the crossing poll", () => {

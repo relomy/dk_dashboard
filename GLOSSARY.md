@@ -368,7 +368,8 @@ _Avoid_: bubble burst
 **Cash line move**:
 The cash line itself moving, in points or rank, between two moments. Can be the
 cause of a cash crossing: a VIP can leave cashing because the line rose, not
-because their lineup did badly.
+because their lineup did badly. It is named as the cause only when the line's
+move alone explains the crossing.
 
 **Seen mark**:
 The point in time the Shifts feed measures from: the primary contest as you last
