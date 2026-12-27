@@ -59,22 +59,7 @@ export {
   isSamePlayer,
   LOCKED_SLOT_DETAIL,
 } from "./livePlayers";
-export {
-  slotChip,
-  valuePillState,
-  type PositionHue,
-  type SlotChip,
-  type ValuePillInput,
-  type ValuePillState,
-} from "./playerCard";
-export {
-  playerCardView,
-  type CardDetail,
-  type CardOwn,
-  type CardPill,
-  type CardStatLine,
-  type PlayerCardView,
-} from "./playerCardView";
+export { slotChip, type PositionHue, type SlotChip } from "./playerCard";
 export { isGolfSport };
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 

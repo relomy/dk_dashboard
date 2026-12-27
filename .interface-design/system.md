@@ -137,4 +137,7 @@ accessible label.
 - `action-row` for grouped controls (refresh, change key, filters).
 - `field`, `field-grid`, and `form-grid` for labels/inputs.
 - `data-table` for player pools and health diagnostics.
+- Lineup row (VIPs and Trains): unboxed two-line rows grouped by game state, each opening on its own. Points grow in
+  size and weight with the score; the divider under a row carries a meaningful measure (points over projection, or
+  holes played in golf). Rows glide on re-order unless the user asks for reduced motion.
 - `list-panel` and `item-card` for timeline/profile lists.

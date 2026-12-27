@@ -113,6 +113,11 @@ export interface LiveLineupPlayer {
   playerKey: string | null;
   /** A locked slot: the player is hidden, so the card shows only the slot and nothing from the pool. */
   locked: boolean;
+  /** The player's team and own position from the pool; null when it has none. */
+  team: string | null;
+  position: string | null;
+  /** The feed's raw game info: "FSU@MIZZ 07:30PM ET" before the game, a status word once it starts, the tournament name in golf. */
+  gameInfo: string | null;
   gameStatus: GameStatus | null;
   points: number | null;
   projection: number | null;
@@ -130,7 +135,7 @@ export interface LiveLineupPlayer {
   /** DraftKings' hot/cold marker; null when the feed sends none. */
   valueIcon: ValueIcon | null;
   stats: string | null;
-  /** The pool player's Live golf, on a VIP's slots; null without it, and on a train's lineup. */
+  /** The pool player's Live golf; null without it. */
   liveGolf: GolferLiveGolf | null;
 }
 

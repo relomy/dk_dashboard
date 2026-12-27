@@ -293,7 +293,7 @@ describe("against the producer snapshot", () => {
     ]) {
       expect(playing.getByText(name)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Locked 🔒")).toHaveLength(3);
+    expect(screen.getAllByText("Locked")).toHaveLength(3);
     expect(screen.queryByText(/LOCKED/)).not.toBeInTheDocument();
   });
 

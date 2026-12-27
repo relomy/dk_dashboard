@@ -195,10 +195,20 @@ export function VipView({
 
       {vip.players.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">
-          No lineup players are available for this VIP.
+          {`No lineup for ${vip.name}`}
+          {vip.points === null ? null : (
+            <span className="block">
+              The feed has this entry's score but not its players.
+            </span>
+          )}
         </p>
       ) : (
-        <LineupGroups players={vip.players} sport={model.sport} />
+        <LineupGroups
+          key={vip.key}
+          players={vip.players}
+          sport={model.sport}
+          contestState={model.contest.state}
+        />
       )}
     </>
   );

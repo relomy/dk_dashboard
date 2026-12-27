@@ -75,10 +75,10 @@ describe("hot and cold markers", () => {
 
     expect(
       lineupCard("Hot Guy").getByRole("img", { name: /hot/i }),
-    ).toHaveTextContent("🔥");
+    ).toBeInTheDocument();
     expect(
       lineupCard("Cold Guy").getByRole("img", { name: /cold/i }),
-    ).toHaveTextContent("❄️");
+    ).toBeInTheDocument();
     expect(lineupCard("Plain Guy").queryByRole("img")).not.toBeInTheDocument();
   });
 
@@ -87,10 +87,10 @@ describe("hot and cold markers", () => {
 
     expect(
       lineupCard("Hot Guy").getByRole("img", { name: /hot/i }),
-    ).toHaveTextContent("🔥");
+    ).toBeInTheDocument();
     expect(
       lineupCard("Cold Guy").getByRole("img", { name: /cold/i }),
-    ).toHaveTextContent("❄️");
+    ).toBeInTheDocument();
     expect(lineupCard("Plain Guy").queryByRole("img")).not.toBeInTheDocument();
   });
 

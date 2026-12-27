@@ -1,159 +1,193 @@
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
-import type { LiveLineupPlayer } from "../../lib/liveModel";
-import { isGolfSport, playerCardView } from "../../lib/liveModel";
-import { groupLineup } from "../../lib/livePresentation";
-import { GameStatusDot, ValueIconMark } from "./atoms";
-import { CardOwnCell, CardValuePill, PositionChip } from "./cardAtoms";
 import {
-  CARD_HEIGHT,
-  OWN_COLUMN_WIDTH,
-  POINTS_TEXT,
-  VALUE_COLUMN_WIDTH,
-} from "./cardLayout";
-import { GolfPlayerCard } from "./GolfPlayerCard";
-import { LockedCard } from "./LockedCard";
+  lineupView,
+  type LineupRow as Row,
+  type LineupRowGroup,
+  type LineupView,
+} from "../../lib/lineupRows";
+import type { LiveLineupPlayer } from "../../lib/liveModel";
+import type { ContestState } from "../../lib/types";
+import { PositionChip } from "./cardAtoms";
+import { LineupRow, OWN_WIDTH, VALUE_WIDTH } from "./LineupRow";
+import { SortChevrons } from "./rowIcons";
+import { useGlide } from "./useGlide";
 
-/** The two-line, fixed-height lineup card: identity, game and points above; stats, ownership and value below. */
-function PlayerCard({
-  player,
-  sport,
-}: {
-  player: LiveLineupPlayer;
-  sport: string;
-}) {
-  if (player.locked) return <LockedCard player={player} />;
-  // Every golf sport keeps its own card until #239 designs the golf lineup card.
-  if (isGolfSport(sport)) {
-    return <GolfPlayerCard player={player} />;
-  }
-  return <ExpandableCard player={player} sport={sport} />;
-}
+/** Edge to edge on a phone; one column, capped, in the desktop content column. */
+const COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
 
-/** The card as a button that opens a third line; each card keeps its own open state. */
-function ExpandableCard({
-  player,
-  sport,
-}: {
-  player: LiveLineupPlayer;
-  sport: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const detailId = useId();
-  const view = playerCardView(player, { sport });
-  const { detail } = view;
-  return (
-    <li
-      className={cn(
-        open ? "min-h-[68px]" : CARD_HEIGHT,
-        "rounded-lg border bg-card",
-        view.dimmed && "opacity-60",
-      )}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? detailId : undefined}
-        onClick={() => setOpen(!open)}
-        className="flex h-full min-h-[66px] w-full flex-col justify-between rounded-lg px-3 py-2 text-left [--focus-offset:-2px]"
-      >
-        <span className="flex w-full min-w-0 items-center gap-2">
-          <PositionChip chip={view.chip} />
-          <span className="min-w-0 truncate font-medium">{view.name}</span>
-          <ValueIconMark icon={view.valueIcon} className="text-sm" />
-          {view.matchup ? (
-            <span className="shrink-0 text-[11px] text-muted-foreground">
-              {view.matchupShort === view.matchup ? (
-                view.matchup
-              ) : (
-                <>
-                  <span className="max-[379px]:hidden">{view.matchup}</span>
-                  <span className="min-[380px]:hidden">
-                    {view.matchupShort}
-                  </span>
-                </>
-              )}
-            </span>
-          ) : null}
-          {view.live ? (
-            <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
-              <GameStatusDot status="in-progress" />
-              {view.clock}
-            </span>
-          ) : null}
-          <span
-            className={cn("ml-auto leading-none tabular-nums", POINTS_TEXT)}
-          >
-            {view.points}
-          </span>
-        </span>
-        <span className="flex w-full min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="min-w-0 flex-1 truncate">{view.statLine?.text}</span>
-          <span
-            className={cn(
-              OWN_COLUMN_WIDTH,
-              "flex shrink-0 items-center justify-end gap-1",
-            )}
-          >
-            <CardOwnCell own={view.own} />
-            <span>{view.own.label}</span>
-          </span>
-          <span
-            className={cn(
-              VALUE_COLUMN_WIDTH,
-              "flex shrink-0 items-center justify-end gap-1",
-            )}
-          >
-            <CardValuePill pill={view.pill} />
-            {view.pill.label ? <span>{view.pill.label}</span> : null}
-          </span>
-        </span>
-      </button>
-      {open ? (
-        <div
-          id={detailId}
-          className="space-y-0.5 px-3 pb-2 text-[11px] text-muted-foreground"
-        >
-          {detail.line ? (
-            <p className="text-foreground">{detail.line}</p>
-          ) : null}
-          {detail.captainHint ? <p>{detail.captainHint}</p> : null}
-          {detail.legend ? <p>{detail.legend}</p> : null}
-        </div>
-      ) : null}
-    </li>
+/** Most points first; rows without a score keep their lineup order after them, locked slots last. */
+function byPoints(rows: Row[]): Row[] {
+  const figure = (row: Row) => row.sortPoints ?? Number.NEGATIVE_INFINITY;
+  return [...rows].sort(
+    (a, b) =>
+      Number(a.locked) - Number(b.locked) ||
+      (figure(a) === figure(b) ? 0 : figure(b) - figure(a)),
   );
 }
 
-/** A lineup as Playing now / Yet to play / Done groups of player cards; finished players are dimmed. */
+function Heading({
+  id,
+  title,
+  summary,
+}: {
+  id: string;
+  title: string;
+  summary: string | null;
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2 px-4 pt-3.5 pb-2">
+      <h3
+        id={id}
+        className="text-base leading-5 font-[650] tracking-[-0.015em]"
+      >
+        {title}
+      </h3>
+      {/* Never cut off: a line that does not fit beside the heading wraps below it. */}
+      <p className="text-[13px] text-muted-foreground">{summary}</p>
+    </div>
+  );
+}
+
+function Columns({
+  byScore,
+  onSort,
+}: {
+  byScore: boolean;
+  onSort: () => void;
+}) {
+  return (
+    <div className="flex h-9 items-center border-b px-4 text-xs text-muted-foreground">
+      <button
+        type="button"
+        onClick={onSort}
+        className="flex h-9 flex-1 items-center gap-1"
+      >
+        {byScore ? "Most points first" : "Lineup order"}
+        <SortChevrons />
+      </button>
+      <span className={cn(OWN_WIDTH, "text-right")}>own %</span>
+      <span className={cn(VALUE_WIDTH, "text-right")}>val</span>
+    </div>
+  );
+}
+
+const swatch = "mr-1.5 inline-block h-[3px] w-3.5 rounded-[2px] align-middle";
+
+function Legend({ kind }: { kind: "points" | "projection" | "holes" }) {
+  return (
+    <p className="flex gap-4 pt-3.5 pr-4 pb-5 pl-16 text-xs text-muted-foreground">
+      <span>
+        <i className={cn(swatch, "bg-foreground")} />
+        {kind === "holes" ? "holes played today" : "points"}
+      </span>
+      {kind === "projection" ? (
+        <span>
+          <i className={cn(swatch, "bg-foreground/[0.26]")} />
+          projection
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+/** Before the contest starts a lineup is only its slots. */
+function Waiting({
+  slots,
+}: {
+  slots: Extract<LineupView, { kind: "waiting" }>["slots"];
+}) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId} className={cn(COLUMN, "mt-4")}>
+      <Heading
+        id={headingId}
+        title="Lineup"
+        summary="revealed as each game starts"
+      />
+      <ul className="grid grid-cols-9 gap-1 border-t px-4 pt-4 pb-6">
+        {slots.map((slot) => (
+          <li key={slot.key}>
+            <PositionChip
+              chip={slot.chip}
+              className="h-6 w-full border-dashed"
+            />
+            <span className="sr-only">, locked</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Group({
+  group,
+  byScore,
+  onSort,
+}: {
+  group: LineupRowGroup;
+  byScore: boolean;
+  /** Set on the one group that carries the column header. */
+  onSort: (() => void) | null;
+}) {
+  const headingId = useId();
+  const rows = byScore ? byPoints(group.rows) : group.rows;
+  return (
+    <section aria-labelledby={headingId}>
+      <Heading id={headingId} title={group.title} summary={group.summary} />
+      {onSort ? <Columns byScore={byScore} onSort={onSort} /> : null}
+      {/* A group under the column header's rule needs its own only when it has players to rule off. */}
+      <ul
+        className={cn(
+          !onSort && group.rows.some((row) => !row.locked) && "border-t",
+        )}
+      >
+        {rows.map((row) => (
+          <LineupRow key={row.id} row={row} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A lineup as unboxed player rows: Playing now, Yet to play and Final. */
 function LineupGroups({
   players,
   sport,
+  contestState,
 }: {
   players: LiveLineupPlayer[];
   sport: string;
+  contestState: ContestState;
 }) {
+  const [byScore, setByScore] = useState(true);
+  const { ref, remember } = useGlide(byScore);
+  const view = lineupView(players, { sport, contestState });
+  if (view.kind === "waiting") return <Waiting slots={view.slots} />;
+  const revealed = (group: LineupRowGroup) =>
+    group.rows.some((row) => !row.locked);
+  const first = view.groups.find(revealed);
+  const last = view.groups.filter(revealed).at(-1);
+  const sort = () => {
+    remember();
+    setByScore(!byScore);
+  };
   return (
-    <div className="mt-6 space-y-6">
-      {groupLineup(players).map((group) => {
-        const headingId = `lineup-group-${group.gameStatus}`;
-        return (
-          <section key={group.gameStatus} aria-labelledby={headingId}>
-            <h3
-              id={headingId}
-              className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase"
-            >
-              <GameStatusDot status={group.gameStatus} />
-              {`${group.label} · ${group.players.length}`}
-            </h3>
-            <ul className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-              {group.players.map((player) => (
-                <PlayerCard key={player.key} player={player} sport={sport} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+    <div ref={ref} className={cn(COLUMN, "mt-4")}>
+      {view.groups.map((group, index) => (
+        // The legend already parts the group after it from the rows above.
+        <div
+          key={group.id}
+          className={cn(index > 0 && view.groups[index - 1] !== last && "mt-5")}
+        >
+          <Group
+            group={group}
+            byScore={byScore}
+            onSort={group === first ? sort : null}
+          />
+          {group === last ? <Legend kind={view.legend} /> : null}
+        </div>
+      ))}
     </div>
   );
 }
