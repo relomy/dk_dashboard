@@ -1,22 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
+import { json, waitForResultsApplied } from "./myContestsTestKit";
 
 let saved: string | null = null;
 let loadFails = false;
 let resultsBody: unknown = null;
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status });
-}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -85,19 +76,6 @@ function renderSettings() {
     </QueryClientProvider>,
   );
   return queryClient;
-}
-
-/** Waits until the results request was made and its result is in the query cache. */
-async function waitForResultsApplied(queryClient: QueryClient) {
-  await vi.waitFor(() =>
-    expect(queryClient.getQueryState(["recent-results"])?.status).toBe(
-      "success",
-    ),
-  );
-  // React Query notifies observers on a timer, so flush one macrotask for the render.
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
 }
 
 it("shows the login name when none is saved, saves a name and clears it", async () => {

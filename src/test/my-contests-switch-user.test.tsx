@@ -3,11 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../App";
-import { contest, field } from "./myContestsTestKit";
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status });
-}
+import { contest, field, json } from "./myContestsTestKit";
 
 afterEach(() => {
   cleanup();

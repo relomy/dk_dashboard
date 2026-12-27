@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import App from "../App";
 
 export interface Row {
@@ -29,7 +29,7 @@ export function contest(
   };
 }
 
-function json(body: unknown, status = 200) {
+export function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
 }
 
@@ -119,4 +119,17 @@ export function tie(rank: number, names: string[], points: number): Row[] {
 /** The My contests row link whose name matches. */
 export function linkFor(name: string) {
   return screen.getByRole("link", { name: new RegExp(name) });
+}
+
+/** Waits until the results request was made and its result is in the query cache. */
+export async function waitForResultsApplied(queryClient: QueryClient) {
+  await vi.waitFor(() =>
+    expect(queryClient.getQueryState(["recent-results"])?.status).toBe(
+      "success",
+    ),
+  );
+  // React Query notifies observers on a timer, so flush one macrotask for the render.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 }
