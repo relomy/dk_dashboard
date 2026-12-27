@@ -31,12 +31,12 @@ Notes:
 - Optional snapshot-only helper is available for real-data validation without manifests:
   `VITE_MOCK_SNAPSHOT_ONLY=true` and optional `VITE_MOCK_SNAPSHOT_PATH=snapshots/live-2026-10-03T20-48-31Z.json`.
   In this mode, `/api/latest` is synthesized locally and History is disabled with `History requires manifest files.`.
-- To check the player card at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Equanimeous St. Brown". It is derived from the `nfl_mid_slate` golden, not a producer capture:
+- To check the lineup rows at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Equanimeous St. Brown". It is derived from the `nfl_mid_slate` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-live-card.json npm run dev`,
   then open `/live/nfl?view=vips&vip=e08`.
-- To check a Showdown Captain's own price on a lineup card, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
+- To check a Showdown Captain's own price on a lineup row, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
-  then open `/live/nbashowdown?view=vips` and expand Victor Wembanyama's card.
+  then open `/live/nbashowdown?view=vips` and open Victor Wembanyama's row.
 - To check that Home opens on the user's own lineup, use the synthetic snapshot whose VIP lineups are named for the mock user. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-my-lineup.json npm run dev`,
   then open `/`; it lands on `/live/nfl?view=vips&vip=e08`. Home treats a snapshot that old as stale, so set the browser clock to just after its `snapshot_at` (2026-10-04T12:00Z) to see the redirect.

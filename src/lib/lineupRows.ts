@@ -323,14 +323,14 @@ function detailOf(player: LiveLineupPlayer, context: Context): RowDetailItem[] {
       plain("Make cut", chance(golf.makeCutPct)),
     ];
   }
-  const final = player.gameStatus === "final";
-  const perK = () =>
-    rate("Per $1k", perThousand(counted(player, player.points), player.salary));
   if (isCaptain(player)) {
     const base = player.points === null ? null : formatPoints(player.points);
-    return [salary, plain("Before ×1.5", base), perK()];
+    // The pool's value, so the figure agrees with the row's whatever price the lineup row carries.
+    return [salary, plain("Before ×1.5", base), rate("Per $1k", player.value)];
   }
-  if (final) return [salary, perK()];
+  if (player.gameStatus === "final") {
+    return [salary, rate("Per $1k", perThousand(player.points, player.salary))];
+  }
   const projection = player.projection;
   return [
     salary,

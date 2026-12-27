@@ -14,7 +14,7 @@ import { SortChevrons } from "./rowIcons";
 import { useGlide } from "./useGlide";
 
 /** Edge to edge on a phone; one column, capped, in the desktop content column. */
-const COLUMN = "-mx-4 md:max-w-[640px]";
+const COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
 
 /** Most points first; rows without a score keep their lineup order at the end. */
 function byPoints(rows: Row[]): Row[] {
@@ -135,7 +135,12 @@ function Group({
     <section aria-labelledby={headingId}>
       <Heading id={headingId} title={group.title} summary={group.summary} />
       {onSort ? <Columns byScore={byScore} onSort={onSort} /> : null}
-      <ul className={cn(!onSort && "border-t")}>
+      {/* A group under the column header's rule needs its own only when it has players to rule off. */}
+      <ul
+        className={cn(
+          !onSort && group.rows.some((row) => !row.locked) && "border-t",
+        )}
+      >
         {rows.map((row) => (
           <LineupRow key={row.id} row={row} />
         ))}

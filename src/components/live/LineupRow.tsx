@@ -89,19 +89,28 @@ function Points({ row }: { row: Row }) {
   );
 }
 
-/** The game beside a name; 360px takes the short form, and the name keeps priority over both. */
+/**
+ * The game beside a name; 360px takes the short form. It gets only the room the
+ * name leaves: when it does not fit it wraps out of the clipped line whole,
+ * rather than shortening the name or showing a fragment of itself.
+ */
 function Matchup({ full, short }: NonNullable<Row["matchup"]>) {
   return (
-    <small className="min-w-0 shrink-[100] truncate text-xs font-normal text-muted-foreground">
-      {full === short ? (
-        full
-      ) : (
-        <>
-          <span className="max-[379px]:hidden">{full}</span>
-          <span className="min-[380px]:hidden">{short}</span>
-        </>
-      )}
-    </small>
+    <span className="flex h-[22px] min-w-0 grow basis-0 flex-wrap items-baseline overflow-clip">
+      <i aria-hidden="true" className="w-0">
+        {"\u200b"}
+      </i>
+      <small className="text-xs font-normal text-muted-foreground">
+        {full === short ? (
+          full
+        ) : (
+          <>
+            <span className="max-[379px]:hidden">{full}</span>
+            <span className="min-[380px]:hidden">{short}</span>
+          </>
+        )}
+      </small>
+    </span>
   );
 }
 
@@ -223,12 +232,15 @@ function Detail({ row }: { row: Row }) {
 function LockedRow({ row }: { row: Row }) {
   return (
     <li data-row-id={row.id} className="relative bg-background">
-      <div className={cn(GRID, "min-h-[68px] items-center")}>
+      <div className={cn(GRID, "items-center pt-[11px] pb-3")}>
         <Marker row={row} />
-        <span className="flex items-center gap-1.5 text-[15px] text-muted-foreground">
-          <LockIcon />
-          <span data-row-name>{row.name}</span>
+        <span
+          data-row-name
+          className="text-[15px] leading-[22px] text-muted-foreground"
+        >
+          {row.name}
         </span>
+        <LockIcon />
       </div>
       <Divider row={row} />
     </li>
