@@ -198,7 +198,7 @@ function Group({
         summary={group.summary}
         className={
           narrow && bareSplit
-            ? "md:@min-[680px]:border-b md:@min-[680px]:pb-11"
+            ? "md:@min-[680px]:border-b md:@min-[680px]:pb-[43px]"
             : undefined
         }
       />
@@ -254,6 +254,10 @@ function LineupGroups({
     split && first && narrow(first)
       ? view.groups.find((group) => revealed(group) && !narrow(group))
       : undefined;
+  // Whichever group tops the wide column lines up with the narrow one.
+  const topWide = split
+    ? view.groups.find((group) => !narrow(group))
+    : undefined;
   const headerOf = (group: LineupRowGroup): Header => {
     if (group === first) return wide ? "stacked" : "always";
     return group === wide ? "split" : null;
@@ -267,7 +271,7 @@ function LineupGroups({
             <div
               className={cn(
                 index > 0 && view.groups[index - 1] !== last && "mt-5",
-                group === wide && "md:@min-[680px]:mt-0",
+                group === topWide && "md:@min-[680px]:mt-0",
                 split && (narrow(group) ? NARROW_COLUMN : WIDE_COLUMN),
               )}
             >

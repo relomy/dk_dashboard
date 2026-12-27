@@ -134,6 +134,22 @@ describe("VIPs lineup sort control with nothing playing", () => {
     ).toHaveLength(2);
   });
 
+  it("tops the wide column level with a locked Yet to play", async () => {
+    const snapshot = slate(["Final", PRE_GAME]);
+    setVips(snapshot, [
+      {
+        key: "vip-a",
+        name: "First VIP",
+        liveRows: [rows[0], { slot: "RB", player_name: "LOCKED 🔒" }],
+      },
+    ]);
+    await renderLive(snapshot, "/live/nfl?view=vips");
+
+    // Final comes second in the stack, so its margin there must not follow it into the split.
+    const final = screen.getByRole("region", { name: /^final/i }).parentElement;
+    expect(final).toHaveClass("mt-5", "md:@min-[680px]:mt-0");
+  });
+
   it("leaves it on the first group while something is playing", async () => {
     const snapshot = slate(["In Progress", PRE_GAME]);
     setVips(snapshot, [

@@ -10,7 +10,8 @@ import type { AvatarVip } from "./atoms";
 /** What a cell needs besides its player. */
 export interface ColumnContext {
   sport: string;
-  /** A golfer has no pace, so golf values stay neutral. */ golf: boolean;
+  /** A golfer has no pace, so golf values stay neutral. */
+  golf: boolean;
   contestState: ContestState;
   /** The number the table is sorted by. */
   lead: LeadFigure;
