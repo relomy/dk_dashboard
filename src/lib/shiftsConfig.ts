@@ -20,3 +20,6 @@ export const AUTO_ADVANCE_MS = 10 * 60_000;
 /** A visit after an absence of at least this long sets the away summary. */
 export const SUMMARY_MS = 30 * 60_000;
 // ----------------------------------------------------------------------------------------------------------------
+
+/** Where each sport's feed state is stored, followed by the sport. */
+export const STORAGE_KEY_PREFIX = "dk_dashboard_shifts_";

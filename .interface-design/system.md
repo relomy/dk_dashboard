@@ -161,5 +161,8 @@ accessible label.
   turning points in the right rail and above the lineup below that. The margin chart sits inside the tinted panel and
   is one slider. The chosen VIP's line is `2.5px`, green above the cash line and rose below; the others are `1.5px` in
   their VIP colour, which repeats from the seventh VIP, so the chosen one is also named and bold. Time still to come is
-  drawn faint, and a stretch with no snapshots is hatched. The play button is a `44px` circle.
+  drawn faint, and a stretch with no snapshots is hatched. The play button is a `44px` circle. While the contest runs
+  the header carries a Live tag with a pulsing dot (a finished one a Final badge, stopped updates neither), the chart ends
+  at "now", a dashed line reads "you last looked", and "Back to live" sits beside Play when looking back. Live's VIP panel
+  links in with a `52px` row under it: a `76×28` margin line, "The contest so far" and a chevron.
 - `list-panel` and `item-card` for timeline/profile lists.

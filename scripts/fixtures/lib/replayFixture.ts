@@ -435,6 +435,66 @@ function cast(w: World, count: number): Entry[] {
   return count <= 3 ? cast3 : [...cast3, near(w, swings), ...rest];
 }
 
+/** The live file of a contest still running: the steps so far, as relomy/dk_results#495 writes it. */
+function stillRunning(source: ReplayFile, last: number) {
+  const soFar = keep(
+    source,
+    Array.from({ length: last + 1 }, (_, step) => step),
+  );
+  return { ...soFar, live: true, completed_at: null, ends_final: false };
+}
+
+/** Moves a file to another day, so that it matches a mock snapshot's contest. */
+function startingAt<T extends ReplayFile>(source: T, start: string): T {
+  const by = Date.parse(start) - START;
+  const moved = (at: string) =>
+    new Date(Date.parse(at) + by).toISOString().replace(".000Z", "Z");
+  return {
+    ...source,
+    start_time: moved(source.start_time),
+    steps: source.steps.map((step) => ({ ...step, at: moved(step.at) })),
+    players: Object.fromEntries(
+      Object.entries(source.players).map(([key, player]) => [
+        key,
+        { ...player, game_start: moved(player.game_start) },
+      ]),
+    ),
+  };
+}
+
+/**
+ * The live files. `300400` is the contest of the `live-mock-crowd` snapshot, with its VIPs, so that Live links
+ * to it. The last has seen its contest end while the finished replay is still to come.
+ */
+function liveFiles(w: World): Record<string, ReplayFile> {
+  const [swings, safe, never] = cast(w, 3);
+  const crowd = file(w, [safe, swings, never], {
+    id: "300400",
+    name: "NFL $50 Double Up [Single Entry]",
+    vips: NAMES,
+    hides: true,
+  });
+  const keys = ["c23", "c95", "c111"];
+  crowd.vips = crowd.vips.map((vip, i) => ({ ...vip, entry_key: keys[i] }));
+  const ten = file(w, cast(w, 10), {
+    id: "900000004",
+    name: "NFL $5 Double Up, 10 friends",
+    vips: NAMES,
+    hides: false,
+  });
+  const ended = file(w, cast(w, 3), {
+    id: "900000005",
+    name: "NFL $25 Double Up",
+    vips: NAMES,
+    hides: true,
+  });
+  return {
+    "300400": startingAt(stillRunning(crowd, 56), "2026-10-04T17:00:00Z"),
+    "900000004": stillRunning(ten, 56),
+    "900000005": { ...ended, live: true },
+  };
+}
+
 export function replayFiles(): Record<string, ReplayFile> {
   const w = world(20261220);
   const three = file(w, cast(w, 3), {
@@ -466,6 +526,7 @@ export function replayFiles(): Record<string, ReplayFile> {
     ),
   );
   return {
+    ...liveFiles(w),
     "900000001": three,
     "900000002": ten,
     "900000003": {

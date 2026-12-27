@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motionAllowed } from "../components/live/useRolling";
-import type { Replay } from "../lib/replay";
+import { isOpen, type Replay } from "../lib/replay";
 import {
   formatHistoryTimestampForUrl,
   parseHistoryTimestamp,
@@ -13,7 +13,7 @@ const HOLD_MS = 1_000;
 /** A settled time goes in the URL after this; browsers limit how often it may be rewritten. */
 const COMMIT_MS = 250;
 
-/** The step nearest a URL time, or null without a usable one. */
+/** The step nearest a time, or null without a usable one. */
 function stepFor(replay: Replay, param: string | null): number | null {
   if (param === null) return null;
   let wanted: number;
@@ -25,15 +25,21 @@ function stepFor(replay: Replay, param: string | null): number | null {
   if (Number.isNaN(wanted)) return null;
   const off = (step: number) =>
     Math.abs(Date.parse(replay.steps[step]?.at ?? "") - wanted);
-  return replay.steps.reduce(
+  const nearest = replay.steps.reduce(
     (best, _, step) => (off(step) < off(best) ? step : best),
     0,
   );
+  // A running contest's end moves. An earlier time stays earlier, however the steps were thinned.
+  const last = replay.steps.length - 1;
+  return isOpen(replay) && wanted < Date.parse(replay.steps[last]?.at ?? "")
+    ? Math.max(0, Math.min(nearest, last - 1))
+    : nearest;
 }
 
 /**
- * The chosen moment. Null is rest: the end, with the whole slate shown. It lives in the URL as `t`,
- * written once a drag, key press or playback settles.
+ * The chosen moment. Null is rest: the end, with the whole slate shown, following it as updates arrive. It lives
+ * in the URL as `t`, written once a drag, key press or playback settles. It is held as a time, never a step: an
+ * update can thin the steps, which changes what an index means.
  */
 export function useReplayTime(replay: Replay, holds: number[]) {
   const [params, setParams] = useSearchParams();
@@ -41,7 +47,7 @@ export function useReplayTime(replay: Replay, holds: number[]) {
   const last = replay.steps.length - 1;
   const [seen, setSeen] = useState(param);
   /** Ahead of the URL while the time is moving; undefined follows the URL. */
-  const [moving, setMoving] = useState<number | null | undefined>(undefined);
+  const [moving, setMoving] = useState<string | null | undefined>(undefined);
   const [playing, setPlaying] = useState(false);
   const [dragging, setDragging] = useState(false);
   if (seen !== param) {
@@ -49,15 +55,14 @@ export function useReplayTime(replay: Replay, holds: number[]) {
     setMoving(undefined);
   }
 
-  const chosen = moving === undefined ? stepFor(replay, param) : moving;
+  const chosen = stepFor(replay, moving === undefined ? param : moving);
   const step = chosen === null || chosen >= last ? null : chosen;
 
+  const timeAt = (value: number) => replay.steps[value]?.at ?? "";
   const urlTime = useCallback(
-    (value: number | null) =>
-      value === null
-        ? null
-        : formatHistoryTimestampForUrl(replay.steps[value]?.at ?? ""),
-    [replay],
+    (at: string | null) =>
+      at === null ? null : formatHistoryTimestampForUrl(at),
+    [],
   );
 
   useEffect(() => {
@@ -93,10 +98,10 @@ export function useReplayTime(replay: Replay, holds: number[]) {
       if (next >= last) {
         setPlaying(false);
         setMoving(null);
-      } else setMoving(next);
+      } else setMoving(replay.steps[next]?.at ?? null);
     }, delay);
     return () => clearTimeout(tick);
-  }, [playing, step, held, holds, last]);
+  }, [playing, step, held, holds, last, replay]);
 
   return {
     step,
@@ -104,11 +109,11 @@ export function useReplayTime(replay: Replay, holds: number[]) {
     /** Moving too fast for figures to roll. */
     busy: playing || dragging,
     /** The `t` for a link that keeps the time. */
-    param: urlTime(step),
+    param: urlTime(step === null ? null : timeAt(step)),
     seek(value: number) {
       setPlaying(false);
       // The last step is rest, which the URL leaves out.
-      setMoving(value >= last ? null : Math.max(0, value));
+      setMoving(value >= last ? null : timeAt(Math.max(0, value)));
     },
     setDragging,
     togglePlay() {
@@ -117,7 +122,7 @@ export function useReplayTime(replay: Replay, holds: number[]) {
         return;
       }
       if (last === 0) return;
-      setMoving(step ?? 0);
+      setMoving(timeAt(step ?? 0));
       setPlaying(true);
     },
   };

@@ -14,11 +14,17 @@ Returns `results/recent.json` unchanged: the primary contests finished in the la
 
 ## `GET /api/replay?contest_id=...`
 
-Returns `results/replay/<contest_id>.json` unchanged. `contest_id` must be 1 to 20 digits (`400`, `invalid_contest_id`).
-`404` (`replay_not_found`) means the contest has no replay; the dashboard shows that as an empty state. dk_results owns
-the format (version 1, relomy/dk_results#493). The dashboard reads it in `src/lib/replay.ts`: a `schema_version` other
-than `1`, or a per-step array whose length differs from `steps`, is a load error. It hatches only the stretches marked
-`steps[].gap_before`, and calls nothing final unless `ends_final` is true.
+Returns `results/replay/<contest_id>.json` (the finished file) unchanged, or else `results/live-replay/<contest_id>.json`
+(the live file). `contest_id` must be 1 to 20 digits (`400`, `invalid_contest_id`). `404` (`replay_not_found`) means the
+contest has neither; the dashboard shows that as an empty state. dk_results owns the format (version 1,
+relomy/dk_results#493). The dashboard reads it in `src/lib/replay.ts`: a `schema_version` other than `1`, or a per-step
+array whose length differs from `steps`, is a load error. It hatches only the stretches marked `steps[].gap_before`, and
+calls nothing final unless `ends_final` is true.
+
+The live file (relomy/dk_results#495, not published yet) is version 1 with `live: true`, which a finished file never has;
+the field is not in the published schema. A contest is running while `live` is true, `ends_final` is false and the last
+step is under 12 minutes old. The dashboard refetches every minute while running, every 5 minutes after that, and stops
+once the last step is over an hour old. A finished file is not refetched.
 
 ## `GET /api/latest`
 

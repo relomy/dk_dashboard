@@ -17,6 +17,7 @@ import { vipSelection } from "../../lib/crowd";
 import { vipFacts } from "../../lib/panelFacts";
 import { useSnapshotClock } from "../../hooks/useSnapshotClock";
 import { CrossingNote } from "../shifts/CrossingNote";
+import { ContestSoFar } from "./ContestSoFar";
 import { Crowd } from "./Crowd";
 import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
@@ -107,6 +108,8 @@ export function VipView({
           }
         />
       </Panel>
+
+      <ContestSoFar model={model} vip={vip} now={now} />
 
       {vip.trainOverlap ? (
         <TrainRow

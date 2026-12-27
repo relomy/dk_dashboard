@@ -54,6 +54,7 @@ export function replay(over: Partial<Replay> = {}): Replay {
     contestName: "Test Double Up",
     startTime: at(0),
     endsFinal: true,
+    live: false,
     paidPlaces: 160,
     entryCount: 367,
     steps: [0, 10, 10, 11, 12, 30].map((cashPoints, i) => ({

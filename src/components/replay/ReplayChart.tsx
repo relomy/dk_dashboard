@@ -206,29 +206,72 @@ function Ground({
   );
 }
 
+/** A dashed rule at the moment the user last looked. */
+function SeenLine({
+  x,
+  width,
+  height,
+}: {
+  x: number;
+  width: number;
+  height: number;
+}) {
+  // The label sits after the rule, or before it where it would run off the chart.
+  const before = x > width - 100;
+  return (
+    <g data-testid="seen-line">
+      <line
+        x1={x}
+        x2={x}
+        y1={0}
+        y2={height}
+        stroke="var(--foreground)"
+        strokeDasharray="3 4"
+        opacity={0.55}
+      />
+      <text
+        x={before ? x - 6 : x + 6}
+        // Clear of the time handle, which rides along the foot.
+        y={height - 14}
+        textAnchor={before ? "end" : "start"}
+        className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
+      >
+        you last looked
+      </text>
+    </g>
+  );
+}
+
 /** The margin chart, which is also the time slider: drag it, or use the arrow keys. */
 export function ReplayChart({
   replay,
   vip,
   time,
+  running,
+  seenAt,
 }: {
   replay: Replay;
   vip: ReplayVip;
   time: ReplayTime;
+  /** The contest is running, so the chart ends at now. */
+  running: boolean;
+  /** When the user last looked, for the dashed line. */
+  seenAt: number | null;
 }) {
   const id = useId();
   const [ref, width] = useWidth();
   const height = width >= 560 ? 280 : 196;
   // Playback and dragging render on every step; the geometry only changes with these.
   const chart = useMemo(
-    () => replayChart(replay, width, height),
-    [replay, width, height],
+    () => replayChart(replay, width, height, { running, seenAt }),
+    [replay, width, height, running, seenAt],
   );
   const chosen = replay.vips.indexOf(vip);
   const last = replay.steps.length - 1;
   const step = time.step ?? last;
   const margin = marginAt(replay, vip, step);
   const cursor = chart.xs[step] ?? width;
+  const atNow = running && time.step === null;
 
   const seekTo = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -256,9 +299,14 @@ export function ReplayChart({
       tabIndex={0}
       aria-label={`Time, ${vip.name}'s margin over the cash line`}
       aria-valuemin={0}
-      aria-valuemax={last}
-      aria-valuenow={step}
-      aria-valuetext={`${stepTime(replay, step)}, ${margin === null ? "no margin" : marginWord(margin)}`}
+      // Resting on a running contest, updates must not be read out, so nothing here changes with them.
+      aria-valuemax={atNow ? 1 : last}
+      aria-valuenow={atNow ? 1 : step}
+      aria-valuetext={
+        atNow
+          ? "Now"
+          : `${stepTime(replay, step)}, ${margin === null ? "no margin" : marginWord(margin)}`
+      }
       onKeyDown={onKeyDown}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -280,6 +328,14 @@ export function ReplayChart({
         className="block overflow-visible fill-(--panel-dim) text-xs"
       >
         <Ground chart={chart} id={id} height={height} />
+        {chart.seenX === null ? null : (
+          <SeenLine x={chart.seenX} width={width} height={height} />
+        )}
+        {running ? (
+          <text x={width} y={height + 18} textAnchor="end">
+            now
+          </text>
+        ) : null}
         <clipPath id={`${id}-up`}>
           <rect width={width} height={chart.zero} />
         </clipPath>

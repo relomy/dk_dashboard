@@ -155,6 +155,32 @@ describe("/api/replay", () => {
     });
   });
 
+  const finished = "results/replay/123.json";
+  const live = "results/live-replay/123.json";
+
+  it("returns the live file when there is no finished one", async () => {
+    const { env, keys } = bucket({ [live]: '{"live":true}' });
+
+    const response = await invoke(url("123"), env, signedIn);
+
+    expect(response.status).toBe(200);
+    expect(keys).toEqual([finished, live]);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    await expect(response.text()).resolves.toBe('{"live":true}');
+  });
+
+  it("returns the finished file when there are both", async () => {
+    const { env, keys } = bucket({
+      [live]: '{"live":true}',
+      [finished]: "{}",
+    });
+
+    const response = await invoke(url("123"), env, signedIn);
+
+    expect(keys).toEqual([finished]);
+    await expect(response.text()).resolves.toBe("{}");
+  });
+
   it("returns the contest's file unchanged and uncached", async () => {
     const raw = '{"schema_version": 1 }';
     const { env, keys } = bucket({ "results/replay/123.json": raw });

@@ -173,7 +173,7 @@ The NBA contest has a null `start_time` and a null `paid_places`, so the "Date u
 
 ## `results/replay/<contest_id>.json`
 
-Not producer captures. `node --import tsx scripts/fixtures/make-replay-fixture.ts` writes all three from a seeded
+Not producer captures. `node --import tsx scripts/fixtures/make-replay-fixture.ts` writes them all from a seeded
 generator with invented VIP and player names, in the format of relomy/dk_results#493, version 1
 (relomy/dk_dashboard#354). Open them at `/my-contests/<contest_id>/replay` in mock mode.
 
@@ -182,5 +182,14 @@ generator with invented VIP and player names, in the format of relomy/dk_results
 - `900000002`: the same slate with 10 VIPs, two of whose lines run close together.
 - `900000003`: stops before the contest ends, misses snapshots from 2:30 to 3:05 New York time, has no entry count, and
   ends with the first VIP level with the cash line.
+- `300400`: a live file (`live: true`) with 3 VIPs for the contest in `snapshots/live-mock-crowd.json`, last step
+  2026-10-04T21:40Z.
+- `900000004`: a live file with 10 VIPs, last step 2026-12-20T22:40Z.
+- `900000005`: a live file that ended before its finished file was published.
+
+`300400` and `900000004` read as running only when the browser's clock is within 12 minutes after their last step (fake
+it, for example with Playwright's clock); otherwise the page says updates stopped. To see Live's "The contest so far" row,
+also run with `VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd.json`. Mock mode reads
+`results/replay/` only; the fallback to `results/live-replay/` is in the Pages Function.
 
 Do not refresh them with `fixture:refresh`.
