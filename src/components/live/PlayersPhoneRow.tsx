@@ -11,6 +11,7 @@ import {
   positionChip,
   smallText,
   paceTier,
+  splitRiders,
   type LeadFigure,
   type SmallFigure,
 } from "../../lib/playerList";
@@ -138,7 +139,7 @@ export function StatusDot({
 /** Up to 4 avatars, else 3 and "+N": one labelled picture, never links. */
 function Riders({ vips }: { vips: AvatarVip[] }) {
   if (vips.length === 0) return null;
-  const shown = vips.slice(0, vips.length > 4 ? 3 : 4);
+  const { shown, rest } = splitRiders(vips);
   return (
     <span
       role="img"
@@ -156,8 +157,8 @@ function Riders({ vips }: { vips: AvatarVip[] }) {
           {vipInitials(vip.name)}
         </span>
       ))}
-      {vips.length > shown.length ? (
-        <span className="ml-0.5 text-xs">+{vips.length - shown.length}</span>
+      {rest.length > 0 ? (
+        <span className="ml-0.5 text-xs">+{rest.length}</span>
       ) : null}
     </span>
   );

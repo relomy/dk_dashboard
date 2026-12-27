@@ -9,7 +9,11 @@ import {
 } from "./format";
 import { ownFigure, perThousand, sideOf, startOf } from "./lineupRows";
 import { isFinished } from "./lineupRules";
-import type { LiveGolfSummary, LivePoolPlayer } from "./liveModel";
+import type {
+  GolferLiveGolf,
+  LiveGolfSummary,
+  LivePoolPlayer,
+} from "./liveModel";
 import { cardClockText, clockOf } from "./livePlayers";
 import { baseSport, slotChip, type SlotChip } from "./playerCard";
 import type { PoolFilter, PoolSortKey } from "./livePlayersQuery";
@@ -160,19 +164,40 @@ export function isDimmed(
   return player.gameStatus === "final" && !allFinal(pool);
 }
 
-/** "−9, thru 14", "−6, done today", "−6, tees off 1:45". */
-function golfLine(player: LivePoolPlayer): string {
+/** "thru 14", "done today", "tees off 1:45"; null with neither holes played nor a tee time. */
+function holesText({ thru, teeTime }: GolferLiveGolf): string | null {
+  if (thru !== null) {
+    return isFinished(thru) ? "done today" : `thru ${thru}`;
+  }
+  return teeTime === null ? null : `tees off ${teeTime}`;
+}
+
+/** A golfer's line led by one score: "−9, thru 14" or "today −4, thru 14". */
+function golfText(
+  player: LivePoolPlayer,
+  score: (golf: GolferLiveGolf) => string | null,
+): string {
   const golf = player.liveGolf;
   if (!golf) return "No live scoring";
   if (isWithdrawnGolfer(player)) return "Withdrew";
-  const parts: string[] = [];
-  if (golf.scoreToPar !== null) parts.push(formatToPar(golf.scoreToPar));
-  if (golf.thru !== null) {
-    parts.push(isFinished(golf.thru) ? "done today" : `thru ${golf.thru}`);
-  } else if (golf.teeTime !== null) {
-    parts.push(`tees off ${golf.teeTime}`);
-  }
-  return parts.join(", ");
+  return [score(golf), holesText(golf)].filter(Boolean).join(", ");
+}
+
+const golfLine = (player: LivePoolPlayer) =>
+  golfText(player, ({ scoreToPar }) =>
+    scoreToPar === null ? null : formatToPar(scoreToPar),
+  );
+
+/** The desktop table's line under a golfer once Today and Thru have no columns of their own. */
+export const golfRound = (player: LivePoolPlayer) =>
+  golfText(player, ({ today }) =>
+    today === null ? null : `today ${formatToPar(today)}`,
+  );
+
+/** Up to 4 VIPs are shown, else 3; `rest` is counted as "+N". */
+export function splitRiders<T>(vips: T[]): { shown: T[]; rest: T[] } {
+  const room = vips.length > 4 ? 3 : 4;
+  return { shown: vips.slice(0, room), rest: vips.slice(room) };
 }
 
 /**

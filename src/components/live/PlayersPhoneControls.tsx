@@ -26,6 +26,46 @@ const SORT_LABEL: Record<PoolSortKey, string> = {
 const ICON_BUTTON =
   "grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground";
 
+/** The filters as text with their counts. */
+export function FilterButtons({
+  filters,
+  filter,
+  onFilter,
+}: {
+  filters: { key: PoolFilter; count: number }[];
+  filter: PoolFilter;
+  onFilter: (filter: PoolFilter) => void;
+}) {
+  return (
+    // Long counts scroll the filters, never the page.
+    <div
+      role="group"
+      aria-label="Filter players"
+      className="flex min-w-0 flex-1 gap-[18px] overflow-x-auto max-[379px]:gap-[13px]"
+    >
+      {filters.map(({ key, count }) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={filter === key}
+          onClick={() => onFilter(key)}
+          className={cn(
+            "h-11 min-w-9 shrink-0 text-left whitespace-nowrap [--focus-offset:-2px]",
+            filter === key
+              ? "text-base font-[650]"
+              : "text-[15px] font-medium text-muted-foreground",
+          )}
+        >
+          {FILTER_LABEL[key]}{" "}
+          <small className="text-[13px] font-normal text-muted-foreground">
+            {count}
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The filters with their counts, and a search icon that opens a field in their place. */
 export function FilterBar({
   filters,
@@ -88,32 +128,7 @@ export function FilterBar({
 
   return (
     <div className="flex h-[52px] items-center gap-2 pt-2 pr-1.5 pl-4">
-      {/* Long counts scroll the filters, never the page. */}
-      <div
-        role="group"
-        aria-label="Filter players"
-        className="flex min-w-0 flex-1 gap-[18px] overflow-x-auto max-[379px]:gap-[13px]"
-      >
-        {filters.map(({ key, count }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filter === key}
-            onClick={() => onFilter(key)}
-            className={cn(
-              "h-11 min-w-9 shrink-0 text-left whitespace-nowrap [--focus-offset:-2px]",
-              filter === key
-                ? "text-base font-[650]"
-                : "text-[15px] font-medium text-muted-foreground",
-            )}
-          >
-            {FILTER_LABEL[key]}{" "}
-            <small className="text-[13px] font-normal text-muted-foreground">
-              {count}
-            </small>
-          </button>
-        ))}
-      </div>
+      <FilterButtons filters={filters} filter={filter} onFilter={onFilter} />
       {note}
       <button
         ref={trigger}

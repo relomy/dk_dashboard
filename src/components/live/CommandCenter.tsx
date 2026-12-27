@@ -283,8 +283,8 @@ function CommandCenter({
         <div
           className={cn(
             "min-w-0 p-3 xl:overflow-y-auto",
-            // A panel fills the column: it hangs from the top bar and meets the rail.
-            view === "players" ? "md:p-6" : "md:p-0 md:pb-7",
+            // A view with a panel fills the column: it hangs from the top bar and meets the rail.
+            "md:p-0 md:pb-7",
           )}
         >
           {main}

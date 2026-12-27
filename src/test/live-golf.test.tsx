@@ -16,12 +16,12 @@ describe("golf Players table", () => {
     await renderLive(golf(), PATH);
 
     expect(cell("Scottie Scheffler", "Pos")).toHaveTextContent(/^1$/);
-    expect(cell("Scottie Scheffler", "To Par")).toHaveTextContent(/^−11$/);
+    expect(cell("Scottie Scheffler", "To par")).toHaveTextContent(/^−11$/);
     expect(cell("Scottie Scheffler", "Thru")).toHaveTextContent(/^F$/);
     expect(cell("Xander Schauffele", "Pos")).toHaveTextContent(/^T63$/);
-    expect(cell("Xander Schauffele", "To Par")).toHaveTextContent(/^\+3$/);
+    expect(cell("Xander Schauffele", "To par")).toHaveTextContent(/^\+3$/);
     expect(cell("Xander Schauffele", "Thru")).toHaveTextContent(/^9$/);
-    expect(cell("Matthew Fitzpatrick", "To Par")).toHaveTextContent(/^E$/);
+    expect(cell("Matthew Fitzpatrick", "To par")).toHaveTextContent(/^E$/);
   });
 
   it("shows the tee time of a golfer who has not started in place of holes completed", async () => {
@@ -34,11 +34,15 @@ describe("golf Players table", () => {
     await renderLive(golf(), PATH);
 
     expect(cell("Viktor Hovland", "Pos")).toHaveTextContent(/^WD$/);
-    expect(cell("Viktor Hovland", "To Par")).toHaveTextContent(/^—$/);
-    expect(cell("Viktor Hovland", "Thru")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Pos")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "To Par")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Thru")).toHaveTextContent(/^—$/);
+    expect(cell("Viktor Hovland", "To par")).toHaveTextContent(
+      /^–unavailable$/,
+    );
+    expect(cell("Viktor Hovland", "Thru")).toHaveTextContent(/^–unavailable$/);
+    expect(cell("Sahith Theegala", "Pos")).toHaveTextContent(/^–unavailable$/);
+    expect(cell("Sahith Theegala", "To par")).toHaveTextContent(
+      /^–unavailable$/,
+    );
+    expect(cell("Sahith Theegala", "Thru")).toHaveTextContent(/^–unavailable$/);
   });
 });
 
@@ -118,8 +122,10 @@ describe("golfers without Live golf", () => {
 
     await renderLive(snapshot, PATH);
 
-    for (const column of ["Pos", "To Par", "Thru"])
-      expect(cell("Scottie Scheffler", column)).toHaveTextContent(/^—$/);
+    for (const column of ["Pos", "To par", "Thru"])
+      expect(cell("Scottie Scheffler", column)).toHaveTextContent(
+        /^–unavailable$/,
+      );
     expect(count()).not.toBeInTheDocument();
   });
 
@@ -140,7 +146,7 @@ describe("golfers without Live golf", () => {
     const headers = within(playersTable())
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).not.toContain("To Par");
+    expect(headers).not.toContain("To par");
     expect(headers).not.toContain("Thru");
     expect(count()).not.toBeInTheDocument();
   });

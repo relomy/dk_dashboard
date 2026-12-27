@@ -99,9 +99,10 @@ function livePlayersRecords() {
     .getAllByRole("columnheader")
     .map((h) => (h.textContent ?? "").replace(/[↑↓]/g, "").trim());
   return rows.slice(1).map((row) => {
+    // The name cell also holds the line shown when the table is narrow.
     const cells = within(row)
       .getAllByRole("cell")
-      .map((c) => c.textContent ?? "");
+      .map((c) => (c.querySelector("[data-row-name]") ?? c).textContent ?? "");
     return Object.fromEntries(headers.map((h, i) => [h, cells[i]]));
   });
 }
@@ -178,14 +179,12 @@ it("Sport pool and Live pool agree on position, points and ownership for the sam
   const live = livePlayersRecords();
 
   expect(live.length).toBeGreaterThan(0);
-  expect(sport.map((r) => `${r.Team}${r.Name}`)).toEqual(
-    live.map((r) => r.Player),
-  );
+  expect(sport.map((r) => r.Name)).toEqual(live.map((r) => r.Player));
   for (const row of live) {
-    const match = sport.find((r) => `${r.Team}${r.Name}` === row.Player);
+    const match = sport.find((r) => r.Name === row.Player);
     expect(match).toMatchObject({ Positions: row.Pos });
     expect(
-      Math.abs(Number(row.Pts) - Number(match?.Actual)),
+      Math.abs(Number(row.Points) - Number(match?.Actual)),
     ).toBeLessThanOrEqual(0.051);
     expect(
       Math.abs(parseFloat(row.Own) - parseFloat(match?.Ownership ?? "")),

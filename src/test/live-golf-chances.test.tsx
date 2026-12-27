@@ -16,11 +16,13 @@ describe("golf Players table chances", () => {
     await renderLive(golf(), PATH);
 
     expect(cell("Scottie Scheffler", "Win")).toHaveTextContent(/^61.23%$/);
-    expect(cell("Scottie Scheffler", "Top-10")).toHaveTextContent(/^98.7%$/);
+    expect(cell("Scottie Scheffler", "Top 10")).toHaveTextContent(/^98.7%$/);
     expect(cell("Xander Schauffele", "Win")).toHaveTextContent(/^0%$/);
-    expect(cell("Xander Schauffele", "Top-10")).toHaveTextContent(/^0.31%$/);
-    expect(cell("Viktor Hovland", "Win")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Top-10")).toHaveTextContent(/^—$/);
+    expect(cell("Xander Schauffele", "Top 10")).toHaveTextContent(/^0.31%$/);
+    expect(cell("Viktor Hovland", "Win")).toHaveTextContent(/^–unavailable$/);
+    expect(cell("Sahith Theegala", "Top 10")).toHaveTextContent(
+      /^–unavailable$/,
+    );
   });
 });
 
@@ -29,19 +31,19 @@ describe("golf Players table Cut %", () => {
     await renderLive(golfWithCut(), PATH);
 
     expect(columns().slice(2, 10)).toEqual([
-      "To Par",
+      "To par",
       "Today",
       "Thru",
       "Cut",
       "Win",
-      "Top-5",
-      "Top-10",
-      "Top-20",
+      "Top 5",
+      "Top 10",
+      "Top 20",
     ]);
     expect(cell("Scottie Scheffler", "Cut")).toHaveTextContent(/^100%$/);
     expect(cell("Xander Schauffele", "Cut")).toHaveTextContent(/^18.34%$/);
-    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^—$/);
-    expect(cell("Sahith Theegala", "Cut")).toHaveTextContent(/^—$/);
+    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^–unavailable$/);
+    expect(cell("Sahith Theegala", "Cut")).toHaveTextContent(/^–unavailable$/);
   });
 
   it("has no Cut column when no cut is in play", async () => {
@@ -58,7 +60,7 @@ describe("golf Players table Cut %", () => {
       target: { value: "Hovland" },
     });
 
-    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^—$/);
+    expect(cell("Viktor Hovland", "Cut")).toHaveTextContent(/^–unavailable$/);
   });
 });
 

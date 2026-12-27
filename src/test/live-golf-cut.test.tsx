@@ -176,11 +176,11 @@ describe("cut panel behind badge", () => {
     expect(badge()).not.toBeInTheDocument();
   });
 
-  it("shows the lag once DataGolf lags the snapshot by 15 minutes, as the table does", async () => {
+  it("shows the lag once DataGolf lags the snapshot by 15 minutes, once on the page", async () => {
     await renderLive(takenAt("2026-10-04T12:11:30Z"), PATH);
 
     expect(badge()).toHaveTextContent("behind 15m");
-    expect(screen.getAllByText("behind 15m")).toHaveLength(2);
+    expect(screen.getAllByText("behind 15m")).toHaveLength(1);
   });
 });
 
@@ -205,13 +205,13 @@ describe("cut panel behind badge in hours", () => {
     return snapshot;
   }
 
-  it("shows hours on the table and the panel while a golfer is mid-round", async () => {
+  it("shows hours on the panel, and not again over the table, while a golfer is mid-round", async () => {
     await renderLive(
       twelveHoursBehind((index) => (index === 0 ? "9" : "F")),
       PATH,
     );
 
-    expect(screen.getAllByText("behind 12h")).toHaveLength(2);
+    expect(screen.getAllByText("behind 12h")).toHaveLength(1);
   });
 
   it("shows no badge on either when every golfer has finished", async () => {

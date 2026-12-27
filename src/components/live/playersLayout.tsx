@@ -1,74 +1,46 @@
-import type { ReactNode } from "react";
-import { DASH, formatPointsShort } from "../../lib/format";
+import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
-import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
-import { visibleValue } from "../../lib/livePresentation";
 import {
-  GameStatusDot,
-  OwnCell,
-  TeamChip,
-  ValuePill,
-  VipAvatars,
-  type AvatarVip,
-} from "./atoms";
+  leadText,
+  paceTier,
+  positionChip,
+  splitRiders,
+  type LeadFigure,
+} from "../../lib/playerList";
+import { VipAvatar } from "./atoms";
+import { PositionChip } from "./cardAtoms";
 import { golfLeadColumns } from "./golfPlayersColumns";
-import { PlayerNameCell } from "./PlayerNameCell";
-import { formatSalary, GAME_STATUS_LABEL } from "./presentation";
+import { OwnPie } from "./OwnPie";
+import { Figure, GameLine, PlayerNameCell } from "./PlayerCells";
+import {
+  NAME_CELL,
+  SHOWS,
+  UNDER,
+  type ColumnContext,
+  type PlayerColumn,
+} from "./playerColumns";
+import { TIER_TONE } from "./tierTone";
 
-/** What a cell needs besides its player. */
-export interface ColumnContext {
-  vipsOf: (player: LivePoolPlayer) => AvatarVip[];
-  avatarHref: (vip: AvatarVip) => string;
+/** The sorted number is larger and bolder. */
+const LEAD = "text-[17px] font-[650] tracking-[-0.02em] text-foreground";
+
+/** Before the contest starts only the salary is known. */
+function figure(
+  player: LivePoolPlayer,
+  key: Exclude<LeadFigure, "salary">,
+  { contestState }: ColumnContext,
+): string | null {
+  return contestState === "upcoming" ? "" : leadText(player, key);
 }
 
-/** A column of the desktop table. */
-export interface PlayerColumn {
-  key: string;
-  header: string;
-  render: (player: LivePoolPlayer, context: ColumnContext) => ReactNode;
-  align: "left" | "right";
-  /** Classes of the body cell. */
-  cellClass: string;
-  /** Extra classes of the header cell. */
-  headerClass?: string;
-  /** The `title` of the body cell. */
-  cellTitle?: (player: LivePoolPlayer) => string;
-  /** Set on a header that sorts. */
-  sortKey?: PoolSortKey;
-}
-
-/** What the Players view's table shows for a sport. */
-export interface PlayersLayout {
-  /** The desktop table's columns, in order. */
-  columns: PlayerColumn[];
-}
-
-/** What the Players table takes. */
-export interface RowsProps {
-  layout: PlayersLayout;
-  rows: LivePoolPlayer[];
-  sort: PoolSort;
-  onSort: (key: PoolSortKey) => void;
-  vipsOf: (player: LivePoolPlayer) => AvatarVip[];
-  avatarHref: (vip: AvatarVip) => string;
-}
-
-const POS: PlayerColumn = {
+const chipColumn: PlayerColumn = {
   key: "pos",
   header: "Pos",
+  quietHeader: true,
   align: "left",
-  cellClass: "px-3 py-1.5 text-[11px] text-muted-foreground",
-  render: (player) => player.position,
-};
-
-const PLAYER: PlayerColumn = {
-  key: "player",
-  header: "Player",
-  align: "left",
-  cellClass: "px-3 py-1.5",
-  sortKey: "name",
-  render: (player) => (
-    <PlayerNameCell player={player} chip={<TeamChip team={player.team} />} />
+  render: (player, { sport }) => (
+    <PositionChip chip={positionChip(sport, player.position)} />
   ),
 };
 
@@ -76,49 +48,70 @@ const GAME: PlayerColumn = {
   key: "game",
   header: "Game",
   align: "left",
-  headerClass: "whitespace-nowrap",
-  cellClass: "px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground",
-  cellTitle: (player) => player.matchup,
-  render: (player) =>
-    player.gameStatus ? (
-      <span className="flex items-center gap-1.5">
-        <GameStatusDot status={player.gameStatus} />
-        <span className="sr-only lg:not-sr-only">
-          {GAME_STATUS_LABEL[player.gameStatus]}
-        </span>
-      </span>
-    ) : (
-      DASH
-    ),
+  shows: SHOWS.game,
+  cellClass: "text-[13px] text-muted-foreground",
+  render: (player) => (
+    <span className="flex items-center gap-1.5">
+      <GameLine player={player} />
+    </span>
+  ),
 };
 
-const SALARY: PlayerColumn = {
+const salaryColumn = (shows: string): PlayerColumn => ({
   key: "salary",
   header: "Salary",
   align: "right",
   sortKey: "salary",
-  headerClass: "hidden lg:table-cell",
-  cellClass:
-    "hidden px-3 py-1.5 text-right text-xs text-muted-foreground tabular-nums lg:table-cell",
-  render: (player) => formatSalary(player.salary),
-};
+  shows,
+  render: (player, { lead }) => (
+    <span
+      className={lead === "salary" ? LEAD : "text-[13px] text-muted-foreground"}
+    >
+      <Figure text={leadText(player, "salary")} />
+    </span>
+  ),
+});
 
 const OWN: PlayerColumn = {
   key: "own",
   header: "Own",
   align: "right",
   sortKey: "own",
-  cellClass: "px-1 py-1",
-  render: (player) => <OwnCell own={player.ownershipPct} />,
+  render: (player, context) => {
+    const text = figure(player, "own", context);
+    const lead = context.lead === "own";
+    if (text === "") return null;
+    return (
+      <span className={cn("inline-flex items-center gap-[7px]", lead && LEAD)}>
+        <OwnPie
+          pct={player.ownershipPct}
+          className={lead ? "size-3.5" : undefined}
+        />
+        <Figure text={text} />
+      </span>
+    );
+  },
 };
 
 const POINTS: PlayerColumn = {
   key: "points",
-  header: "Pts",
+  header: "Points",
   align: "right",
   sortKey: "points",
-  cellClass: "px-3 py-1.5 text-right font-semibold tabular-nums",
-  render: (player) => formatPointsShort(player.points),
+  render: (player, context) => {
+    const share =
+      context.mostPoints > 0 ? (player.points ?? 0) / context.mostPoints : 0;
+    const lead = context.lead === "points";
+    return (
+      <span
+        className={cn(lead && LEAD)}
+        // Heavier with the score; the sorted column is heaviest.
+        style={{ fontWeight: lead ? 700 : Math.round(480 + share * 200) }}
+      >
+        <Figure text={figure(player, "points", context)} />
+      </span>
+    );
+  },
 };
 
 const VALUE: PlayerColumn = {
@@ -126,36 +119,97 @@ const VALUE: PlayerColumn = {
   header: "Value",
   align: "right",
   sortKey: "value",
-  cellClass: "px-3 py-1.5 text-right",
-  render: (player) => <ValuePill value={visibleValue(player)} />,
+  render: (player, context) => {
+    const text = figure(player, "value", context);
+    const lead = context.lead === "value";
+    const tier = paceTier(player, context.golf);
+    return (
+      <span className={cn("font-semibold", lead && LEAD)}>
+        <span
+          className={cn(
+            text && tier && tier !== "unknown" && TIER_TONE[tier].text,
+          )}
+        >
+          <Figure text={text} />
+        </span>
+      </span>
+    );
+  },
 };
 
+/** Up to 4 avatars, else 3 and "+N"; each avatar links to its VIP. */
 const VIPS: PlayerColumn = {
   key: "vips",
   header: "VIPs",
   align: "left",
-  cellClass: "px-3 py-1.5",
-  render: (player, { vipsOf, avatarHref }) => (
-    <VipAvatars vips={vipsOf(player)} hrefFor={avatarHref} />
-  ),
+  render: (player, { vipsOf, avatarHref }) => {
+    const { shown, rest } = splitRiders(vipsOf(player));
+    const others = rest.map((vip) => vip.name).join(", ");
+    return (
+      <span className="flex items-center">
+        {shown.map((vip) => (
+          <Link
+            key={vip.key}
+            to={{ search: avatarHref(vip) }}
+            title={vip.name}
+            aria-label={vip.name}
+            className="grid h-9 w-[26px] shrink-0 place-items-center rounded-md [--focus-offset:-2px]"
+          >
+            <VipAvatar
+              name={vip.name}
+              index={vip.index}
+              className="size-6 rounded-full text-[9px]"
+            />
+          </Link>
+        ))}
+        {rest.length > 0 ? (
+          <span
+            role="img"
+            aria-label={`Also on ${others}`}
+            title={others}
+            className="ml-1 text-xs"
+          >
+            +{rest.length}
+          </span>
+        ) : null}
+      </span>
+    );
+  },
 };
 
-/** Today's non-golf layout. */
-const DEFAULT_LAYOUT: PlayersLayout = {
-  columns: [POS, PLAYER, GAME, SALARY, OWN, POINTS, VALUE, VIPS],
-};
+const DEFAULT_COLUMNS: PlayerColumn[] = [
+  chipColumn,
+  {
+    key: "player",
+    header: "Player",
+    align: "left",
+    sortKey: "name",
+    cellClass: NAME_CELL.game,
+    render: (player) => (
+      <PlayerNameCell
+        player={player}
+        under={<GameLine player={player} />}
+        underClass={UNDER.game}
+      />
+    ),
+  },
+  GAME,
+  salaryColumn(SHOWS.salary),
+  OWN,
+  POINTS,
+  VALUE,
+  VIPS,
+];
 
-/** The Players view's layout for a sport: golf's leaderboard, or every other sport's table. */
-export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
-  if (!golf) return DEFAULT_LAYOUT;
-  return {
-    columns: [
-      ...golfLeadColumns(golf.cutInPlay),
-      SALARY,
-      OWN,
-      POINTS,
-      VALUE,
-      VIPS,
-    ],
-  };
+/** The desktop table's columns for a sport: golf's leaderboard, or every other sport's table. */
+export function playersColumns(golf: LiveGolfSummary | null): PlayerColumn[] {
+  if (!golf) return DEFAULT_COLUMNS;
+  return [
+    ...golfLeadColumns(golf.cutInPlay),
+    salaryColumn(SHOWS.golfSalary),
+    OWN,
+    POINTS,
+    VALUE,
+    VIPS,
+  ];
 }
