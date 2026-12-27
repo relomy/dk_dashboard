@@ -69,6 +69,7 @@ export function verdictSentence(
 const START_WORD: Record<string, string> = {
   nfl: "kickoff",
   cfb: "kickoff",
+  soc: "kickoff",
   nba: "tip-off",
   mlb: "first pitch",
 };

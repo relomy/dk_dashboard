@@ -109,6 +109,7 @@ describe("words", () => {
 
   it("names the start in the sport's own word", () => {
     expect(opensText("cfb")).toContain("at kickoff");
+    expect(opensText("soc")).toContain("at kickoff");
     expect(opensText("nba")).toContain("at tip-off");
     expect(opensText("mlb")).toContain("at first pitch");
     expect(opensText("nhl")).toBe(

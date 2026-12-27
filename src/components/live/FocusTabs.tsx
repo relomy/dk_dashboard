@@ -69,6 +69,10 @@ export function FocusTabs({
               // Inside the scrolling strip, so the focus ring is drawn inwards.
               "[--focus-offset:-2px]",
               scrolls && ["shrink-0", roomy ? "basis-[40%]" : "basis-[30.3%]"],
+              // From 768px roomy tabs share the width, scrolling only when they can't all fit.
+              scrolls &&
+                roomy &&
+                "md:min-w-[140px] md:flex-1 md:basis-0 md:gap-1.5 md:px-1.5",
               selected && PANEL_MOOD[tab.mood],
               selected && square.left && "rounded-tl-none pl-4!",
               selected && square.right && "rounded-tr-none pr-4!",
