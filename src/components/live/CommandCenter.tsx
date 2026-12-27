@@ -291,7 +291,7 @@ function CommandCenter({
         {isPhone || view === "leverage" ? null : (
           <aside
             aria-label="Leverage"
-            className="min-w-0 border-t px-5 py-[22px] md:col-span-2 xl:col-span-1 xl:ml-3 xl:overflow-y-auto xl:border-t-0 xl:border-l"
+            className="min-w-0 border-t px-6 py-[22px] md:col-span-2 xl:col-span-1 xl:px-5 xl:ml-3 xl:overflow-y-auto xl:border-t-0 xl:border-l"
           >
             <LeverageRail model={model} focus={leverageFocus} />
           </aside>
