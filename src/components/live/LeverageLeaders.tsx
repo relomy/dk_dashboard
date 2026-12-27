@@ -1,19 +1,28 @@
 import { useId } from "react";
+import { cn } from "@/lib/utils";
 import { DASH } from "../../lib/format";
-import { formatFigure, wholePct } from "../../lib/leveragePhone";
+import { formatFigure, wholePct } from "../../lib/leverageView";
 import type { LiveModel } from "../../lib/liveModel";
 import { VipAvatar } from "./atoms";
 
 const HEAD = "h-[30px] p-0 text-xs font-normal text-muted-foreground";
 
 /** The entries with the most still to come, VIPs among them marked with their avatar. */
-export function LeverageLeaders({ model }: { model: LiveModel }) {
+export function LeverageLeaders({
+  model,
+  rail = false,
+}: {
+  model: LiveModel;
+  /** The desktop rail has its own padding and less width. */
+  rail?: boolean;
+}) {
   const id = useId();
+  const inset = rail ? "" : "px-4 md:px-7";
   const leaders = model.ownershipLeaders;
   if (leaders.availability === "unavailable") return null;
   return (
-    <section aria-labelledby={id} className="pb-1.5">
-      <div className="px-4 pt-[22px] pb-1.5 md:px-7">
+    <section aria-labelledby={id} className={cn("min-w-0", rail || "pb-1.5")}>
+      <div className={cn(inset, rail || "pt-[22px]", "pb-1.5")}>
         <h2
           id={id}
           className="text-[17px] leading-[22px] font-[650] tracking-[-0.015em]"
@@ -25,11 +34,11 @@ export function LeverageLeaders({ model }: { model: LiveModel }) {
         </p>
       </div>
       {leaders.data.entries.length === 0 ? (
-        <p className="px-4 pt-1.5 text-sm text-muted-foreground md:px-7">
+        <p className={cn(inset, "pt-1.5 text-sm text-muted-foreground")}>
           No ownership leaders yet.
         </p>
       ) : (
-        <div className="px-4 md:px-7">
+        <div className={inset}>
           <table className="w-full table-fixed text-sm tabular-nums">
             <thead>
               <tr>
@@ -44,7 +53,7 @@ export function LeverageLeaders({ model }: { model: LiveModel }) {
                   PMR
                 </th>
                 <th scope="col" className={`${HEAD} w-[66px] text-right`}>
-                  own left
+                  {rail ? "left" : "own left"}
                 </th>
               </tr>
             </thead>

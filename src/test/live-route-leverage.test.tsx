@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   contestOf,
@@ -12,57 +12,67 @@ import {
 // The feed's VIP order; the first is the focus when the URL names none.
 const FIRST_VIP = "cglenn91";
 
-describe("Leverage panel", () => {
-  function section(name: string) {
-    return within(screen.getByRole("region", { name }));
-  }
+const rail = () => screen.getByRole("complementary", { name: "Leverage" });
 
-  /** "Unfinished, most owned — vs <focused lineup>" */
-  function swingSubtitle() {
-    return section("Swing players").getByText(/unfinished, most owned/i);
-  }
+const section = (name: string) =>
+  within(within(rail()).getByRole("region", { name }));
 
-  function swingRow(name: string) {
-    const row = section("Swing players")
-      .getAllByRole("listitem")
-      .find((item) => within(item).queryByText(name));
-    if (!row) throw new Error(`No swing row for ${name}`);
-    return row;
-  }
+/** The rows of one swing group, as "name share", the screen reader's words left in. */
+const side = (name: "Fade" | "Have" | "Not known yet") =>
+  within(section("Swing players").getByRole("list", { name }))
+    .getAllByRole("listitem")
+    .map((row) => row.textContent);
 
-  /** The VIPs view focused on a captured VIP. */
-  function vipView(snapshot: Json, displayName: string) {
-    return `/live/nfl?view=vips&vip=${String(vipOf(snapshot, displayName).entry_key)}`;
-  }
+const names = (group: "Fade" | "Have" | "Not known yet") =>
+  side(group).map((row) => row.split("share below cash")[0]);
 
-  // NFL swing players, most owned first: Parker Washington, Trevor Lawrence, Jeremiyah Love, Garrett Wilson,
-  // Rams, Chase Brown, Dontayvion Wicks, Ja'Marr Chase, Cardinals, Josh Allen.
-  // cglenn91 (the first VIP) rosters Lawrence, Brown, Wilson, Wicks and the Rams; Cubbiesftw23 rosters
-  // Lawrence, Love, Wilson, Washington and the Rams.
+const bar = (name: string) =>
+  section("Ownership left").getByRole("group", { name });
 
+const widthOf = (group: HTMLElement) =>
+  parseFloat(group.querySelector<HTMLElement>('[data-bar="own"]')!.style.width);
+
+const markOf = (group: HTMLElement) =>
+  parseFloat(
+    group.querySelector<HTMLElement>('[data-mark="field"]')!.style.left,
+  );
+
+/** The VIPs view focused on a captured VIP. */
+const vipView = (snapshot: Json, name: string) =>
+  `/live/nfl?view=vips&vip=${String(vipOf(snapshot, name).entry_key)}`;
+
+function setUpcoming(snapshot: Json, sport = "nfl") {
+  contestOf(snapshot, sport).state = "upcoming";
+  contestOf(snapshot, sport).start_time = "2030-10-04T17:00:00Z";
+}
+
+// NFL swing players, most owned first: Parker Washington, Trevor Lawrence, Jeremiyah Love, Garrett Wilson,
+// Rams, Chase Brown, Dontayvion Wicks, Ja'Marr Chase, Cardinals, Josh Allen. Every one is in progress.
+// cglenn91 (the first VIP) rosters Lawrence, Brown, Wilson, Wicks and the Rams; Cubbiesftw23 rosters
+// Lawrence, Love, Wilson, Washington and the Rams.
+
+describe("the desktop rail", () => {
   describe("placement", () => {
-    it("sits beside the main area on tablet and desktop, with its three sections", async () => {
+    it("sits beside the main area with swing players, ownership left, then the leaders", async () => {
       await renderLive(load());
 
-      const aside = within(
-        screen.getByRole("complementary", { name: /leverage/i }),
-      );
-      for (const name of [
-        "Swing players",
-        "Leverage vs field",
-        "Ownership leaders",
-        "Non-cashing summary",
-      ]) {
-        expect(aside.getByRole("heading", { name })).toBeInTheDocument();
-      }
       expect(
-        screen.getByRole("table", { name: /players/i }),
-      ).toBeInTheDocument();
+        within(rail())
+          .getAllByRole("heading", { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual(["Swing players", "Ownership left", "Most ownership left"]);
+      expect(rail().textContent).not.toMatch(
+        /non-cashing|partial|uniqueness|points/i,
+      );
     });
 
-    it("fills the main area once, when a link opens the Leverage view on a wide screen", async () => {
+    it("gives way to the Leverage view in the centre on a wide screen", async () => {
       await renderLive(load(), "/live/nfl?view=leverage");
 
+      expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: "Position" }),
+      ).toHaveTextContent("than the field");
       expect(
         screen.getAllByRole("heading", { name: "Swing players" }),
       ).toHaveLength(1);
@@ -87,421 +97,330 @@ describe("Leverage panel", () => {
       expect(
         screen.getByRole("heading", { name: "Swing players" }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole("heading", { name: "Most ownership left" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("table", { name: /players/i }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     });
   });
 
   describe("swing players", () => {
-    it("lists the most-owned unfinished players with their ownership remaining", async () => {
+    it("groups them as Fade and Have for the first VIP, with whole percentages", async () => {
       await renderLive(load());
 
-      const names = section("Swing players")
-        .getAllByRole("listitem")
-        .map((row) => row.textContent);
-      expect(names[0]).toMatch(/Parker Washington.*84\.3$/);
-      expect(names[1]).toMatch(/Trevor Lawrence.*79\.1$/);
-      expect(names).toHaveLength(10);
-    });
-
-    it("marks each HAVE or FADE against the first VIP by default", async () => {
-      await renderLive(load());
-
-      expect(swingSubtitle()).toHaveTextContent(`vs ${FIRST_VIP}`);
-      for (const name of [
-        "Trevor Lawrence",
-        "Garrett Wilson",
-        "Rams",
-        "Chase Brown",
-        "Dontayvion Wicks",
-      ]) {
-        expect(swingRow(name)).toHaveTextContent("Have");
-      }
-      for (const name of [
+      expect(
+        section("Swing players").getByText(
+          "Share of entries below cash with each one",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        section("Swing players")
+          .getAllByRole("heading", { level: 3 })
+          .map((heading) => heading.parentElement?.textContent),
+      ).toEqual([
+        `Fade${FIRST_VIP} doesn't have them`,
+        `Have${FIRST_VIP} has them too`,
+      ]);
+      expect(side("Fade")[0]).toBe("Parker Washingtonshare below cash 84%");
+      expect(names("Fade")).toEqual([
         "Parker Washington",
         "Jeremiyah Love",
         "Ja'Marr Chase",
         "Cardinals",
         "Josh Allen",
+      ]);
+      expect(names("Have")).toEqual([
+        "Trevor Lawrence",
+        "Garrett Wilson",
+        "Rams",
+        "Chase Brown",
+        "Dontayvion Wicks",
+      ]);
+    });
+
+    it("follows the VIP in focus, on the VIPs view and from a link on Players", async () => {
+      const snapshot = load();
+      const key = String(vipOf(snapshot, "Cubbiesftw23").entry_key);
+      for (const path of [
+        vipView(snapshot, "Cubbiesftw23"),
+        `/live/nfl?vip=${key}`,
       ]) {
-        expect(swingRow(name)).toHaveTextContent("Fade");
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Check each route before mounting the next one.
+        await renderLive(snapshot, path);
+        expect(names("Have")).toContain("Parker Washington");
+        expect(
+          section("Swing players").getByText("Cubbiesftw23 has them too"),
+        ).toBeInTheDocument();
+        cleanup();
       }
     });
 
-    it("follows the VIP in focus on the VIPs view", async () => {
-      const snapshot = load();
-      await renderLive(snapshot, vipView(snapshot, "Cubbiesftw23"));
-
-      expect(swingSubtitle()).toHaveTextContent("vs Cubbiesftw23");
-      expect(swingRow("Parker Washington")).toHaveTextContent("Have");
-      expect(swingRow("Jeremiyah Love")).toHaveTextContent("Have");
-      expect(swingRow("Chase Brown")).toHaveTextContent("Fade");
-    });
-
-    it("keeps following the VIP named in the link on the Players view", async () => {
-      const snapshot = load();
-      await renderLive(
-        snapshot,
-        `/live/nfl?vip=${String(vipOf(snapshot, "Cubbiesftw23").entry_key)}`,
-      );
-
-      expect(swingSubtitle()).toHaveTextContent("vs Cubbiesftw23");
-      expect(swingRow("Parker Washington")).toHaveTextContent("Have");
-    });
-
-    it("follows the Train in focus on the Trains view", async () => {
+    it("names the Train in focus on the Trains view", async () => {
       // The largest train (×312) rosters Lawrence, Brown, Love, Wilson, Washington and the Rams; the
       // next (×76) drops Brown.
       await renderLive(load(), "/live/nfl?view=trains");
 
-      expect(swingSubtitle()).toHaveTextContent("vs ×312 train");
-      for (const name of [
-        "Chase Brown",
-        "Jeremiyah Love",
-        "Parker Washington",
-      ]) {
-        expect(swingRow(name)).toHaveTextContent("Have");
-      }
-      expect(swingRow("Ja'Marr Chase")).toHaveTextContent("Fade");
+      expect(
+        section("Swing players").getByText("×312 train doesn't have them"),
+      ).toBeInTheDocument();
+      expect(names("Have")).toContain("Chase Brown");
 
       fireEvent.click(
         within(
           screen.getByRole("navigation", { name: /live views/i }),
         ).getByRole("link", { name: /×76/ }),
       );
-      expect(swingSubtitle()).toHaveTextContent("vs ×76 train");
-      expect(swingRow("Chase Brown")).toHaveTextContent("Fade");
-      expect(swingRow("Jeremiyah Love")).toHaveTextContent("Have");
+      expect(
+        section("Swing players").getByText("×76 train has them too"),
+      ).toBeInTheDocument();
+      expect(names("Fade")).toContain("Chase Brown");
     });
 
-    it("marks a padded DST name HAVE for the VIP rostering it", async () => {
-      // The feed pads the VIP lineup's DST ("Rams ") but not the swing player ("Rams").
+    it("says Not known yet, not Fade, for a player a locked slot could hide", async () => {
+      // Hand-built: the fixture's swing players are all in progress. cglenn91 has locked slots.
       const snapshot = load();
-      await renderLive(snapshot, vipView(snapshot, "EmpireMaker2"));
+      for (const player of snapshot.sports.nfl.players)
+        if (player.name === "Josh Allen") player.game_status = "Pre-Game";
+      await renderLive(snapshot);
 
-      expect(swingSubtitle()).toHaveTextContent("vs EmpireMaker2");
-      expect(swingRow("Rams")).toHaveTextContent("Have");
-      expect(swingRow("Cardinals")).toHaveTextContent("Fade");
+      expect(names("Not known yet")).toEqual(["Josh Allen"]);
+      expect(names("Fade")).not.toContain("Josh Allen");
+      expect(
+        section("Swing players").getByText("could be in a locked slot"),
+      ).toBeInTheDocument();
     });
 
-    it("lists swing players without HAVE or FADE when there is no lineup to compare with", async () => {
-      // Every captured contest tracks VIPs, so this one tracks none.
+    it("lists them in one group when there is no lineup to compare with", async () => {
       const snapshot = load();
       contestOf(snapshot).vip_lineups = [];
       await renderLive(snapshot);
 
-      expect(swingRow("Trevor Lawrence")).not.toHaveTextContent(/Have|Fade/);
-      expect(swingSubtitle()).not.toHaveTextContent(/vs /);
-    });
-
-    it("says swing players are unavailable when the feed has no threat metrics", async () => {
-      // Golf's metrics carry no `threat`.
-      await renderLive(load(), "/live/golf");
-
       expect(
-        section("Swing players").getByText(
-          "Swing players are unavailable for this contest.",
-        ),
-      ).toBeInTheDocument();
+        within(
+          section("Swing players").getByRole("list", { name: "Swing players" }),
+        ).getAllByRole("listitem"),
+      ).toHaveLength(10);
+      expect(rail().textContent).not.toMatch(/Fade|Have/);
     });
 
-    it("says there are none for a present but empty list", async () => {
+    it("tells apart a share that is missing, one that is zero and an empty list", async () => {
       const snapshot = load();
-      contestOf(snapshot).metrics.threat.top_swing_players = [];
+      const [first, second] =
+        contestOf(snapshot).metrics.threat.top_swing_players;
+      delete first.ownership_remaining_pct;
+      second.ownership_remaining_pct = 0;
       await renderLive(snapshot);
 
+      expect(side("Fade")[0]).toBe(
+        "Parker Washingtonshare below cash –unavailable",
+      );
+      expect(side("Have")[0]).toBe("Trevor Lawrenceshare below cash 0%");
+      cleanup();
+
+      contestOf(snapshot).metrics.threat.top_swing_players = [];
+      await renderLive(snapshot);
       expect(
         section("Swing players").getByText("No swing players right now."),
       ).toBeInTheDocument();
-      expect(
-        section("Swing players").queryByText(/unavailable/i),
-      ).not.toBeInTheDocument();
     });
   });
 
-  describe("leverage vs field", () => {
-    it("shows each VIP's ownership remaining and uniqueness delta from the feed's leverage rows, captioned against the contest field", async () => {
-      // Six VIPs below the standings cut, every leverage row partial.
-      await renderLive(load(), "/live/nfl?view=vips");
+  describe("ownership left", () => {
+    it("shows each VIP against the field average in words and as a bar", async () => {
+      await renderLive(load());
 
-      const leverage = section("Leverage vs field");
-      const tuck = leverage.getByRole("group", { name: "tuck8989" });
-      expect(tuck).toHaveTextContent("202.82%");
-      expect(tuck).toHaveTextContent("+44.07%");
-      expect(tuck).toHaveTextContent("Partial");
-      const empire = leverage.getByRole("group", { name: "EmpireMaker2" });
-      expect(empire).toHaveTextContent("373.51%");
-      expect(empire).toHaveTextContent("−126.62%");
-      expect(leverage.queryByText("Unavailable")).not.toBeInTheDocument();
       expect(
-        leverage.getByText("Contest field avg remaining 246.89%"),
+        section("Ownership left").getByText(
+          "The mark is the field average, 247%",
+        ),
       ).toBeInTheDocument();
+      expect(bar("tuck8989")).toHaveTextContent(
+        "tuck8989203% ownership left, 44 rarer",
+      );
+      expect(bar("EmpireMaker2")).toHaveTextContent(
+        "EmpireMaker2374% ownership left, 127 chalkier",
+      );
+      expect(widthOf(bar("tuck8989"))).toBeLessThan(markOf(bar("tuck8989")));
+      expect(widthOf(bar("EmpireMaker2"))).toBeGreaterThan(
+        markOf(bar("EmpireMaker2")),
+      );
+      expect(widthOf(bar("EmpireMaker2"))).toBeLessThanOrEqual(100);
     });
 
-    it("compares a VIP with the field using their leverage row's own figures, not the card's ownership remaining", async () => {
-      // Hand-built divergence: the fixture's leverage rows agree with every other source. tuck8989 gets a
-      // standings row (which the VIP card prefers) and a leverage row measured against a different field.
-      const snapshot = load();
-      const contest = contestOf(snapshot);
-      const tuckKey = vipOf(snapshot, "tuck8989").entry_key;
-      contest.standings.push({
-        entry_key: tuckKey,
-        username: "tuck8989",
-        rank: 900,
-        points: 50,
-        pmr: 200,
-        ownership_remaining_total_pct: 150,
-      });
-      const tuckRow = contest.metrics.threat.vip_vs_field_leverage.find(
-        (row: Json) => row.display_name === "tuck8989",
-      );
-      tuckRow.field_remaining_pct = 300;
-      await renderLive(snapshot, "/live/nfl?view=vips");
-
-      const leverage = section("Leverage vs field");
-      const tuck = leverage.getByRole("group", { name: "tuck8989" });
-      expect(tuck).toHaveTextContent("202.82%");
-      expect(tuck).not.toHaveTextContent("150%");
-      // The field marker sits further along tuck8989's bar than along a VIP's measured against the contest field.
-      const fieldMarker = (group: HTMLElement) =>
-        parseFloat(
-          group.querySelector<HTMLElement>('[aria-hidden="true"]')?.style
-            .left ?? "",
-        );
-      expect(fieldMarker(tuck)).toBeGreaterThan(
-        fieldMarker(leverage.getByRole("group", { name: "Aj_cray" })),
-      );
-    });
-
-    it("marks only partial leverage rows as partial", async () => {
+    it("says Level in the phone's word", async () => {
       const snapshot = load();
       for (const row of contestOf(snapshot).metrics.threat
         .vip_vs_field_leverage)
-        row.is_partial = row.display_name === "tuck8989";
-      await renderLive(snapshot, "/live/nfl?view=vips");
-
-      const leverage = section("Leverage vs field");
-      expect(
-        leverage.getByRole("group", { name: "tuck8989" }),
-      ).toHaveTextContent("Partial");
-      expect(
-        leverage.getByRole("group", { name: "Aj_cray" }),
-      ).not.toHaveTextContent("Partial");
-    });
-
-    it("falls back to the ownership leaders' field average when the threat metrics give none", async () => {
-      const snapshot = load();
-      delete contestOf(snapshot).metrics.threat.field_remaining_pct;
+        if (row.display_name === "tuck8989") row.vip_remaining_pct = 246.89;
       await renderLive(snapshot);
 
-      expect(
-        section("Leverage vs field").getByText("Field avg remaining 246.89%"),
-      ).toBeInTheDocument();
+      expect(bar("tuck8989")).toHaveTextContent("Level");
     });
 
-    it("says a VIP ownership remaining is unavailable when the feed omits it", async () => {
+    it("tells apart a VIP whose figure is missing from one with nothing left", async () => {
       const snapshot = load();
-      delete contestOf(snapshot).metrics.threat.vip_vs_field_leverage;
+      for (const row of contestOf(snapshot).metrics.threat
+        .vip_vs_field_leverage) {
+        if (row.display_name === "tuck8989") delete row.vip_remaining_pct;
+        if (row.display_name === "Aj_cray") row.vip_remaining_pct = 0;
+      }
       await renderLive(snapshot);
 
-      expect(
-        section("Leverage vs field").getByRole("group", { name: FIRST_VIP }),
-      ).toHaveTextContent("Unavailable");
+      expect(bar("tuck8989")).toHaveTextContent(/^tuck8989–$/);
+      expect(bar("tuck8989").querySelector("[data-bar]")).toBeNull();
+      expect(bar("Aj_cray")).toHaveTextContent("0% ownership left, 247 rarer");
+      expect(widthOf(bar("Aj_cray"))).toBe(0);
     });
 
-    it("says the field average is unavailable when the feed gives none", async () => {
-      const snapshot = load();
-      delete contestOf(snapshot).ownership_watchlist;
-      delete contestOf(snapshot).metrics.threat.field_remaining_pct;
-      await renderLive(snapshot);
-
-      const leverage = section("Leverage vs field");
-      expect(
-        leverage.getByText("Field average unavailable."),
-      ).toBeInTheDocument();
-      expect(
-        leverage.getByRole("group", { name: "EmpireMaker2" }),
-      ).toHaveTextContent("373.51%");
-    });
-
-    it("says no VIPs are tracked when there are none", async () => {
+    it("says so when no VIP is tracked", async () => {
       const snapshot = load();
       contestOf(snapshot).vip_lineups = [];
       await renderLive(snapshot);
 
       expect(
-        section("Leverage vs field").getByText(
+        section("Ownership left").getByText(
           "No VIPs to compare with the field.",
         ),
       ).toBeInTheDocument();
     });
   });
 
-  describe("ownership leaders", () => {
-    function leaderRows() {
-      return section("Ownership leaders").getAllByRole("row").slice(1);
-    }
+  describe("most ownership left", () => {
+    const rows = () =>
+      section("Most ownership left").getAllByRole("row").slice(1);
 
-    it("lists the leaders with rank, ownership remaining, PMR and rounded points", async () => {
+    it("lists rank, entry, PMR and ownership left, without points", async () => {
       await renderLive(load());
 
-      const leaders = section("Ownership leaders");
-      for (const name of [
-        /rank/i,
-        /entry/i,
-        /ownership remaining/i,
-        /pmr/i,
-        /points/i,
-      ]) {
-        expect(leaders.getByRole("columnheader", { name })).toBeInTheDocument();
-      }
-      expect(leaderRows()).toHaveLength(10);
       expect(
-        within(leaderRows()[0])
+        section("Most ownership left")
+          .getAllByRole("columnheader")
+          .map((cell) => cell.textContent),
+      ).toEqual(["#Rank", "entry", "PMR", "left"]);
+      expect(rows()).toHaveLength(10);
+      expect(
+        within(rows()[0])
           .getAllByRole("cell")
           .map((cell) => cell.textContent),
-      ).toEqual(["#183", "DrEvil1996", "387.77%", "300.0", "42.54"]);
-      expect(within(leaderRows()[1]).getAllByRole("cell")[2]).toHaveTextContent(
-        "384.78%",
-      );
+      ).toEqual(["183", "DrEvil1996", "300", "388%"]);
     });
 
-    it("shows a dash for an entry whose ownership remaining the feed omits", async () => {
-      const snapshot = load();
-      delete contestOf(snapshot).ownership_watchlist.entries[0]
-        .ownership_remaining_pct;
-      await renderLive(snapshot);
-
-      expect(within(leaderRows()[0]).getAllByRole("cell")[2]).toHaveTextContent(
-        "—",
-      );
-    });
-
-    it("respects the producer's top_n_default", async () => {
-      // The captured watchlist sends no `top_n_default`.
-      const snapshot = load();
-      contestOf(snapshot).ownership_watchlist.top_n_default = 3;
-      await renderLive(snapshot);
-
-      expect(leaderRows()).toHaveLength(3);
-    });
-
-    it('says there are none for a present but empty list, never "watchlist"', async () => {
+    it("says there are none for a present but empty list", async () => {
       const snapshot = load();
       contestOf(snapshot).ownership_watchlist.entries = [];
       await renderLive(snapshot);
 
       expect(
-        section("Ownership leaders").getByText("No ownership leaders yet."),
-      ).toBeInTheDocument();
-      expect(document.body.textContent).not.toMatch(/watchlist/i);
-    });
-
-    it("says the leaders are unavailable when the contest has none", async () => {
-      // Golf has no ownership watchlist.
-      await renderLive(load(), "/live/golf");
-
-      expect(
-        section("Ownership leaders").getByText(
-          "Ownership leaders are unavailable for this contest.",
-        ),
+        section("Most ownership left").getByText("No ownership leaders yet."),
       ).toBeInTheDocument();
     });
   });
 
-  describe("non-cashing summary", () => {
-    it("shows the field summary and up to ten remaining players", async () => {
+  describe("when there is nothing to compare", () => {
+    it.each([
+      {
+        sport: "nfl",
+        opens: "Leverage opens at kickoff, when lineups are revealed.",
+      },
+      {
+        sport: "nba",
+        opens: "Leverage opens at tip-off, when lineups are revealed.",
+      },
+    ])(
+      "before the start shows one note in the $sport word and no Fade",
+      async ({ sport, opens }) => {
+        const snapshot = load();
+        snapshot.sports[sport] = snapshot.sports.nfl;
+        setUpcoming(snapshot, sport);
+        await renderLive(snapshot, `/live/${sport}`);
+
+        expect(rail()).toHaveTextContent(new RegExp(`^Leverage${opens}$`));
+        expect(rail().textContent).not.toContain("Fade");
+      },
+    );
+
+    it("shows one note once the contest is final", async () => {
       const snapshot = load();
-      contestOf(snapshot).metrics.non_cashing = {
-        users_not_cashing: 1200,
-        avg_pmr_remaining: 175.25,
-        top_remaining_players: [
-          { player_name: "Remaining Player", ownership_remaining_pct: 37.5 },
-        ],
-      };
+      contestOf(snapshot).state = "completed";
       await renderLive(snapshot);
 
-      const summary = screen.getByRole("region", {
-        name: "Non-cashing summary",
-      });
-      expect(summary).toHaveTextContent("1,200 entries not cashing");
-      expect(summary).toHaveTextContent("Average PMR remaining 175.3");
-      expect(within(summary).getAllByRole("listitem")[0]).toHaveTextContent(
-        "Remaining Player",
-      );
-      expect(summary).toHaveTextContent("37.5");
-    });
-
-    it("shows both figures with an empty state for an explicitly empty player list", async () => {
-      const snapshot = load();
-      contestOf(snapshot).metrics.non_cashing = {
-        users_not_cashing: 1200,
-        avg_pmr_remaining: 175.25,
-        top_remaining_players: [],
-      };
-      await renderLive(snapshot);
-
-      const summary = screen.getByRole("region", {
-        name: "Non-cashing summary",
-      });
-      expect(summary).toHaveTextContent("1,200 entries not cashing");
-      expect(summary).toHaveTextContent("Average PMR remaining 175.3");
-      expect(summary).toHaveTextContent(
-        "No non-cashing players have a game remaining.",
+      expect(rail()).toHaveTextContent(
+        /^LeverageNo ownership left\. Every game is final, so nothing can swing\.$/,
       );
     });
 
-    it("shows unavailable when the producer omits the summary", async () => {
+    it("gives golf one note, then the leaders when the feed has them", async () => {
       const snapshot = load();
-      delete contestOf(snapshot).metrics.non_cashing;
-      await renderLive(snapshot);
+      contestOf(snapshot, "golf").ownership_watchlist =
+        contestOf(snapshot).ownership_watchlist;
+      await renderLive(snapshot, "/live/golf");
 
       expect(
-        section("Non-cashing summary").getByText(
-          "Non-cashing summary is unavailable for this contest.",
-        ),
-      ).toBeInTheDocument();
+        within(rail())
+          .getAllByRole("heading")
+          .map((heading) => heading.textContent),
+      ).toEqual(["Most ownership left"]);
+      expect(rail()).toHaveTextContent(
+        /^Golf has no swing players or field average\. Its feed doesn't say who has finished\./,
+      );
     });
 
-    it("shows an unavailable player list when the producer omits that field", async () => {
+    it("gives golf only the first sentence before the start", async () => {
       const snapshot = load();
-      contestOf(snapshot).metrics.non_cashing = {
-        users_not_cashing: 1200,
-        avg_pmr_remaining: 175.25,
-      };
-      await renderLive(snapshot);
+      setUpcoming(snapshot, "golf");
+      await renderLive(snapshot, "/live/golf");
 
-      const summary = screen.getByRole("region", {
-        name: "Non-cashing summary",
-      });
-      expect(summary).toHaveTextContent("1,200 entries not cashing");
-      expect(summary).toHaveTextContent("Average PMR remaining 175.3");
-      expect(summary).toHaveTextContent("Remaining players are unavailable.");
+      expect(rail()).toHaveTextContent(
+        /^Golf has no swing players or field average\.$/,
+      );
     });
 
-    it("limits the remaining player list to ten entries", async () => {
+    it("keeps the leaders under one note when both figures are missing", async () => {
       const snapshot = load();
-      contestOf(snapshot).metrics.non_cashing = {
-        users_not_cashing: 1200,
-        avg_pmr_remaining: 175.25,
-        top_remaining_players: Array.from({ length: 11 }, (_, index) => ({
-          player_name: `Remaining Player ${index + 1}`,
-          ownership_remaining_pct: index + 1,
-        })),
-      };
+      const contest = contestOf(snapshot);
+      delete contest.metrics.threat;
+      delete contest.ownership_watchlist.ownership_remaining_total_pct;
       await renderLive(snapshot);
 
-      const summary = screen.getByRole("region", {
-        name: "Non-cashing summary",
-      });
-      expect(within(summary).getAllByRole("listitem")).toHaveLength(10);
+      expect(rail()).toHaveTextContent(
+        /^Swing players and the field average aren't in this contest's feed\./,
+      );
       expect(
-        within(summary).queryByText("Remaining Player 11"),
-      ).not.toBeInTheDocument();
+        within(rail())
+          .getAllByRole("heading")
+          .map((heading) => heading.textContent),
+      ).toEqual(["Most ownership left"]);
+    });
+
+    it("puts one line in place of swing players when only they are missing", async () => {
+      const snapshot = load();
+      delete contestOf(snapshot).metrics.threat;
+      await renderLive(snapshot);
+
+      expect(rail()).toHaveTextContent(
+        "Swing players aren't in this contest's feed.",
+      );
+      expect(
+        within(rail())
+          .getAllByRole("heading")
+          .map((heading) => heading.textContent),
+      ).toEqual(["Ownership left", "Most ownership left"]);
+    });
+
+    it("puts one line in place of ownership left when only the field average is missing", async () => {
+      const snapshot = load();
+      const contest = contestOf(snapshot);
+      delete contest.ownership_watchlist;
+      delete contest.metrics.threat.field_remaining_pct;
+      for (const row of contest.metrics.threat.vip_vs_field_leverage)
+        delete row.field_remaining_pct;
+      await renderLive(snapshot);
+
+      expect(rail()).toHaveTextContent(
+        "The field average isn't in this contest's feed.",
+      );
+      expect(
+        within(rail())
+          .getAllByRole("heading", { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual(["Swing players"]);
     });
   });
 });

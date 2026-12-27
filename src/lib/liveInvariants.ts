@@ -4,7 +4,7 @@ import {
   type LiveModel,
   type LiveVip,
 } from "./liveModel";
-import { haveOrFade } from "./livePresentation";
+import { groupSwing, swingWithPool } from "./leverageView";
 import { buildPerVipIndex, resolveVipMetricMatchKey } from "./perVipKeys";
 import type { VipLineupRow as VipLineup } from "./generated/snapshot";
 import type {
@@ -84,7 +84,7 @@ function vipsByMetricKey(
 
 /**
  * Every `vip_vs_field_leverage` row gives its VIP an available leverage row carrying its uniqueness delta
- * and partial flag, and the field figure is the threat metrics' own, captioned by its scope.
+ * and partial flag, and the field figure is the threat metrics' own.
  */
 const leverageRowsAreRead: Invariant = (model, { contest }) => {
   const threat = contest?.metrics?.threat;
@@ -122,11 +122,6 @@ const leverageRowsAreRead: Invariant = (model, { contest }) => {
         `field remaining ${String(field?.pct)}, threat metrics ${String(threat?.field_remaining_pct)}`,
       );
     }
-    if (field?.scope !== threat?.field_remaining_scope) {
-      violations.push(
-        `field remaining scope ${String(field?.scope)}, feed ${String(threat?.field_remaining_scope)}`,
-      );
-    }
   }
   return violations;
 };
@@ -160,7 +155,10 @@ const vipOwnershipRemainingIsShown: Invariant = (model, { contest }) => {
 /** A VIP whose feed lineup rosters a swing player (same `player_key`) sees that swing player marked HAVE. */
 const rosteredSwingPlayersAreHave: Invariant = (model, { contest }) => {
   if (model.threat.availability !== "available") return [];
-  const swingPlayers = model.threat.data.swingPlayers;
+  const swingPlayers = swingWithPool(
+    model.threat.data.swingPlayers,
+    model.pool,
+  );
   const feedSwings = contest?.metrics?.threat?.top_swing_players ?? [];
   const violations: string[] = [];
   for (const { lineup, vip } of feedVips(model, contest)) {
@@ -172,11 +170,13 @@ const rosteredSwingPlayersAreHave: Invariant = (model, { contest }) => {
     for (const [swingIndex, swing] of feedSwings.entries()) {
       if (!swing.player_key || !rosteredKeys.has(swing.player_key)) continue;
       const modelSwing = swingPlayers[swingIndex];
-      const mark =
-        vip && modelSwing ? haveOrFade(vip.players, modelSwing) : null;
-      if (mark !== "have")
+      const side =
+        vip && modelSwing
+          ? groupSwing(vip.players, [modelSwing])[0].side
+          : null;
+      if (side !== "have")
         violations.push(
-          `VIP ${lineup.display_name}: ${swing.player_name} is ${String(mark)}`,
+          `VIP ${lineup.display_name}: ${swing.player_name} is ${String(side)}`,
         );
     }
   }

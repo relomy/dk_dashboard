@@ -53,7 +53,7 @@ describe("nothing to render", () => {
 });
 
 describe("the producer snapshot", () => {
-  it("renders golf, which has no threat metrics or ownership leaders, in plain language", async () => {
+  it("renders golf, which has no threat metrics or ownership leaders, with one note in the rail", async () => {
     await renderLive(load(), "/live/golf");
 
     const bar = within(screen.getByRole("banner"));
@@ -62,11 +62,11 @@ describe("the producer snapshot", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("table", { name: /players/i })).toBeInTheDocument();
     expect(
-      screen.getByText("Swing players are unavailable for this contest."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Ownership leaders are unavailable for this contest."),
-    ).toBeInTheDocument();
+      screen.getByRole("complementary", { name: "Leverage" }),
+    ).toHaveTextContent(
+      "Golf has no swing players or field average. Its feed doesn't say who has finished.",
+    );
+    expect(document.body.textContent).not.toMatch(/unavailable for this/);
     expectNoDeveloperDetails();
   });
 
@@ -130,11 +130,10 @@ describe("missing and empty sections", () => {
 
     expect(screen.getByRole("table", { name: /players/i })).toBeInTheDocument();
     expect(
-      screen.getByText("Swing players are unavailable for this contest."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Ownership leaders are unavailable for this contest."),
-    ).toBeInTheDocument();
+      screen.getByRole("complementary", { name: "Leverage" }),
+    ).toHaveTextContent(
+      /^Swing players and the field average aren't in this contest's feed\.$/,
+    );
     const rail = within(
       screen.getByRole("navigation", { name: /live views/i }),
     );

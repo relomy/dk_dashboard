@@ -1,16 +1,14 @@
 import {
   countedPoints,
-  isSamePlayer,
   type GameStatus,
   type GolferLiveGolf,
   type LiveLineupPlayer,
   type LivePoolPlayer,
-  type LiveSwingPlayer,
   type LiveTrainCloseness,
 } from "./liveModel";
 
 // How the Live views label and show what the view model holds: train closeness, lineup
-// ownership and coverage, lineup groups, HAVE/FADE and hidden values.
+// ownership and coverage, lineup groups and hidden values.
 
 /** "identical" when every slot is shared, else "share N of M"; null when the producer gave no `min_shared_slots`. */
 export function trainClosenessLabel(
@@ -99,18 +97,6 @@ export function groupLineup(players: LiveLineupPlayer[]): LineupGroup[] {
     groups.find((group) => group.gameStatus === status)?.players.push(player);
   }
   return groups.filter((group) => group.players.length > 0);
-}
-
-/**
- * A swing player against the lineup in focus (a VIP, or a Train on the Trains view): HAVE when the
- * lineup rosters them (`isSamePlayer`), FADE when it does not; null without a focused lineup.
- */
-export function haveOrFade(
-  lineup: LiveLineupPlayer[] | null,
-  swing: Pick<LiveSwingPlayer, "name" | "playerKey">,
-): "have" | "fade" | null {
-  if (!lineup) return null;
-  return lineup.some((player) => isSamePlayer(player, swing)) ? "have" : "fade";
 }
 
 /** Holes completed, else the tee time before the golfer starts; null with neither. */

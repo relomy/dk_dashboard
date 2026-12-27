@@ -6,8 +6,8 @@ import { useIsPhone } from "../../hooks/useMediaQuery";
 import { formatAge, formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import TopBarSlot from "../TopBarSlot";
-import LeveragePanel, { type LeverageFocus } from "./LeveragePanel";
-import LeverageRail from "./LeverageRail";
+import LeveragePanel from "./LeveragePanel";
+import LeverageRail, { type LeverageFocus } from "./LeverageRail";
 import LiveRail from "./LiveRail";
 import {
   railTrains,
@@ -173,18 +173,16 @@ function CommandCenter({
   const vipHref = (vip: LiveVip) => searchFor("vips", { vip: vip.key });
   const trainHref = (train: LiveTrain) =>
     searchFor("trains", { train: train.id });
-  // HAVE/FADE follow the focused Train on the Trains view and the focused VIP (the URL's, else the first) everywhere else.
+  // The rail's Have and Fade follow the focused Train on the Trains view and the focused VIP (the URL's, else the first) everywhere else.
   const leverageFocus: LeverageFocus | null =
     view === "trains" && focusedTrain
       ? {
           label: `×${focusedTrain.entries} train`,
-          vipKey: null,
           lineup: focusedTrain.players,
         }
       : focusedVip
         ? {
             label: focusedVip.name,
-            vipKey: focusedVip.key,
             lineup: focusedVip.players,
           }
         : null;

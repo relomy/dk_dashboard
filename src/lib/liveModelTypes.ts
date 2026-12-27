@@ -1,4 +1,3 @@
-import type { Threat as ContestMetricsThreat } from "./generated/snapshot";
 import type { LineupSlot } from "./lineup";
 import type {
   GolferLiveGolf,
@@ -79,23 +78,21 @@ export interface LiveVip {
 }
 
 /**
- * One VIP's ownership leverage against the field, as the producer computes it. The uniqueness delta is the
- * field figure less the VIP figure, so the leverage panel compares the VIP with the field on these two.
+ * One VIP's ownership leverage against the field, as the producer computes it: the two figures Leverage
+ * compares.
  */
 export interface LiveVipLeverage {
   vipRemainingPct: number | null;
   fieldRemainingPct: number | null;
-  /** Positive means the VIP is more unique than the field. */
+  /** Positive means the VIP is more unique than the field. The prod check reports it; no view shows it. */
   uniquenessDeltaPct: number | null;
   /** The VIP's lineup has a locked or unresolved slot, so their remaining ownership is undercounted. */
   partial: boolean;
 }
 
-/** The field's average ownership remaining per entry, and what the producer averaged over. */
+/** The field's average ownership remaining per entry. */
 export interface LiveFieldRemaining {
   pct: number;
-  /** The threat metrics' `field_remaining_scope`; null for the ownership leaders total, which states none. */
-  scope: ContestMetricsThreat["field_remaining_scope"] | null;
 }
 
 export interface LiveVipTrainOverlap {
@@ -222,15 +219,9 @@ export interface LiveOwnershipLeaders {
   entries: LiveOwnershipLeader[];
 }
 
-export interface LiveNonCashingPlayer {
-  name: string;
-  ownershipRemainingPct: number;
-}
-
 export interface LiveNonCashing {
   entriesNotCashing: number;
   avgPmrRemaining: number;
-  topRemainingPlayers: LiveNonCashingPlayer[] | null;
 }
 
 export interface LiveSwingPlayer {

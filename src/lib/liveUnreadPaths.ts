@@ -17,7 +17,7 @@ export const LIVE_UNREAD_ALLOWLIST: UnreadAllowlist = allowlist;
 /**
  * The paths a snapshot emits for one sport that building its Live model never reads (#42).
  * "Read" means read by `buildLiveModel` while it runs: the Live view's components and presentation
- * helpers (`haveOrFade` and the like) see only the model, never the snapshot.
+ * helpers (`groupSwing` and the like) see only the model, never the snapshot.
  *
  * Takes a supported snapshot as the snapshot module interprets it, which carries the raw provenance.
  * Only the snapshot's top-level fields and the sport's own feed count; other sports are their own
