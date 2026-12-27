@@ -58,6 +58,12 @@ export const UNDER = {
   golfRound: "@min-[840px]:hidden",
 };
 
+/* For what differs within a column below the Salary step: hidden there, or shown only there. */
+export const NARROW = {
+  hidden: "@max-[620px]:hidden",
+  only: "@min-[620px]:hidden",
+};
+
 /*
  * The name column's classes: below these widths it takes the spare space and cuts off a name too
  * long for it. Golf's is tight as soon as Top 5 and Top 20 go, so it starts before Today does.

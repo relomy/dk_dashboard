@@ -221,7 +221,8 @@ describe("Players view", () => {
     const shown = lawrence
       .getAllByRole("link")
       .map((link) => link.getAttribute("aria-label"));
-    const rest = lawrence.getByRole("img", { name: /^also on/i });
+    // jsdom shows both counts: the narrow table's, then the wide one's.
+    const rest = lawrence.getAllByRole("img", { name: /^also on/i })[1];
     expect(rest).toHaveTextContent("+3");
     const all = [...shown, ...(rest.getAttribute("title") ?? "").split(", ")];
     expect(all).toHaveLength(6);

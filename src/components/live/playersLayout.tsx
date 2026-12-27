@@ -8,13 +8,14 @@ import {
   splitRiders,
   type LeadFigure,
 } from "../../lib/playerList";
-import { VipAvatar } from "./atoms";
+import { VipAvatar, type AvatarVip } from "./atoms";
 import { PositionChip } from "./cardAtoms";
 import { golfLeadColumns } from "./golfPlayersColumns";
 import { OwnPie } from "./OwnPie";
 import { Figure, GameLine, PlayerNameCell } from "./PlayerCells";
 import {
   NAME_CELL,
+  NARROW,
   SHOWS,
   UNDER,
   type ColumnContext,
@@ -137,23 +138,49 @@ const VALUE: PlayerColumn = {
   },
 };
 
-/** Up to 4 avatars, else 3 and "+N"; each avatar links to its VIP. */
+/** Below 620px of table, 3 or more VIPs show as this many avatars and "+N". */
+const NARROW_ROOM = 2;
+
+/** The "+N" for VIPs without an avatar; its title and label name them. */
+function moreVips(vips: AvatarVip[], className: string) {
+  if (vips.length === 0) return null;
+  const names = vips.map((vip) => vip.name).join(", ");
+  return (
+    <span
+      role="img"
+      aria-label={`Also on ${names}`}
+      title={names}
+      className={cn("ml-1 text-xs", className)}
+    >
+      +{vips.length}
+    </span>
+  );
+}
+
+/**
+ * Up to 4 avatars, else 3 and "+N"; a narrow table keeps 1 or 2, else 2 and "+N". Each avatar links
+ * to its VIP.
+ */
 const VIPS: PlayerColumn = {
   key: "vips",
   header: "VIPs",
   align: "left",
   render: (player, { vipsOf, avatarHref }) => {
-    const { shown, rest } = splitRiders(vipsOf(player));
-    const others = rest.map((vip) => vip.name).join(", ");
+    const vips = vipsOf(player);
+    const { shown, rest } = splitRiders(vips);
+    const narrowRest = vips.length > NARROW_ROOM ? vips.slice(NARROW_ROOM) : [];
     return (
       <span className="flex items-center">
-        {shown.map((vip) => (
+        {shown.map((vip, at) => (
           <Link
             key={vip.key}
             to={{ search: avatarHref(vip) }}
             title={vip.name}
             aria-label={vip.name}
-            className="grid h-9 w-[26px] shrink-0 place-items-center rounded-md [--focus-offset:-2px]"
+            className={cn(
+              "grid h-9 w-[26px] shrink-0 place-items-center rounded-md [--focus-offset:-2px]",
+              at >= NARROW_ROOM && narrowRest.length > 0 && NARROW.hidden,
+            )}
           >
             <VipAvatar
               name={vip.name}
@@ -162,16 +189,8 @@ const VIPS: PlayerColumn = {
             />
           </Link>
         ))}
-        {rest.length > 0 ? (
-          <span
-            role="img"
-            aria-label={`Also on ${others}`}
-            title={others}
-            className="ml-1 text-xs"
-          >
-            +{rest.length}
-          </span>
-        ) : null}
+        {moreVips(narrowRest, NARROW.only)}
+        {moreVips(rest, NARROW.hidden)}
       </span>
     );
   },

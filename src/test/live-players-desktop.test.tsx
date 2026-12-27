@@ -106,6 +106,74 @@ describe("desktop Players table", () => {
   });
 });
 
+describe("desktop Players VIPs column", () => {
+  const withVips = async (count: number) => {
+    const snapshot = slate(["In Progress", "Final"]);
+    setVips(
+      snapshot,
+      ["VA", "VB", "VC", "VD", "VE"].slice(0, count).map((name) => ({
+        key: name,
+        name,
+        liveRows: [
+          { slot: "QB", player_name: "Alpha", game_status: "In Progress" },
+        ],
+      })),
+    );
+    await renderLive(snapshot);
+    const cell = within(playerRow("Alpha")).getAllByRole("cell").at(-1)!;
+    // jsdom applies no container query: these classes say which width shows each.
+    const at = (element: Element) =>
+      element.matches(".\\@max-\\[620px\\]\\:hidden")
+        ? "wide"
+        : element.matches(".\\@min-\\[620px\\]\\:hidden")
+          ? "narrow"
+          : "both";
+    return {
+      avatars: within(cell)
+        .getAllByRole("link")
+        .map((link) => [link.getAttribute("aria-label"), at(link)]),
+      more: within(cell)
+        .queryAllByRole("img")
+        .map((more) => [
+          more.textContent,
+          more.getAttribute("aria-label"),
+          more.getAttribute("title"),
+          at(more),
+        ]),
+    };
+  };
+
+  it("shows 2 VIPs in full at every width", async () => {
+    expect(await withVips(2)).toEqual({
+      avatars: [
+        ["VA", "both"],
+        ["VB", "both"],
+      ],
+      more: [],
+    });
+  });
+
+  it("keeps 2 avatars and counts the rest in a narrow table", async () => {
+    expect(await withVips(3)).toEqual({
+      avatars: [
+        ["VA", "both"],
+        ["VB", "both"],
+        ["VC", "wide"],
+      ],
+      more: [["+1", "Also on VC", "VC", "narrow"]],
+    });
+  });
+
+  it("counts every VIP it hides at each width", async () => {
+    const { more } = await withVips(5);
+
+    expect(more).toEqual([
+      ["+3", "Also on VC, VD, VE", "VC, VD, VE", "narrow"],
+      ["+2", "Also on VD, VE", "VD, VE", "wide"],
+    ]);
+  });
+});
+
 describe("VIPs lineup sort control with nothing playing", () => {
   const rows = [
     { slot: "QB", player_name: "Alpha", game_status: "Final" },
