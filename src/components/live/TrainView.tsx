@@ -1,6 +1,7 @@
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatPmr, formatRank } from "../../lib/format";
-import type { LiveModel, LiveTrain } from "../../lib/liveModel";
+import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import { trainClosenessLabel } from "../../lib/livePresentation";
 import {
   moodOf,
@@ -10,7 +11,9 @@ import {
   trainPanel,
   trainStanding,
 } from "../../lib/panel";
+import { trainSelection } from "../../lib/crowd";
 import { trainFacts } from "../../lib/panelFacts";
+import { Crowd } from "./Crowd";
 import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
 import { FactsStrip, Panel } from "./Panel";
@@ -165,14 +168,18 @@ function ShareGrid({ model, train }: { model: LiveModel; train: LiveTrain }) {
 export function TrainView({
   model,
   train,
+  vipHref,
   tabs,
 }: {
   model: LiveModel;
   train: LiveTrain;
+  /** The `search` of a link to a VIP, for a tapped pin. */
+  vipHref: (vip: LiveVip) => string;
   /** The Trains the phone's tabs above list; absent where there are no tabs. */
   tabs?: LiveTrain[];
 }) {
   const view = trainPanel(model, train);
+  const navigate = useNavigate();
   const closeness = trainClosenessLabel(train.closeness);
   return (
     <>
@@ -186,7 +193,15 @@ export function TrainView({
             {[`×${train.entries}`, closeness].filter(Boolean).join(" · ")}
           </h2>
         }
-      />
+      >
+        <Crowd
+          model={model}
+          selection={trainSelection(model, train)}
+          onPickVip={(index) =>
+            void navigate({ search: vipHref(model.vips[index]) })
+          }
+        />
+      </Panel>
 
       <ShareGrid model={model} train={train} />
 

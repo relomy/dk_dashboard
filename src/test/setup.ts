@@ -10,6 +10,9 @@ afterEach(cleanup);
 // jsdom shims for Radix UI (shadcn primitives). jsdom implements none of these.
 // Without them, opening a Select, Tooltip, ScrollArea or similar overlay throws.
 
+// jsdom has no canvas and logs an error for every attempt. The crowd skips drawing without a context.
+HTMLCanvasElement.prototype.getContext = () => null;
+
 // Select and other pointer-driven widgets probe pointer capture.
 if (!Element.prototype.hasPointerCapture) {
   Element.prototype.hasPointerCapture = () => false;

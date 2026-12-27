@@ -141,4 +141,7 @@ accessible label.
 - Lineup row (VIPs and Trains): unboxed two-line rows grouped by game state, each opening on its own. Points grow in
   size and weight with the score; the divider under a row carries a meaningful measure (points over projection, or
   holes played in golf). Rows glide on re-order unless the user asks for reduced motion.
+- The crowd (VIPs and Trains panel): one dot per standings entry, coloured by which side of the cash line it is on
+  (neutral with no line or before the start), lit for the selected pile, VIP avatar pins with stems above, three axis
+  figures below. It is one image with a text description; the tabs and rail are the keyboard route between VIPs.
 - `list-panel` and `item-card` for timeline/profile lists.

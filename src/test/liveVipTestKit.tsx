@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { contestOf, vipOf, type Json } from "./liveHarness";
 
-// The Live VIP view: rail rows, the focused VIP's stats, cash-line meter and grouped lineup.
+// The Live VIP view: rail rows, the focused VIP's stats, crowd and grouped lineup.
 // Driven by the captured NFL slate (field of 1,136, cash line at rank 500): six VIPs ranked 511-1014, all
 // below the line and below the standings cut, with locked slots. Hand-built VIPs (`setVips`) appear only
 // where the fixture lacks the case; each says why.

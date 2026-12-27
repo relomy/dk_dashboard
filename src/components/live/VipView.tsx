@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { formatPmr, formatRank, formatSigned } from "../../lib/format";
 import type {
@@ -14,9 +14,10 @@ import {
   vipPanel,
   vipStanding,
 } from "../../lib/panel";
+import { vipSelection } from "../../lib/crowd";
 import { vipFacts } from "../../lib/panelFacts";
 import { useSnapshotClock } from "../../hooks/useSnapshotClock";
-import CashMeter from "./CashMeter";
+import { Crowd } from "./Crowd";
 import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
 import { FactsStrip, Panel } from "./Panel";
@@ -122,23 +123,25 @@ export function VipTabs({
   );
 }
 
-/** The focused VIP: the panel with the cash-line meter, the facts, and the lineup grouped by game status. */
+/** The focused VIP: the panel with the crowd, the facts, and the lineup grouped by game status. */
 export function VipView({
   model,
   vip,
   trainHref,
+  vipHref,
   tabbed,
 }: {
   model: LiveModel;
   vip: LiveVip;
   /** The `search` of a link to a Train. */
   trainHref: (trainId: string) => string;
+  /** The `search` of a link to a VIP, for a tapped pin. */
+  vipHref: (vip: LiveVip) => string;
   /** Whether the phone's tabs sit directly above. */
   tabbed: boolean;
 }) {
   const now = useSnapshotClock();
-  const standing = vipStanding(model, vip);
-  const metered = standing.kind === "margin" || standing.kind === "no-score";
+  const navigate = useNavigate();
   return (
     <>
       <Panel
@@ -154,7 +157,13 @@ export function VipView({
           </h2>
         }
       >
-        {metered ? <CashMeter model={model} focusedKey={vip.key} /> : null}
+        <Crowd
+          model={model}
+          selection={vipSelection(model, vip)}
+          onPickVip={(index) =>
+            void navigate({ search: vipHref(model.vips[index]) })
+          }
+        />
       </Panel>
 
       {vip.trainOverlap ? (
