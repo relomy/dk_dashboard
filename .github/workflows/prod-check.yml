@@ -26,20 +26,16 @@ permissions:
 cache-mode: none
 
 jobs:
-  prod-check:
-    name: Prod check
+  # Runs no code from the checkout or npm, so PR code can't change what it reports: the head to check, and to name in
+  # the comment.
+  guard:
+    name: Resolve the PR
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: read
       pull-requests: read
-    # After a `pr` run, PR code can have set any of these: only the comment job may follow one.
     outputs:
-      check: ${{ steps.check.conclusion }}
-      outcome: ${{ steps.check.outputs.outcome }}
-      snapshot: ${{ steps.check.outputs.snapshot }}
-      trimmed: ${{ steps.upload.outcome }}
-      trimmed_url: ${{ steps.upload.outputs.artifact-url }}
+      sha: ${{ steps.pr.outputs.sha }}
 
     steps:
       - name: Validate the PR number
@@ -69,11 +65,27 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
+  prod-check:
+    name: Prod check
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # After a `pr` run, PR code can have set any of these: only the comment job may follow one.
+    outputs:
+      check: ${{ steps.check.conclusion }}
+      outcome: ${{ steps.check.outputs.outcome }}
+      snapshot: ${{ steps.check.outputs.snapshot }}
+      trimmed: ${{ steps.upload.outcome }}
+      trimmed_url: ${{ steps.upload.outputs.artifact-url }}
+
+    steps:
       # With `pr`, the run uses that PR's head, so the report reflects the branch's code, not the default branch's.
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ steps.pr.outputs.sha }}
+          ref: ${{ needs.guard.outputs.sha }}
           persist-credentials: false
 
       - name: Setup Node
@@ -111,7 +123,7 @@ jobs:
 
       - name: Upload the report
         if: ${{ always() && steps.check.conclusion != 'skipped' && steps.check.conclusion != 'cancelled' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: report
           overwrite: true
@@ -133,7 +145,7 @@ jobs:
       - name: Upload the trimmed snapshot
         id: upload
         if: ${{ always() && steps.trim.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trimmed-snapshot
           overwrite: true
@@ -144,7 +156,7 @@ jobs:
   # report was written by the PR's code, so it is untrusted text.
   comment:
     name: Comment on the PR
-    needs: prod-check
+    needs: [guard, prod-check]
     # A comment on a pass and on a failure alike, so the PR shows the verdict either way.
     if: ${{ !cancelled() && inputs.pr != '' && (needs.prod-check.outputs.check == 'success' || needs.prod-check.outputs.check == 'failure') }}
     runs-on: ubuntu-latest
@@ -153,24 +165,34 @@ jobs:
       pull-requests: write
 
     steps:
+      # PR code or npm code wrote the artifact: it lands in an empty folder of its own, outside any checkout.
       - name: Download the report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: report
-          path: report
+          path: ${{ runner.temp }}/report
 
       # Every line is indented into a code block, which no content can close: no links, mentions or HTML render.
-      # A carriage return also ends a Markdown line, so it becomes a newline first. GitHub caps a comment's length.
+      # A carriage return also ends a Markdown line, so it becomes a newline first. GitHub caps a comment at 65,536
+      # characters, so the indented block is what gets cut, by characters rather than bytes.
       - name: Comment the report on the PR
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
+          SHA: ${{ needs.guard.outputs.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          cat "$RUNNER_TEMP/report/report.txt" "$RUNNER_TEMP/report/errors.txt" | tr '\r' '\n' | sed 's/^/    /' > block.md
           {
-            echo "Prod check for this PR's head ([run]($RUN_URL))."
+            echo "Prod check for this PR's head at $SHA ([run]($RUN_URL))."
             echo
-            cat report/report.txt report/errors.txt | head -c 40000 | tr '\r' '\n' | sed 's/^/    /'
+            python3 -I -c '
+          import sys
+          block = sys.stdin.buffer.read().decode("utf-8", "replace")
+          sys.stdout.buffer.write(block[:60000].encode())
+          if len(block) > 60000:
+              sys.stdout.buffer.write(f"\n\nThe report is cut here. The [run]({sys.argv[1]}) has all of it.\n".encode())
+          ' "$RUN_URL" < block.md
           } > comment.md
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
 
@@ -195,13 +217,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download the trimmed snapshot
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: trimmed-snapshot
-          path: contract/prod-fixtures/snapshots
+          path: ${{ runner.temp }}/snapshot
 
       - name: Download the report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: report
           path: ${{ runner.temp }}/report
@@ -214,6 +236,14 @@ jobs:
           BASE_BRANCH: ${{ github.ref_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # The key names a path, so only the producer's own form of it gets through.
+          if ! [[ "$SNAPSHOT_KEY" =~ ^snapshots/live-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z\.json$ ]]; then
+            echo "Unexpected snapshot key '$SNAPSHOT_KEY'" >&2
+            exit 1
+          fi
+          fixture="contract/prod-fixtures/$SNAPSHOT_KEY"
+          mkdir -p "$(dirname "$fixture")"
+          cp "$RUNNER_TEMP/snapshot/$(basename "$SNAPSHOT_KEY")" "$fixture"
           name=$(basename "$SNAPSHOT_KEY" .json)
           branch="prod-fixture/$name"
           title="test(contract): capture $name as a prod fixture"
@@ -236,7 +266,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add contract/prod-fixtures
+          git add "$fixture"
           if git diff --cached --quiet; then
             echo "$SNAPSHOT_KEY is already a prod fixture on $BASE_BRANCH; nothing to capture."
             exit 0
@@ -258,11 +288,12 @@ jobs:
       issues: write
 
     steps:
+      # PR code or npm code wrote the artifact: it lands in an empty folder of its own, outside any checkout.
       - name: Download the report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: report
-          path: report
+          path: ${{ runner.temp }}/report
 
       - name: Open an issue for a producer fix
         env:
@@ -286,7 +317,7 @@ jobs:
             echo "Fix this in dk_results. This workflow's token can't open issues there, so move or copy this issue."
             echo
             echo '```text'
-            cat report/report.txt report/errors.txt
+            cat "$RUNNER_TEMP/report/report.txt" "$RUNNER_TEMP/report/errors.txt"
             echo '```'
           } > issue.md
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label needs-triage --body-file issue.md
