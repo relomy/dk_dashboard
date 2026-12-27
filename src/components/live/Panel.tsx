@@ -128,7 +128,7 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
           aria-label={label}
           className="min-w-0 not-first:border-l not-first:pl-3.5 md:not-first:pl-6"
         >
-          <dt className="text-[13px] leading-[17px] text-muted-foreground">
+          <dt className="truncate text-[13px] leading-[17px] text-muted-foreground">
             {label}
           </dt>
           <dd

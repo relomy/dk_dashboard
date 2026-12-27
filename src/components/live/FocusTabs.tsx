@@ -25,10 +25,13 @@ export function FocusTabs({
   label,
   tabs,
   activeKey,
+  roomy = false,
 }: {
   label: string;
   tabs: FocusTab[];
   activeKey: string;
+  /** Wider scrolling tabs, for a second line longer than a margin. */
+  roomy?: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
   const scrolls = tabs.length > 3;
@@ -65,7 +68,7 @@ export function FocusTabs({
               "flex h-14 min-w-0 items-center gap-2 rounded-t-xl px-[9px] max-[379px]:gap-1.5 max-[379px]:px-1.5",
               // Inside the scrolling strip, so the focus ring is drawn inwards.
               "[--focus-offset:-2px]",
-              scrolls && "shrink-0 basis-[30.3%]",
+              scrolls && ["shrink-0", roomy ? "basis-[40%]" : "basis-[30.3%]"],
               selected && PANEL_MOOD[tab.mood],
               selected && square.left && "rounded-tl-none pl-4!",
               selected && square.right && "rounded-tr-none pr-4!",
