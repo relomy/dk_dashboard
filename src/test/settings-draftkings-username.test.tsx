@@ -88,7 +88,7 @@ function renderSettings() {
 }
 
 /** Waits until the results request was made and its result is in the query cache. */
-async function resultsApplied(queryClient: QueryClient) {
+async function waitForResultsApplied(queryClient: QueryClient) {
   await vi.waitFor(() =>
     expect(queryClient.getQueryState(["recent-results"])?.status).toBe(
       "success",
@@ -177,7 +177,7 @@ it("shows no no-entries message once the results are applied and an entry matche
   const queryClient = renderSettings();
 
   await screen.findByDisplayValue("dk_friend");
-  await resultsApplied(queryClient);
+  await waitForResultsApplied(queryClient);
   expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
 });
 
@@ -186,7 +186,7 @@ it("shows no no-entries message once the results are applied and the file does n
   const queryClient = renderSettings();
 
   await screen.findByDisplayValue("dk_friend");
-  await resultsApplied(queryClient);
+  await waitForResultsApplied(queryClient);
   expect(queryClient.getQueryData(["recent-results"])).toEqual({
     results: null,
   });
