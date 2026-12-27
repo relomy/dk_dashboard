@@ -115,16 +115,44 @@ describe("the crowd on the Live route", () => {
     expect(crowd()).toHaveAccessibleName(/no cash line/);
   });
 
-  it("stands every entry level before the start, and does not scrub", async () => {
-    const snapshot = copy(full);
-    contestOf(snapshot).state = "upcoming";
-    await renderLive(snapshot, VIPS);
+  it.each([
+    {
+      known: "a count",
+      words: "367 entries, all level",
+      edit: (contest: Json) => {
+        contest.standings = contest.standings.slice(0, 367);
+      },
+    },
+    {
+      known: "only the maximum",
+      words: "Up to 4,900 entries, all level",
+      edit: (contest: Json) => {
+        contest.max_entries = 4900;
+      },
+    },
+    {
+      known: "neither",
+      words: "Entries not in the feed",
+      edit: (contest: Json) => {
+        delete contest.max_entries;
+        delete contest.standings;
+      },
+    },
+  ])(
+    "stands the crowd level before the start, knowing $known",
+    async ({ words, edit }) => {
+      const snapshot = copy(full);
+      contestOf(snapshot).state = "upcoming";
+      edit(contestOf(snapshot));
+      await renderLive(snapshot, VIPS);
 
-    expect(position()).toHaveTextContent("500 entries, all level");
-    expect(crowd()).toHaveAccessibleName("500 entries, no scores yet.");
-    press(10, 100, 200);
-    expect(position()).not.toHaveTextContent("would be");
-  });
+      expect(position()).toHaveTextContent(words);
+      expect(crowd()).toHaveAccessibleName(`${words}.`);
+      expect(pins()).toHaveLength(3);
+      press(10, 100, 200);
+      expect(position()).not.toHaveTextContent("would be");
+    },
+  );
 
   it("gives a VIP with no score no pin but keeps the others' crowd", async () => {
     const snapshot = copy(full);

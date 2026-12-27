@@ -6,19 +6,18 @@ import type {
   LiveVip,
 } from "./liveModelTypes";
 import { signedMargin, trainStanding, vipStanding } from "./panel";
+import { entryCount, STANDINGS_LIMIT } from "./panelFacts";
 
 // Who is in the crowd, and what it says: entries from the standings and VIPs, the axis counts, the
 // readout for a score and the text description.
-
-/** The producer cuts the standings here (dk_results `DEFAULT_STANDINGS_LIMIT`). */
-export const STANDINGS_LIMIT = 500;
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 const count = (value: number) => value.toLocaleString("en-US");
 
 export interface CrowdData {
   entries: CrowdEntry[];
-  level: boolean;
+  /** Set before the start: how many are entered, in words around the figure. */
+  level: { lead: string; figure: string; rest: string } | null;
   /** Null before the start and without a cash line. */
   cashLine: number | null;
   /** Set when the standings stop short of the field. */
@@ -60,11 +59,29 @@ function vipRows(vips: LiveVip[], rows: LiveStandingsRow[]) {
   return { taken, found };
 }
 
-/** Before the start every entry is level: the standings rows, else the field, with the VIPs among them. */
+function levelWords(
+  entered: number | null,
+  max: number | null,
+): NonNullable<CrowdData["level"]> {
+  const total = entered ?? max;
+  if (total === null)
+    return { lead: "Entries not in the feed", figure: "", rest: "" };
+  return {
+    lead: entered === null ? "Up to " : "",
+    figure: count(total),
+    rest: ` ${total === 1 ? "entry" : "entries"}, all level`,
+  };
+}
+
+/**
+ * Before the start every entry is level, with the VIPs among them: a dot for each entered, else for the
+ * contest's maximum, else for each standings row, up to the producer's cut.
+ */
 function levelCrowd(model: LiveModel, rows: LiveStandingsRow[]): CrowdData {
+  const { entered, max } = entryCount(model);
   const total = Math.max(
     model.vips.length,
-    rows.length || Math.min(model.fieldSize ?? 0, STANDINGS_LIMIT),
+    Math.min(entered ?? max ?? rows.length, STANDINGS_LIMIT),
   );
   return {
     entries: Array.from({ length: total }, (_, index) => ({
@@ -72,7 +89,7 @@ function levelCrowd(model: LiveModel, rows: LiveStandingsRow[]): CrowdData {
       score: null,
       vip: index < model.vips.length ? index : null,
     })),
-    level: true,
+    level: levelWords(entered, max),
     cashLine: null,
     cut: null,
     sides: null,
@@ -120,7 +137,7 @@ export function buildCrowd(model: LiveModel): CrowdData | null {
       : null;
   return {
     entries,
-    level: false,
+    level: null,
     cashLine,
     cut,
     sides: sidesOf(model, entries, cut),
@@ -234,8 +251,10 @@ export function describeCrowd(
   data: CrowdData,
   selection: CrowdSelection,
 ): string {
-  if (data.level)
-    return `${count(data.entries.length)} entries, no scores yet.`;
+  if (data.level) {
+    const { lead, figure, rest } = data.level;
+    return `${lead}${figure}${rest}.`;
+  }
   const { cashLine, sides, entries } = data;
   const parts: string[] = [];
   if (cashLine === null) {

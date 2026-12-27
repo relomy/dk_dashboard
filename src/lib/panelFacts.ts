@@ -137,16 +137,31 @@ function holesLeft(players: LiveLineupPlayer[]): Fact {
   );
 }
 
-/** Before the start the panel is about the contest, not the lineup. */
-function contestFacts(model: LiveModel): Fact[] {
-  const { entryFeeCents, prizePoolCents, currency } = model.contest;
-  const max = model.fieldSize;
+/** The producer cuts the standings here (dk_results `DEFAULT_STANDINGS_LIMIT`). */
+export const STANDINGS_LIMIT = 500;
+
+/**
+ * Who is in a contest before it starts. The feed has no entry count, so a standings list short of the
+ * producer's cut is the whole field (`entered`); otherwise only the contest's maximum may be known.
+ */
+export function entryCount(model: LiveModel): {
+  entered: number | null;
+  max: number | null;
+} {
   const rows =
     model.standings.availability === "available"
       ? model.standings.data.length
       : 0;
-  // The feed has no entry count. Standings stop at 500, so a shorter list is the whole field.
-  const entered = rows > 0 && rows < 500 ? rows : null;
+  return {
+    entered: rows > 0 && rows < STANDINGS_LIMIT ? rows : null,
+    max: model.fieldSize,
+  };
+}
+
+/** Before the start the panel is about the contest, not the lineup. */
+function contestFacts(model: LiveModel): Fact[] {
+  const { entryFeeCents, prizePoolCents, currency } = model.contest;
+  const { entered, max } = entryCount(model);
   const entries = entered ?? max;
   const paid = model.contest.positionsPaid ?? model.cashLine.rank;
   const money = (amount: number) =>

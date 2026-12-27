@@ -73,7 +73,9 @@ function AxisText({
   if (data.level)
     return (
       <span>
-        <b>{count(data.entries.length)}</b> entries, all level
+        {data.level.lead}
+        <b>{data.level.figure}</b>
+        {data.level.rest}
       </span>
     );
   if (scrub !== null) {
@@ -141,7 +143,7 @@ function CrowdDrawing({
       layoutCrowd({
         entries: data.entries,
         cashLine: data.cashLine,
-        level: data.level,
+        level: data.level !== null,
         floor: data.cut?.floor ?? null,
         width,
         ...(isPhone ? PHONE : DESKTOP),
@@ -151,7 +153,7 @@ function CrowdDrawing({
   const { scrub, handlers } = useCrowdPointer({
     pins: layout.pins,
     width,
-    scrubbable: !data.level,
+    scrubbable: data.level === null,
     onPick: onPickVip,
   });
   const canvas = useCrowdCanvas({
@@ -183,11 +185,12 @@ function CrowdDrawing({
             <span
               key={vip.key}
               data-testid="crowd-pin"
+              // The drawing places it, in the same frame as its stem.
+              data-pin={pin.vip}
               className={cn(
-                "pointer-events-none absolute top-0.5 left-0 -ml-3 motion-safe:transition-transform motion-safe:duration-700",
+                "pointer-events-none absolute top-0.5 left-0 -ml-3",
                 on && "z-10",
               )}
-              style={{ transform: `translateX(${pin.x}px)` }}
             >
               <VipAvatar
                 name={vip.name}

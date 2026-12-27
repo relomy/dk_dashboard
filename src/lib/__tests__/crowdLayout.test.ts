@@ -31,7 +31,7 @@ const layoutOf = (data: CrowdData, width = 358): CrowdLayout =>
   layoutCrowd({
     entries: data.entries,
     cashLine: data.cashLine,
-    level: data.level,
+    level: data.level !== null,
     floor: data.cut?.floor ?? null,
     width,
     maxPitch: 9,

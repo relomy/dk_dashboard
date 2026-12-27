@@ -68,8 +68,18 @@ function between(
   };
 }
 
+/** Puts each pin, a sibling of the canvas, over its stem. */
+function placePins(canvas: HTMLCanvasElement, { pins }: CrowdLayout) {
+  for (const { vip, x } of pins) {
+    const pin = canvas.parentElement?.querySelector<HTMLElement>(
+      `[data-pin="${vip}"]`,
+    );
+    if (pin) pin.style.transform = `translateX(${x}px)`;
+  }
+}
+
 /**
- * Keeps the canvas showing `paint`. A new layout at the same width moves there from the one on screen,
+ * Keeps the canvas and its pins showing `paint`. A new layout at the same width moves there from the one on screen,
  * unless the user asks for reduced motion.
  */
 export function useCrowdCanvas({
@@ -96,6 +106,7 @@ export function useCrowdCanvas({
     const from = shown.current;
     const paint = (next: CrowdLayout) => {
       shown.current = next;
+      placePins(element, next);
       drawCrowd(element, { ...latest.current, layout: next });
     };
     latest.current = { ...latest.current, layout };
