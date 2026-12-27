@@ -115,9 +115,11 @@ export function barReading(bar: OwnershipBar): string {
   return bar.points === null ? own : `${own}, ${formatPoints(bar.points)} pts`;
 }
 
-const kickoff = (sport: string) => KICKOFF_SPORTS.has(baseSport(sport));
+// Soccer is worded as football is, though its lineup rows are not grouped by kickoff.
+const kickoff = (sport: string) =>
+  baseSport(sport) === "soc" || KICKOFF_SPORTS.has(baseSport(sport));
 
-/** Football starts at kickoff; other sports are worded as their VIPs panel words the start. */
+/** Football and soccer start at kickoff; other sports are worded as their VIPs panel words the start. */
 function opensText(sport: string): string {
   if (kickoff(sport)) return "Ownership opens at kickoff";
   const first = FIRST_START[baseSport(sport)];

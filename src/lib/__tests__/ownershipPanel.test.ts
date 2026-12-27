@@ -273,6 +273,7 @@ describe("before the start", () => {
 
   it("words the start for the sport", () => {
     expect(upcoming("nfl").sub).toBe("Ownership opens at kickoff");
+    expect(upcoming("soc").sub).toBe("Ownership opens at kickoff");
     expect(upcoming("nba").sub).toBe("Ownership opens at the first tip-off");
     expect(upcoming("golf").sub).toBe("Ownership opens at the first tee time");
     expect(upcoming("lol").sub).toBe("Ownership opens when games start");
