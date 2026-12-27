@@ -42,8 +42,12 @@
   Top-20 on wide screens only (on a phone, open a golfer's row for Today and every chance). "≈" marks a fuzzy Golfer match, a guess; its tooltip (on a phone, the opened row) names the DataGolf
   golfer. The "Projected cut" card headlines the most likely cut score over a bar for every score, with the same
   "behind" badge.
-- VIPs: rank, points, distance to cash, PMR, ownership remaining, lineup ownership and the grouped lineup.
-- Trains: size and closeness, best rank, points, PMR, VIP overlap and the grouped lineup.
+- VIPs: a panel tinted by where the VIP stands (points above or below the cash line, points, rank, and the cash-line
+  meter), a link to the Train they share most with, three facts (projection, PMR, average ownership; distance to first
+  once final) and the grouped lineup. Golf shows distance to first and holes left. Before the start the panel counts down
+  and the facts are the contest's entries, paid places and fee.
+- Trains: the same panel for the Train's lineup, how many players each VIP shares with it, its share of the field, PMR,
+  average ownership, the grouped lineup and a few riding entries.
 - Lineup cards show each player's matchup from the player pool, unless the pool only repeats the game status there.
 - Leverage panel (desktop column, tablet below, phone tab):
   - swing players from `metrics.threat.top_swing_players`, marked HAVE/FADE against the focused VIP

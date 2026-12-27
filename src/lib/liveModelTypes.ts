@@ -30,6 +30,11 @@ export interface LiveContestHeader {
   startTime: string | null;
   /** The producer's completion time; null when absent. */
   completedAt: string | null;
+  entryFeeCents: number | null;
+  prizePoolCents: number | null;
+  /** How many places are paid; null when the feed does not say. */
+  positionsPaid: number | null;
+  currency: string;
 }
 
 export interface LiveCashLine {

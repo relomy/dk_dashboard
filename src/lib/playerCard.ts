@@ -56,3 +56,11 @@ export function slotChip(sport: string, slot: string): SlotChip {
     captain: false,
   };
 }
+
+/** The sport a slate is played under: "nflshowdown" is "nfl". */
+export function baseSport(sport: string): string {
+  return sport
+    .trim()
+    .toLowerCase()
+    .replace(/showdown$/, "");
+}

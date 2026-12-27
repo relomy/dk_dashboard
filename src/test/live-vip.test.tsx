@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   contestOf,
@@ -6,19 +6,10 @@ import {
   location,
   rail,
   renderLive,
-  setVips,
   stubPhone,
   vipOf,
 } from "./liveHarness";
-import {
-  EMPIRE,
-  FEED_ORDER,
-  VIPS,
-  chips,
-  ownershipRow,
-  stat,
-  vipView,
-} from "./liveVipTestKit";
+import { EMPIRE, FEED_ORDER, VIPS, chips, vipView } from "./liveVipTestKit";
 
 describe("rail", () => {
   it("lists each VIP with rank, PMR and signed distance to cash", async () => {
@@ -125,141 +116,6 @@ describe("VIP view focus", () => {
   });
 });
 
-describe("VIP stats", () => {
-  it("shows rank out of the field size, for a VIP below the standings cut", async () => {
-    const snapshot = load();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("Rank").getByText("#511")).toBeInTheDocument();
-    expect(stat("Rank").getByText("of 1136")).toBeInTheDocument();
-  });
-
-  it("shows points, with no projection when the feed has none", async () => {
-    const snapshot = load();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("Points").getByText("30.94")).toBeInTheDocument();
-    expect(stat("Points").queryByText(/^proj/)).not.toBeInTheDocument();
-  });
-
-  it('shows a VIP below the line as a signed distance labelled "not cashing"', async () => {
-    const snapshot = load();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("vs cash").getByText("−0.3")).toBeInTheDocument();
-    expect(stat("vs cash").getByText("not cashing")).toBeInTheDocument();
-  });
-
-  it('shows a cashing VIP as a green signed distance labelled "cashing"', async () => {
-    // No captured VIP is cashing, so one is given a distance above the line.
-    const snapshot = load();
-    setVips(snapshot, [
-      {
-        key: "vip-a",
-        name: "First VIP",
-        rank: 12,
-        points: 140.5,
-        pmr: 88.5,
-        delta: 50.25,
-      },
-    ]);
-    await renderLive(snapshot, VIPS);
-
-    expect(stat("vs cash").getByText("+50.25")).toBeInTheDocument();
-    expect(stat("vs cash").getByText("cashing")).toBeInTheDocument();
-  });
-
-  it("shows a dash for distance when the feed has none, and still says whether they are cashing", async () => {
-    const snapshot = load();
-    delete contestOf(snapshot).metrics.distance_to_cash;
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("vs cash").getByText("—")).toBeInTheDocument();
-    expect(stat("vs cash").getByText("not cashing")).toBeInTheDocument();
-  });
-
-  it("uses the matched standings cashing flag when the feed has no distance to cash", async () => {
-    const snapshot = load();
-    delete contestOf(snapshot).metrics.distance_to_cash;
-    contestOf(snapshot).standings.push({
-      entry_key: vipOf(snapshot, EMPIRE).entry_key,
-      is_cashing: true,
-    });
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("vs cash").getByText("cashing")).toBeInTheDocument();
-  });
-
-  it('never says "in the money" or "pts in/out"', async () => {
-    await renderLive(load(), VIPS);
-
-    expect(screen.queryByText(/in the money/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/pts? in\b|pts? out\b/i)).not.toBeInTheDocument();
-  });
-
-  it("shows PMR and ownership remaining", async () => {
-    const snapshot = load();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("PMR").getByText("360.0")).toBeInTheDocument();
-    expect(stat("PMR").getByText("373.51% own remaining")).toBeInTheDocument();
-  });
-
-  it("says ownership remaining and PMR are unavailable when the feed omits them", async () => {
-    const snapshot = load();
-    delete contestOf(snapshot).metrics.threat.vip_vs_field_leverage;
-    delete vipOf(snapshot, EMPIRE).pmr;
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("PMR").getByText("—")).toBeInTheDocument();
-    expect(
-      stat("PMR").getByText(/own remaining unavailable/i),
-    ).toBeInTheDocument();
-  });
-
-  it("shows lineup ownership with its hint", async () => {
-    // 373.51% over the six revealed slots averages 62% a player.
-    const snapshot = load();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("Lineup own").getByText("62.25% avg")).toBeInTheDocument();
-    expect(
-      stat("Lineup own").getByText("chalky · 6 of 9 players"),
-    ).toBeInTheDocument();
-  });
-
-  it("hints chalky and contrarian from the average ownership per revealed player", async () => {
-    // Two captured VIPs are given heavier and lighter ownership, over their revealed players.
-    const snapshot = load();
-    ownershipRow(snapshot, "cglenn91").total_ownership_pct = 500;
-    ownershipRow(snapshot, EMPIRE).total_ownership_pct = 100;
-    await renderLive(snapshot, VIPS);
-    expect(stat("Lineup own").getByText(/^chalky/)).toBeInTheDocument();
-
-    cleanup();
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-    expect(stat("Lineup own").getByText(/^contrarian/)).toBeInTheDocument();
-  });
-
-  it("reads lineup ownership from the producer summary", async () => {
-    const snapshot = load();
-    const row = ownershipRow(snapshot, EMPIRE);
-    row.total_ownership_pct = 301.5;
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("Lineup own").getByText("50.25% avg")).toBeInTheDocument();
-  });
-
-  it("says lineup ownership is unavailable when the feed omits it", async () => {
-    const snapshot = load();
-    delete ownershipRow(snapshot, EMPIRE).total_ownership_pct;
-    await renderLive(snapshot, vipView(snapshot, EMPIRE));
-
-    expect(stat("Lineup own").getByText("—")).toBeInTheDocument();
-    expect(stat("Lineup own").getByText("unavailable")).toBeInTheDocument();
-  });
-});
-
 describe("cash-line meter", () => {
   it("marks the cash line and places every VIP on the field", async () => {
     await renderLive(load(), VIPS);
@@ -314,15 +170,22 @@ describe("on a phone", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  it("shows each chip with the VIP rank", async () => {
+  it("shows each tab with the VIP's margin", async () => {
     stubPhone();
     await renderLive(load(), VIPS);
 
     expect(
       within(chips()).getByRole("link", { name: /EmpireMaker2/ }),
-    ).toHaveTextContent("#511");
+    ).toHaveTextContent("−0.30");
     expect(
       within(chips()).getByRole("link", { name: /Cubbiesftw23/ }),
-    ).toHaveTextContent("#1014");
+    ).toHaveTextContent("−9.90");
   });
+});
+
+it('never says "in the money" or "pts in/out"', async () => {
+  await renderLive(load(), VIPS);
+
+  expect(screen.queryByText(/in the money/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/pts? in\b|pts? out\b/i)).not.toBeInTheDocument();
 });

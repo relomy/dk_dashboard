@@ -9,14 +9,14 @@ import { isGolfSport } from "./liveGolf";
 import type { GameStatus, LiveLineupPlayer } from "./liveModelTypes";
 import { cardClockText } from "./livePlayers";
 import { groupLineup } from "./livePresentation";
-import { slotChip, type SlotChip } from "./playerCard";
+import { holesPlayed, isCaptain, isFinished, isWithdrawn } from "./lineupRules";
+import { baseSport, slotChip, type SlotChip } from "./playerCard";
 import { classifyValueTier, type ValueTier } from "./playerPresentation";
 import type { ContestState } from "./types";
 
 // Everything the unboxed lineup rows show. A missing figure is null (drawn as a dash), a figure that
 // does not exist yet is "" (drawn blank), and zero is a figure like any other.
 
-const HOLES = 18;
 const CAPTAIN_MULTIPLIER = 1.5;
 
 /** The score at which the points figure reaches its largest; a Showdown uses its base sport's. */
@@ -25,6 +25,7 @@ const POINTS_CAPS: Record<string, number> = {
   cfb: 30,
   mlb: 35,
   nba: 60,
+  soc: 30,
 };
 const GOLF_CAP = 100;
 const DEFAULT_CAP = 60;
@@ -99,16 +100,6 @@ interface Context {
   /** The largest score or projection in the lineup. */
   scale: number;
 }
-
-function baseSport(sport: string): string {
-  return sport
-    .trim()
-    .toLowerCase()
-    .replace(/showdown$/, "");
-}
-
-const isCaptain = (player: LiveLineupPlayer) =>
-  player.slot.trim().toUpperCase() === "CPT";
 
 function counted(player: LiveLineupPlayer, figure: number | null) {
   return figure === null || !isCaptain(player)
@@ -226,11 +217,6 @@ function summaryOf(
   return game ? gameSummary(game, players) : plural(players.length, "player");
 }
 
-const isWithdrawn = (player: LiveLineupPlayer) =>
-  /^w\/?d$/i.test(player.liveGolf?.position?.trim() ?? "");
-
-const isFinished = (thru: string) => /^(f|18)$/i.test(thru.trim());
-
 function golfStat(player: LiveLineupPlayer): string {
   const golf = player.liveGolf;
   if (!golf) return "No live scoring";
@@ -244,15 +230,6 @@ function golfStat(player: LiveLineupPlayer): string {
     parts.push(`tees off ${golf.teeTime}`);
   }
   return parts.join(", ");
-}
-
-function holesPlayed(player: LiveLineupPlayer): number | null {
-  const golf = player.liveGolf;
-  if (!golf || isWithdrawn(player)) return null;
-  if (golf.thru === null) return 0;
-  if (isFinished(golf.thru)) return HOLES;
-  const holes = Number.parseInt(golf.thru, 10);
-  return Number.isFinite(holes) ? Math.min(HOLES, Math.max(0, holes)) : 0;
 }
 
 function statOf(

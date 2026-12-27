@@ -15,8 +15,8 @@ import {
   type LiveView,
 } from "./liveView";
 import PlayersView from "./PlayersView";
-import { NoTrains, TrainChips, TrainRailRows, TrainView } from "./TrainView";
-import { NoVips, VipChips, VipRailRows, VipView } from "./VipView";
+import { NoTrains, TrainTabs, TrainRailRows, TrainView } from "./TrainView";
+import { NoVips, VipTabs, VipRailRows, VipView } from "./VipView";
 import ViewLink from "./ViewLink";
 
 function formatSnapshotTime(iso: string): string {
@@ -230,8 +230,8 @@ function CommandCenter({
       focusedVip ? (
         <>
           {isPhone ? (
-            <VipChips
-              vips={model.vips}
+            <VipTabs
+              model={model}
               activeKey={focusedVip.key}
               hrefFor={vipHref}
             />
@@ -240,6 +240,7 @@ function CommandCenter({
             model={model}
             vip={focusedVip}
             trainHref={(id) => searchFor("trains", { train: id })}
+            tabbed={isPhone}
           />
         </>
       ) : (
@@ -249,13 +250,18 @@ function CommandCenter({
       focusedTrain ? (
         <>
           {isPhone ? (
-            <TrainChips
+            <TrainTabs
+              model={model}
               trains={listedTrains}
               activeId={focusedTrain.id}
               hrefFor={trainHref}
             />
           ) : null}
-          <TrainView model={model} train={focusedTrain} />
+          <TrainView
+            model={model}
+            train={focusedTrain}
+            tabs={isPhone ? listedTrains : undefined}
+          />
         </>
       ) : (
         <NoTrains unavailable={trainRows === null} />
@@ -317,7 +323,7 @@ function CommandCenter({
               <>
                 <RailHeading>VIPs</RailHeading>
                 <VipRailRows
-                  vips={model.vips}
+                  model={model}
                   activeKey={view === "vips" ? (focusedVip?.key ?? null) : null}
                   hrefFor={vipHref}
                 />
