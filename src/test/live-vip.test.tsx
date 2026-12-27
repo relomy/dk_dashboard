@@ -12,17 +12,15 @@ import {
 import { EMPIRE, FEED_ORDER, VIPS, chips, vipView } from "./liveVipTestKit";
 
 describe("rail", () => {
-  it("lists each VIP with rank, PMR and signed distance to cash", async () => {
+  it("lists each VIP with rank and signed distance to cash", async () => {
     await renderLive(load(), "/live/nfl");
 
     const empire = within(rail()).getByRole("link", { name: /EmpireMaker2/ });
     expect(empire).toHaveTextContent("#511");
-    expect(empire).toHaveTextContent("360.0 PMR");
-    expect(empire).toHaveTextContent("−0.3");
+    expect(empire).toHaveTextContent("−0.30");
 
     const cubbies = within(rail()).getByRole("link", { name: /Cubbiesftw23/ });
     expect(cubbies).toHaveTextContent("#1014");
-    expect(cubbies).toHaveTextContent("390.0 PMR");
     expect(cubbies).toHaveTextContent("−9.9");
   });
 

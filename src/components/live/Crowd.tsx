@@ -55,7 +55,7 @@ function Axis({
   scrub: number | null;
 }) {
   return (
-    <p className="relative mt-1.5 h-5 text-[13px] leading-5 whitespace-nowrap text-(--panel-dim) [&_b]:font-semibold [&_b]:text-foreground">
+    <p className="relative mt-1.5 h-5 text-[13px] leading-5 whitespace-nowrap text-(--panel-dim) md:text-sm [&_b]:font-semibold [&_b]:text-foreground">
       <AxisText data={data} layout={layout} scrub={scrub} />
     </p>
   );
@@ -164,7 +164,7 @@ function CrowdDrawing({
   });
   const note = cutNote(data);
   return (
-    <div className="mt-3.5">
+    <div className="mt-3.5 md:mt-1.5">
       <div
         ref={field}
         data-testid="crowd-field"

@@ -89,6 +89,14 @@ describe("VIP panel: live", () => {
     expect(position()).toHaveTextContent("Level with 2 others");
   });
 
+  it('says "Level" in the rail, never "+0"', async () => {
+    await renderLive(level([40]), VIPS);
+
+    const row = within(rail()).getByRole("link", { name: /First VIP/ });
+    expect(within(row).getByText("Level")).toHaveClass("text-cash-line");
+    expect(row).not.toHaveTextContent("+0");
+  });
+
   it('says "Level" on the phone\'s tab, and "On the line" in the panel', async () => {
     stubPhone();
     await renderLive(level([40]), VIPS);

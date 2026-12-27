@@ -106,8 +106,8 @@ describe("Leverage panel", () => {
       const names = section("Swing players")
         .getAllByRole("listitem")
         .map((row) => row.textContent);
-      expect(names[0]).toMatch(/Parker Washington.*84\.34%/);
-      expect(names[1]).toMatch(/Trevor Lawrence.*79\.13%/);
+      expect(names[0]).toMatch(/Parker Washington.*84\.3$/);
+      expect(names[1]).toMatch(/Trevor Lawrence.*79\.1$/);
       expect(names).toHaveLength(10);
     });
 
@@ -122,7 +122,7 @@ describe("Leverage panel", () => {
         "Chase Brown",
         "Dontayvion Wicks",
       ]) {
-        expect(swingRow(name)).toHaveTextContent("HAVE");
+        expect(swingRow(name)).toHaveTextContent("Have");
       }
       for (const name of [
         "Parker Washington",
@@ -131,7 +131,7 @@ describe("Leverage panel", () => {
         "Cardinals",
         "Josh Allen",
       ]) {
-        expect(swingRow(name)).toHaveTextContent("FADE");
+        expect(swingRow(name)).toHaveTextContent("Fade");
       }
     });
 
@@ -140,9 +140,9 @@ describe("Leverage panel", () => {
       await renderLive(snapshot, vipView(snapshot, "Cubbiesftw23"));
 
       expect(swingSubtitle()).toHaveTextContent("vs Cubbiesftw23");
-      expect(swingRow("Parker Washington")).toHaveTextContent("HAVE");
-      expect(swingRow("Jeremiyah Love")).toHaveTextContent("HAVE");
-      expect(swingRow("Chase Brown")).toHaveTextContent("FADE");
+      expect(swingRow("Parker Washington")).toHaveTextContent("Have");
+      expect(swingRow("Jeremiyah Love")).toHaveTextContent("Have");
+      expect(swingRow("Chase Brown")).toHaveTextContent("Fade");
     });
 
     it("keeps following the VIP named in the link on the Players view", async () => {
@@ -153,7 +153,7 @@ describe("Leverage panel", () => {
       );
 
       expect(swingSubtitle()).toHaveTextContent("vs Cubbiesftw23");
-      expect(swingRow("Parker Washington")).toHaveTextContent("HAVE");
+      expect(swingRow("Parker Washington")).toHaveTextContent("Have");
     });
 
     it("follows the Train in focus on the Trains view", async () => {
@@ -167,9 +167,9 @@ describe("Leverage panel", () => {
         "Jeremiyah Love",
         "Parker Washington",
       ]) {
-        expect(swingRow(name)).toHaveTextContent("HAVE");
+        expect(swingRow(name)).toHaveTextContent("Have");
       }
-      expect(swingRow("Ja'Marr Chase")).toHaveTextContent("FADE");
+      expect(swingRow("Ja'Marr Chase")).toHaveTextContent("Fade");
 
       fireEvent.click(
         within(
@@ -177,8 +177,8 @@ describe("Leverage panel", () => {
         ).getByRole("link", { name: /×76/ }),
       );
       expect(swingSubtitle()).toHaveTextContent("vs ×76 train");
-      expect(swingRow("Chase Brown")).toHaveTextContent("FADE");
-      expect(swingRow("Jeremiyah Love")).toHaveTextContent("HAVE");
+      expect(swingRow("Chase Brown")).toHaveTextContent("Fade");
+      expect(swingRow("Jeremiyah Love")).toHaveTextContent("Have");
     });
 
     it("marks a padded DST name HAVE for the VIP rostering it", async () => {
@@ -187,8 +187,8 @@ describe("Leverage panel", () => {
       await renderLive(snapshot, vipView(snapshot, "EmpireMaker2"));
 
       expect(swingSubtitle()).toHaveTextContent("vs EmpireMaker2");
-      expect(swingRow("Rams")).toHaveTextContent("HAVE");
-      expect(swingRow("Cardinals")).toHaveTextContent("FADE");
+      expect(swingRow("Rams")).toHaveTextContent("Have");
+      expect(swingRow("Cardinals")).toHaveTextContent("Fade");
     });
 
     it("lists swing players without HAVE or FADE when there is no lineup to compare with", async () => {
@@ -197,7 +197,7 @@ describe("Leverage panel", () => {
       contestOf(snapshot).vip_lineups = [];
       await renderLive(snapshot);
 
-      expect(swingRow("Trevor Lawrence")).not.toHaveTextContent(/HAVE|FADE/);
+      expect(swingRow("Trevor Lawrence")).not.toHaveTextContent(/Have|Fade/);
       expect(swingSubtitle()).not.toHaveTextContent(/vs /);
     });
 
@@ -358,7 +358,7 @@ describe("Leverage panel", () => {
         /entry/i,
         /ownership remaining/i,
         /pmr/i,
-        /pts/i,
+        /points/i,
       ]) {
         expect(leaders.getByRole("columnheader", { name })).toBeInTheDocument();
       }
@@ -436,7 +436,7 @@ describe("Leverage panel", () => {
       expect(within(summary).getAllByRole("listitem")[0]).toHaveTextContent(
         "Remaining Player",
       );
-      expect(summary).toHaveTextContent("37.5%");
+      expect(summary).toHaveTextContent("37.5");
     });
 
     it("shows both figures with an empty state for an explicitly empty player list", async () => {

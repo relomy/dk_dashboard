@@ -2,14 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { squareCorners, type Mood, type Tone } from "../../lib/panel";
-import { PANEL_MOOD } from "./presentation";
-
-const TONE: Record<Tone, string> = {
-  cashing: "text-cashing",
-  level: "text-cash-line",
-  "not-cashing": "text-non-cashing",
-  neutral: "",
-};
+import { PANEL_MOOD, TONE_TEXT } from "./presentation";
 
 export interface FocusTab {
   key: string;
@@ -93,7 +86,7 @@ export function FocusTabs({
               <span
                 className={cn(
                   "block truncate text-xs font-semibold tabular-nums",
-                  TONE[tab.tone] ||
+                  TONE_TEXT[tab.tone] ||
                     (selected ? "text-(--panel-dim)" : "text-muted-foreground"),
                 )}
               >

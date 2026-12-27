@@ -7,6 +7,8 @@ import { formatAge, formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import TopBarSlot from "../TopBarSlot";
 import LeveragePanel, { type LeverageFocus } from "./LeveragePanel";
+import LeverageRail from "./LeverageRail";
+import LiveRail from "./LiveRail";
 import {
   railTrains,
   resolveFocusedTrain,
@@ -15,9 +17,8 @@ import {
   type LiveView,
 } from "./liveView";
 import PlayersView from "./PlayersView";
-import { NoTrains, TrainTabs, TrainRailRows, TrainView } from "./TrainView";
-import { NoVips, VipTabs, VipRailRows, VipView } from "./VipView";
-import ViewLink from "./ViewLink";
+import { NoTrains, TrainTabs, TrainView } from "./TrainView";
+import { NoVips, VipTabs, VipView } from "./VipView";
 
 function formatSnapshotTime(iso: string): string {
   const date = new Date(iso);
@@ -99,42 +100,6 @@ function TopBarReadout({ model }: { model: LiveModel }) {
         </span>
       </span>
     </>
-  );
-}
-
-function RailLink({
-  to,
-  active,
-  icon: Icon,
-  label,
-  detail,
-}: {
-  to: string;
-  active: boolean;
-  icon: LucideIcon;
-  label: string;
-  detail: string;
-}) {
-  return (
-    <ViewLink search={to} active={active} variant="rail">
-      <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{label}</span>
-        <span className="block text-[11px] text-muted-foreground">
-          {detail}
-        </span>
-      </span>
-    </ViewLink>
-  );
-}
-
-function RailHeading({ children }: { children: ReactNode }) {
-  return (
-    <div className="px-2 pt-3 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
-      {children}
-    </div>
   );
 }
 
@@ -296,70 +261,38 @@ function CommandCenter({
 
       <div
         className={cn(
-          "grid md:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_320px]",
+          "grid md:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)_320px]",
           // The Final marker sits above the grid, so the grid gives up its height (0px when there is no marker).
           "xl:h-[calc(100vh-37px-var(--final-marker-height))]",
         )}
       >
         {isPhone ? null : (
-          <nav
-            aria-label="Live views"
-            className="flex flex-col gap-1 border-r p-2 xl:overflow-y-auto"
-          >
-            <RailLink
-              to={searchFor("players")}
-              active={view === "players"}
-              icon={Table2}
-              label="Players"
-              detail={`${model.pool.length} · ownership`}
-            />
-            {model.vips.length === 0 ? (
-              <RailLink
-                to={searchFor("vips")}
-                active={view === "vips"}
-                icon={Star}
-                label="VIPs"
-                detail="none tracked"
-              />
-            ) : (
-              <>
-                <RailHeading>VIPs</RailHeading>
-                <VipRailRows
-                  model={model}
-                  activeKey={view === "vips" ? (focusedVip?.key ?? null) : null}
-                  hrefFor={vipHref}
-                />
-              </>
-            )}
-            {focusedTrain ? (
-              <>
-                <RailHeading>Trains</RailHeading>
-                <TrainRailRows
-                  trains={listedTrains}
-                  activeId={view === "trains" ? focusedTrain.id : null}
-                  hrefFor={trainHref}
-                />
-              </>
-            ) : (
-              <RailLink
-                to={searchFor("trains")}
-                active={view === "trains"}
-                icon={TrainFront}
-                label="Trains"
-                detail={trainRows === null ? "unavailable" : "none"}
-              />
-            )}
-          </nav>
+          <LiveRail
+            model={model}
+            view={view}
+            searchFor={searchFor}
+            focusedVip={focusedVip}
+            focusedTrain={focusedTrain}
+            listedTrains={listedTrains}
+          />
         )}
 
-        <div className="min-w-0 p-3 md:p-6 xl:overflow-y-auto">{main}</div>
+        <div
+          className={cn(
+            "min-w-0 p-3 xl:overflow-y-auto",
+            // A VIP or Train fills the column: its panel hangs from the top bar and meets the rail.
+            view === "vips" || view === "trains" ? "md:p-0 md:pb-7" : "md:p-6",
+          )}
+        >
+          {main}
+        </div>
 
         {isPhone || view === "leverage" ? null : (
           <aside
             aria-label="Leverage"
-            className="min-w-0 border-t p-4 md:col-span-2 xl:col-span-1 xl:overflow-y-auto xl:border-t-0 xl:border-l"
+            className="min-w-0 border-t px-5 py-[22px] md:col-span-2 xl:col-span-1 xl:ml-3 xl:overflow-y-auto xl:border-t-0 xl:border-l"
           >
-            {leveragePanel}
+            <LeverageRail model={model} focus={leverageFocus} />
           </aside>
         )}
       </div>

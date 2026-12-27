@@ -144,4 +144,8 @@ accessible label.
 - The crowd (VIPs and Trains panel): one dot per standings entry, coloured by which side of the cash line it is on
   (neutral with no line or before the start), lit for the selected pile, VIP avatar pins with stems above, three axis
   figures below. It is one image with a text description; the tabs and rail are the keyboard route between VIPs.
+- Live desktop (from `768px`): a `256px` left rail for Players, VIPs and Trains, and from `1280px` a `320px` right rail
+  (below that it sits under the centre in two columns). The panel is flush with the top bar and left rail, and the
+  selected rail row takes the panel's tint and joins it. Players yet to play sit beside the rest (about `1.75:1`) once
+  the centre has room, and stack below it.
 - `list-panel` and `item-card` for timeline/profile lists.

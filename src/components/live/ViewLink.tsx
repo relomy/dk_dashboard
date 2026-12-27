@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const VARIANT = {
-  /** A row in the tablet and desktop rail. */
+  /**
+   * A row in the tablet and desktop rail. It reaches the rail's right edge, so the selected one (tinted
+   * by its caller) joins the panel; the focus ring is drawn inwards.
+   */
   rail: {
-    base: "flex items-center gap-2 rounded-lg px-2 py-2 text-left",
-    active: "bg-accent ring-1 ring-border",
+    base: "flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-l-xl py-1.5 pr-3.5 pl-3 text-left [--focus-offset:-2px]",
+    active: "",
     idle: "hover:bg-card",
   },
   /** A pill in the phone's chip row. */

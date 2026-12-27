@@ -1,6 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatPmr, formatRank, formatSigned } from "../../lib/format";
 import type {
   LiveModel,
   LiveVip,
@@ -23,65 +22,6 @@ import LineupGroups from "./LineupGroups";
 import { FactsStrip, Panel } from "./Panel";
 import { VipAvatar } from "./atoms";
 import { LINEUP_COLUMN } from "./presentation";
-import ViewLink from "./ViewLink";
-
-const RAIL_TONE = {
-  cashing: "text-cashing",
-  level: "text-cash-line",
-  "not-cashing": "text-non-cashing",
-  neutral: "text-muted-foreground",
-};
-
-/** The rail's VIP rows: avatar, "#rank · PMR" and the signed distance to cash, each linking to that VIP. */
-export function VipRailRows({
-  model,
-  activeKey,
-  hrefFor,
-}: {
-  model: LiveModel;
-  activeKey: string | null;
-  hrefFor: (vip: LiveVip) => string;
-}) {
-  return (
-    <>
-      {model.vips.map((vip, index) => {
-        const standing = vipStanding(model, vip);
-        return (
-          <ViewLink
-            key={vip.key}
-            search={hrefFor(vip)}
-            active={vip.key === activeKey}
-            variant="rail"
-          >
-            <VipAvatar
-              name={vip.name}
-              index={index}
-              className="size-7 rounded-md text-[10px]"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">
-                {vip.name}
-              </span>
-              <span className="block text-[11px] text-muted-foreground">
-                {formatRank(vip.rank)} · {formatPmr(vip.pmr)} PMR
-              </span>
-            </span>
-            <span
-              className={cn(
-                "text-xs tabular-nums",
-                RAIL_TONE[toneOf(standing)],
-              )}
-            >
-              {formatSigned(
-                standing.kind === "margin" ? standing.margin : null,
-              )}
-            </span>
-          </ViewLink>
-        );
-      })}
-    </>
-  );
-}
 
 /** The phone's tabs for switching between VIPs. */
 export function VipTabs({
@@ -176,7 +116,7 @@ export function VipView({
       <FactsStrip facts={vipFacts(model, vip)} />
 
       {vip.players.length === 0 ? (
-        <p className="text-sm text-muted-foreground max-md:px-1">
+        <p className="text-sm text-muted-foreground max-md:px-1 md:px-7">
           {`No lineup for ${vip.name}`}
           {vip.points === null ? null : (
             <span className="block">
@@ -209,7 +149,7 @@ function TrainRow({
       to={{ search: href }}
       className={cn(
         LINEUP_COLUMN,
-        "flex min-h-12 items-center gap-2.5 border-b px-4 text-sm text-muted-foreground [--focus-offset:-2px] hover:bg-card",
+        "flex min-h-12 items-center gap-2.5 border-b px-4 md:min-h-[52px] md:px-7 text-sm text-muted-foreground [--focus-offset:-2px] hover:bg-card",
       )}
     >
       <span aria-hidden="true" className="flex shrink-0 gap-0.5">
@@ -244,7 +184,7 @@ function TrainRow({
 
 export function NoVips() {
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="text-sm text-muted-foreground md:px-7 md:pt-6">
       No VIPs are tracked in this contest.
     </p>
   );

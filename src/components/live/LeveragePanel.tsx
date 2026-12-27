@@ -8,11 +8,8 @@ import {
   formatRank,
   formatSigned,
 } from "../../lib/format";
-import type {
-  LiveFieldRemaining,
-  LiveLineupPlayer,
-  LiveModel,
-} from "../../lib/liveModel";
+import { fieldCaption, leverageRows } from "../../lib/leverage";
+import type { LiveLineupPlayer, LiveModel } from "../../lib/liveModel";
 import { haveOrFade } from "../../lib/livePresentation";
 import { vipColorClass } from "./presentation";
 
@@ -106,24 +103,6 @@ function SwingPlayers({
   );
 }
 
-/** What the field figure averages over, by the producer's scope. */
-const FIELD_CAPTIONS: Record<
-  NonNullable<LiveFieldRemaining["scope"]>,
-  string
-> = {
-  contest_field: "Contest field",
-};
-
-/** The field figure's caption; plain "Field" when the producer states no scope. */
-function fieldCaption(scope: LiveFieldRemaining["scope"]): string {
-  return scope ? FIELD_CAPTIONS[scope] : "Field";
-}
-
-/**
- * Each VIP against the field. A VIP with a leverage row is compared on that row's own figures, the ones its
- * uniqueness delta was computed from; without one (or where the row omits a figure), on the VIP card's
- * ownership remaining and the contest's field figure.
- */
 function LeverageVsField({
   model,
   focus,
@@ -131,76 +110,68 @@ function LeverageVsField({
   model: LiveModel;
   focus: LeverageFocus | null;
 }) {
-  const field = model.fieldOwnershipRemaining?.pct ?? null;
-  const rows = model.vips.map((vip) => {
-    const leverage =
-      vip.leverage.availability === "available" ? vip.leverage.data : null;
-    return {
-      vip,
-      leverage,
-      own: leverage?.vipRemainingPct ?? vip.ownershipRemainingPct,
-      field: leverage?.fieldRemainingPct ?? field,
-    };
-  });
-  const max = Math.max(
-    ...rows.flatMap((row) => [row.own ?? 0, row.field ?? 0]),
-    1,
-  );
+  const { rows, field, max } = leverageRows(model);
   return (
     <PanelSection title="Leverage vs field">
       {rows.length === 0 ? (
         <Note>No VIPs to compare with the field.</Note>
       ) : (
         <div className="mt-3 space-y-3">
-          {rows.map(({ vip, leverage, own, field: vipField }, index) => (
-            <div
-              key={vip.key}
-              role="group"
-              aria-label={vip.name}
-              className={cn(
-                "text-xs",
-                vip.key === focus?.vipKey
-                  ? "text-foreground"
-                  : "text-muted-foreground",
-              )}
-            >
-              <div className="mb-1 flex justify-between gap-2">
-                <span className="truncate">{vip.name}</span>
-                <span className="flex shrink-0 items-center gap-2 tabular-nums">
-                  {leverage?.partial ? (
-                    <span
-                      title="A locked or unresolved slot undercounts this VIP's remaining ownership"
-                      className="rounded bg-muted px-1 font-sans text-[10px] text-muted-foreground"
-                    >
-                      Partial
-                    </span>
-                  ) : null}
-                  <span>{own === null ? "Unavailable" : formatPct(own)}</span>
-                  {leverage?.uniquenessDeltaPct == null ? null : (
-                    <span title="Uniqueness delta: positive means more unique than the field">
-                      <span className="sr-only">Uniqueness delta </span>
-                      {`${formatSigned(leverage.uniquenessDeltaPct)}%`}
-                    </span>
+          {rows.map((row, index) => {
+            const { vip, own, field: vipField } = row;
+            return (
+              <div
+                key={vip.key}
+                role="group"
+                aria-label={vip.name}
+                className={cn(
+                  "text-xs",
+                  vip.key === focus?.vipKey
+                    ? "text-foreground"
+                    : "text-muted-foreground",
+                )}
+              >
+                <div className="mb-1 flex justify-between gap-2">
+                  <span className="truncate">{vip.name}</span>
+                  <span className="flex shrink-0 items-center gap-2 tabular-nums">
+                    {row.partial ? (
+                      <span
+                        title="A locked or unresolved slot undercounts this VIP's remaining ownership"
+                        className="rounded bg-muted px-1 font-sans text-[10px] text-muted-foreground"
+                      >
+                        Partial
+                      </span>
+                    ) : null}
+                    <span>{own === null ? "Unavailable" : formatPct(own)}</span>
+                    {row.uniquenessDeltaPct === null ? null : (
+                      <span title="Uniqueness delta: positive means more unique than the field">
+                        <span className="sr-only">Uniqueness delta </span>
+                        {`${formatSigned(row.uniquenessDeltaPct)}%`}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="relative h-2 rounded-full bg-muted">
+                  {own === null ? null : (
+                    <div
+                      className={cn(
+                        "h-full rounded-full",
+                        vipColorClass(index),
+                      )}
+                      style={{ width: `${(own / max) * 100}%` }}
+                    />
                   )}
-                </span>
+                  {vipField === null ? null : (
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-[-3px] h-[14px] w-0.5 bg-cash-line"
+                      style={{ left: `${(vipField / max) * 100}%` }}
+                    />
+                  )}
+                </div>
               </div>
-              <div className="relative h-2 rounded-full bg-muted">
-                {own === null ? null : (
-                  <div
-                    className={cn("h-full rounded-full", vipColorClass(index))}
-                    style={{ width: `${(own / max) * 100}%` }}
-                  />
-                )}
-                {vipField === null ? null : (
-                  <div
-                    aria-hidden="true"
-                    className="absolute top-[-3px] h-[14px] w-0.5 bg-cash-line"
-                    style={{ left: `${(vipField / max) * 100}%` }}
-                  />
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
           <p className="text-[11px] text-muted-foreground">
             {field === null ? (
               "Field average unavailable."
