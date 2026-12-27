@@ -1,200 +1,173 @@
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import {
-  DASH,
-  formatPct,
-  formatPmr,
-  formatPoints,
-  formatRank,
-  formatSigned,
-} from "../../lib/format";
+import { formatPmr, formatRank, formatSigned } from "../../lib/format";
 import type {
   LiveModel,
   LiveVip,
   LiveVipTrainOverlap,
 } from "../../lib/liveModel";
 import {
-  averageLineupOwnership,
-  lineupOwnershipHint,
-  ownershipCoverageLabel,
-  projectionCoverageLabel,
-} from "../../lib/livePresentation";
+  moodOf,
+  squareCorners,
+  tabWord,
+  toneOf,
+  vipPanel,
+  vipStanding,
+} from "../../lib/panel";
+import { vipFacts } from "../../lib/panelFacts";
+import { useSnapshotClock } from "../../hooks/useSnapshotClock";
 import CashMeter from "./CashMeter";
+import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
-import { Stat, VipAvatar } from "./atoms";
+import { FactsStrip, Panel } from "./Panel";
+import { VipAvatar } from "./atoms";
+import { LINEUP_COLUMN } from "./presentation";
 import ViewLink from "./ViewLink";
 
-/** Green when the VIP is cashing, red when not; neutral when the distance is missing. */
-function distanceTone(vip: LiveVip): string | undefined {
-  if (vip.distanceToCash.points === null) return "text-muted-foreground";
-  return vip.cashing ? "text-cashing" : "text-non-cashing";
-}
+const RAIL_TONE = {
+  cashing: "text-cashing",
+  level: "text-cash-line",
+  "not-cashing": "text-non-cashing",
+  neutral: "text-muted-foreground",
+};
 
 /** The rail's VIP rows: avatar, "#rank · PMR" and the signed distance to cash, each linking to that VIP. */
 export function VipRailRows({
-  vips,
+  model,
   activeKey,
   hrefFor,
 }: {
-  vips: LiveVip[];
+  model: LiveModel;
   activeKey: string | null;
   hrefFor: (vip: LiveVip) => string;
 }) {
   return (
     <>
-      {vips.map((vip, index) => (
-        <ViewLink
-          key={vip.key}
-          search={hrefFor(vip)}
-          active={vip.key === activeKey}
-          variant="rail"
-        >
-          <VipAvatar
-            name={vip.name}
-            index={index}
-            className="size-7 rounded-md text-[10px]"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">
-              {vip.name}
+      {model.vips.map((vip, index) => {
+        const standing = vipStanding(model, vip);
+        return (
+          <ViewLink
+            key={vip.key}
+            search={hrefFor(vip)}
+            active={vip.key === activeKey}
+            variant="rail"
+          >
+            <VipAvatar
+              name={vip.name}
+              index={index}
+              className="size-7 rounded-md text-[10px]"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">
+                {vip.name}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                {formatRank(vip.rank)} · {formatPmr(vip.pmr)} PMR
+              </span>
             </span>
-            <span className="block text-[11px] text-muted-foreground">
-              {formatRank(vip.rank)} · {formatPmr(vip.pmr)} PMR
+            <span
+              className={cn(
+                "text-xs tabular-nums",
+                RAIL_TONE[toneOf(standing)],
+              )}
+            >
+              {formatSigned(
+                standing.kind === "margin" ? standing.margin : null,
+              )}
             </span>
-          </span>
-          <span className={cn("text-xs tabular-nums", distanceTone(vip))}>
-            {formatSigned(vip.distanceToCash.points)}
-          </span>
-        </ViewLink>
-      ))}
+          </ViewLink>
+        );
+      })}
     </>
   );
 }
 
-/** The phone's chip row for switching between VIPs. */
-export function VipChips({
-  vips,
+/** The phone's tabs for switching between VIPs. */
+export function VipTabs({
+  model,
   activeKey,
   hrefFor,
 }: {
-  vips: LiveVip[];
+  model: LiveModel;
   activeKey: string;
   hrefFor: (vip: LiveVip) => string;
 }) {
   return (
-    <nav
-      aria-label="VIPs"
-      className="-mx-3 -mt-1 mb-4 flex gap-2 overflow-x-auto px-3 py-1"
-    >
-      {vips.map((vip, index) => (
-        <ViewLink
-          key={vip.key}
-          search={hrefFor(vip)}
-          active={vip.key === activeKey}
-          variant="chip"
-          className="pr-3 pl-1"
-        >
-          <VipAvatar
-            name={vip.name}
-            index={index}
-            className="size-5 rounded-full text-[9px]"
-          />
-          {vip.name}
-          <span className={cn(distanceTone(vip))}>{formatRank(vip.rank)}</span>
-        </ViewLink>
-      ))}
-    </nav>
+    <FocusTabs
+      label="VIPs"
+      activeKey={activeKey}
+      tabs={model.vips.map((vip, index) => {
+        const standing = vipStanding(model, vip);
+        return {
+          key: vip.key,
+          search: hrefFor(vip),
+          lead: (
+            <VipAvatar
+              name={vip.name}
+              index={index}
+              className="size-6.5 rounded-full text-[10px] max-[379px]:size-6"
+            />
+          ),
+          title: (
+            <span className="text-[13px] max-[379px]:text-[12.5px]">
+              {vip.name}
+            </span>
+          ),
+          word: tabWord(standing, vip.rank),
+          tone: toneOf(standing),
+          mood: moodOf(standing),
+        };
+      })}
+    />
   );
 }
 
-/** A stat's sub-label, followed by how many players the figure covers when that needs saying. */
-function withCoverage(text: string, coverage: string | null): string {
-  return coverage === null ? text : `${text} · ${coverage}`;
-}
-
-/** The focused VIP: standing and lineup stats, the cash-line meter, and the lineup grouped by game status. */
+/** The focused VIP: the panel with the cash-line meter, the facts, and the lineup grouped by game status. */
 export function VipView({
   model,
   vip,
   trainHref,
+  tabbed,
 }: {
   model: LiveModel;
   vip: LiveVip;
   /** The `search` of a link to a Train. */
   trainHref: (trainId: string) => string;
+  /** Whether the phone's tabs sit directly above. */
+  tabbed: boolean;
 }) {
-  const hint = lineupOwnershipHint(vip.lineupOwnershipPct, vip.players);
-  const averageOwnership = averageLineupOwnership(
-    vip.lineupOwnershipPct,
-    vip.players,
-  );
+  const now = useSnapshotClock();
+  const standing = vipStanding(model, vip);
+  const metered = standing.kind === "margin" || standing.kind === "no-score";
   return (
     <>
-      <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
-        <div className="w-full sm:w-auto">
-          <div className="text-xs text-muted-foreground">Following</div>
-          <h2 className="text-2xl font-bold">{vip.name}</h2>
-        </div>
-        <Stat
-          label="Rank"
-          value={formatRank(vip.rank)}
-          sub={model.fieldSize === null ? undefined : `of ${model.fieldSize}`}
-        />
-        <Stat
-          label="Points"
-          value={formatPoints(vip.points)}
-          sub={
-            vip.projectedPoints === null
-              ? undefined
-              : withCoverage(
-                  `proj ${formatPoints(vip.projectedPoints)}`,
-                  projectionCoverageLabel(vip.players),
-                )
-          }
-        />
-        <Stat
-          label="vs cash"
-          value={formatSigned(vip.distanceToCash.points)}
-          tone={distanceTone(vip)}
-          sub={vip.cashing ? "cashing" : "not cashing"}
-        />
-        {model.contest.state === "completed" ? null : (
-          <Stat
-            label="PMR"
-            value={formatPmr(vip.pmr)}
-            sub={
-              vip.ownershipRemainingPct === null
-                ? "own remaining unavailable"
-                : `${formatPct(vip.ownershipRemainingPct)} own remaining`
-            }
-          />
-        )}
-        <Stat
-          label="Lineup own"
-          value={
-            averageOwnership === null
-              ? DASH
-              : `${formatPct(averageOwnership)} avg`
-          }
-          sub={
-            hint === null
-              ? "unavailable"
-              : withCoverage(hint, ownershipCoverageLabel(vip.players))
-          }
-        />
-      </div>
-
-      <CashMeter model={model} focusedKey={vip.key} />
+      <Panel
+        view={vipPanel(model, vip, { now })}
+        corners={
+          tabbed
+            ? squareCorners(model.vips.indexOf(vip), model.vips.length)
+            : undefined
+        }
+        title={
+          <h2 className="mb-1.5 text-base font-semibold break-words max-md:sr-only">
+            {vip.name}
+          </h2>
+        }
+      >
+        {metered ? <CashMeter model={model} focusedKey={vip.key} /> : null}
+      </Panel>
 
       {vip.trainOverlap ? (
-        <TrainNotice
+        <TrainRow
           overlap={vip.trainOverlap}
           href={trainHref(vip.trainOverlap.trainId)}
         />
       ) : null}
 
+      <FactsStrip facts={vipFacts(model, vip)} />
+
       {vip.players.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground max-md:px-1">
           {`No lineup for ${vip.name}`}
           {vip.points === null ? null : (
             <span className="block">
@@ -215,7 +188,7 @@ export function VipView({
 }
 
 /** Points at the Train whose lineup this VIP's lineup shares the most players with. */
-function TrainNotice({
+function TrainRow({
   overlap,
   href,
 }: {
@@ -225,14 +198,37 @@ function TrainNotice({
   return (
     <Link
       to={{ search: href }}
-      className="mt-4 flex w-full items-center gap-2 rounded-lg border bg-card/60 px-3 py-2 text-left text-xs text-muted-foreground hover:border-ring"
+      className={cn(
+        LINEUP_COLUMN,
+        "flex min-h-12 items-center gap-2.5 border-b px-4 text-sm text-muted-foreground [--focus-offset:-2px] hover:bg-card",
+      )}
     >
-      <span className="text-foreground">{`${overlap.shared}/${overlap.slotCount}`}</span>
-      {`shared with a ×${overlap.entries} train`}
-      {overlap.rank === null ? null : ` (best #${overlap.rank})`}
-      <span aria-hidden="true" className="ml-auto">
-        view →
+      <span aria-hidden="true" className="flex shrink-0 gap-0.5">
+        {Array.from({ length: overlap.slotCount }, (_, slot) => (
+          <i
+            key={slot}
+            className={cn(
+              "h-3.5 w-1 rounded-[1px]",
+              slot < overlap.shared ? "bg-foreground" : "bg-foreground/15",
+            )}
+          />
+        ))}
       </span>
+      <span className="min-w-0 flex-1">
+        {"Shares "}
+        <b className="font-semibold text-foreground">{`${overlap.shared} of ${overlap.slotCount}`}</b>
+        {" with a "}
+        <b className="font-semibold text-foreground">{`×${overlap.entries}`}</b>
+        {" train"}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 8 14"
+        className="h-3.5 w-2 shrink-0 fill-none stroke-current"
+        strokeWidth="1.8"
+      >
+        <path d="m1 1 6 6-6 6" />
+      </svg>
     </Link>
   );
 }

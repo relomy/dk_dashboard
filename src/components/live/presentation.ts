@@ -1,4 +1,5 @@
 import type { GameStatus } from "../../lib/liveModel";
+import type { Mood } from "../../lib/panel";
 
 export const GAME_STATUS_LABEL: Record<GameStatus, string> = {
   "pre-game": "Pre-game",
@@ -33,3 +34,14 @@ export function vipInitials(name: string): string {
 export function formatSalary(salary: number): string {
   return `$${Math.round(salary).toLocaleString()}`;
 }
+
+/** The lineup's column: the whole screen on phones, else capped. The panel above the rows shares it. */
+export const LINEUP_COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
+
+/** Each mood's panel colour and the muted text that passes AA on it. */
+export const PANEL_MOOD: Record<Mood, string> = {
+  cashing: "bg-panel-cashing [--panel-dim:var(--panel-dim-cashing)]",
+  "not-cashing":
+    "bg-panel-non-cashing [--panel-dim:var(--panel-dim-non-cashing)]",
+  neutral: "bg-panel-neutral [--panel-dim:var(--panel-dim-neutral)]",
+};

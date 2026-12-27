@@ -118,6 +118,10 @@ export function buildLiveModel(
         state: normalizeContestState(contest.state),
         startTime: contest.start_time || null,
         completedAt: contest.completed_at || null,
+        entryFeeCents: numberOrNull(contest.entry_fee_cents),
+        prizePoolCents: numberOrNull(contest.prize_pool_cents),
+        positionsPaid: numberOrNull(contest.positions_paid),
+        currency: contest.currency,
       },
       fieldSize: numberOrNull(contest.max_entries),
       cashLine: {

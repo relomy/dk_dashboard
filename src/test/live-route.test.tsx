@@ -152,7 +152,7 @@ describe("missing and empty sections", () => {
     await renderLive(snapshot, "/live/nfl?view=trains");
 
     expect(screen.getByRole("heading", { name: /^×312/ })).toBeInTheDocument();
-    expect(screen.queryByText(/riding it/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/riding it:/i)).not.toBeInTheDocument();
   });
 
   it("reads no rows from the pre-v3 standings object shape", async () => {

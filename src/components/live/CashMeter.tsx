@@ -18,7 +18,7 @@ function CashMeter({
   const cashRank = model.cashLine.rank;
   if (fieldSize === null || fieldSize < 2 || cashRank === null) {
     return (
-      <p className="mt-6 text-xs text-muted-foreground">
+      <p className="mt-3.5 text-xs text-(--panel-dim)">
         Cash-line meter unavailable: the feed has no cash line rank.
       </p>
     );
@@ -33,7 +33,7 @@ function CashMeter({
   const label = `Cash line at rank ${cashRank} of ${fieldSize}. ${ranked.map(({ vip, rank }) => `${vip.name} #${rank}`).join(", ")}`;
 
   return (
-    <div className="mt-6">
+    <div className="mt-3.5">
       <div
         role="img"
         aria-label={label}
@@ -65,7 +65,7 @@ function CashMeter({
           </span>
         </div>
       ) : null}
-      <div className="relative mt-1 flex justify-between text-[10px] text-muted-foreground">
+      <div className="relative mt-1 flex justify-between text-[10px] text-(--panel-dim)">
         <span>#1</span>
         <span
           style={{ left: position(cashRank) }}

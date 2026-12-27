@@ -1,8 +1,21 @@
-import { formatPmr, formatPoints, formatRank } from "../../lib/format";
+import { cn } from "@/lib/utils";
+import { formatPmr, formatRank } from "../../lib/format";
 import type { LiveModel, LiveTrain } from "../../lib/liveModel";
 import { trainClosenessLabel } from "../../lib/livePresentation";
+import {
+  moodOf,
+  squareCorners,
+  tabWord,
+  toneOf,
+  trainPanel,
+  trainStanding,
+} from "../../lib/panel";
+import { trainFacts } from "../../lib/panelFacts";
+import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
-import { Stat, VipAvatar } from "./atoms";
+import { FactsStrip, Panel } from "./Panel";
+import { VipAvatar } from "./atoms";
+import { LINEUP_COLUMN } from "./presentation";
 import ViewLink from "./ViewLink";
 
 /** The rail's Train rows: size badge, closeness label, best rank and PMR, each linking to that Train. */
@@ -46,36 +59,38 @@ export function TrainRailRows({
   );
 }
 
-/** The phone's chip row for switching between Trains. */
-export function TrainChips({
+/** The phone's tabs for switching between Trains. */
+export function TrainTabs({
+  model,
   trains,
   activeId,
   hrefFor,
 }: {
+  model: LiveModel;
   trains: LiveTrain[];
   activeId: string;
   hrefFor: (train: LiveTrain) => string;
 }) {
   return (
-    <nav
-      aria-label="Trains"
-      className="-mx-3 -mt-1 mb-4 flex gap-2 overflow-x-auto px-3 py-1"
-    >
-      {trains.map((train) => (
-        <ViewLink
-          key={train.id}
-          search={hrefFor(train)}
-          active={train.id === activeId}
-          variant="chip"
-          className="px-3"
-        >
-          <span>{`×${train.entries}`}</span>
-          <span className="text-muted-foreground">
-            {trainClosenessLabel(train.closeness)}
-          </span>
-        </ViewLink>
-      ))}
-    </nav>
+    <FocusTabs
+      label="Trains"
+      activeKey={activeId}
+      tabs={trains.map((train) => {
+        const standing = trainStanding(model, train);
+        return {
+          key: train.id,
+          search: hrefFor(train),
+          title: (
+            <span className="text-[17px] leading-5 tracking-[-0.02em]">
+              {`×${train.entries}`}
+            </span>
+          ),
+          word: tabWord(standing, train.rank),
+          tone: toneOf(standing),
+          mood: moodOf(standing),
+        };
+      })}
+    />
   );
 }
 
@@ -87,70 +102,98 @@ function RidingLine({ train }: { train: LiveTrain }) {
   if (shown.length === 0) return null;
   const more = train.entries - shown.length;
   return (
-    <p className="mt-6 text-xs text-muted-foreground">
-      {`Riding it: ${shown.join(", ")}${more > 0 ? ` +${more} more` : ""}`}
+    <p
+      className={cn(
+        LINEUP_COLUMN,
+        "px-4 pt-1 pb-5 text-[13px] break-words text-muted-foreground",
+      )}
+    >
+      {"Riding it: "}
+      <b className="font-medium text-foreground">{shown.join(", ")}</b>
+      {more > 0 ? ` and ${more} more` : null}
     </p>
   );
 }
 
+/** How many players each VIP shares with the Train, most first; a VIP sharing none is left out. */
+function ShareGrid({ model, train }: { model: LiveModel; train: LiveTrain }) {
+  const riding = new Set(train.entryKeys);
+  const rows = train.vipOverlaps
+    .map((overlap) => ({
+      ...overlap,
+      index: model.vips.findIndex((vip) => vip.key === overlap.key),
+    }))
+    .filter((row) => row.shared > 0 || riding.has(row.key))
+    .sort((a, b) => b.shared - a.shared);
+  if (rows.length === 0) return null;
+  return (
+    <ul
+      aria-label="VIPs sharing this train"
+      className={cn(LINEUP_COLUMN, "grid grid-cols-3 border-b px-4")}
+    >
+      {rows.map((row) => (
+        <li
+          key={row.key}
+          className="flex h-13 min-w-0 items-center gap-2 text-[13px] text-muted-foreground"
+        >
+          <VipAvatar
+            name={row.name}
+            index={row.index}
+            className="size-6.5 rounded-full text-[10px]"
+          />
+          <span className="sr-only">{row.name}</span>
+          <span className="min-w-0">
+            {riding.has(row.key) ? (
+              "riding it"
+            ) : (
+              <>
+                {"shares "}
+                <b className="font-semibold whitespace-nowrap text-foreground">{`${row.shared} of ${train.players.length}`}</b>
+              </>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The focused Train: size and closeness, best rank, points and PMR, how many players each VIP shares
- * with it, its lineup grouped by game status, and a few of the entries riding it.
+ * The focused Train: the panel, how much each VIP shares with it, the facts, its lineup grouped by game
+ * status, and a few of the entries riding it.
  */
 export function TrainView({
   model,
   train,
+  tabs,
 }: {
   model: LiveModel;
   train: LiveTrain;
+  /** The Trains the phone's tabs above list; absent where there are no tabs. */
+  tabs?: LiveTrain[];
 }) {
+  const view = trainPanel(model, train);
   const closeness = trainClosenessLabel(train.closeness);
   return (
     <>
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
-        <div className="w-full sm:w-auto">
-          <div className="text-xs text-muted-foreground">Train</div>
-          <h2 className="text-2xl font-bold">
-            {`×${train.entries}`}
-            {closeness ? (
-              <span className="text-muted-foreground">{` · ${closeness}`}</span>
-            ) : null}
+      <Panel
+        view={view}
+        corners={
+          tabs ? squareCorners(tabs.indexOf(train), tabs.length) : undefined
+        }
+        title={
+          <h2 className="sr-only">
+            {[`×${train.entries}`, closeness].filter(Boolean).join(" · ")}
           </h2>
-        </div>
-        <Stat
-          label="Best rank"
-          value={formatRank(train.rank)}
-          sub={model.fieldSize === null ? undefined : `of ${model.fieldSize}`}
-        />
-        <Stat label="Points" value={formatPoints(train.points)} />
-        <Stat label="PMR" value={formatPmr(train.pmr)} />
-      </div>
+        }
+      />
 
-      {train.vipOverlaps.length === 0 ? null : (
-        <ul
-          aria-label="VIPs sharing this train"
-          className="mt-4 flex flex-wrap gap-2"
-        >
-          {train.vipOverlaps.map((overlap, index) => (
-            <li
-              key={overlap.key}
-              className="flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs text-muted-foreground"
-            >
-              <VipAvatar
-                name={overlap.name}
-                index={index}
-                className="size-5 rounded-full text-[9px]"
-              />
-              <span className="sr-only">{overlap.name}</span>
-              shares{" "}
-              <span className="text-foreground">{`${overlap.shared}/${train.players.length}`}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ShareGrid model={model} train={train} />
+
+      <FactsStrip facts={trainFacts(model, train)} />
 
       {train.players.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground max-md:px-1">
           No lineup is available for this train.
         </p>
       ) : (

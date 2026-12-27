@@ -69,6 +69,7 @@
     --color-cash-line-muted: var(--cash-line-muted);
     --color-panel-cashing: var(--panel-cashing);
     --color-panel-non-cashing: var(--panel-non-cashing);
+    --color-panel-neutral: var(--panel-neutral);
     --color-status-fresh: var(--status-fresh);
     --color-status-stale: var(--status-stale);
     --color-status-error: var(--status-error);
@@ -170,6 +171,11 @@
     /* Panel tints behind a VIP's or Train's position. */
     --panel-cashing: oklch(0.232 0.026 135);
     --panel-non-cashing: oklch(0.232 0.032 14);
+    --panel-neutral: oklch(0.225 0.006 130);
+    /* Muted text on each panel. */
+    --panel-dim-cashing: oklch(0.78 0.022 130);
+    --panel-dim-non-cashing: oklch(0.79 0.022 14);
+    --panel-dim-neutral: oklch(0.77 0.008 120);
 
     /*
      * Data Status. It reports on the system, not on a contest, so it is the one place green, amber
@@ -227,14 +233,14 @@
      * Deliberately avoids lime, rose, amber and sky so a VIP color is never
      * mistaken for cashing, non-cashing, the cash line or a value tier.
      */
-    --vip-1: oklch(0.606 0.25 292.717); /* violet-500 */
+    --vip-1: oklch(0.618 0.25 292.717); /* violet-500, lifted for AA */
     --vip-2: oklch(0.715 0.143 215.221); /* cyan-500 */
     --vip-3: oklch(0.667 0.295 322.15); /* fuchsia-500 */
-    --vip-4: oklch(0.585 0.233 277.117); /* indigo-500 */
+    --vip-4: oklch(0.609 0.233 277.117); /* indigo-500, lifted for AA */
     --vip-5: oklch(0.704 0.14 182.503); /* teal-500 */
     --vip-6: oklch(0.714 0.203 305.504); /* purple-400 */
-    /* Initials on a VIP color. */
-    --vip-foreground: oklch(1 0 0);
+    /* Initials on a VIP color: dark ink passes AA on all six. */
+    --vip-foreground: oklch(0.155 0.004 130);
 
     /*
      * Game status (where a player's game stands, distinct from data Status):
@@ -309,6 +315,10 @@
     /* Panel tints. */
     --panel-cashing: #2b3a3c;
     --panel-non-cashing: #40293b;
+    --panel-neutral: #2a2b3d;
+    --panel-dim-cashing: #b3c4c0;
+    --panel-dim-non-cashing: #d0b6c4;
+    --panel-dim-neutral: #b4bad2;
 
     /* Data Status: fresh = teal, stale = yellow, error = maroon. */
     --status-fresh: var(--game-in-progress);
@@ -357,7 +367,6 @@
     --vip-4: #b4befe; /* lavender */
     --vip-5: #94e2d5; /* teal */
     --vip-6: #89b4fa; /* blue */
-    /* Mocha's accents are pastel, so initials on them are dark. */
     --vip-foreground: #11111b; /* crust */
 
     /* Game status: pre-game = sky, in progress = teal, final = overlay0. */

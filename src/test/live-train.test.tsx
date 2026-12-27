@@ -19,6 +19,7 @@ import {
   stat,
   trainHeading,
 } from "./liveTrainTestKit";
+import { position } from "./livePanelTestKit";
 
 describe("rail", () => {
   it("lists the largest trains with size, closeness, best rank and PMR", async () => {
@@ -203,26 +204,25 @@ describe("Train stats", () => {
     expect(trainHeading()).toHaveTextContent(/^×19$/);
   });
 
-  it("shows best rank out of the field size, points and PMR with rounded numbers", async () => {
+  it("shows best rank out of the field size, points and PMR", async () => {
     const snapshot = load();
     setTrains(snapshot, [BIG]);
     await renderLive(snapshot, TRAINS);
 
-    expect(stat("Best rank").getByText("#16")).toBeInTheDocument();
-    expect(stat("Best rank").getByText("of 1136")).toBeInTheDocument();
-    expect(stat("Points").getByText("198.25")).toBeInTheDocument();
+    expect(position()).toHaveTextContent("198.25");
+    expect(position()).toHaveTextContent("#16 of 1,136");
     expect(stat("PMR").getByText("142.0")).toBeInTheDocument();
   });
 
-  it("shows dashes for values the feed omits", async () => {
+  it("says what the feed omits, never zero", async () => {
     const snapshot = load();
     setTrains(snapshot, [
       { cluster_id: "bare", user_count: 4, lineup_signature: LINEUP },
     ]);
     await renderLive(snapshot, TRAINS);
 
-    expect(stat("Best rank").getByText("—")).toBeInTheDocument();
-    expect(stat("Points").getByText("—")).toBeInTheDocument();
+    expect(position()).toHaveTextContent("No score in the feed");
+    expect(position()).not.toHaveTextContent(/#|0\.00/);
     expect(stat("PMR").getByText("—")).toBeInTheDocument();
   });
 
@@ -265,9 +265,20 @@ describe("VIP overlap", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent),
     ).toEqual([
-      expect.stringContaining("shares 5/8"),
-      expect.stringContaining("shares 1/8"),
+      expect.stringContaining("shares 5 of 8"),
+      expect.stringContaining("shares 1 of 8"),
     ]);
+  });
+
+  it("leaves out a VIP sharing nobody, and the list when none shares anyone", async () => {
+    const snapshot = load();
+    setTrains(snapshot, [BIG]);
+    setVips(snapshot, [{ key: "v1", name: "First VIP", players: ["Nobody"] }]);
+    await renderLive(snapshot, TRAINS);
+
+    expect(
+      screen.queryByRole("list", { name: /vips sharing this train/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("omits the overlap row when there are no VIPs", async () => {

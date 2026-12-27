@@ -21,6 +21,7 @@ import {
   stat,
   trainHeading,
 } from "./liveTrainTestKit";
+import { position } from "./livePanelTestKit";
 
 describe("riding entries", () => {
   it("names a few entries riding the train, from the standings, with the rest counted", async () => {
@@ -29,9 +30,9 @@ describe("riding entries", () => {
     setStandings(snapshot);
     await renderLive(snapshot, TRAINS);
 
-    expect(
-      screen.getByText(/riding it: rider-k1, rider-k2, rider-k3 \+16 more/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/riding it/i)).toHaveTextContent(
+      "Riding it: rider-k1, rider-k2, rider-k3 and 16 more",
+    );
   });
 
   it("shows at most eight names", async () => {
@@ -45,11 +46,9 @@ describe("riding entries", () => {
     }));
     await renderLive(snapshot, TRAINS);
 
-    expect(
-      screen.getByText(
-        /name0, name1, name2, name3, name4, name5, name6, name7 \+4 more/,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/riding it/i)).toHaveTextContent(
+      "name0, name1, name2, name3, name4, name5, name6, name7 and 4 more",
+    );
   });
 
   it("leaves the line out when no riders can be named", async () => {
@@ -149,7 +148,7 @@ describe("on a phone", () => {
     );
     expect(
       within(chips()).getByRole("link", { name: /×19/ }),
-    ).toHaveTextContent("identical");
+    ).toHaveTextContent("+167.01");
 
     fireEvent.click(within(chips()).getByRole("link", { name: /×3/ }));
 
@@ -159,17 +158,6 @@ describe("on a phone", () => {
       "aria-current",
       "page",
     );
-  });
-
-  it("shows chips with the size alone when the producer sends no min_shared_slots", async () => {
-    stubPhone();
-    const snapshot = load();
-    setTrains(snapshot, [BIG, SMALL]);
-    await renderLive(snapshot, TRAINS);
-
-    expect(
-      within(chips()).getByRole("link", { name: /×19/ }),
-    ).not.toHaveTextContent(/identical|share/i);
   });
 });
 
@@ -199,10 +187,9 @@ describe("VIP view overlap notice", () => {
     await renderLive(snapshot, path);
 
     const notice = screen.getByRole("link", {
-      name: /shared with a ×19 train/i,
+      name: /with a ×19 train/i,
     });
-    expect(notice).toHaveTextContent("4/8");
-    expect(notice).toHaveTextContent("best #16");
+    expect(notice).toHaveTextContent("Shares 4 of 8");
     expect(notice).toHaveAttribute("href", "/live/nfl?view=trains&train=big");
   });
 
@@ -220,9 +207,7 @@ describe("VIP view overlap notice", () => {
     ]);
     await renderLive(snapshot, path);
 
-    fireEvent.click(
-      screen.getByRole("link", { name: /shared with a ×19 train/i }),
-    );
+    fireEvent.click(screen.getByRole("link", { name: /with a ×19 train/i }));
 
     expect(location()).toBe("/live/nfl?view=trains&train=big");
     expect(trainHeading()).toHaveTextContent("×19");
@@ -238,8 +223,8 @@ describe("VIP view overlap notice", () => {
     await renderLive(snapshot, path);
 
     expect(
-      screen.getByRole("link", { name: /shared with a ×3 train/i }),
-    ).toHaveTextContent("6/8");
+      screen.getByRole("link", { name: /with a ×3 train/i }),
+    ).toHaveTextContent("Shares 6 of 8");
   });
 
   it("stays out of the way below 4 shared players", async () => {
@@ -257,7 +242,7 @@ describe("VIP view overlap notice", () => {
     await renderLive(snapshot, path);
 
     expect(
-      screen.queryByRole("link", { name: /shared with a/i }),
+      screen.queryByRole("link", { name: /with a ×\d+ train/i }),
     ).not.toBeInTheDocument();
   });
 });
@@ -267,14 +252,18 @@ describe("against the producer snapshot", () => {
   // It rosters Lawrence, Brown, Love, Wilson, Washington and the Rams, with three slots locked.
   const LARGEST = "/live/nfl?view=trains";
 
-  it("shows a train with rounded points and PMR and its best rank out of the field", async () => {
+  it("shows a train with its points, best rank out of the field, PMR and share of the field", async () => {
     await renderLive(load(), LARGEST);
 
     expect(trainHeading()).toHaveTextContent(/^×312$/);
-    expect(stat("Best rank").getByText("#511")).toBeInTheDocument();
-    expect(stat("Best rank").getByText("of 1136")).toBeInTheDocument();
-    expect(stat("Points").getByText("30.94")).toBeInTheDocument();
-    expect(stat("PMR").getByText("360.0")).toBeInTheDocument();
+    expect(position()).toHaveTextContent("Not cashing, 0.30 short");
+    expect(position()).toHaveTextContent("30.94");
+    expect(position()).toHaveTextContent(
+      "entries on the same lineup#511 of 1,136",
+    );
+    expect(stat("PMR").getByText("360")).toBeInTheDocument();
+    expect(stat("Of the field").getByText("27.5%")).toBeInTheDocument();
+    expect(stat("Of the field").getByText("312 of 1,136")).toBeInTheDocument();
   });
 
   it("shows locked slots of a train in lineup position", async () => {
@@ -337,14 +326,14 @@ describe("against the producer snapshot", () => {
       name: /vips sharing this train/i,
     });
     const items = within(overlaps).getAllByRole("listitem");
-    expect(items.length).toBeGreaterThan(0);
+    // Most shared first; the VIP whose entry is one of the train's is riding it.
     expect(items.map((item) => item.textContent)).toEqual([
-      expect.stringContaining("cglenn91shares 4/9"),
-      expect.stringContaining("Cubbiesftw23shares 5/9"),
-      expect.stringContaining("tuck8989shares 4/9"),
-      expect.stringContaining("EmpireMaker2shares 6/9"),
-      expect.stringContaining("Aj_crayshares 4/9"),
-      expect.stringContaining("Mcoleman1902shares 5/9"),
+      expect.stringContaining("EmpireMaker2riding it"),
+      expect.stringContaining("Cubbiesftw23shares 5 of 9"),
+      expect.stringContaining("Mcoleman1902shares 5 of 9"),
+      expect.stringContaining("cglenn91shares 4 of 9"),
+      expect.stringContaining("tuck8989shares 4 of 9"),
+      expect.stringContaining("Aj_crayshares 4 of 9"),
     ]);
   });
 
@@ -356,12 +345,12 @@ describe("against the producer snapshot", () => {
     );
 
     const notice = screen.getByRole("link", {
-      name: /shared with a ×312 train/i,
+      name: /with a ×312 train/i,
     });
     expect(notice).toHaveAttribute(
       "href",
       `/live/nfl?view=trains&vip=${String(vipOf(snapshot, "EmpireMaker2").entry_key)}&train=23a5671f0c78`,
     );
-    expect(notice).toHaveTextContent("best #511");
+    expect(notice).toHaveTextContent("Shares 6 of 9 with a ×312 train");
   });
 });

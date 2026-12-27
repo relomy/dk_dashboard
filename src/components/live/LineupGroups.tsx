@@ -12,9 +12,9 @@ import { PositionChip } from "./cardAtoms";
 import { LineupRow, OWN_WIDTH, VALUE_WIDTH } from "./LineupRow";
 import { SortChevrons } from "./rowIcons";
 import { useGlide } from "./useGlide";
+import { LINEUP_COLUMN } from "./presentation";
 
 /** Edge to edge on a phone; one column, capped, in the desktop content column. */
-const COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
 
 /** Most points first; rows without a score keep their lineup order after them, locked slots last. */
 function byPoints(rows: Row[]): Row[] {
@@ -99,7 +99,7 @@ function Waiting({
 }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className={cn(COLUMN, "mt-4")}>
+    <section aria-labelledby={headingId} className={cn(LINEUP_COLUMN, "mt-4")}>
       <Heading
         id={headingId}
         title="Lineup"
@@ -173,7 +173,7 @@ function LineupGroups({
     setByScore(!byScore);
   };
   return (
-    <div ref={ref} className={cn(COLUMN, "mt-4")}>
+    <div ref={ref} className={cn(LINEUP_COLUMN, "mt-4")}>
       {view.groups.map((group, index) => (
         // The legend already parts the group after it from the rows above.
         <div

@@ -67,7 +67,7 @@ Show each changed state as an evidence ladder; the fixtures carry the rigor:
 - Capture in mock mode: run `VITE_USE_MOCK=true npm run dev`, then open the route (for example `/live/golf`, `/live/mlb`, `/live/cfb`, `/history`). Mock mode serves `public/mock/` fixtures and a synthetic `friend` session, so no login is needed.
 - The snapshots are in `public/mock/snapshots/`; the README's [Mock mode](../README.md#mock-mode) section explains how to load one, including the live in-progress card. When the changed state is absent from them (for example a completed contest), add it as a synthetic snapshot (rung 1) rather than skipping it.
 - The sticky app header (`src/components/AppShell.tsx`) covers cards near the top: scroll a card into view before tapping it.
-- Trains show as a rail from 768px up and as chips on phones (`useIsPhone`, below 768px, in `src/components/live/CommandCenter.tsx`): check train changes at both 390px and 1440px.
+- Trains show as a rail from 768px up and as tabs on phones (`useIsPhone`, below 768px, in `src/components/live/CommandCenter.tsx`): check train changes at both 390px and 1440px.
 
 ## Prod check
 

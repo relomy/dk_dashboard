@@ -1,0 +1,140 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { DASH, formatPoints } from "../../lib/format";
+import { signedMargin, type Mood, type PanelView } from "../../lib/panel";
+import type { Fact } from "../../lib/panelFacts";
+import { LINEUP_COLUMN, PANEL_MOOD } from "./presentation";
+import { useRolling } from "./useRolling";
+
+const STATUS_TONE: Record<Mood, string> = {
+  cashing: "text-cashing",
+  "not-cashing": "text-non-cashing",
+  neutral: "text-foreground",
+};
+
+/**
+ * The tinted panel leading a VIP or a Train: a status line in words with a triangle that points down
+ * when not cashing, the headline and points, and a line under them. `children` sits at its foot.
+ */
+export function Panel({
+  view,
+  corners,
+  title,
+  children,
+}: {
+  view: PanelView;
+  /** The square top corners under phone tabs; absent where there are no tabs. */
+  corners?: { left: boolean; right: boolean };
+  title?: ReactNode;
+  children?: ReactNode;
+}) {
+  const headline = useRolling(view.rollingMargin, signedMargin);
+  const points = useRolling(view.points, formatPoints);
+  return (
+    <section
+      aria-label="Position"
+      className={cn(
+        LINEUP_COLUMN,
+        PANEL_MOOD[view.mood],
+        "px-4 pt-4.5 pb-3.5 motion-safe:transition-colors motion-safe:duration-300",
+        corners
+          ? cn(
+              "rounded-t-xl",
+              corners.left && "rounded-tl-none",
+              corners.right && "rounded-tr-none",
+            )
+          : "rounded-xl",
+      )}
+    >
+      {title}
+      {view.status === null ? null : (
+        <p
+          className={cn(
+            "flex items-center gap-[7px] text-sm leading-[18px] font-semibold",
+            STATUS_TONE[view.mood],
+          )}
+        >
+          {view.mood === "neutral" ? null : (
+            <svg
+              aria-hidden="true"
+              data-testid={`mood-${view.mood}`}
+              viewBox="0 0 11 10"
+              className={cn(
+                "h-2.5 w-[11px] shrink-0 fill-current",
+                view.mood === "not-cashing" && "rotate-180",
+              )}
+            >
+              <path d="M5.5 0 11 10H0z" />
+            </svg>
+          )}
+          {view.status}
+        </p>
+      )}
+      <p className="mt-1 flex items-baseline justify-between gap-3 tabular-nums">
+        <span
+          ref={headline}
+          className="text-[46px] leading-[50px] font-[650] tracking-[-0.045em] whitespace-nowrap max-[379px]:text-[42px]"
+        >
+          {view.headline}
+        </span>
+        {view.points === null ? null : (
+          <span
+            ref={points}
+            className="text-[26px] leading-[50px] font-[550] tracking-[-0.03em]"
+          >
+            {formatPoints(view.points)}
+          </span>
+        )}
+      </p>
+      {view.sub === null && view.aside === null ? null : (
+        <p className="flex justify-between gap-3 text-[13px] leading-[18px] text-(--panel-dim)">
+          <span>{view.sub}</span>
+          {view.aside === null ? null : (
+            <span className="shrink-0">
+              {view.aside.strong === null ? null : (
+                <>
+                  <b className="font-semibold text-foreground">
+                    {view.aside.strong}
+                  </b>{" "}
+                </>
+              )}
+              {view.aside.rest}
+            </span>
+          )}
+        </p>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Three figures under the panel. A missing one is a dash, never zero. */
+export function FactsStrip({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className={cn(LINEUP_COLUMN, "grid grid-cols-[1.12fr_.9fr_1.1fr] p-4")}>
+      {facts.map(({ label, value, sub }) => (
+        <div
+          key={label}
+          role="group"
+          aria-label={label}
+          className="min-w-0 not-first:border-l not-first:pl-3.5"
+        >
+          <dt className="text-[13px] leading-[17px] text-muted-foreground">
+            {label}
+          </dt>
+          <dd
+            className={cn(
+              "text-[21px] leading-7 font-semibold tracking-[-0.025em] tabular-nums",
+              value === null && "text-muted-foreground",
+            )}
+          >
+            {value ?? DASH}
+          </dd>
+          {sub === null ? null : (
+            <dd className="text-xs leading-4 text-muted-foreground">{sub}</dd>
+          )}
+        </div>
+      ))}
+    </dl>
+  );
+}

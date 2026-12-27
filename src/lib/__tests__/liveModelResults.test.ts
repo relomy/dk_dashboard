@@ -52,6 +52,10 @@ describe("primary contest", () => {
       state: "live",
       startTime: "2026-10-03T16:00:00Z",
       completedAt: null,
+      entryFeeCents: 2500,
+      prizePoolCents: 500000,
+      positionsPaid: null,
+      currency: "USD",
     });
     expect(model.cashLine).toEqual({ points: 129.04001, rank: 98 });
   });

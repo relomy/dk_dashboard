@@ -1,0 +1,108 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { squareCorners, type Mood, type Tone } from "../../lib/panel";
+import { PANEL_MOOD } from "./presentation";
+
+const TONE: Record<Tone, string> = {
+  cashing: "text-cashing",
+  level: "text-cash-line",
+  "not-cashing": "text-non-cashing",
+  neutral: "",
+};
+
+export interface FocusTab {
+  key: string;
+  /** The `search` the tab links to. */
+  search: string;
+  /** What sits left of the two lines. */
+  lead?: ReactNode;
+  title: ReactNode;
+  word: string;
+  tone: Tone;
+  /** The panel's mood, which the selected tab takes. */
+  mood: Mood;
+}
+
+/**
+ * The phone's tabs over the panel. Up to three share the width; more scroll sideways, three and a
+ * sliver showing, with the selected one centred.
+ */
+export function FocusTabs({
+  label,
+  tabs,
+  activeKey,
+}: {
+  label: string;
+  tabs: FocusTab[];
+  activeKey: string;
+}) {
+  const nav = useRef<HTMLElement>(null);
+  const scrolls = tabs.length > 3;
+  const active = tabs.findIndex((tab) => tab.key === activeKey);
+  const square = squareCorners(active, tabs.length);
+
+  useLayoutEffect(() => {
+    const strip = nav.current;
+    const tab = strip?.querySelector<HTMLElement>("[aria-current]");
+    if (strip && tab)
+      strip.scrollLeft =
+        tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+  }, [activeKey]);
+
+  return (
+    <nav
+      ref={nav}
+      aria-label={label}
+      className={cn(
+        "relative -mx-3 -mt-3 px-2",
+        scrolls ? "flex overflow-x-auto" : "grid grid-cols-3",
+        square.left && "pl-0",
+        square.right && "pr-0",
+      )}
+    >
+      {tabs.map((tab, index) => {
+        const selected = index === active;
+        return (
+          <Link
+            key={tab.key}
+            to={{ search: tab.search }}
+            aria-current={selected ? "page" : undefined}
+            className={cn(
+              "flex h-14 min-w-0 items-center gap-2 rounded-t-xl px-[9px] max-[379px]:gap-1.5 max-[379px]:px-1.5",
+              // Inside the scrolling strip, so the focus ring is drawn inwards.
+              "[--focus-offset:-2px]",
+              scrolls && "shrink-0 basis-[30.3%]",
+              selected && PANEL_MOOD[tab.mood],
+              selected && square.left && "rounded-tl-none pl-4!",
+              selected && square.right && "rounded-tr-none pr-4!",
+            )}
+          >
+            {tab.lead}
+            <span className="min-w-0 leading-4">
+              <span
+                className={cn(
+                  "block truncate",
+                  selected
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground",
+                )}
+              >
+                {tab.title}
+              </span>
+              <span
+                className={cn(
+                  "block truncate text-xs font-semibold tabular-nums",
+                  TONE[tab.tone] ||
+                    (selected ? "text-(--panel-dim)" : "text-muted-foreground"),
+                )}
+              >
+                {tab.word}
+              </span>
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
