@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ApiError } from "../lib/api";
 import {
   changePassword,
   fetchCurrentUser,
@@ -53,6 +54,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // A session can end while a page is open. A query's 401 is confirmed against
+  // /api/auth/me without `refresh`, whose "loading" status would unmount the page.
+  useEffect(() => {
+    if (status !== "authenticated") {
+      return;
+    }
+
+    let active = true;
+    let confirming = false;
+
+    const confirmSession = async () => {
+      confirming = true;
+      try {
+        const currentUser = await fetchCurrentUser();
+        if (active && !currentUser) {
+          queryClient.clear();
+          setUser(null);
+          setStatus("unauthenticated");
+        }
+      } catch {
+        // The session could not be checked, so stay signed in.
+      } finally {
+        confirming = false;
+      }
+    };
+
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (
+        !confirming &&
+        event.type === "updated" &&
+        event.action.type === "error" &&
+        event.action.error instanceof ApiError &&
+        event.action.error.status === 401
+      ) {
+        void confirmSession();
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [status, queryClient]);
 
   const login = useCallback(
     async (username: string, password: string) => {

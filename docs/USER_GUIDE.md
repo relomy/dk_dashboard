@@ -142,6 +142,6 @@
 ## Common troubleshooting
 
 - Login errors: verify username/password with your dashboard owner.
-- Session expired (401/403): sign in again.
+- Session ended: the next time the page fetches data, the sign-in page appears. Signing in returns you to the page you were on.
 - Snapshot not found in history: timestamp not present in that manifest day.
 - Stale/error sport: check `Health` for status and updated time.
