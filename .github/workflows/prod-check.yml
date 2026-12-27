@@ -16,16 +16,26 @@ on:
         description: 'PR number to check with its own code and comment the report on, or empty'
         default: ''
 
+# A `pr` run executes that PR's code, so the job that runs code has a read-only token and the jobs that hold a write
+# token run no code from the checkout or from npm. See docs/adr/0006.
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
+
+# No job may restore or save an Actions cache. A dispatched run on the default branch can otherwise save caches there,
+# which a later job or workflow with write access would restore: PR code could reach it without a cache step of its own.
+cache-mode: none
 
 jobs:
-  prod-check:
-    name: Prod check
+  # Runs no code from the checkout or npm, so PR code can't change what it reports: the head to check, and to name in
+  # the comment.
+  guard:
+    name: Resolve the PR
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.pr.outputs.sha }}
 
     steps:
       - name: Validate the PR number
@@ -38,17 +48,50 @@ jobs:
             exit 1
           fi
 
+      # A fork's code never runs here: it would get the R2 secrets. The head SHA read with the answer is what gets
+      # checked out. A deleted head repository counts as a fork.
+      - name: Refuse a fork PR
+        id: pr
+        if: ${{ inputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '[.head.sha, .head.repo.full_name // "a deleted repository"] | @tsv')
+          IFS=$'\t' read -r sha repo <<< "$head"
+          if [ "$repo" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Prod Check refuses PR #$PR: its head is in $repo, not $GITHUB_REPOSITORY, and a run would give that code the R2 secrets."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  prod-check:
+    name: Prod check
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # After a `pr` run, PR code can have set any of these: only the comment job may follow one.
+    outputs:
+      check: ${{ steps.check.conclusion }}
+      outcome: ${{ steps.check.outputs.outcome }}
+      snapshot: ${{ steps.check.outputs.snapshot }}
+      trimmed: ${{ steps.upload.outcome }}
+      trimmed_url: ${{ steps.upload.outputs.artifact-url }}
+
+    steps:
       # With `pr`, the run uses that PR's head, so the report reflects the branch's code, not the default branch's.
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.pr != '' && format('refs/pull/{0}/head', inputs.pr) || '' }}
+          ref: ${{ needs.guard.outputs.sha }}
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -67,10 +110,10 @@ jobs:
         run: |
           set +e
           # Word splitting is intended: SPORTS holds several sports.
-          # shellcheck disable=SC2086
           # The flag is passed only when asked for, so a `pr` run on a branch that predates it still works.
           expect=()
           if [ -n "$EXPECT_COMMIT" ]; then expect=(--expect-commit "$EXPECT_COMMIT"); fi
+          # shellcheck disable=SC2086
           npm run --silent prod:check -- $SPORTS "$SNAPSHOT" "${expect[@]}" > report.txt 2> errors.txt
           status=$?
           { echo '```text'; cat report.txt errors.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -78,42 +121,129 @@ jobs:
           cat errors.txt >&2
           exit "$status"
 
-      # The comment holds the compact report only, which never prints the raw snapshot. It is posted on a pass and on a
-      # failure alike, so the PR shows the verdict either way.
-      - name: Comment the report on the PR
-        if: ${{ always() && inputs.pr != '' && steps.check.conclusion != 'skipped' && steps.check.conclusion != 'cancelled' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          {
-            echo "Prod check for this PR's head ([run]($RUN_URL))."
-            echo
-            echo '```text'
-            cat report.txt errors.txt
-            echo '```'
-          } > comment.md
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+      - name: Upload the report
+        if: ${{ always() && steps.check.conclusion != 'skipped' && steps.check.conclusion != 'cancelled' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: report
+          overwrite: true
+          path: |
+            report.txt
+            errors.txt
 
-      # Only the outcome decides: `dashboard` (an invariant failed, or an unread path isn't allowlisted) captures the
-      # checked snapshot as a prod fixture and opens a draft PR with the report. `pass`, or a setup error that set no
-      # outcome, opens nothing. A run with `pr` only comments: its checkout is the PR's code, not a base to branch from.
-      # The PR is red by design: the operator fixes the dashboard on it, or closes it if the cause is a producer bug.
-      # Prod snapshots age out of R2 after 30 days; this is how a failing case survives.
-      - name: Capture the failing snapshot as a prod fixture
-        if: ${{ always() && inputs.pr == '' && steps.check.outputs.outcome == 'dashboard' }}
+      # Trimmed here, not in the jobs that publish it: trimming runs npm code, so it happens under the read-only token.
+      - name: Trim the failing snapshot
+        id: trim
+        if: ${{ always() && inputs.pr == '' && (steps.check.outputs.outcome == 'dashboard' || steps.check.outputs.outcome == 'producer') }}
         env:
-          GH_TOKEN: ${{ github.token }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SNAPSHOT_KEY: ${{ steps.check.outputs.snapshot }}
+        run: npm run --silent fixture:refresh -- "$SNAPSHOT_KEY"
+
+      - name: Upload the trimmed snapshot
+        id: upload
+        if: ${{ always() && steps.trim.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: trimmed-snapshot
+          overwrite: true
+          path: contract/prod-fixtures/${{ steps.check.outputs.snapshot }}
+          if-no-files-found: error
+
+  # The only job that follows a `pr` run with a write token. It checks out nothing and runs nothing from the PR; the
+  # report was written by the PR's code, so it is untrusted text.
+  comment:
+    name: Comment on the PR
+    needs: [guard, prod-check]
+    # A comment on a pass and on a failure alike, so the PR shows the verdict either way.
+    if: ${{ !cancelled() && inputs.pr != '' && (needs.prod-check.outputs.check == 'success' || needs.prod-check.outputs.check == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+
+    steps:
+      # PR code or npm code wrote the artifact: it lands in an empty folder of its own, outside any checkout.
+      - name: Download the report
+        uses: actions/download-artifact@v8
+        with:
+          name: report
+          path: ${{ runner.temp }}/report
+
+      # Every line is indented into a code block, which no content can close: no links, mentions or HTML render.
+      # A carriage return also ends a Markdown line, so it becomes a newline first. GitHub caps a comment at 65,536
+      # characters, so the indented block is what gets cut, by characters rather than bytes.
+      - name: Comment the report on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          SHA: ${{ needs.guard.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cat "$RUNNER_TEMP/report/report.txt" "$RUNNER_TEMP/report/errors.txt" | tr '\r' '\n' | sed 's/^/    /' > block.md
+          {
+            echo "Prod check for this PR's head at $SHA ([run]($RUN_URL))."
+            echo
+            python3 -I -c '
+          import sys
+          block = sys.stdin.buffer.read().decode("utf-8", "replace")
+          sys.stdout.buffer.write(block[:60000].encode())
+          if len(block) > 60000:
+              sys.stdout.buffer.write(f"\n\nThe report is cut here. The [run]({sys.argv[1]}) has all of it.\n".encode())
+          ' "$RUN_URL" < block.md
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+
+  # Only the outcome decides: `dashboard` (an invariant failed, or an unread path isn't allowlisted) captures the
+  # checked snapshot as a prod fixture and opens a draft PR with the report. `pass`, or a setup error that set no
+  # outcome, opens nothing. A run with `pr` only comments: its checkout is the PR's code, not a base to branch from.
+  # The PR is red by design: the operator fixes the dashboard on it, or closes it if the cause is a producer bug.
+  # Prod snapshots age out of R2 after 30 days; this is how a failing case survives.
+  fixture-pr:
+    name: Open the draft fixture PR
+    needs: prod-check
+    if: ${{ !cancelled() && inputs.pr == '' && needs.prod-check.outputs.outcome == 'dashboard' && needs.prod-check.outputs.trimmed == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      # No `npm ci` in this job: it holds a token that can push.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the trimmed snapshot
+        uses: actions/download-artifact@v8
+        with:
+          name: trimmed-snapshot
+          path: ${{ runner.temp }}/snapshot
+
+      - name: Download the report
+        uses: actions/download-artifact@v8
+        with:
+          name: report
+          path: ${{ runner.temp }}/report
+
+      - name: Capture the failing snapshot as a prod fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT_KEY: ${{ needs.prod-check.outputs.snapshot }}
           # The branch the run was dispatched from: normally the default branch, or a scratch branch for a trial run.
           BASE_BRANCH: ${{ github.ref_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          npm run --silent fixture:refresh -- "$SNAPSHOT_KEY"
+          # The key names a path, so only the producer's own form of it gets through.
+          if ! [[ "$SNAPSHOT_KEY" =~ ^snapshots/live-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z\.json$ ]]; then
+            echo "Unexpected snapshot key '$SNAPSHOT_KEY'" >&2
+            exit 1
+          fi
+          fixture="contract/prod-fixtures/$SNAPSHOT_KEY"
+          mkdir -p "$(dirname "$fixture")"
+          cp "$RUNNER_TEMP/snapshot/$(basename "$SNAPSHOT_KEY")" "$fixture"
           name=$(basename "$SNAPSHOT_KEY" .json)
           branch="prod-fixture/$name"
           title="test(contract): capture $name as a prod fixture"
@@ -125,7 +255,7 @@ jobs:
             echo "Record the producer commit in \`public/mock/PRODUCER_FIXTURE.md\`."
             echo
             echo '```text'
-            cat report.txt errors.txt
+            cat "$RUNNER_TEMP/report/report.txt" "$RUNNER_TEMP/report/errors.txt"
             echo '```'
           } > body.md
           # A re-run on a snapshot that is already captured never overwrites the operator's work on the draft.
@@ -136,7 +266,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add contract/prod-fixtures
+          git add "$fixture"
           if git diff --cached --quiet; then
             echo "$SNAPSHOT_KEY is already a prod fixture on $BASE_BRANCH; nothing to capture."
             exit 0
@@ -145,34 +275,32 @@ jobs:
           git push origin "$branch"
           gh pr create --draft --base "$BASE_BRANCH" --head "$branch" --title "$title" --body-file body.md
 
-      # Outcome `producer` (only presence warnings failed) commits nothing: a snapshot showing a producer bug would fail every
-      # dashboard PR forever. It uploads the trimmed snapshot as a run artifact and opens an issue for the operator, who moves or
-      # copies it to dk_results: this workflow's token can't open issues there.
-      - name: Trim the snapshot for the producer issue
-        if: ${{ always() && inputs.pr == '' && steps.check.outputs.outcome == 'producer' }}
-        env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SNAPSHOT_KEY: ${{ steps.check.outputs.snapshot }}
-        run: npm run --silent fixture:refresh -- "$SNAPSHOT_KEY"
+  # Outcome `producer` (only presence warnings failed) commits nothing: a snapshot showing a producer bug would fail every
+  # dashboard PR forever. It links the trimmed snapshot, a run artifact, from an issue for the operator, who moves or
+  # copies it to dk_results: this workflow's token can't open issues there.
+  producer-issue:
+    name: Open a producer issue
+    needs: prod-check
+    if: ${{ !cancelled() && inputs.pr == '' && needs.prod-check.outputs.outcome == 'producer' && needs.prod-check.outputs.trimmed == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
 
-      - name: Upload the trimmed snapshot
-        id: upload
-        if: ${{ always() && inputs.pr == '' && steps.check.outputs.outcome == 'producer' }}
-        uses: actions/upload-artifact@v4
+    steps:
+      # PR code or npm code wrote the artifact: it lands in an empty folder of its own, outside any checkout.
+      - name: Download the report
+        uses: actions/download-artifact@v8
         with:
-          name: trimmed-snapshot
-          path: contract/prod-fixtures/${{ steps.check.outputs.snapshot }}
-          if-no-files-found: error
+          name: report
+          path: ${{ runner.temp }}/report
 
       - name: Open an issue for a producer fix
-        if: ${{ always() && inputs.pr == '' && steps.check.outputs.outcome == 'producer' && steps.upload.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SNAPSHOT_KEY: ${{ steps.check.outputs.snapshot }}
+          SNAPSHOT_KEY: ${{ needs.prod-check.outputs.snapshot }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          ARTIFACT_URL: ${{ needs.prod-check.outputs.trimmed_url }}
         run: |
           name=$(basename "$SNAPSHOT_KEY" .json)
           title="Producer: presence warnings in $name"
@@ -189,7 +317,7 @@ jobs:
             echo "Fix this in dk_results. This workflow's token can't open issues there, so move or copy this issue."
             echo
             echo '```text'
-            cat report.txt errors.txt
+            cat "$RUNNER_TEMP/report/report.txt" "$RUNNER_TEMP/report/errors.txt"
             echo '```'
           } > issue.md
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label needs-triage --body-file issue.md
