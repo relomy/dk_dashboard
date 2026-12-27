@@ -1,4 +1,5 @@
 import { HIGH_LOG_CAP } from "./shiftsConfig";
+import type { Shown } from "./shiftsShown";
 import type { Digest } from "./shiftsDigest";
 import { vipsByKey } from "./shiftsDigest";
 import { cashLineMoved, cashLineMoveOf, itemId, moveOf } from "./shiftsMoves";
@@ -14,6 +15,8 @@ export interface CrossingEntry {
   direction: "in" | "out";
   at: number;
   surfaced: boolean;
+  /** Set once the entry has been on screen; a quick return then drops it. */
+  shown?: boolean;
   cause: CashLineMove | null;
 }
 
@@ -24,6 +27,8 @@ export interface ContestStateEntry {
   seq: number;
   at: number;
   surfaced: boolean;
+  /** Set once the entry has been on screen; a quick return then drops it. */
+  shown?: boolean;
   from: ContestState;
   to: ContestState;
 }
@@ -36,6 +41,8 @@ export interface StoredState {
   last: Digest;
   /** The High priority log, capped at `HIGH_LOG_CAP`. */
   log: LogEntry[];
+  /** What has been on screen since the Seen mark; absent until something has. */
+  shown?: Shown;
 }
 
 function isDigest(value: unknown): value is Digest {

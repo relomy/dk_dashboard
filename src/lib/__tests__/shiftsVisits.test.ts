@@ -7,6 +7,7 @@ import {
   nflModel,
   KEY,
   seededFeed,
+  showAll,
   vipItems,
   INSIDE,
   MINUTE,
@@ -18,6 +19,7 @@ function feedWithUnseen() {
   const { feed, at } = seededFeed();
   at(T0 + MINUTE);
   feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
+  showAll(feed);
   return { feed, at };
 }
 
@@ -43,6 +45,7 @@ describe("visits after a short absence", () => {
     at(T0 + MINUTE);
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
     expect(feed.unsurfaced()).toHaveLength(1);
+    showAll(feed);
     at(T0 + 2 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
     expectQuiet(feed);

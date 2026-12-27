@@ -75,6 +75,12 @@
   - golf, before the start, all final and a feed missing figures show one short note instead
 - A snapshot whose `schema_version` is not 3 shows an unsupported-format message (ADR 0002).
 
+## Shifts Summary
+
+- `Mark as seen` acknowledges everything listed.
+- Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible: a High row in the banner, or any card on this page. The count in the top bar does not count. Anything not yet shown stays, and anything that has moved since it was shown is reported from where you saw it.
+- After a longer absence nothing is cleared by itself.
+
 ## Shifts Timeline
 
 - Open the `Timeline` tab on the Shifts page; it has its own address, `/shifts/:sport/timeline`, so you can reload straight into it.

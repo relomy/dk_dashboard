@@ -373,7 +373,9 @@ move alone explains the crossing.
 
 **Seen mark**:
 The point in time the Shifts feed measures from: the primary contest as you last
-acknowledged it. Everything newer is unseen.
+acknowledged it. Everything newer is unseen. A quick return to the dashboard
+acknowledges only the VIP shifts, cash line moves and state changes that have
+been on screen: in the banner or on the Shifts Summary page.
 _Avoid_: baseline
 
 **Shifts feed**:

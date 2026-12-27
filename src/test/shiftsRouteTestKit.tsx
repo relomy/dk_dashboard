@@ -60,6 +60,7 @@ export function stubFeed(
       items = [];
       listeners.forEach((listener) => listener());
     }),
+    markShown: vi.fn(),
     markSurfaced: vi.fn(),
     subscribe: (listener: () => void) => {
       listeners.add(listener);
