@@ -196,7 +196,7 @@ function finalClockText(raw: string | null | undefined): string | null {
 }
 
 /** Whole minutes rounded down ("19m"); under a minute, including 0, is "<1m" so a game still on never reads 0. */
-function minutesLabel(minutes: number): string {
+export function minutesLabel(minutes: number): string {
   return minutes < 1 ? "<1m" : `${Math.floor(minutes)}m`;
 }
 

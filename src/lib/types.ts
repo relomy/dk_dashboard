@@ -10,6 +10,7 @@ import type {
 import type { Status as SportStatus } from "./generated/snapshot";
 export type {
   Status as SportStatus,
+  Game,
   PrimaryContest,
   SelectionReason,
   ValueIcon,

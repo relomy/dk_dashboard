@@ -11,6 +11,7 @@ import {
   type Standing,
 } from "../../lib/panel";
 import { VipAvatar } from "./atoms";
+import { GameList, type GameStripProps } from "./GameStrip";
 import type { LiveView, LiveViewState } from "./liveView";
 import { PANEL_MOOD, TONE_TEXT } from "./presentation";
 import ViewLink from "./ViewLink";
@@ -98,7 +99,7 @@ function Heading({ children }: { children: ReactNode }) {
 const dim = (active: boolean) =>
   active ? "text-(--panel-dim)" : "text-muted-foreground";
 
-/** The tablet and desktop rail: Players, then the VIPs and the largest Trains. */
+/** The tablet and desktop rail: Players, then the VIPs, the largest Trains and the games. */
 function LiveRail({
   model,
   view,
@@ -106,6 +107,7 @@ function LiveRail({
   focusedVip,
   focusedTrain,
   listedTrains,
+  games,
 }: {
   model: LiveModel;
   view: LiveView;
@@ -113,6 +115,7 @@ function LiveRail({
   focusedVip: LiveVip | null;
   focusedTrain: LiveTrain | null;
   listedTrains: LiveTrain[];
+  games: GameStripProps;
 }) {
   const noTrains =
     model.trains.availability === "available" ? "none" : "unavailable";
@@ -198,6 +201,12 @@ function LiveRail({
           detail={noTrains}
         />
       )}
+      {games.games.length > 0 ? (
+        <>
+          <Heading>Games</Heading>
+          <GameList {...games} />
+        </>
+      ) : null}
     </nav>
   );
 }

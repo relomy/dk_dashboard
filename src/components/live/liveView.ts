@@ -9,7 +9,7 @@ import {
  * Live URL state: `?view=players|vips|trains|leverage&vip=<key>&train=<id>`.
  * Players is the default view and leaves `view` out of the URL. The focus params
  * (`vip`, `train`) are kept across view switches so a return to that view lands
- * on the same VIP or Train.
+ * on the same VIP or Train. `game=<competition id>` filters Players and is kept the same way.
  */
 export type LiveView = "players" | "vips" | "trains" | "leverage";
 
@@ -62,6 +62,9 @@ export interface LiveViewState {
   view: LiveView;
   vipKey: string | null;
   trainId: string | null;
+  gameId: string | null;
+  /** Chooses a game, opening Players on it; choosing the one Players already shows clears it. */
+  chooseGame: (id: string) => void;
   /** The `search` of a link to a view, optionally focusing a VIP or Train. */
   searchFor: (
     view: LiveView,
@@ -70,7 +73,7 @@ export interface LiveViewState {
 }
 
 export function useLiveView(): LiveViewState {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const viewParam = params.get("view");
 
   const searchFor: LiveViewState["searchFor"] = (view, focus) => {
@@ -83,10 +86,21 @@ export function useLiveView(): LiveViewState {
     return search ? `?${search}` : "";
   };
 
+  const view = isLiveView(viewParam) ? viewParam : "players";
+  const chooseGame = (id: string) => {
+    const next = new URLSearchParams(params);
+    if (view === "players" && next.get("game") === id) next.delete("game");
+    else next.set("game", id);
+    next.delete("view");
+    setParams(next);
+  };
+
   return {
-    view: isLiveView(viewParam) ? viewParam : "players",
+    view,
     vipKey: params.get("vip"),
     trainId: params.get("train"),
+    gameId: params.get("game"),
+    chooseGame,
     searchFor,
   };
 }

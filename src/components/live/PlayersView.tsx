@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
-import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
+import {
+  playsIn,
+  type LiveGame,
+  type LiveModel,
+  type LivePoolPlayer,
+} from "../../lib/liveModel";
 import {
   defaultSortDir,
   queryPool,
@@ -9,6 +14,7 @@ import {
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
 import CutPanel from "./CutPanel";
+import NoPlayers from "./NoPlayers";
 import OwnershipPanel from "./OwnershipPanel";
 import type { AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
@@ -20,16 +26,25 @@ const PANEL_EDGE = "md:rounded-t-none";
 interface PlayersViewProps {
   model: LiveModel;
   isPhone: boolean;
+  /** The chosen game, whose players alone are listed; null for all of them. */
+  game: LiveGame | null;
   /** The `search` of a link that opens a VIP. */
   vipHref: (vipKey: string) => string;
 }
 
 /** The player pool under its ownership panel: a list on phones, a table from tablets up. */
-function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
+function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
   // Null until the user sorts, so the default can follow the contest.
   const [chosen, setChosen] = useState<PoolSort | null>(null);
   const [filter, setFilter] = useState<PoolFilter>("all");
   const [search, setSearch] = useState("");
+  // Choosing or clearing a game starts from every player.
+  const gameId = game?.id ?? null;
+  const [filteredFor, setFilteredFor] = useState(gameId);
+  if (gameId !== filteredFor) {
+    setFilteredFor(gameId);
+    setFilter("all");
+  }
 
   // Sorts and filters that mean nothing are hidden; a hidden choice falls back to the default.
   const { state } = model.contest;
@@ -43,10 +58,16 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
     setFilter("all");
   }
 
-  const rows = useMemo(
-    () => queryPool(model.pool, { search, filter, sort }),
-    [model.pool, search, filter, sort],
-  );
+  const rows = useMemo(() => {
+    const queried = queryPool(model.pool, { search, filter, sort });
+    return game
+      ? queried.filter((player) => playsIn(player.team, game))
+      : queried;
+  }, [model.pool, search, filter, sort, game]);
+  const unrevealed =
+    game && !model.pool.some((player) => playsIn(player.team, game))
+      ? game
+      : null;
 
   const toggleSort = (key: PoolSortKey) =>
     setChosen(
@@ -55,13 +76,13 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         : { key, dir: defaultSortDir(key) },
     );
 
-  // What the panel keeps bright; null when no filter or search is on.
+  // What the panel keeps bright; null when no game, filter or search is on.
   const lit = useMemo(
     () =>
-      filter === "all" && !search.trim()
+      !game && filter === "all" && !search.trim()
         ? null
         : new Set(rows.map((player) => player.key)),
-    [rows, filter, search],
+    [rows, game, filter, search],
   );
 
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
@@ -83,6 +104,7 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
     onSearch: setSearch,
     vipsOf,
     avatarHref,
+    unrevealed,
   };
 
   return (
@@ -101,7 +123,11 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
       <h2 className="sr-only">Players</h2>
       {model.pool.length === 0 ? (
         <p className="text-sm text-muted-foreground md:px-7 md:pt-4">
-          No players in the pool yet.
+          {unrevealed ? (
+            <NoPlayers search="" unrevealed={unrevealed} />
+          ) : (
+            "No players in the pool yet."
+          )}
         </p>
       ) : isPhone ? (
         <PhoneList {...listProps} />
