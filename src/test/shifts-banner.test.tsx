@@ -234,9 +234,7 @@ describe("the Shifts banner", () => {
   it("puts the contest completing ahead of unread crossings", async () => {
     const { feed } = stubFeed([crossingItem("empire"), completedItem()], AWAY);
     await renderBanner(feed);
-    expect(row()).toHaveTextContent(
-      "The contest is complete: the final standings are in",
-    );
+    expect(row()).toHaveTextContent("Contest complete: final standings in");
     expect(banner()).not.toHaveTextContent("EmpireMaker2");
   });
 });

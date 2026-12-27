@@ -15,7 +15,7 @@ import {
 } from "../../lib/shifts";
 import { BannerCrossings } from "./BannerCrossings";
 import { crossingsInWords } from "./bannerText";
-import { awayText, contestStateText } from "./shiftText";
+import { awayText } from "./shiftText";
 
 /**
  * The one-row banner under the top bar, about the cash line: who crossed it, that the contest completed, or that
@@ -111,7 +111,7 @@ function BannerRow({
         >
           {completion ? (
             <span className="min-w-0 flex-1 truncate font-semibold">
-              {contestStateText("completed")}
+              Contest complete: final standings in
             </span>
           ) : unsurfaced.length > 0 ? (
             <BannerCrossings
