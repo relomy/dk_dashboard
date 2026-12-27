@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,6 @@ import { AuthApiError } from "../lib/authApi";
 import { useAuth } from "../hooks/useAuth";
 
 function Login() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { status, user, login } = useAuth();
   const [username, setUsername] = useState("");
@@ -24,7 +23,14 @@ function Login() {
     if (user.must_change_password) {
       return <Navigate to="/change-password" replace />;
     }
-    return <Navigate to="/" replace />;
+    // This redirect runs as soon as sign-in succeeds, so it carries the return path.
+    const fromPath = (location.state as { from?: string } | null)?.from;
+    return (
+      <Navigate
+        to={fromPath && fromPath !== "/login" ? fromPath : "/"}
+        replace
+      />
+    );
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -37,10 +43,6 @@ function Login() {
     setError(null);
     try {
       await login(username.trim(), password);
-      const fromPath = (location.state as { from?: string } | null)?.from;
-      void navigate(fromPath && fromPath !== "/login" ? fromPath : "/", {
-        replace: true,
-      });
     } catch (loginError) {
       if (loginError instanceof AuthApiError) {
         setError(loginError.message);
