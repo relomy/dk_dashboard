@@ -73,14 +73,11 @@ it("shows only the second user's contests after signing out and in on the same q
       return json({ error: { code: "not_found", message: "Not found" } }, 404);
     }),
   );
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+  });
   render(
-    <QueryClientProvider
-      client={
-        new QueryClient({
-          defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
-        })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/my-contests"]}>
         <Link to="/my-contests">Go to my contests</Link>
         <App />
@@ -95,7 +92,10 @@ it("shows only the second user's contests after signing out and in on the same q
   });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
-  fireEvent.change(await screen.findByLabelText("Username"), {
+  const usernameField = await screen.findByLabelText("Username");
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+
+  fireEvent.change(usernameField, {
     target: { value: "bob" },
   });
   fireEvent.change(screen.getByLabelText("Password"), {
