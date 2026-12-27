@@ -322,6 +322,11 @@ function detailOf(player: LiveLineupPlayer, context: Context): RowDetailItem[] {
   ];
 }
 
+/** Ownership as the rows and the rail write it: one decimal, "100" for all. */
+export function ownFigure(own: number | null): string | null {
+  return own === null ? null : own >= 99.95 ? "100" : formatPointsShort(own);
+}
+
 function rowOf(
   player: LiveLineupPlayer,
   context: Context,
@@ -352,7 +357,7 @@ function rowOf(
     points: preGame ? "" : points === null ? null : formatPoints(points),
     pointsScale: Math.min(1, Math.max(0, (points ?? 0) / context.cap)),
     stat: statOf(player, context, shared),
-    own: own === null ? null : own >= 99.95 ? "100" : formatPointsShort(own),
+    own: ownFigure(own),
     ownPct: own,
     value: preGame
       ? ""

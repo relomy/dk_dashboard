@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { formatPmr, formatRank } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import { trainClosenessLabel } from "../../lib/livePresentation";
 import {
@@ -19,48 +18,6 @@ import LineupGroups from "./LineupGroups";
 import { FactsStrip, Panel } from "./Panel";
 import { VipAvatar } from "./atoms";
 import { LINEUP_COLUMN } from "./presentation";
-import ViewLink from "./ViewLink";
-
-/** The rail's Train rows: size badge, closeness label, best rank and PMR, each linking to that Train. */
-export function TrainRailRows({
-  trains,
-  activeId,
-  hrefFor,
-}: {
-  trains: LiveTrain[];
-  activeId: string | null;
-  hrefFor: (train: LiveTrain) => string;
-}) {
-  return (
-    <>
-      {trains.map((train) => {
-        const closeness = trainClosenessLabel(train.closeness);
-        return (
-          <ViewLink
-            key={train.id}
-            search={hrefFor(train)}
-            active={train.id === activeId}
-            variant="rail"
-          >
-            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[11px] font-bold text-foreground">
-              {`×${train.entries}`}
-            </span>
-            <span className="min-w-0 flex-1">
-              {closeness ? (
-                <span className="block truncate text-sm font-medium">
-                  {closeness}
-                </span>
-              ) : null}
-              <span className="block text-[11px] text-muted-foreground">
-                {`best ${formatRank(train.rank)} · ${formatPmr(train.pmr)} PMR`}
-              </span>
-            </span>
-          </ViewLink>
-        );
-      })}
-    </>
-  );
-}
 
 /** The phone's tabs for switching between Trains. */
 export function TrainTabs({
@@ -108,7 +65,7 @@ function RidingLine({ train }: { train: LiveTrain }) {
     <p
       className={cn(
         LINEUP_COLUMN,
-        "px-4 pt-1 pb-5 text-[13px] break-words text-muted-foreground",
+        "px-4 pt-1 pb-5 md:px-7 text-[13px] break-words text-muted-foreground",
       )}
     >
       {"Riding it: "}
@@ -132,7 +89,7 @@ function ShareGrid({ model, train }: { model: LiveModel; train: LiveTrain }) {
   return (
     <ul
       aria-label="VIPs sharing this train"
-      className={cn(LINEUP_COLUMN, "grid grid-cols-3 border-b px-4")}
+      className={cn(LINEUP_COLUMN, "grid grid-cols-3 border-b px-4 md:px-7")}
     >
       {rows.map((row) => (
         <li
@@ -208,7 +165,7 @@ export function TrainView({
       <FactsStrip facts={trainFacts(model, train)} />
 
       {train.players.length === 0 ? (
-        <p className="text-sm text-muted-foreground max-md:px-1">
+        <p className="text-sm text-muted-foreground max-md:px-1 md:px-7">
           No lineup is available for this train.
         </p>
       ) : (
@@ -227,7 +184,7 @@ export function TrainView({
 
 export function NoTrains({ unavailable }: { unavailable: boolean }) {
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="text-sm text-muted-foreground md:px-7 md:pt-6">
       {unavailable
         ? "Train data unavailable for this contest."
         : "No trains available."}

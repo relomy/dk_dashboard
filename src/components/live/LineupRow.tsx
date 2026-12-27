@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import type { LineupRow as Row, RowDetailItem } from "../../lib/lineupRows";
 import { FuzzyMatchMark } from "./atoms";
 import { PositionChip } from "./cardAtoms";
+import { OwnPie } from "./OwnPie";
 import { HeatIcon, LockIcon } from "./rowIcons";
 import { TIER_TONE } from "./tierTone";
 
@@ -33,20 +34,7 @@ function Own({ row }: { row: Row }) {
         "flex shrink-0 items-center justify-end gap-1.5 text-foreground",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-[11px] shrink-0 -translate-y-[0.6px] rounded-full",
-          row.ownPct === null && "border border-dashed border-muted-foreground",
-        )}
-        style={
-          row.ownPct === null
-            ? undefined
-            : {
-                background: `conic-gradient(var(--cash-line) ${row.ownPct}%, var(--own-2) 0)`,
-              }
-        }
-      />
+      <OwnPie pct={row.ownPct} />
       {/* The column labels sit outside the row, so each figure names itself. */}
       <span className="sr-only">own % </span>
       {row.own === null ? <Missing /> : <span>{row.own}</span>}

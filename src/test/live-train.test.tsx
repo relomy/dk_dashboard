@@ -22,40 +22,15 @@ import {
 import { position } from "./livePanelTestKit";
 
 describe("rail", () => {
-  it("lists the largest trains with size, closeness, best rank and PMR", async () => {
+  it("lists the largest trains with size, best rank and margin", async () => {
     const snapshot = load();
     setTrains(snapshot, [SMALL, { ...BIG, min_shared_slots: 8 }]);
     await renderLive(snapshot, "/live/nfl");
 
     const rows = within(rail()).getAllByRole("link", { name: /×\d+/ });
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("×19");
-    expect(rows[0]).toHaveTextContent("identical");
-    expect(rows[0]).toHaveTextContent("best #16");
-    expect(rows[0]).toHaveTextContent("142.0 PMR");
-    expect(rows[1]).toHaveTextContent("×3");
-    expect(rows[1]).toHaveTextContent("best #88");
-    expect(rows[1]).toHaveTextContent("116.0 PMR");
-  });
-
-  it('reads "share N of M" when the train is not identical', async () => {
-    const snapshot = load();
-    setTrains(snapshot, [{ ...BIG, min_shared_slots: 6 }]);
-    await renderLive(snapshot, "/live/nfl");
-
-    const row = within(rail()).getByRole("link", { name: /×19/ });
-    expect(row).toHaveTextContent("share 6 of 8");
-    expect(row).not.toHaveTextContent("identical");
-  });
-
-  it("shows only the size when the producer sends no min_shared_slots", async () => {
-    const snapshot = load();
-    setTrains(snapshot, [BIG]);
-    await renderLive(snapshot, "/live/nfl");
-
-    const row = within(rail()).getByRole("link", { name: /×19/ });
-    expect(row).toHaveTextContent("best #16");
-    expect(row).not.toHaveTextContent(/identical|share \d/i);
+    expect(rows[0].textContent).toMatch(/^×19#16[+−]\d+\.\d{2}$/);
+    expect(rows[1].textContent).toMatch(/^×3#88[+−]\d+\.\d{2}$/);
   });
 
   it("lists only the largest trains, six at most", async () => {

@@ -1,5 +1,5 @@
 import type { GameStatus } from "../../lib/liveModel";
-import type { Mood } from "../../lib/panel";
+import type { Mood, Tone } from "../../lib/panel";
 
 export const GAME_STATUS_LABEL: Record<GameStatus, string> = {
   "pre-game": "Pre-game",
@@ -40,8 +40,16 @@ export function formatSalary(salary: number): string {
   return `$${Math.round(salary).toLocaleString()}`;
 }
 
-/** The lineup's column: the whole screen on phones, else capped. The panel above the rows shares it. */
-export const LINEUP_COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
+/** The centre column's full width: phones bleed out of the page padding, wider screens have none. */
+export const LINEUP_COLUMN = "-mx-3 md:mx-0";
+
+/** The colour of a margin word; level is the cash line's amber. */
+export const TONE_TEXT: Record<Tone, string> = {
+  cashing: "text-cashing",
+  level: "text-cash-line",
+  "not-cashing": "text-non-cashing",
+  neutral: "",
+};
 
 /** Each mood's panel colour, also as `--panel-bg`, and the muted text that passes AA on it. */
 export const PANEL_MOOD: Record<Mood, string> = {

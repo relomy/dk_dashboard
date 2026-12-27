@@ -36,14 +36,15 @@ export function Panel({
       className={cn(
         LINEUP_COLUMN,
         PANEL_MOOD[view.mood],
-        "px-4 pt-4.5 pb-3.5 motion-safe:transition-colors motion-safe:duration-300",
+        "px-4 pt-4.5 pb-3.5 md:px-7 md:pt-[22px] md:pb-[18px] motion-safe:transition-colors motion-safe:duration-300",
         corners
           ? cn(
               "rounded-t-xl",
               corners.left && "rounded-tl-none",
               corners.right && "rounded-tr-none",
             )
-          : "rounded-xl",
+          : // Without tabs it hangs from the top bar, so only its foot is rounded.
+            "rounded-xl md:rounded-t-none",
       )}
     >
       {/* On phones the title sits at the right end of the status line. */}
@@ -52,7 +53,7 @@ export function Panel({
         {view.status === null ? null : (
           <p
             className={cn(
-              "flex items-center gap-[7px] text-sm leading-[18px] font-semibold max-md:shrink-0",
+              "flex items-center gap-[7px] text-sm leading-[18px] font-semibold max-md:shrink-0 md:text-[15px]",
               STATUS_TONE[view.mood],
             )}
           >
@@ -76,21 +77,21 @@ export function Panel({
       <p className="mt-1 flex items-baseline justify-between gap-3 tabular-nums">
         <span
           ref={headline}
-          className="text-[46px] leading-[50px] font-[650] tracking-[-0.045em] whitespace-nowrap max-[379px]:text-[42px]"
+          className="text-[46px] leading-[50px] font-[650] tracking-[-0.045em] whitespace-nowrap max-[379px]:text-[42px] md:text-[64px] md:leading-[70px]"
         >
           {view.headline}
         </span>
         {view.points === null ? null : (
           <span
             ref={points}
-            className="text-[26px] leading-[50px] font-[550] tracking-[-0.03em]"
+            className="text-[26px] leading-[50px] font-[550] tracking-[-0.03em] md:text-[36px] md:leading-[70px]"
           >
             {formatPoints(view.points)}
           </span>
         )}
       </p>
       {view.sub === null && view.aside === null ? null : (
-        <p className="flex justify-between gap-3 text-[13px] leading-[18px] text-(--panel-dim)">
+        <p className="flex justify-between gap-3 text-[13px] leading-[18px] text-(--panel-dim) md:text-sm">
           <span>{view.sub}</span>
           {view.aside === null ? null : (
             <span className="shrink-0">
@@ -114,20 +115,25 @@ export function Panel({
 /** Three figures under the panel. A missing one is a dash, never zero. */
 export function FactsStrip({ facts }: { facts: Fact[] }) {
   return (
-    <dl className={cn(LINEUP_COLUMN, "grid grid-cols-[1.12fr_.9fr_1.1fr] p-4")}>
+    <dl
+      className={cn(
+        LINEUP_COLUMN,
+        "grid grid-cols-[1.12fr_.9fr_1.1fr] p-4 md:px-7 md:py-[18px]",
+      )}
+    >
       {facts.map(({ label, value, sub }) => (
         <div
           key={label}
           role="group"
           aria-label={label}
-          className="min-w-0 not-first:border-l not-first:pl-3.5"
+          className="min-w-0 not-first:border-l not-first:pl-3.5 md:not-first:pl-6"
         >
           <dt className="text-[13px] leading-[17px] text-muted-foreground">
             {label}
           </dt>
           <dd
             className={cn(
-              "text-[21px] leading-7 font-semibold tracking-[-0.025em] tabular-nums",
+              "text-[21px] leading-7 font-semibold tracking-[-0.025em] tabular-nums md:text-2xl md:leading-8",
               value === null && "text-muted-foreground",
             )}
           >
