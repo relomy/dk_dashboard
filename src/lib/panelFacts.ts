@@ -151,10 +151,13 @@ function contestFacts(model: LiveModel): Fact[] {
   const paid = model.contest.positionsPaid ?? model.cashLine.rank;
   const money = (amount: number) =>
     formatMoney(amount, currency, amount % 100 === 0);
+  // More paid places than entries so far: the share is of a full contest instead.
+  const short = paid !== null && entries !== null && paid > entries;
+  const base = short ? max : entries;
   const share =
-    paid === null || entries === null || entries === 0 || paid > entries
+    paid === null || base === null || base === 0 || paid > base
       ? null
-      : `top ${formatPct(Math.round((paid / entries) * 100))}${entered === null ? " if full" : ""}`;
+      : `top ${formatPct(Math.round((paid / base) * 100))}${short || entered === null ? " if full" : ""}`;
   return [
     fact(
       "Entries",

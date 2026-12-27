@@ -149,7 +149,7 @@ export function VipView({
             : undefined
         }
         title={
-          <h2 className="mb-1.5 text-base font-semibold break-words max-md:sr-only">
+          <h2 className="min-w-0 break-words max-md:order-last max-md:flex-1 max-md:text-right max-md:text-sm max-md:leading-[18px] max-md:font-medium md:mb-1.5 md:text-base md:font-semibold">
             {vip.name}
           </h2>
         }
@@ -167,7 +167,7 @@ export function VipView({
       <FactsStrip facts={vipFacts(model, vip)} />
 
       {vip.players.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground max-md:px-1">
+        <p className="text-sm text-muted-foreground max-md:px-1">
           {`No lineup for ${vip.name}`}
           {vip.points === null ? null : (
             <span className="block">

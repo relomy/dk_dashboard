@@ -99,7 +99,7 @@ function Waiting({
 }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className={cn(LINEUP_COLUMN, "mt-4")}>
+    <section aria-labelledby={headingId} className={LINEUP_COLUMN}>
       <Heading
         id={headingId}
         title="Lineup"
@@ -173,7 +173,7 @@ function LineupGroups({
     setByScore(!byScore);
   };
   return (
-    <div ref={ref} className={cn(LINEUP_COLUMN, "mt-4")}>
+    <div ref={ref} className={LINEUP_COLUMN}>
       {view.groups.map((group, index) => (
         // The legend already parts the group after it from the rows above.
         <div

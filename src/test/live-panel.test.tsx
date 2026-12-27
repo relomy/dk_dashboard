@@ -89,6 +89,25 @@ describe("VIP panel: live", () => {
     expect(position()).toHaveTextContent("Level with 2 others");
   });
 
+  it('says "Level" on the phone\'s tab, and "On the line" in the panel', async () => {
+    stubPhone();
+    await renderLive(level([40]), VIPS);
+
+    expect(within(chips()).getByText("Level")).toHaveClass("text-cash-line");
+    expect(within(position()).getByText("On the line")).toBeInTheDocument();
+  });
+
+  it("names the VIP once on a phone, beside the status", async () => {
+    stubPhone();
+    await renderLive(withVip({ delta: -1 }), VIPS);
+
+    const name = within(position()).getByRole("heading", { name: "First VIP" });
+    expect(name).not.toHaveClass("max-md:sr-only");
+    expect(name).toHaveClass("max-md:text-right", "break-words");
+    expect(name.parentElement).toContainElement(status());
+    expect(within(position()).getAllByText("First VIP")).toHaveLength(1);
+  });
+
   it.each([
     ["one other", [55.52, 40], undefined, "Level with 1 other#"],
     [
@@ -255,14 +274,23 @@ describe("VIP panel: before the start", () => {
     expect(stat("Paid").getByText("top 20% if full")).toBeInTheDocument();
   });
 
-  it("gives no share while there are more paid places than entries", async () => {
-    const snapshot: unknown = upcoming("2026-10-04T16:00:00Z");
-    Object.assign(contestOf(snapshot), { standings: [{ entry_key: "e0" }] });
-    await renderLive(snapshot, VIPS);
+  it.each([
+    ["of a full contest", 367, "top 20% if full"],
+    ["not at all when even a full contest is smaller", 50, null],
+  ])(
+    "gives the share %s while paid places exceed entries",
+    async (_, max, share) => {
+      const snapshot: unknown = upcoming("2026-10-04T16:00:00Z");
+      Object.assign(contestOf(snapshot), {
+        max_entries: max,
+        standings: [{ entry_key: "e0" }],
+      });
+      await renderLive(snapshot, VIPS);
 
-    expect(stat("Paid").getByText("72")).toBeInTheDocument();
-    expect(stat("Paid").queryByText(/top/)).not.toBeInTheDocument();
-  });
+      expect(stat("Paid").getByText("72")).toBeInTheDocument();
+      expect(stat("Paid").queryByText(/top/)?.textContent ?? null).toBe(share);
+    },
+  );
 
   it("says Entered on the phone's tabs", async () => {
     stubPhone();

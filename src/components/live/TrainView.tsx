@@ -193,7 +193,7 @@ export function TrainView({
       <FactsStrip facts={trainFacts(model, train)} />
 
       {train.players.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground max-md:px-1">
+        <p className="text-sm text-muted-foreground max-md:px-1">
           No lineup is available for this train.
         </p>
       ) : (

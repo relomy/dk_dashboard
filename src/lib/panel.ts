@@ -64,7 +64,7 @@ export const marginWord = (margin: number) =>
 const rankText = (rank: number | null) =>
   rank === null ? DASH : `#${rank.toLocaleString("en-US")}`;
 
-/** The second line of a tab. */
+/** The second line of a tab, where "On the line" does not fit. */
 export function tabWord(position: Standing, rank: number | null): string {
   switch (position.kind) {
     case "not-started":
@@ -74,7 +74,7 @@ export function tabWord(position: Standing, rank: number | null): string {
     case "no-cash-line":
       return rankText(rank);
     case "margin":
-      return marginWord(position.margin);
+      return position.margin === 0 ? "Level" : signedMargin(position.margin);
   }
 }
 

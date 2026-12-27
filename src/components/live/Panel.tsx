@@ -46,30 +46,33 @@ export function Panel({
           : "rounded-xl",
       )}
     >
-      {title}
-      {view.status === null ? null : (
-        <p
-          className={cn(
-            "flex items-center gap-[7px] text-sm leading-[18px] font-semibold",
-            STATUS_TONE[view.mood],
-          )}
-        >
-          {view.mood === "neutral" ? null : (
-            <svg
-              aria-hidden="true"
-              data-testid={`mood-${view.mood}`}
-              viewBox="0 0 11 10"
-              className={cn(
-                "h-2.5 w-[11px] shrink-0 fill-current",
-                view.mood === "not-cashing" && "rotate-180",
-              )}
-            >
-              <path d="M5.5 0 11 10H0z" />
-            </svg>
-          )}
-          {view.status}
-        </p>
-      )}
+      {/* On phones the title sits at the right end of the status line. */}
+      <div className="max-md:flex max-md:items-start max-md:gap-3">
+        {title}
+        {view.status === null ? null : (
+          <p
+            className={cn(
+              "flex items-center gap-[7px] text-sm leading-[18px] font-semibold max-md:shrink-0",
+              STATUS_TONE[view.mood],
+            )}
+          >
+            {view.mood === "neutral" ? null : (
+              <svg
+                aria-hidden="true"
+                data-testid={`mood-${view.mood}`}
+                viewBox="0 0 11 10"
+                className={cn(
+                  "h-2.5 w-[11px] shrink-0 fill-current",
+                  view.mood === "not-cashing" && "rotate-180",
+                )}
+              >
+                <path d="M5.5 0 11 10H0z" />
+              </svg>
+            )}
+            {view.status}
+          </p>
+        )}
+      </div>
       <p className="mt-1 flex items-baseline justify-between gap-3 tabular-nums">
         <span
           ref={headline}
