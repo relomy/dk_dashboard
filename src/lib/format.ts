@@ -31,11 +31,6 @@ export function formatValue(value: number): string {
   return (Math.round(value * 10) / 10).toFixed(1);
 }
 
-/** Player minutes remaining (PMR), to 1 decimal. */
-export function formatPmr(value: number | null | undefined): string {
-  return formatFixed(value, 1);
-}
-
 /**
  * A signed distance (to cash): "+50.25", or "−78.5" with a true minus sign. Up to 2 decimals,
  * trailing zeros trimmed; a dash when missing. Zero and values that round to zero read "+0".

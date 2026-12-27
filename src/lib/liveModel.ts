@@ -33,7 +33,6 @@ export type {
   LiveModel,
   LiveModelResult,
   LiveNonCashing,
-  LiveNonCashingPlayer,
   LiveNotRenderableReason,
   LiveOwnershipLeader,
   LiveOwnershipLeaders,

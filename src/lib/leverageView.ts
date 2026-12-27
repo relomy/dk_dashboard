@@ -1,10 +1,29 @@
-import type { LeverageRow } from "./leverage";
-import type { LiveLineupPlayer, LiveModel, LiveVip } from "./liveModelTypes";
+import { leverageRows, type LeverageRow } from "./leverage";
+import type {
+  LiveLineupPlayer,
+  LiveModel,
+  LivePoolPlayer,
+  LiveSwingPlayer,
+  LiveVip,
+} from "./liveModelTypes";
 import { isSamePlayer } from "./livePlayers";
 import type { Fact } from "./panelFacts";
+import { baseSport } from "./playerCard";
 
-// What the phone's Leverage view says: whether there is anything to compare, how a VIP stands against
-// the field, and which swing players they have. The desktop rail has its own, older reading.
+// What the Leverage view and the desktop rail both say: whether there is anything to compare, how a VIP
+// stands against the field, and which swing players the lineup in focus has.
+
+export const GOLF_NOTE = "Golf has no swing players or field average.";
+export const GOLF_REASON = "Its feed doesn't say who has finished.";
+export const NO_FEED_NOTE =
+  "Swing players and the field average aren't in this contest's feed.";
+export const NO_SWING_FEED_NOTE =
+  "Swing players aren't in this contest's feed.";
+export const NO_FIELD_NOTE = "The field average isn't in this contest's feed.";
+export const NO_SWING_NOTE = "No swing players right now.";
+export const NO_VIPS_NOTE = "No VIPs to compare with the field.";
+export const FINAL_NOTE =
+  "No ownership left. Every game is final, so nothing can swing.";
 
 /** A figure without decimals when it has none: PMR reads "369", or "369.3". */
 export function formatFigure(value: number): string {
@@ -20,6 +39,25 @@ export function isAllFinal({ contest, pool }: LiveModel): boolean {
     contest.state === "completed" ||
     (pool.length > 0 && pool.every((player) => player.gameStatus === "final"))
   );
+}
+
+/**
+ * What there is to show: golf never gets swing players or a field average, nothing is open before the
+ * start or can swing once everything is final, and a feed may send neither figure.
+ */
+export function leverageState(
+  model: LiveModel,
+): "golf" | "upcoming" | "final" | "no-feed" | "compare" {
+  const sport = baseSport(model.sport);
+  if (sport === "golf" || sport === "pga") return "golf";
+  if (model.contest.state === "upcoming") return "upcoming";
+  if (isAllFinal(model)) return "final";
+  const noField =
+    model.fieldOwnershipRemaining === null &&
+    leverageRows(model).rows.every((row) => row.field === null);
+  return noField && model.threat.availability === "unavailable"
+    ? "no-feed"
+    : "compare";
 }
 
 export interface Verdict {
@@ -75,8 +113,8 @@ const START_WORD: Record<string, string> = {
 };
 
 /** When the view opens, in the sport's own word for the start. */
-export function opensText(baseSport: string): string {
-  const start = START_WORD[baseSport];
+export function opensText(sport: string): string {
+  const start = START_WORD[sport];
   return start
     ? `Leverage opens at ${start}, when lineups are revealed.`
     : "Leverage opens when games start and lineups are revealed.";
@@ -111,9 +149,40 @@ export function leverageFacts(model: LiveModel, vip: LiveVip | null): Fact[] {
 
 export type SwingSide = "all" | "fade" | "have" | "unknown";
 
+export const SWING_SIDES: Record<
+  Exclude<SwingSide, "all">,
+  { title: string; detail: (name: string) => string }
+> = {
+  fade: { title: "Fade", detail: (name) => `${name} doesn't have them` },
+  have: { title: "Have", detail: (name) => `${name} has them too` },
+  unknown: {
+    title: "Not known yet",
+    detail: () => "could be in a locked slot",
+  },
+};
+
 export interface SwingGroup<T> {
   side: SwingSide;
   players: T[];
+}
+
+export type PooledSwingPlayer = LiveSwingPlayer & {
+  player: LivePoolPlayer | null;
+  gameStatus: LivePoolPlayer["gameStatus"];
+};
+
+/** The feed's swing players with their pool rows, matched by key, else by name. */
+export function swingWithPool(
+  players: LiveSwingPlayer[],
+  pool: LivePoolPlayer[],
+): PooledSwingPlayer[] {
+  return players.map((swing) => {
+    const player =
+      pool.find((row) => row.key === swing.playerKey) ??
+      pool.find((row) => row.name.trim() === swing.name.trim()) ??
+      null;
+    return { ...swing, player, gameStatus: player?.gameStatus ?? null };
+  });
 }
 
 /** A locked slot can only hide a player whose game has not started, or whose status is unknown. */

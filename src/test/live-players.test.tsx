@@ -328,15 +328,13 @@ describe("views and URL state", () => {
       within(rail()).getByRole("link", { name: new RegExp(trainName) }),
     ).toHaveAttribute("aria-current", "page");
     const swing = within(screen.getByRole("region", { name: "Swing players" }));
-    expect(swing.getByText(/unfinished, most owned/i)).toHaveTextContent(
-      `vs ${trainName} train`,
-    );
+    expect(
+      swing.getByText(`${trainName} train has them too`),
+    ).toBeInTheDocument();
 
     // The VIP picked before the Train is still the one in focus once the Train is left.
     fireEvent.click(within(rail()).getByRole("link", { name: /^players/i }));
-    expect(swing.getByText(/unfinished, most owned/i)).toHaveTextContent(
-      "vs Cubbiesftw23",
-    );
+    expect(swing.getByText("Cubbiesftw23 has them too")).toBeInTheDocument();
   });
 
   it("opens the view named in a shared link", async () => {
@@ -364,7 +362,7 @@ describe("views and URL state", () => {
       aside.getByRole("heading", { name: /swing players/i }),
     ).toBeInTheDocument();
     expect(
-      aside.getByRole("heading", { name: /ownership leaders/i }),
+      aside.getByRole("heading", { name: /most ownership left/i }),
     ).toBeInTheDocument();
   });
 });

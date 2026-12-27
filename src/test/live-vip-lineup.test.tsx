@@ -73,7 +73,7 @@ describe("lineup", () => {
 
     const groupHeadings = screen
       .getAllByRole("region")
-      .map((region) => within(region).getByRole("heading").textContent)
+      .map((region) => within(region).getAllByRole("heading")[0].textContent)
       .filter((heading) =>
         /^(playing now|yet to play|final)/i.test(heading ?? ""),
       );

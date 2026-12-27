@@ -1,16 +1,14 @@
 import { useId } from "react";
 import {
   groupSwing,
+  NO_SWING_NOTE,
+  SWING_SIDES,
+  swingWithPool,
   wholePct,
+  type PooledSwingPlayer,
   type SwingGroup,
-  type SwingSide,
-} from "../../lib/leveragePhone";
-import type {
-  LiveModel,
-  LivePoolPlayer,
-  LiveSwingPlayer,
-  LiveVip,
-} from "../../lib/liveModel";
+} from "../../lib/leverageView";
+import type { LiveModel, LiveSwingPlayer, LiveVip } from "../../lib/liveModel";
 import { playerLine, positionChip, smallText } from "../../lib/playerList";
 import { FuzzyMatchMark } from "./atoms";
 import { Missing, PositionChip } from "./cardAtoms";
@@ -18,32 +16,13 @@ import { OwnPie } from "./OwnPie";
 import { StatusDot } from "./PlayersPhoneRow";
 import { HeatIcon } from "./rowIcons";
 
-type Swing = LiveSwingPlayer & {
-  player: LivePoolPlayer | null;
-  gameStatus: LivePoolPlayer["gameStatus"];
-};
-
-/** The feed's swing players with their pool rows, matched by key, else by name. */
-function swingWithPool(
-  players: LiveSwingPlayer[],
-  pool: LivePoolPlayer[],
-): Swing[] {
-  return players.map((swing) => {
-    const player =
-      pool.find((row) => row.key === swing.playerKey) ??
-      pool.find((row) => row.name.trim() === swing.name.trim()) ??
-      null;
-    return { ...swing, player, gameStatus: player?.gameStatus ?? null };
-  });
-}
-
 /** A swing player as the Players list draws a row, led by the share of entries below cash. */
 function SwingRow({
   swing,
   sport,
   largest,
 }: {
-  swing: Swing;
+  swing: PooledSwingPlayer;
   sport: string;
   largest: number;
 }) {
@@ -109,31 +88,19 @@ function SwingRow({
   );
 }
 
-const SIDES: Record<
-  Exclude<SwingSide, "all">,
-  { title: string; detail: (name: string) => string }
-> = {
-  fade: { title: "Fade", detail: (name) => `${name} doesn't have them` },
-  have: { title: "Have", detail: (name) => `${name} has them too` },
-  unknown: {
-    title: "Not known yet",
-    detail: () => "could be in a locked slot",
-  },
-};
-
 function Group({
   group,
   name,
   sport,
   largest,
 }: {
-  group: SwingGroup<Swing>;
+  group: SwingGroup<PooledSwingPlayer>;
   name: string;
   sport: string;
   largest: number;
 }) {
   const id = useId();
-  const side = group.side === "all" ? null : SIDES[group.side];
+  const side = group.side === "all" ? null : SWING_SIDES[group.side];
   return (
     <>
       {side ? (
@@ -191,7 +158,7 @@ export function LeverageSwing({
       </div>
       {swing.length === 0 ? (
         <p className="px-4 pt-1.5 text-sm text-muted-foreground md:px-7">
-          No swing players right now.
+          {NO_SWING_NOTE}
         </p>
       ) : (
         groupSwing(vip?.players ?? null, swing).map((group) => (

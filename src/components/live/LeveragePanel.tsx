@@ -3,15 +3,22 @@ import { cn } from "@/lib/utils";
 import { useSnapshotClock } from "../../hooks/useSnapshotClock";
 import { leverageRows, type LeverageRow } from "../../lib/leverage";
 import {
-  isAllFinal,
+  FINAL_NOTE,
+  GOLF_NOTE,
+  GOLF_REASON,
   leverageFacts,
+  leverageState,
   leverageWord,
+  NO_FEED_NOTE,
+  NO_FIELD_NOTE,
+  NO_SWING_FEED_NOTE,
+  NO_VIPS_NOTE,
   opensText,
   verdictOf,
   verdictSentence,
   wholePct,
-} from "../../lib/leveragePhone";
-import type { LiveLineupPlayer, LiveModel, LiveVip } from "../../lib/liveModel";
+} from "../../lib/leverageView";
+import type { LiveModel, LiveVip } from "../../lib/liveModel";
 import { notStarted, squareCorners } from "../../lib/panel";
 import { baseSport } from "../../lib/playerCard";
 import { VipAvatar } from "./atoms";
@@ -21,14 +28,6 @@ import { LeverageLevel } from "./LeverageLevel";
 import { LeverageSwing } from "./LeverageSwing";
 import { FactsStrip } from "./Panel";
 import { LINEUP_COLUMN, PANEL_MOOD } from "./presentation";
-
-/** The lineup the desktop rail's HAVE/FADE is measured against: the focused VIP, or the focused Train. */
-export interface LeverageFocus {
-  label: string;
-  /** The VIP's key when a VIP is in focus, so Leverage vs field can highlight them. */
-  vipKey: string | null;
-  lineup: LiveLineupPlayer[];
-}
 
 type Corners = ReturnType<typeof squareCorners> | null;
 
@@ -85,7 +84,7 @@ function Standing({
         <p className="text-sm leading-5 font-semibold">
           {own === null
             ? `${vip.name}'s ownership left isn't in this contest's feed.`
-            : "The field average isn't in this contest's feed."}
+            : NO_FIELD_NOTE}
         </p>
       </Slab>
     );
@@ -138,9 +137,7 @@ function Final() {
       <p className={cn("mt-1 tabular-nums", HEADLINE)}>
         0% <span className="text-[22px] tracking-normal">left</span>
       </p>
-      <p className={WHY}>
-        No ownership left. Every game is final, so nothing can swing.
-      </p>
+      <p className={WHY}>{FINAL_NOTE}</p>
     </Slab>
   );
 }
@@ -217,7 +214,7 @@ function Compared({
         />
       ) : (
         <div className={LINEUP_COLUMN}>
-          <Note>No VIPs to compare with the field.</Note>
+          <Note>{NO_VIPS_NOTE}</Note>
         </div>
       )}
       <FactsStrip facts={leverageFacts(model, vip)} />
@@ -229,9 +226,7 @@ function Compared({
             vip={vip}
           />
         ) : (
-          <p className="px-4 pt-[22px] text-sm md:px-7">
-            Swing players aren't in this contest's feed.
-          </p>
+          <p className="px-4 pt-[22px] text-sm md:px-7">{NO_SWING_FEED_NOTE}</p>
         )}
         <LeverageLeaders model={model} />
       </div>
@@ -253,41 +248,28 @@ function LeveragePanel({
   /** The `search` of a link to a VIP's leverage. */
   vipHref: (vip: LiveVip) => string;
 }) {
-  const sport = baseSport(model.sport);
-  if (sport === "golf" || sport === "pga") {
-    // Golf never gets swing players or a field average; before the start nobody can have finished.
+  const state = leverageState(model);
+  if (state === "golf") {
+    // Before the start nobody can have finished.
     return model.contest.state === "upcoming" ? (
       <div className={LINEUP_COLUMN}>
         <Note>
-          <b className="font-semibold">
-            Golf has no swing players or field average.
-          </b>
+          <b className="font-semibold">{GOLF_NOTE}</b>
         </Note>
       </div>
     ) : (
       <LeadersOnly model={model}>
-        <b className="font-semibold">
-          Golf has no swing players or field average.
-        </b>{" "}
-        <span className="text-muted-foreground">
-          Its feed doesn't say who has finished.
-        </span>
+        <b className="font-semibold">{GOLF_NOTE}</b>{" "}
+        <span className="text-muted-foreground">{GOLF_REASON}</span>
       </LeadersOnly>
     );
   }
-  if (model.contest.state === "upcoming") return <Upcoming model={model} />;
-  if (isAllFinal(model)) return <Final />;
-  const noField = leverageRows(model).rows.every((row) => row.field === null);
-  if (
-    model.threat.availability === "unavailable" &&
-    noField &&
-    model.fieldOwnershipRemaining === null
-  ) {
+  if (state === "upcoming") return <Upcoming model={model} />;
+  if (state === "final") return <Final />;
+  if (state === "no-feed") {
     return (
       <LeadersOnly model={model}>
-        <b className="font-semibold">
-          Swing players and the field average aren't in this contest's feed.
-        </b>
+        <b className="font-semibold">{NO_FEED_NOTE}</b>
       </LeadersOnly>
     );
   }

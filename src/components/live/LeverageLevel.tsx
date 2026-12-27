@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LeverageRow } from "../../lib/leverage";
-import { spreadPins, wholePct } from "../../lib/leveragePhone";
+import { spreadPins, wholePct } from "../../lib/leverageView";
 import { VipAvatar } from "./atoms";
 
 /** The bar's width before it is measured: a 360px phone's. */

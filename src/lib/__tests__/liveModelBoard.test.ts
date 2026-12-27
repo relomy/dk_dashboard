@@ -153,39 +153,16 @@ describe("ownership leaders", () => {
 });
 
 describe("non-cashing summary", () => {
-  it("reads the summary figures and remaining players", () => {
+  it("reads the summary figures", () => {
     const snapshot = load();
     contestOf(snapshot).metrics.non_cashing = {
       users_not_cashing: 123,
       avg_pmr_remaining: 45.6,
-      top_remaining_players: [
-        { player_name: "Test Player", ownership_remaining_pct: 12.3 },
-      ],
     };
 
     expect(modelOf(snapshot).nonCashing).toEqual({
       availability: "available",
-      data: {
-        entriesNotCashing: 123,
-        avgPmrRemaining: 45.6,
-        topRemainingPlayers: [
-          { name: "Test Player", ownershipRemainingPct: 12.3 },
-        ],
-      },
-    });
-  });
-
-  it("keeps an explicit empty player list available", () => {
-    const snapshot = load();
-    contestOf(snapshot).metrics.non_cashing = {
-      users_not_cashing: 10,
-      avg_pmr_remaining: 20,
-      top_remaining_players: [],
-    };
-
-    expect(modelOf(snapshot).nonCashing).toMatchObject({
-      availability: "available",
-      data: { topRemainingPlayers: [] },
+      data: { entriesNotCashing: 123, avgPmrRemaining: 45.6 },
     });
   });
 
@@ -233,20 +210,17 @@ describe("swing players", () => {
 });
 
 describe("field ownership remaining", () => {
-  it("reads the field's average ownership remaining from the ownership leaders total, with no scope", () => {
+  it("reads the field's average ownership remaining from the ownership leaders total", () => {
     const field = modelOf(load()).fieldOwnershipRemaining;
     expect(field?.pct).toBeCloseTo(146.4668, 4);
-    expect(field?.scope).toBeNull();
   });
 
-  it("prefers the threat field remaining figure over the leaders total, with its scope", () => {
+  it("prefers the threat field remaining figure over the leaders total", () => {
     const snapshot = load();
     contestOf(snapshot).metrics.threat.field_remaining_pct = 150.5;
-    contestOf(snapshot).metrics.threat.field_remaining_scope = "contest_field";
 
     expect(modelOf(snapshot).fieldOwnershipRemaining).toEqual({
       pct: 150.5,
-      scope: "contest_field",
     });
   });
 

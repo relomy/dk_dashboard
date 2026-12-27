@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { LiveLineupPlayer } from "../liveModel";
 import {
   groupLineup,
-  haveOrFade,
   averageLineupOwnership,
   lineupOwnershipHint,
 } from "../livePresentation";
@@ -77,69 +76,6 @@ describe("lineup grouping", () => {
       groupLineup([player("a", "final")]).map((group) => group.label),
     ).toEqual(["Final"]);
     expect(groupLineup([])).toEqual([]);
-  });
-});
-
-describe("HAVE or FADE", () => {
-  const lineup = (...names: string[]): LiveLineupPlayer[] =>
-    keyedLineup(...names.map((name) => [name, null] as const));
-  const keyedLineup = (
-    ...rows: ReadonlyArray<readonly [string, string | null]>
-  ): LiveLineupPlayer[] =>
-    rows.map(([name, playerKey]) => ({
-      key: name,
-      slot: "FLEX",
-      name,
-      playerKey,
-      team: null,
-      position: null,
-      gameInfo: null,
-      locked: false,
-      gameStatus: null,
-      points: null,
-      projection: null,
-      clock: null,
-      matchup: null,
-      ownershipPct: null,
-      value: null,
-      salary: null,
-      valueIcon: null,
-      stats: null,
-      liveGolf: null,
-    }));
-
-  it("is HAVE when the focused lineup rosters the player and FADE when it does not", () => {
-    const focused = lineup("Ousmane Kromah", "Cayden Lee");
-
-    expect(
-      haveOrFade(focused, { name: "Ousmane Kromah", playerKey: null }),
-    ).toBe("have");
-    expect(
-      haveOrFade(focused, { name: "Duce Robinson", playerKey: null }),
-    ).toBe("fade");
-  });
-
-  it("matches by player_key when both sides carry one, whatever the names", () => {
-    const focused = keyedLineup(["Rams ", "nfl:rams"], ["Jets", "nfl:jets"]);
-
-    expect(
-      haveOrFade(focused, { name: "LA Rams", playerKey: "nfl:rams" }),
-    ).toBe("have");
-    expect(haveOrFade(focused, { name: "Jets", playerKey: "nfl:jets-2" })).toBe(
-      "fade",
-    );
-  });
-
-  it("falls back to the name with surrounding whitespace ignored", () => {
-    expect(
-      haveOrFade(lineup("Rams "), { name: "Rams", playerKey: "nfl:rams" }),
-    ).toBe("have");
-  });
-
-  it("is neither without a focused lineup", () => {
-    expect(
-      haveOrFade(null, { name: "Ousmane Kromah", playerKey: null }),
-    ).toBeNull();
   });
 });
 

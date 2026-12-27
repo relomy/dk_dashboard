@@ -62,12 +62,12 @@
   (entries below cash, their average PMR, the VIP's PMR), swing players grouped into Fade, Have and "Not known yet"
   (a locked slot could hide them) by the share of entries below cash with each, and the entries with the most ownership
   left. Golf, before the start, all final and a feed missing figures say so instead.
-- Leverage rail (desktop column, tablet below the other views):
-  - swing players from `metrics.threat.top_swing_players`, marked HAVE/FADE against the focused VIP
-    (or the focused Train on the Trains view)
-  - leverage vs field: each VIP's ownership remaining against the field average
-    (`ownership_watchlist.ownership_remaining_total_pct`)
-  - ownership leaders from `ownership_watchlist`: rank, ownership remaining, PMR and points
+- Leverage rail (desktop column on every other view; below the view, in two columns, under 1280px):
+  - swing players grouped as on the Leverage view, against the focused VIP (or the focused Train on the Trains view)
+  - ownership left: one bar per VIP in their colour, marked at the field average, with how much chalkier or rarer they
+    are
+  - most ownership left: rank, entry, PMR and ownership left
+  - golf, before the start, all final and a feed missing figures show one short note instead
 - A snapshot whose `schema_version` is not 3 shows an unsupported-format message (ADR 0002).
 
 ## Shifts Timeline

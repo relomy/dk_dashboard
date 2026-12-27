@@ -6,8 +6,8 @@ import { useIsPhone } from "../../hooks/useMediaQuery";
 import { formatAge, formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import TopBarSlot from "../TopBarSlot";
-import LeveragePanel, { type LeverageFocus } from "./LeveragePanel";
-import LeverageRail from "./LeverageRail";
+import LeveragePanel from "./LeveragePanel";
+import LeverageRail, { type LeverageFocus } from "./LeverageRail";
 import LiveRail from "./LiveRail";
 import {
   railTrains,
@@ -173,18 +173,16 @@ function CommandCenter({
   const vipHref = (vip: LiveVip) => searchFor("vips", { vip: vip.key });
   const trainHref = (train: LiveTrain) =>
     searchFor("trains", { train: train.id });
-  // HAVE/FADE follow the focused Train on the Trains view and the focused VIP (the URL's, else the first) everywhere else.
+  // The rail's Have and Fade follow the focused Train on the Trains view and the focused VIP (the URL's, else the first) everywhere else.
   const leverageFocus: LeverageFocus | null =
     view === "trains" && focusedTrain
       ? {
           label: `×${focusedTrain.entries} train`,
-          vipKey: null,
           lineup: focusedTrain.players,
         }
       : focusedVip
         ? {
             label: focusedVip.name,
-            vipKey: focusedVip.key,
             lineup: focusedVip.players,
           }
         : null;
@@ -293,7 +291,7 @@ function CommandCenter({
         {isPhone || view === "leverage" ? null : (
           <aside
             aria-label="Leverage"
-            className="min-w-0 border-t px-5 py-[22px] md:col-span-2 xl:col-span-1 xl:ml-3 xl:overflow-y-auto xl:border-t-0 xl:border-l"
+            className="min-w-0 border-t px-6 py-[22px] md:col-span-2 xl:col-span-1 xl:px-5 xl:ml-3 xl:overflow-y-auto xl:border-t-0 xl:border-l"
           >
             <LeverageRail model={model} focus={leverageFocus} />
           </aside>

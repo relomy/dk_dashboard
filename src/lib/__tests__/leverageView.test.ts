@@ -6,7 +6,7 @@ import {
   spreadPins,
   verdictOf,
   verdictSentence,
-} from "../leveragePhone";
+} from "../leverageView";
 import type { LiveLineupPlayer } from "../liveModel";
 
 const slot = (name: string, locked = false) =>
@@ -76,6 +76,29 @@ describe("groupSwing", () => {
       expect(groups(lineup, [swing("A"), swing("B", "pre-game")])).toEqual([
         ["all", ["A", "B"]],
       ]);
+  });
+});
+
+describe("groupSwing matching", () => {
+  const rostered = (name: string, playerKey: string | null) =>
+    [{ name, playerKey, locked: false }] as LiveLineupPlayer[];
+  const sideOf = (
+    lineup: LiveLineupPlayer[],
+    name: string,
+    playerKey: string | null,
+  ) => groupSwing(lineup, [{ name, playerKey, gameStatus: null }])[0].side;
+
+  it("matches by player_key when both sides carry one, whatever the names", () => {
+    expect(sideOf(rostered("Rams ", "nfl:rams"), "LA Rams", "nfl:rams")).toBe(
+      "have",
+    );
+    expect(sideOf(rostered("Jets", "nfl:jets"), "Jets", "nfl:jets-2")).toBe(
+      "fade",
+    );
+  });
+
+  it("falls back to the name with surrounding whitespace ignored", () => {
+    expect(sideOf(rostered("Rams ", null), "Rams", "nfl:rams")).toBe("have");
   });
 });
 

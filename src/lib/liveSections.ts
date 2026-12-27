@@ -15,18 +15,17 @@ export function available<T>(data: T): Section<T> {
   return { availability: "available", data };
 }
 
-/** The threat metrics' contest figure first (captioned by its scope), then the ownership leaders total. */
+/** The threat metrics' contest figure first, then the ownership leaders total. */
 export function buildFieldRemaining(
   contest: Contest,
 ): LiveFieldRemaining | null {
   const threat = contest.metrics?.threat;
   const threatPct = numberOrNull(threat?.field_remaining_pct);
-  if (threatPct !== null)
-    return { pct: threatPct, scope: threat?.field_remaining_scope ?? null };
+  if (threatPct !== null) return { pct: threatPct };
   const leadersPct = numberOrNull(
     contest.ownership_watchlist?.ownership_remaining_total_pct,
   );
-  return leadersPct === null ? null : { pct: leadersPct, scope: null };
+  return leadersPct === null ? null : { pct: leadersPct };
 }
 
 /**
@@ -99,11 +98,6 @@ export function buildNonCashing(contest: Contest): Section<LiveNonCashing> {
   return available({
     entriesNotCashing: summary.users_not_cashing,
     avgPmrRemaining: summary.avg_pmr_remaining,
-    topRemainingPlayers:
-      summary.top_remaining_players?.slice(0, 10).map((player) => ({
-        name: player.player_name,
-        ownershipRemainingPct: player.ownership_remaining_pct,
-      })) ?? null,
   });
 }
 
