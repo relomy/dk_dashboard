@@ -3,6 +3,9 @@ export interface EnvBindings {
   DASHBOARD_API_KEY?: string;
   SESSION_PEPPER?: string;
   ALLOWED_ORIGINS?: string;
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  ACCESS_DEV_EMAIL?: string;
   AUTH_DB: D1Database;
 }
 

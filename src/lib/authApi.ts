@@ -134,6 +134,10 @@ function parseAuthUser(value: unknown): AuthUser {
   };
 }
 
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
 function parseAdminUser(value: unknown): AdminUser {
   if (!isObject(value)) {
     throw new Error("Invalid admin user response.");
@@ -159,7 +163,58 @@ function parseAdminUser(value: unknown): AdminUser {
     is_active: isActive,
     must_change_password: mustChangePassword,
     last_login_at: lastLoginAt,
+    email: stringOrNull(value.email),
+    draftkings_username: stringOrNull(value.draftkings_username),
   };
+}
+
+export interface SignInMethods {
+  access: boolean;
+}
+
+const SIGN_IN_METHODS_TIMEOUT_MS = 3000;
+
+async function requestSignInMethods(
+  signal: AbortSignal,
+): Promise<SignInMethods> {
+  try {
+    const response = await fetch("/api/auth/methods", {
+      method: "GET",
+      credentials: "include",
+      signal,
+    });
+    if (!response.ok) {
+      return { access: false };
+    }
+    const payload: unknown = await response.json();
+    return { access: isObject(payload) && payload.access === true };
+  } catch {
+    return { access: false };
+  }
+}
+
+/** Never throws: any failure or a slow reply means Access sign-in is off. */
+export async function fetchSignInMethods(): Promise<SignInMethods> {
+  if (config.useMock) {
+    return { access: false };
+  }
+
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<SignInMethods>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve({ access: false });
+    }, SIGN_IN_METHODS_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([
+      requestSignInMethods(controller.signal),
+      timedOut,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
@@ -244,6 +299,8 @@ export async function createAdminUser(input: {
   username: string;
   role: AuthRole;
   temporaryPassword?: string;
+  email?: string;
+  draftkingsUsername?: string;
 }): Promise<{ user: AdminUser; temporaryPassword: string }> {
   const payload = await requestJson<{
     user: unknown;
@@ -256,6 +313,10 @@ export async function createAdminUser(input: {
       ...(input.temporaryPassword
         ? { temporary_password: input.temporaryPassword }
         : {}),
+      ...(input.email ? { email: input.email } : {}),
+      ...(input.draftkingsUsername
+        ? { draftkings_username: input.draftkingsUsername }
+        : {}),
     },
   });
   const temp =
@@ -265,6 +326,39 @@ export async function createAdminUser(input: {
   return {
     user: parseAdminUser(payload.user),
     temporaryPassword: temp,
+  };
+}
+
+export type AdminUserDetails = Pick<
+  AdminUser,
+  "id" | "email" | "draftkings_username"
+>;
+
+/** A null field is cleared; a missing one stays as it is. */
+export async function updateAdminUser(input: {
+  userId: string;
+  email?: string | null;
+  draftkingsUsername?: string | null;
+}): Promise<AdminUserDetails> {
+  const payload = await requestJson<{ user?: unknown }>(
+    "/api/admin/users-update",
+    {
+      method: "POST",
+      body: {
+        user_id: input.userId,
+        email: input.email,
+        draftkings_username: input.draftkingsUsername,
+      },
+    },
+  );
+  const user = payload.user;
+  if (!isObject(user) || typeof user.id !== "string") {
+    throw new Error("Invalid admin user response.");
+  }
+  return {
+    id: user.id,
+    email: stringOrNull(user.email),
+    draftkings_username: stringOrNull(user.draftkings_username),
   };
 }
 

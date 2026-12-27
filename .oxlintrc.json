@@ -332,21 +332,6 @@
     },
     {
       "files": [
-        "src/routes/AdminUsers.tsx"
-      ],
-      "rules": {
-        "eslint/max-lines-per-function": [
-          "error",
-          {
-            "max": 320,
-            "skipBlankLines": true,
-            "skipComments": true
-          }
-        ]
-      }
-    },
-    {
-      "files": [
         "src/lib/timelineSource.ts"
       ],
       "rules": {

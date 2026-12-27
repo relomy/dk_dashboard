@@ -142,4 +142,6 @@ export interface AdminUser {
   is_active: boolean;
   must_change_password: boolean;
   last_login_at: string | null;
+  email: string | null;
+  draftkings_username: string | null;
 }

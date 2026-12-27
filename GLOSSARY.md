@@ -91,6 +91,16 @@ A User role with administrative rights, including creating other users.
 **Friend**:
 A standard, non-administrative User role.
 
+**Access sign-in**:
+Signing in with a one-time code sent by email. Cloudflare Access checks the code; the dashboard then starts its own
+session for the User with that email.
+_Avoid_: SSO, magic link
+
+**Access list**:
+The emails Cloudflare Access will send a code to, kept in Cloudflare. Being on it makes nobody a User: the Owner adds
+that separately.
+_Avoid_: allowlist (**Allowlist** is this glossary's list of unread paths)
+
 **Profile**:
 A locally saved, named set of rules for filtering which VIP entries you see. It
 lives in the browser, not on a User.

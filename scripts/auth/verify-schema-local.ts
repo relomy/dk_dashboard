@@ -111,4 +111,16 @@ assertSingleNumericCount(
   "users.must_change_password",
 );
 
+assertSingleNumericCount(
+  "SELECT COUNT(*) AS count FROM pragma_table_info('users') WHERE name = 'email';",
+  1,
+  "users.email",
+);
+
+assertSingleNumericCount(
+  "SELECT COUNT(*) AS count FROM sqlite_master WHERE type = 'index' AND name = 'idx_users_email';",
+  1,
+  "idx_users_email",
+);
+
 console.log("Local auth schema verification passed.");

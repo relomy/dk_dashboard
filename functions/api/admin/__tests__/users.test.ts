@@ -182,6 +182,8 @@ describe("/api/admin/users", () => {
           is_active: true,
           must_change_password: false,
           last_login_at: "2026-02-22T01:00:00Z",
+          email: null,
+          draftkings_username: null,
         },
       ],
     });

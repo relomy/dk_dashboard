@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hashPassword, verifyPassword } from "../password";
+import { hashPassword, NO_PASSWORD_HASH, verifyPassword } from "../password";
 
 describe("password hashing", () => {
   it("uses Cloudflare-worker-safe PBKDF2 iterations", async () => {
@@ -15,4 +15,13 @@ describe("password hashing", () => {
     await expect(verifyPassword(password, hashed)).resolves.toBe(true);
     await expect(verifyPassword("wrong_password", hashed)).resolves.toBe(false);
   });
+
+  it.each(["", NO_PASSWORD_HASH, "password"])(
+    "never accepts %j against the no-password value",
+    async (password) => {
+      await expect(verifyPassword(password, NO_PASSWORD_HASH)).resolves.toBe(
+        false,
+      );
+    },
+  );
 });

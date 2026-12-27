@@ -146,7 +146,7 @@ it("allows owner users to view and create users from /admin/users", async () => 
   ).toBeInTheDocument();
   expect(await screen.findByRole("table")).toBeInTheDocument();
 
-  fireEvent.change(screen.getByLabelText(/username/i), {
+  fireEvent.change(screen.getByLabelText("Username"), {
     target: { value: "friend_1" },
   });
   fireEvent.change(screen.getByLabelText(/role/i), {

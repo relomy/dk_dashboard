@@ -299,5 +299,10 @@ describe("/api/auth/login", () => {
     expect(
       db.calls.some((call) => call.sql.includes("INSERT INTO auth_audit_log")),
     ).toBe(true);
+    const audit = db.calls.find((call) =>
+      call.sql.includes("INSERT INTO auth_audit_log"),
+    );
+    // A password sign-in records no metadata.
+    expect(audit?.args[4]).toBeNull();
   });
 });
