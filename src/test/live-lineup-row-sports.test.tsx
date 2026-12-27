@@ -108,6 +108,15 @@ describe("golf rows", () => {
     expect(row.querySelectorAll("[data-hole]")).toHaveLength(0);
   });
 
+  it.each(["Withdrew One", "Unscored One"])(
+    "rules %s off without a points bar",
+    async (name) => {
+      await renderLineup(rows, { sport: "golf" });
+      expect(rowOf(name).querySelector("[data-bar]")).toBeNull();
+      expect(rowOf(name).querySelector("[data-hole]")).toBeNull();
+    },
+  );
+
   it("says a golfer without live scoring has none", async () => {
     await renderLineup(rows, { sport: "golf" });
     const row = rowOf("Unscored One");
@@ -186,6 +195,24 @@ describe("Showdown rows", () => {
     expect(flex.getByText("NO")).toBeInTheDocument();
     expect(flex.getByText("20.00")).toBeInTheDocument();
   });
+
+  it.each([
+    ["In Progress", "text-foreground"],
+    ["Final", "text-value-poor"],
+  ])(
+    "colours the Captain's Per $1k like the row when the game is %s",
+    async (status, tone) => {
+      await renderLineup(
+        rows.map((row) => ({ ...row, game_status: status })),
+        { sport: "nflshowdown" },
+      );
+      const captain = within(rowOf("Captain Guy"));
+      fireEvent.click(captain.getByRole("button"));
+      const [inRow, inDetail] = captain.getAllByText("2.0");
+      expect(inRow).toHaveClass(tone);
+      expect(inDetail).toHaveClass(tone);
+    },
+  );
 
   it("opens the Captain for the points before the multiplier and shows no projection", async () => {
     await renderLineup(rows, { sport: "nflshowdown" });

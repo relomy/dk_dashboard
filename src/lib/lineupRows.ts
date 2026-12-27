@@ -66,8 +66,8 @@ export interface LineupRow {
   valueTier: ValueTier | null;
   /** Holes played today out of 18; null for a plain divider. */
   holes: number | null;
-  /** Shares of the lineup's largest score or projection, 0 to 1. */
-  bar: { points: number; projection: number };
+  /** Shares of the lineup's largest score or projection, 0 to 1; null in golf, which has no bar. */
+  bar: { points: number; projection: number } | null;
   /** A withdrawn golfer. */
   dimmed: boolean;
   detail: RowDetailItem[];
@@ -160,13 +160,13 @@ function gameOf(player: LiveLineupPlayer): string | null {
   return start ? `${start.away}@${start.home}` : null;
 }
 
-/** The player's side of their game: "at MIZZ", "vs. FSU", else the matchup as sent. */
+/** The player's side of their game: "at MIZZ", "vs FSU", else the matchup as sent. */
 function sideOf(player: LiveLineupPlayer): string | null {
-  if (player.matchup) return player.matchup;
+  if (player.matchup) return player.matchup.trim().replace(/^vs\./i, "vs");
   const start = startOf(player);
   if (!start) return null;
   if (player.team === start.away) return `at ${start.home}`;
-  if (player.team === start.home) return `vs. ${start.away}`;
+  if (player.team === start.home) return `vs ${start.away}`;
   return `${start.away}@${start.home}`;
 }
 
@@ -175,7 +175,7 @@ const liveClock = (player: LiveLineupPlayer) =>
 
 /** The game and clock beside a name; either one alone when the feed sends only that. */
 function matchupBeside(player: LiveLineupPlayer): LineupRow["matchup"] {
-  const full = sideOf(player)?.trim().replace(/^vs\./i, "vs") ?? null;
+  const full = sideOf(player);
   const short = full?.replace(/^at\s+/i, "@") ?? null;
   const clock = liveClock(player);
   const join = (side: string | null) =>
@@ -267,7 +267,8 @@ function statOf(
   }
   if (player.stats) return player.stats;
   if (player.points === null) return "No score in the feed";
-  return player.points === 0 ? "No stats yet" : "Stats not in the feed";
+  if (player.points !== 0) return "Stats not in the feed";
+  return player.gameStatus === "final" ? "No stats" : "No stats yet";
 }
 
 /** Points per $1,000 of salary; null without both. */
@@ -326,7 +327,12 @@ function detailOf(player: LiveLineupPlayer, context: Context): RowDetailItem[] {
   if (isCaptain(player)) {
     const base = player.points === null ? null : formatPoints(player.points);
     // The pool's value, so the figure agrees with the row's whatever price the lineup row carries.
-    return [salary, plain("Before ×1.5", base), rate("Per $1k", player.value)];
+    // Coloured as the row's value is: plain while the game is on, its tier once final.
+    const perK = {
+      ...rate("Per $1k", player.value),
+      tier: valueTierOf(player, context),
+    };
+    return [salary, plain("Before ×1.5", base), perK];
   }
   if (player.gameStatus === "final") {
     return [salary, rate("Per $1k", perThousand(player.points, player.salary))];
@@ -378,10 +384,12 @@ function rowOf(
         : formatValue(player.value),
     valueTier: preGame ? null : valueTierOf(player, context),
     holes: context.golf ? holesPlayed(player) : null,
-    bar: {
-      points: preGame ? 0 : share(points),
-      projection: share(projectionOf(player, context.golf)),
-    },
+    bar: context.golf
+      ? null
+      : {
+          points: preGame ? 0 : share(points),
+          projection: share(projectionOf(player, context.golf)),
+        },
     dimmed: context.golf && isWithdrawn(player),
     detail: detailOf(player, context),
     sortPoints: preGame ? null : points,

@@ -47,6 +47,8 @@ function Own({ row }: { row: Row }) {
               }
         }
       />
+      {/* The column labels sit outside the row, so each figure names itself. */}
+      <span className="sr-only">own % </span>
       {row.own === null ? <Missing /> : <span>{row.own}</span>}
     </span>
   );
@@ -55,11 +57,16 @@ function Own({ row }: { row: Row }) {
 function Value({ row }: { row: Row }) {
   return (
     <span className={cn(VALUE_WIDTH, "shrink-0 text-right font-semibold")}>
-      {row.value === null ? (
-        <Missing />
-      ) : row.value ? (
-        <span className={toneOf(row.valueTier)}>{row.value}</span>
-      ) : null}
+      {row.value === "" ? null : (
+        <>
+          <span className="sr-only">value </span>
+          {row.value === null ? (
+            <Missing />
+          ) : (
+            <span className={toneOf(row.valueTier)}>{row.value}</span>
+          )}
+        </>
+      )}
     </span>
   );
 }
@@ -159,7 +166,7 @@ function Marker({ row }: { row: Row }) {
   );
 }
 
-/** The divider under a row: holes played in golf, else points over projection, else a plain rule. */
+/** The divider under a row: holes played in golf, else points over projection; a plain rule without either. */
 function Divider({ row }: { row: Row }) {
   if (row.holes !== null) {
     return (
@@ -190,14 +197,20 @@ function Divider({ row }: { row: Row }) {
       className="absolute right-4 bottom-0 left-16 h-[3px]"
     >
       <span className="absolute inset-x-0 bottom-0 h-px bg-border" />
-      <span
-        className={cn(fill, "bg-foreground/[0.13]")}
-        style={{ width: `${row.bar.projection * 100}%` }}
-      />
-      <span
-        className={cn(fill, "bg-foreground")}
-        style={{ width: `${row.bar.points * 100}%` }}
-      />
+      {row.bar ? (
+        <>
+          <span
+            data-bar="projection"
+            className={cn(fill, "bg-foreground/[0.13]")}
+            style={{ width: `${row.bar.projection * 100}%` }}
+          />
+          <span
+            data-bar="points"
+            className={cn(fill, "bg-foreground")}
+            style={{ width: `${row.bar.points * 100}%` }}
+          />
+        </>
+      ) : null}
     </span>
   );
 }

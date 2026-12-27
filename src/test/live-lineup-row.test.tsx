@@ -168,6 +168,32 @@ describe("group header", () => {
       within(group(/^yet to play/i)).getByText("1 of 2 still hidden"),
     ).toBeInTheDocument();
   });
+
+  it("puts revealed players before locked slots, except in lineup order", async () => {
+    await renderLineup([LOCKED, PRE]);
+    expect(names()).toEqual(["Later Guy", "Locked"]);
+    fireEvent.click(sortButton());
+    expect(names()).toEqual(["Locked", "Later Guy"]);
+  });
+
+  it("spaces a group from the rows above it, unless the legend already does", async () => {
+    await renderLineup([LIVE, PRE, FINAL]);
+    expect(group(/^playing now/i).parentElement).not.toHaveClass("mt-5");
+    expect(group(/^yet to play/i).parentElement).toHaveClass("mt-5");
+    expect(group(/^final/i).parentElement).toHaveClass("mt-5");
+  });
+
+  it("adds no space after the legend", async () => {
+    await renderLineup([LIVE, LOCKED]);
+    expect(group(/^yet to play/i).parentElement).not.toHaveClass("mt-5");
+  });
+
+  it("lets a long grey line wrap rather than cutting it", async () => {
+    await renderLineup([LIVE, MATE]);
+    expect(screen.getByText("CIN at IND, 32m left")).not.toHaveClass(
+      "truncate",
+    );
+  });
 });
 
 // jsdom evaluates no breakpoints, so the two forms and their classes are asserted.
@@ -252,6 +278,30 @@ describe("states that must not look alike", () => {
     expect(row.querySelector("[data-own='missing']")).not.toBeNull();
   });
 
+  it("does not promise a finished player more stats", async () => {
+    await renderLineup([{ ...FINAL, fantasy_points: 0, stats_text: "" }]);
+    expect(
+      within(rowOf("Final Guy")).getByText("No stats"),
+    ).toBeInTheDocument();
+  });
+
+  it("names ownership and value for a screen reader", async () => {
+    await renderLineup([LIVE]);
+    expect(within(rowOf("Live Guy")).getByRole("button")).toHaveAccessibleName(
+      /own % ?31\.5 ?value ?2\.5/,
+    );
+  });
+
+  it("says each missing figure is unavailable once, and names no blank value", async () => {
+    await renderLineup([{ ...LIVE, ownership_pct: null, value: null }, PRE]);
+    expect(within(rowOf("Live Guy")).getByRole("button")).toHaveAccessibleName(
+      /own % ?unavailable ?value ?unavailable$/,
+    );
+    expect(
+      within(rowOf("Later Guy")).getByRole("button"),
+    ).not.toHaveAccessibleName(/value/);
+  });
+
   it("says stats are missing when there is a score", async () => {
     await renderLineup([{ ...LIVE, stats_text: null }]);
     expect(
@@ -266,6 +316,13 @@ describe("states that must not look alike", () => {
     expect(within(row).getByText("12.0")).toBeInTheDocument();
     expect(row).not.toHaveTextContent("0.00");
     expect(within(row).queryByText("unavailable")).toBeNull();
+  });
+
+  it("writes vs without a period before the start too", async () => {
+    await renderLineup([{ ...PRE, team: "MIZZ" }, LOCKED]);
+    expect(
+      within(rowOf("Later Guy")).getByText("vs FSU, 7:30 PM ET"),
+    ).toBeInTheDocument();
   });
 
   it("shows one line of dashed slots before the contest starts", async () => {

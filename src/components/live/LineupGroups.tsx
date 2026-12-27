@@ -16,11 +16,13 @@ import { useGlide } from "./useGlide";
 /** Edge to edge on a phone; one column, capped, in the desktop content column. */
 const COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
 
-/** Most points first; rows without a score keep their lineup order at the end. */
+/** Most points first; rows without a score keep their lineup order after them, locked slots last. */
 function byPoints(rows: Row[]): Row[] {
   const figure = (row: Row) => row.sortPoints ?? Number.NEGATIVE_INFINITY;
-  return [...rows].sort((a, b) =>
-    figure(a) === figure(b) ? 0 : figure(b) - figure(a),
+  return [...rows].sort(
+    (a, b) =>
+      Number(a.locked) - Number(b.locked) ||
+      (figure(a) === figure(b) ? 0 : figure(b) - figure(a)),
   );
 }
 
@@ -34,16 +36,15 @@ function Heading({
   summary: string | null;
 }) {
   return (
-    <div className="flex items-baseline gap-2 px-4 pt-3.5 pb-2">
+    <div className="flex flex-wrap items-baseline gap-x-2 px-4 pt-3.5 pb-2">
       <h3
         id={id}
         className="text-base leading-5 font-[650] tracking-[-0.015em]"
       >
         {title}
       </h3>
-      <p className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
-        {summary}
-      </p>
+      {/* Never cut off: a line that does not fit beside the heading wraps below it. */}
+      <p className="text-[13px] text-muted-foreground">{summary}</p>
     </div>
   );
 }
@@ -173,8 +174,12 @@ function LineupGroups({
   };
   return (
     <div ref={ref} className={cn(COLUMN, "mt-4")}>
-      {view.groups.map((group) => (
-        <div key={group.id}>
+      {view.groups.map((group, index) => (
+        // The legend already parts the group after it from the rows above.
+        <div
+          key={group.id}
+          className={cn(index > 0 && view.groups[index - 1] !== last && "mt-5")}
+        >
           <Group
             group={group}
             byScore={byScore}
