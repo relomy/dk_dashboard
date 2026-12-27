@@ -29,7 +29,6 @@ describe("a quick return", () => {
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
     expect(feed.unseenCount()).toBe(1);
     expect(feed.unsurfaced()).toHaveLength(1);
-    expect(feed.autoAdvanced()).toBe(false);
   });
 
   it("clears the shown shifts and keeps the others", () => {
@@ -88,7 +87,6 @@ describe("a quick return", () => {
     at(QUICK);
     feed.record(model, { visit: true });
     expect(feed.feed()).toEqual([]);
-    expect(feed.autoAdvanced()).toBe(true);
   });
 
   it("keeps a cash line move that was not shown", () => {
@@ -157,11 +155,11 @@ describe("shown shifts", () => {
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 
-  it("are forgotten by marking as seen", () => {
+  it("are forgotten by opening the Summary", () => {
     const { feed, at } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
     showAll(feed);
-    feed.markSeen();
+    feed.openSummary("nfl");
     feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: false });
     at(T0 + MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: true });

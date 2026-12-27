@@ -69,9 +69,11 @@ function stubFeed(initial: ShiftItem[], away: AwaySummary | null = null) {
     unsurfaced: () =>
       items.filter((item) => item.priority === "high" && !item.surfaced),
     awaySummary: () => away,
-    autoAdvanced: () => false,
     seenSnapshotAt: () => null,
-    markSeen: vi.fn(),
+    comparison: () => null,
+    holdPage: () => () => {},
+    setPageVisible: () => {},
+    openSummary: vi.fn(),
     markShown: vi.fn(),
     markSurfaced: vi.fn((ids: string[]) => {
       items = items.map((item) =>

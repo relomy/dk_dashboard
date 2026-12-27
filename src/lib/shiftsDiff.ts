@@ -42,7 +42,7 @@ function playerIdOf(player: PlayerDigest): string {
  * slot position: no points before, the first points as its move. Every other move is the player's own points,
  * matched by `playerKey`; a player who appears (a late swap) is not compared.
  */
-function lineupDiff(
+export function lineupDiff(
   before: PlayerDigest[],
   after: PlayerDigest[],
 ): { slots: LineupSlotDiff[]; changedCount: number } {

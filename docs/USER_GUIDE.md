@@ -18,7 +18,7 @@
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
 - `Sport`: one sport view with contests grouped by state and player pool search/sort.
 - `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For what changed between snapshots, see the Shifts Timeline below.
-- `Shifts (/shifts/:sport)`: the Summary tab shows what moved since you last looked; the Timeline tab is a log of the sport's primary contest (see below).
+- `Shifts (/shifts/:sport)`: the Summary tab shows where each VIP stands against the cash line and what moved since you last looked; the Timeline tab is a log of the sport's primary contest (see below).
 - `Health`: snapshot freshness and per-sport status diagnostics.
 - `Settings`: manage local profiles used for VIP lineup filtering.
 
@@ -77,9 +77,15 @@
 
 ## Shifts Summary
 
-- `Mark as seen` acknowledges everything listed.
-- Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible: a High row in the banner, or any card on this page. The count in the top bar does not count. Anything not yet shown stays, and anything that has moved since it was shown is reported from where you saw it.
-- After a longer absence nothing is cleared by itself.
+- One row per VIP on a shared points scale, with the cash line as a fixed amber mark. A ring is where the VIP was, a dot is where they are now; green means cashing and rose means not. Level with the line counts as cashing.
+- Each row shows the VIP's points to cash. A VIP who crossed the cash line says why: what they scored and what the line did over the same stretch (`Fell out. Scored 12.30, but the line rose 23.52`). Other rows show points scored and rank.
+- Crossings come first, then the biggest moves in points to cash. A VIP with nothing new comes last and reads `No change`.
+- The heading says when the comparison starts and how far the cash line has moved since.
+- Tap a row on a phone to see the players who scored, newly revealed players and the stats line. On a wider screen they sit in a panel beside the rows.
+- Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Switching to the Timeline and back keeps them; reloading counts as leaving. So does coming back to a Shifts page left in a hidden tab for 10 minutes or more: the rows, and the Timeline divider, restart from the last moment you could see the Summary. A shorter absence keeps them.
+- Anything that arrives while the tab is hidden stays unread until you can see the Summary.
+- Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible, such as a High row in the banner. The count in the top bar does not count. After a longer absence nothing is cleared by itself.
+- Once the contest completes, the page shows final standings.
 
 ## Contest replay
 
@@ -119,7 +125,7 @@
 - The tabs follow the usual keyboard pattern: the arrow keys switch between Summary and Timeline, and Space or Enter activates the focused tab.
 - Filters and Compact are kept while you switch between the Summary and Timeline tabs and start over when you reload. They are not saved in the address or in browser storage.
 - Loading shows progress; if the manifest or the latest snapshot cannot be fetched you get an error with Retry. A snapshot that fails to load or is not fresh is marked on the rail, and the Steps either side are compared across it. Retry on a failed snapshot says "Retry failed" if it still cannot be fetched, and moves focus to the new Step when it works. A sport with no primary contest shows "There is nothing to follow live for this sport." and a rail with nothing to show says "No VIP shifts yet".
-- The Timeline never changes your Seen mark; it has no unseen state. A divider reading `Last looked · HH:MM` (with the date when it is an earlier day) shows where your Seen mark falls; if it is older than the loaded range, a note at the tail says `You last looked at HH:MM, earlier than shown`.
+- The Timeline never changes your Seen mark; it has no unseen state. A divider reading `Last looked · HH:MM` (with the date when it is an earlier day) shows where your Seen mark falls, or where it was before you opened Shifts if you have opened the Summary; if it is older than the loaded range, a note at the tail says `You last looked at HH:MM, earlier than shown`.
 
 ## Profiles and VIP filtering
 

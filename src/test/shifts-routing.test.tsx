@@ -3,6 +3,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { memoryStorage } from "../lib/__tests__/shiftsTestKit";
+import { writeLastViewedSport } from "../lib/landing";
 import { load } from "./liveHarness";
 
 afterEach(() => {
@@ -70,9 +72,7 @@ describe("/shifts/:sport", () => {
     renderApp("owner", "/shifts/nfl");
     expect(await screen.findByRole("heading", { name: "Shifts" })).toBeTruthy();
     expect(screen.getByText("DK/LIVE")).toBeTruthy();
-    expect(
-      await screen.findByText(/nothing has moved since you last looked/i),
-    ).toBeTruthy();
+    expect(await screen.findByText(/nothing has moved since/i)).toBeTruthy();
     expect(
       screen.getByRole("tab", { name: "Summary", selected: true }),
     ).toBeTruthy();
@@ -88,7 +88,7 @@ describe("/shifts/:sport", () => {
   it("keeps the Shifts page and the shell when a later Latest pointer refetch fails", async () => {
     let status = 200;
     const client = renderApp("owner", "/shifts/nfl", () => status);
-    await screen.findByText(/nothing has moved since you last looked/i);
+    await screen.findByText(/nothing has moved since/i);
     expect(screen.getByRole("link", { name: /golf/i })).toBeInTheDocument();
 
     status = 500;
@@ -100,13 +100,19 @@ describe("/shifts/:sport", () => {
 
     expect(client.getQueryState(["latest"])?.status).toBe("error");
     expect(screen.getByRole("heading", { name: "Shifts" })).toBeInTheDocument();
-    expect(
-      screen.getByText(/nothing has moved since you last looked/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/nothing has moved since/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /golf/i })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /^Shifts, \d+ unseen$/ }),
     ).toBeInTheDocument();
+  });
+
+  it("follows the sport in the address when the Timeline is opened directly", async () => {
+    vi.stubGlobal("localStorage", memoryStorage());
+    writeLastViewedSport("golf");
+    renderApp("friend", "/shifts/nfl/timeline");
+    const entry = await screen.findByRole("link", { name: /^Shifts, / });
+    expect(entry.getAttribute("href")).toBe("/shifts/nfl");
   });
 
   it("opens the Timeline tab for a friend at its own address", async () => {

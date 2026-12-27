@@ -203,7 +203,7 @@ describe("crossing causes", () => {
     const { feed } = seededFeed();
     if (path === "out")
       feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.markSeen();
+    feed.openSummary("nfl");
     feed.record(
       nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
       { visit: false },
@@ -224,7 +224,7 @@ describe("crossing causes", () => {
     const { feed } = seededFeed();
     if (path === "out")
       feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.markSeen();
+    feed.openSummary("nfl");
     feed.record(
       nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
       { visit: false },
@@ -512,14 +512,14 @@ describe("completed contest", () => {
     expect(feed.unsurfaced()).toHaveLength(2);
   });
 
-  it("is cleared by marking as seen, even after it was surfaced, and does not return", () => {
+  it("is cleared by opening the Summary, even after it was surfaced, and does not return", () => {
     const { feed } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
       visit: false,
     });
     feed.markSurfaced([contestItems(feed)[0].id]);
     expect(contestItems(feed)).toHaveLength(1);
-    feed.markSeen();
+    feed.openSummary("nfl");
     expectQuiet(feed);
     feed.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
       visit: false,
