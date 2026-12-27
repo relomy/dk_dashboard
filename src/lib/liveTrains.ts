@@ -19,7 +19,7 @@ import {
 } from "./livePlayers";
 import { isGolfSport } from "./liveGolf";
 import { available, UNAVAILABLE } from "./liveSections";
-import { numberOrNull, readValueIcon } from "./playerPool";
+import { numberOrNull, readValueIcon, liveGolfOf } from "./playerPool";
 import type { Player } from "./types";
 
 /** A VIP shares this many players or more with a Train before the VIP view points at it. */
@@ -69,7 +69,7 @@ function buildTrainPlayers(
     // A pre-game status is a start time the card does not repeat. A status that is no game status (golf's
     // tournament name) stays the clock, as it always was.
     const golf = isGolfSport(sport);
-    // Golf keeps its pre-#247 Trains data (its own card, #239): no stats or projection, and the status text as the clock.
+    // Golf Trains carry no stats or projection, and the status text is the clock.
     const clock = golf
       ? nonEmptyString(player?.game_status)
       : status === "pre-game"
@@ -83,6 +83,9 @@ function buildTrainPlayers(
       name: slot.label,
       playerKey: player?.player_key ?? null,
       locked: slot.locked,
+      team: nonEmptyString(player?.team),
+      position: nonEmptyString(player?.position),
+      gameInfo: nonEmptyString(player?.game_status),
       gameStatus: status,
       points: numberOrNull(player?.fantasy_points),
       projection: golf ? null : numberOrNull(player?.rt_projection),
@@ -93,7 +96,7 @@ function buildTrainPlayers(
       salary: numberOrNull(player?.salary),
       valueIcon: readValueIcon(player?.value_icon),
       stats: golf ? null : nonEmptyString(player?.stats_text),
-      liveGolf: null,
+      liveGolf: liveGolfOf(player),
     };
   });
 }

@@ -295,7 +295,7 @@ describe("lineup", () => {
     expect(within(playing).getByText("31.5")).toBeInTheDocument();
     expect(within(playing).getByText("QB")).toBeInTheDocument();
     expect(
-      within(screen.getByRole("region", { name: /^done/i })).getByText(
+      within(screen.getByRole("region", { name: /^final/i })).getByText(
         "Finished Guy",
       ),
     ).toBeInTheDocument();
@@ -313,12 +313,12 @@ describe("lineup", () => {
 
     expect(
       within(screen.getByRole("region", { name: /^playing now/i })).getByText(
-        "FSU@MIZZ",
+        /FSU at MIZZ/,
       ),
     ).toBeInTheDocument();
     expect(
-      within(screen.getByRole("region", { name: /^done/i })).getByText(
-        "ISU@ARIZ",
+      within(screen.getByRole("region", { name: /^final/i })).getByText(
+        /ISU at ARIZ/,
       ),
     ).toBeInTheDocument();
   });
@@ -344,7 +344,7 @@ describe("lineup", () => {
     setLineupPool(snapshot);
     await renderLive(snapshot, TRAINS);
 
-    expect(screen.getByText("Locked 🔒")).toBeInTheDocument();
+    expect(screen.getByText("Locked")).toBeInTheDocument();
     expect(screen.queryByText(/LOCKED/)).not.toBeInTheDocument();
   });
 

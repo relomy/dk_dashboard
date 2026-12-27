@@ -1,11 +1,5 @@
 import { cn } from "@/lib/utils";
-import type {
-  CardOwn,
-  CardPill,
-  PositionHue,
-  SlotChip,
-} from "../../lib/liveModel";
-import { TIER_TONE } from "./tierTone";
+import type { PositionHue, SlotChip } from "../../lib/liveModel";
 
 const HUE_CLASS: Record<PositionHue, string> = {
   blue: "border-pos-blue text-pos-blue",
@@ -17,23 +11,26 @@ const HUE_CLASS: Record<PositionHue, string> = {
   none: "border-border text-muted-foreground",
 };
 
-/** Shared height of the ownership cell and the value pill, so they line up in a row. */
-const CELL_HEIGHT = "h-[21px]";
-
 const CHIP_BOX =
-  "inline-flex h-[17px] min-w-8 items-center justify-center text-[10px] leading-none font-bold";
+  "inline-flex h-[19px] w-[38px] shrink-0 items-center justify-center rounded-[5px] text-[11px] leading-none font-[650] tracking-[0.01em]";
 
 /**
  * An outlined chip for a lineup position, one hue per position family. The Showdown Captain (CPT)
  * is neutral text with a transparent interior and a rainbow gradient 1px border, drawn by a masked
  * ::before ring so the outer box and interior match a normal chip.
  */
-export function PositionChip({ chip }: { chip: SlotChip }) {
+export function PositionChip({
+  chip,
+  className,
+}: {
+  chip: SlotChip;
+  className?: string;
+}) {
   if (chip.captain) {
     return (
       <span
         data-variant="rainbow"
-        className={cn(CHIP_BOX, "cpt-rainbow rounded-sm px-1 text-foreground")}
+        className={cn(CHIP_BOX, "cpt-rainbow text-foreground", className)}
       >
         {chip.label}
       </span>
@@ -42,72 +39,9 @@ export function PositionChip({ chip }: { chip: SlotChip }) {
   return (
     <span
       data-hue={chip.hue}
-      className={cn(CHIP_BOX, "rounded-sm border px-1", HUE_CLASS[chip.hue])}
+      className={cn(CHIP_BOX, "border", HUE_CLASS[chip.hue], className)}
     >
       {chip.label}
-    </span>
-  );
-}
-
-const CARD_OWN_CLASS = ["bg-own-1", "bg-own-2", "bg-own-3"] as const;
-
-/**
- * Narrow ownership cell showing the view's own text, one text colour, a capped tint. Missing ownership
- * is not 0%: it is a neutral muted box (`data-own="missing"`), while 0% keeps the own-1 tint.
- */
-export function CardOwnCell({ own }: { own: CardOwn }) {
-  const box = `inline-flex ${CELL_HEIGHT} w-10 items-center justify-center rounded px-1 text-xs leading-none tabular-nums`;
-  if (own.step === null) {
-    return (
-      <span
-        data-own="missing"
-        className={cn(box, "bg-muted text-muted-foreground")}
-      >
-        {own.text}
-      </span>
-    );
-  }
-  return (
-    <span className={cn(box, "text-foreground", CARD_OWN_CLASS[own.step])}>
-      {own.text}
-    </span>
-  );
-}
-
-const PILL_BASE = `inline-flex ${CELL_HEIGHT} min-w-10 items-center justify-center rounded border px-1.5 text-xs leading-none tabular-nums`;
-
-/**
- * The card's value pill, from the view's pill. Final: actual value in its tier. Live with a projection:
- * value coloured by the projected tier, dotted border. Live without one: outlined, no fill. Pre-game: hidden.
- */
-export function CardValuePill({ pill }: { pill: CardPill }) {
-  const { state, text } = pill;
-  if (state.kind === "hidden") return null;
-  if (state.kind === "live-outlined" || state.tier === "unknown") {
-    return (
-      <span
-        data-pill={state.kind}
-        className={cn(PILL_BASE, "border-border text-foreground")}
-      >
-        {text}
-      </span>
-    );
-  }
-  return (
-    <span
-      data-pill={state.kind}
-      className={cn(
-        PILL_BASE,
-        state.kind === "final"
-          ? cn(
-              "border-transparent",
-              TIER_TONE[state.tier].fill,
-              TIER_TONE[state.tier].text,
-            )
-          : cn("border-dotted border-current", TIER_TONE[state.tier].text),
-      )}
-    >
-      {text}
     </span>
   );
 }

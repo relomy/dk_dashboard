@@ -55,18 +55,24 @@ describe("golf VIP slots", () => {
   it("shows each golfer's position and holes completed or tee time inline", async () => {
     await renderLive(golf(), `${PATH}?view=vips`);
 
-    expect(slotCard("Rory McIlroy").getByText("3 · 14")).toBeInTheDocument();
-    expect(slotCard("Jon Rahm").getByText("T5 · 1:45")).toBeInTheDocument();
+    expect(slotCard("Rory McIlroy").getByText("3")).toBeInTheDocument();
+    expect(slotCard("Rory McIlroy").getByText(/thru 14$/)).toBeInTheDocument();
+    expect(slotCard("Jon Rahm").getByText("T5")).toBeInTheDocument();
+    expect(
+      slotCard("Jon Rahm").getByText(/tees off 1:45$/),
+    ).toBeInTheDocument();
     expect(slotCard("Viktor Hovland").getByText("WD")).toBeInTheDocument();
   });
 
-  it("shows nothing inline for a golfer without Live golf", async () => {
+  it("says a golfer without Live golf has no live scoring", async () => {
     const snapshot = golf();
     for (const player of snapshot.sports.golf.players) delete player.live_golf;
 
     await renderLive(snapshot, `${PATH}?view=vips`);
 
-    expect(slotCard("Rory McIlroy").queryByText(/·/)).not.toBeInTheDocument();
+    expect(
+      slotCard("Rory McIlroy").getByText("No live scoring"),
+    ).toBeInTheDocument();
   });
 });
 

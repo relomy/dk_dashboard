@@ -37,6 +37,9 @@ describe("lineup grouping", () => {
     slot: "FLEX",
     name,
     playerKey: null,
+    team: null,
+    position: null,
+    gameInfo: null,
     locked: false,
     gameStatus,
     points: null,
@@ -65,14 +68,14 @@ describe("lineup grouping", () => {
     ).toEqual([
       ["Playing now", ["c", "e"]],
       ["Yet to play", ["b", "d"]],
-      ["Done", ["a"]],
+      ["Final", ["a"]],
     ]);
   });
 
   it("drops empty groups", () => {
     expect(
       groupLineup([player("a", "final")]).map((group) => group.label),
-    ).toEqual(["Done"]);
+    ).toEqual(["Final"]);
     expect(groupLineup([])).toEqual([]);
   });
 });
@@ -88,6 +91,9 @@ describe("HAVE or FADE", () => {
       slot: "FLEX",
       name,
       playerKey,
+      team: null,
+      position: null,
+      gameInfo: null,
       locked: false,
       gameStatus: null,
       points: null,

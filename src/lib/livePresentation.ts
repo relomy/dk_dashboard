@@ -81,19 +81,19 @@ export function projectionCoverageLabel(
 
 export interface LineupGroup {
   gameStatus: GameStatus;
-  label: "Playing now" | "Yet to play" | "Done";
+  label: "Playing now" | "Yet to play" | "Final";
   players: LiveLineupPlayer[];
 }
 
 /**
  * A lineup grouped for display: Playing now (in progress), Yet to play (pre-game, or no game status)
- * and Done (final), in that order and each in lineup order. Empty groups are left out.
+ * and Final, in that order and each in lineup order. Empty groups are left out.
  */
 export function groupLineup(players: LiveLineupPlayer[]): LineupGroup[] {
   const groups: LineupGroup[] = [
     { gameStatus: "in-progress", label: "Playing now", players: [] },
     { gameStatus: "pre-game", label: "Yet to play", players: [] },
-    { gameStatus: "final", label: "Done", players: [] },
+    { gameStatus: "final", label: "Final", players: [] },
   ];
   for (const player of players) {
     const status = player.gameStatus ?? "pre-game";

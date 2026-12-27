@@ -71,6 +71,9 @@ export function matchupOf(player: Player | undefined): string | null {
 /** A locked slot's player details: all empty, since the player is hidden and nothing comes from the pool. */
 export const LOCKED_SLOT_DETAIL = {
   playerKey: null,
+  team: null,
+  position: null,
+  gameInfo: null,
   gameStatus: null,
   points: null,
   projection: null,
@@ -110,6 +113,9 @@ export function buildLineupPlayers(
         name: player.player_name,
         playerKey: player.player_key ?? null,
         locked: false,
+        team: nonEmptyString(pooled?.team),
+        position: nonEmptyString(pooled?.position),
+        gameInfo: nonEmptyString(gameStatus),
         gameStatus: classified,
         points: numberOrNull(pooled?.fantasy_points),
         projection: numberOrNull(pooled?.rt_projection),

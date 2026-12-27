@@ -1,16 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": [
-    "./node_modules/ts-standard/oxlintrc.json"
-  ],
-  "plugins": [
-    "eslint",
-    "typescript",
-    "import",
-    "node",
-    "oxc",
-    "react"
-  ],
+  "extends": ["./node_modules/ts-standard/oxlintrc.json"],
+  "plugins": ["eslint", "typescript", "import", "node", "oxc", "react"],
   "env": {
     "builtin": true,
     "browser": true,
@@ -82,9 +73,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.tsx"
-      ],
+      "files": ["**/*.tsx"],
       "rules": {
         "react/only-export-components": [
           "error",
@@ -95,9 +84,7 @@
       }
     },
     {
-      "files": [
-        "src/components/ui/**/*.tsx"
-      ],
+      "files": ["src/components/ui/**/*.tsx"],
       "rules": {
         "react/only-export-components": "off"
       }
@@ -122,26 +109,19 @@
       }
     },
     {
-      "files": [
-        "src/lib/types.ts"
-      ],
+      "files": ["src/lib/types.ts"],
       "rules": {
         "import/no-duplicates": "off"
       }
     },
     {
-      "files": [
-        "src/main.tsx",
-        "src/test/setup.ts"
-      ],
+      "files": ["src/main.tsx", "src/test/setup.ts"],
       "rules": {
         "import/no-unassigned-import": "off"
       }
     },
     {
-      "files": [
-        "src/lib/__tests__/liveModelVipCard.test.ts"
-      ],
+      "files": ["src/lib/__tests__/liveModelVipCard.test.ts"],
       "rules": {
         "oxc/approx-constant": "off"
       }
@@ -179,18 +159,13 @@
       }
     },
     {
-      "files": [
-        "src/hooks/useLiveModel.ts",
-        "src/lib/interpretedSnapshot.ts"
-      ],
+      "files": ["src/hooks/useLiveModel.ts", "src/lib/interpretedSnapshot.ts"],
       "rules": {
         "quality/no-object-parameters": "off"
       }
     },
     {
-      "files": [
-        "src/lib/unreadPaths.ts"
-      ],
+      "files": ["src/lib/unreadPaths.ts"],
       "rules": {
         "quality/no-reflect-get": "off"
       }
@@ -221,9 +196,6 @@
         "src/test/live-golf-chances.test.tsx",
         "src/test/live-golf-cut.test.tsx",
         "src/test/live-golf.test.tsx",
-        "src/test/live-lineup-card-expand.test.tsx",
-        "src/test/live-lineup-card-matchup.test.tsx",
-        "src/test/live-lineup-card.test.tsx",
         "src/test/live-players-layout.test.tsx",
         "src/test/live-players.test.tsx",
         "src/test/live-route-leverage.test.tsx",
@@ -291,7 +263,6 @@
         "src/test/live-golf-chances.test.tsx",
         "src/test/live-golf-cut.test.tsx",
         "src/test/live-golf.test.tsx",
-        "src/test/live-lineup-card.test.tsx",
         "src/test/live-players-layout.test.tsx",
         "src/test/live-players.test.tsx",
         "src/test/live-route-leverage.test.tsx",
@@ -323,7 +294,6 @@
         "src/lib/__tests__/shiftsTestKit.ts",
         "src/test/live-golf-cut.test.tsx",
         "src/test/live-golf.test.tsx",
-        "src/test/live-lineup-card.test.tsx",
         "src/test/live-vip-lineup.test.tsx",
         "src/test/liveHarness.tsx",
         "src/test/shifts-banner-shell.test.tsx",
@@ -336,9 +306,7 @@
       }
     },
     {
-      "files": [
-        "src/routes/AdminUsers.tsx"
-      ],
+      "files": ["src/routes/AdminUsers.tsx"],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -351,9 +319,7 @@
       }
     },
     {
-      "files": [
-        "src/lib/timelineSource.ts"
-      ],
+      "files": ["src/lib/timelineSource.ts"],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -366,9 +332,7 @@
       }
     },
     {
-      "files": [
-        "src/routes/History.tsx"
-      ],
+      "files": ["src/routes/History.tsx"],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -381,9 +345,7 @@
       }
     },
     {
-      "files": [
-        "src/routes/Settings.tsx"
-      ],
+      "files": ["src/routes/Settings.tsx"],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -396,9 +358,7 @@
       }
     },
     {
-      "files": [
-        "src/components/shifts/TimelineRail.tsx"
-      ],
+      "files": ["src/components/shifts/TimelineRail.tsx"],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",

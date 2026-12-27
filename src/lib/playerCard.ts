@@ -1,7 +1,3 @@
-import { isGolfSport } from "./liveGolf";
-import { classifyValueTier, type ValueTier } from "./playerPresentation";
-import type { GameStatus } from "./liveModelTypes";
-
 /** Hue token per position family; `none` for golf, which has no positions. */
 export type PositionHue =
   | "blue"
@@ -58,50 +54,5 @@ export function slotChip(sport: string, slot: string): SlotChip {
     label: SLOT_LABELS[key] ?? key,
     hue: SLOT_HUES[sport.trim().toLowerCase()]?.[key] ?? "none",
     captain: false,
-  };
-}
-
-export type ValuePillState =
-  | { kind: "hidden" }
-  | { kind: "final"; tier: ValueTier }
-  | { kind: "live-projected"; tier: ValueTier }
-  | { kind: "live-outlined" };
-
-export interface ValuePillInput {
-  sport: string;
-  slot: string;
-  gameStatus: GameStatus | null;
-  /** The player's value so far (points per 1000 salary). */
-  value: number | null;
-  /** The real-time projection in fantasy points. */
-  projection: number | null;
-  salary: number | null;
-}
-
-/**
- * Which value pill a player gets. Final shows the value in its own tier; live with a projection tints
- * the value by the tier of projected value (pace); live without one is outlined only; pre-game hides it.
- * A Showdown Captain and golf have no usable projection, so they take the outlined state.
- */
-export function valuePillState(input: ValuePillInput): ValuePillState {
-  if (input.gameStatus === "final") {
-    return { kind: "final", tier: classifyValueTier(input.value) };
-  }
-  if (input.gameStatus !== "in-progress") return { kind: "hidden" };
-  const noProjectionSport =
-    isGolfSport(input.sport) || slotChip(input.sport, input.slot).captain;
-  const salary = input.salary;
-  if (
-    noProjectionSport ||
-    input.value === null ||
-    input.projection === null ||
-    salary === null ||
-    salary <= 0
-  ) {
-    return { kind: "live-outlined" };
-  }
-  return {
-    kind: "live-projected",
-    tier: classifyValueTier(input.projection / (salary / 1000)),
   };
 }
