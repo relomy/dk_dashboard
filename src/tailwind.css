@@ -79,6 +79,7 @@
     --color-pos-slate: var(--pos-slate);
     --color-pos-pink: var(--pos-pink);
     --color-pos-purple: var(--pos-purple);
+    --color-own-bar: var(--own-bar);
     --color-own-1: var(--own-1);
     --color-own-2: var(--own-2);
     --color-own-3: var(--own-3);
@@ -190,6 +191,7 @@
      * amber-400 so it sits on any surface. For a continuous scale compute the
      * alpha from the ownership value instead of picking a step.
      */
+    --own-bar: oklch(0.68 0.135 80); /* the ownership bars under their cash-line cap */
     --own-1: oklch(0.828 0.189 84.429 / 12%);
     --own-2: oklch(0.828 0.189 84.429 / 24%);
     --own-3: oklch(0.828 0.189 84.429 / 36%);
@@ -244,8 +246,7 @@
 
     /*
      * Game status (where a player's game stands, distinct from data Status):
-     * pre-game = sky, in progress = emerald, final = zinc. Used for status dots
-     * and the Total ownership bar.
+     * pre-game = sky, in progress = emerald, final = zinc. Used for status dots.
      */
     --game-pre-game: oklch(0.746 0.16 232.661); /* sky-400 */
     --game-in-progress: oklch(0.765 0.177 163.223); /* emerald-400 */
@@ -326,6 +327,7 @@
     --status-error: #eba0ac;
 
     /* Ownership intensity: translucent yellow. */
+    --own-bar: #b8946a;
     --own-1: rgb(249 226 175 / 12%);
     --own-2: rgb(249 226 175 / 24%);
     --own-3: rgb(249 226 175 / 36%);

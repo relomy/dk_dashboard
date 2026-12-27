@@ -260,21 +260,6 @@ export interface LivePoolPlayer extends PlayerPoolRow {
   vipIndexes: number[];
 }
 
-/**
- * Total ownership: the summed ownership of every player in the pool (about 100% per lineup slot),
- * split by game status. Shares are percentages of `total`; players with no game status count toward
- * `total` but no share.
- */
-export interface LiveTotalOwnership {
-  total: number;
-  final: number;
-  inPlay: number;
-  preGame: number;
-  finalShare: number;
-  inPlayShare: number;
-  preGameShare: number;
-}
-
 export interface LiveModel {
   sport: string;
   snapshotAt: string;
@@ -287,8 +272,6 @@ export interface LiveModel {
   pool: LivePoolPlayer[];
   /** Set on the golf sports, whose Players view shows the leaderboard; null on every other sport. */
   liveGolf: LiveGolfSummary | null;
-  /** Computed over the whole pool, before the relevance filter. */
-  totalOwnership: LiveTotalOwnership;
   /**
    * The field's average ownership remaining per entry: the threat metrics' field remaining figure with its
    * scope, else the ownership leaders total; null when the feed gives neither.

@@ -91,7 +91,7 @@ export interface PanelView {
   aside: { strong: string | null; rest: string } | null;
 }
 
-const FIRST_START: Record<string, string> = {
+export const FIRST_START: Record<string, string> = {
   nfl: "first kickoff",
   cfb: "first kickoff",
   nba: "first tip-off",

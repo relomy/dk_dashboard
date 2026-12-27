@@ -15,11 +15,11 @@ import {
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
+import OwnershipPanel from "./OwnershipPanel";
 import ProjectedCutCard from "./ProjectedCutCard";
 import { SortArrow, type AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
 import { playersLayout, type RowsProps } from "./playersLayout";
-import TotalOwnershipBar from "./TotalOwnershipBar";
 
 const FILTERS: Array<[PoolFilter, string]> = [
   ["all", "All"],
@@ -65,6 +65,15 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
         : { key, dir: defaultSortDir(key) },
     );
 
+  // What the panel keeps bright; null when no filter or search is on.
+  const lit = useMemo(
+    () =>
+      filter === "all" && !search.trim()
+        ? null
+        : new Set(rows.map((player) => player.key)),
+    [rows, filter, search],
+  );
+
   const layout = useMemo(() => playersLayout(model.liveGolf), [model.liveGolf]);
 
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
@@ -77,7 +86,12 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
 
   return (
     <div>
-      <TotalOwnershipBar total={model.totalOwnership} />
+      <OwnershipPanel
+        model={model}
+        lit={lit}
+        // The cut card needs air on a phone; the phone list brings its own.
+        className={cn(model.liveGolf?.projectedCut && "mb-3", "md:mb-4")}
+      />
       {model.liveGolf?.projectedCut ? (
         <ProjectedCutCard cut={model.liveGolf.projectedCut} />
       ) : null}

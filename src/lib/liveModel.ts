@@ -8,7 +8,7 @@ import type {
   LiveModelResult,
   LiveNotRenderableReason,
 } from "./liveModelTypes";
-import { buildPool, buildTotalOwnership, indexPool } from "./livePlayers";
+import { buildPool, indexPool } from "./livePlayers";
 import {
   buildFieldRemaining,
   buildNonCashing,
@@ -42,7 +42,6 @@ export type {
   LiveStandingsRow,
   LiveSwingPlayer,
   LiveThreat,
-  LiveTotalOwnership,
   LiveTrain,
   LiveTrainCloseness,
   LiveTrains,
@@ -136,7 +135,6 @@ export function buildLiveModel(
         liveCut: sportData.live_cut,
         snapshotAt: snapshot.snapshot_at,
       }),
-      totalOwnership: buildTotalOwnership(sportData.players),
       fieldOwnershipRemaining: buildFieldRemaining(contest),
       trains,
       standings,
