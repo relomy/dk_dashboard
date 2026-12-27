@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 
 const ROLL_MS = 650;
 
-const motionAllowed = () =>
+export const motionAllowed = () =>
   window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches ??
   false;
 

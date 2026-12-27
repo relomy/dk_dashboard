@@ -21,6 +21,11 @@ export function vipColorClass(vipIndex: number): string {
   return VIP_COLORS[vipIndex % VIP_COLORS.length];
 }
 
+/** The same color's token, for drawing on a canvas. */
+export function vipColorToken(vipIndex: number): string {
+  return `--vip-${(vipIndex % VIP_COLORS.length) + 1}`;
+}
+
 /** Up to two letters for a VIP avatar. */
 export function vipInitials(name: string): string {
   return (
@@ -38,10 +43,12 @@ export function formatSalary(salary: number): string {
 /** The lineup's column: the whole screen on phones, else capped. The panel above the rows shares it. */
 export const LINEUP_COLUMN = "-mx-3 md:-mx-4 md:max-w-[640px]";
 
-/** Each mood's panel colour and the muted text that passes AA on it. */
+/** Each mood's panel colour, also as `--panel-bg`, and the muted text that passes AA on it. */
 export const PANEL_MOOD: Record<Mood, string> = {
-  cashing: "bg-panel-cashing [--panel-dim:var(--panel-dim-cashing)]",
+  cashing:
+    "bg-panel-cashing [--panel-bg:var(--panel-cashing)] [--panel-dim:var(--panel-dim-cashing)]",
   "not-cashing":
-    "bg-panel-non-cashing [--panel-dim:var(--panel-dim-non-cashing)]",
-  neutral: "bg-panel-neutral [--panel-dim:var(--panel-dim-neutral)]",
+    "bg-panel-non-cashing [--panel-bg:var(--panel-non-cashing)] [--panel-dim:var(--panel-dim-non-cashing)]",
+  neutral:
+    "bg-panel-neutral [--panel-bg:var(--panel-neutral)] [--panel-dim:var(--panel-dim-neutral)]",
 };

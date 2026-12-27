@@ -145,6 +145,13 @@ Not a producer capture. A copy of `snapshots/live-mock-nfl-live-card.json` where
 user's name, `mock` (rank 8) and `mock (2/2)` (rank 10), in a live primary contest, so Home opens the VIPs view focused on
 the better one (relomy/dk_dashboard#310). Do not refresh it with `fixture:refresh`.
 
+## `snapshots/live-mock-crowd.json` and `snapshots/live-mock-crowd-top500.json`
+
+Not producer captures. `node --import tsx scripts/fixtures/make-crowd-fixture.ts` writes both from
+`snapshots/live-mock-nfl-live-card.json` with invented names and a seeded generator, for the crowd at the cash line
+(relomy/dk_dashboard#326). The first has every row of a 500-entry contest; the second has the top 500 of 4,900, with two
+VIPs ranked below them. Do not refresh them with `fixture:refresh`.
+
 ## `results/recent.json`
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last

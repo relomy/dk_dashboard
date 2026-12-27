@@ -240,6 +240,7 @@ function CommandCenter({
             model={model}
             vip={focusedVip}
             trainHref={(id) => searchFor("trains", { train: id })}
+            vipHref={vipHref}
             tabbed={isPhone}
           />
         </>
@@ -260,6 +261,7 @@ function CommandCenter({
           <TrainView
             model={model}
             train={focusedTrain}
+            vipHref={vipHref}
             tabs={isPhone ? listedTrains : undefined}
           />
         </>

@@ -325,9 +325,7 @@ describe("VIP panel: missing score or cash line", () => {
     expect(status()).toHaveTextContent("Final, no cash line in the feed");
     expect(within(position()).getByText("#72")).toBeInTheDocument();
     expect(position()).toHaveTextContent("of 1,136 entriespoints");
-    expect(
-      screen.queryByRole("img", { name: /cash line/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAccessibleName(/no cash line/);
   });
 });
 

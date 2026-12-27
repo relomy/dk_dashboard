@@ -116,33 +116,6 @@ describe("VIP view focus", () => {
   });
 });
 
-describe("cash-line meter", () => {
-  it("marks the cash line and places every VIP on the field", async () => {
-    await renderLive(load(), VIPS);
-
-    const meter = screen.getByRole("img", { name: /cash line/i });
-    expect(meter).toHaveAccessibleName(/cash line at rank 500 of 1136/i);
-    expect(meter).toHaveAccessibleName(/EmpireMaker2 #511/);
-    expect(meter).toHaveAccessibleName(/Cubbiesftw23 #1014/);
-    for (const name of FEED_ORDER)
-      expect(meter).toHaveAccessibleName(new RegExp(`${name} #\\d+`));
-    expect(screen.getByText("cash 500")).toBeInTheDocument();
-  });
-
-  it("says the meter is unavailable when the feed has no cash line rank", async () => {
-    const snapshot = load();
-    delete contestOf(snapshot).live_metrics.cash_line.rank_cutoff;
-    await renderLive(snapshot, VIPS);
-
-    expect(
-      screen.queryByRole("img", { name: /cash line/i }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/cash-line meter unavailable/i),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("on a phone", () => {
   it("replaces the rail with a chip row that switches VIPs", async () => {
     stubPhone();
