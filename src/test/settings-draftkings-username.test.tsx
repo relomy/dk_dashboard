@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
@@ -68,17 +74,27 @@ afterEach(() => {
 });
 
 function renderSettings() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/settings"]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return queryClient;
+}
+
+/** Waits until the results request was made and its result is in the query cache. */
+async function resultsApplied(queryClient: QueryClient) {
+  await vi.waitFor(() =>
+    expect(queryClient.getQueryState(["recent-results"])?.status).toBe(
+      "success",
+    ),
+  );
+  await act(async () => {});
 }
 
 it("shows the login name when none is saved, saves a name and clears it", async () => {
@@ -139,7 +155,8 @@ it("shows the no-entries message under the field when the saved name matches no 
   ).toBeInTheDocument();
 });
 
-it("shows no no-entries message when the file does not exist or an entry matches", async () => {
+it("shows no no-entries message once the results are applied and an entry matches", async () => {
+  saved = "dk_friend";
   resultsBody = {
     schema_version: 1,
     contests: [
@@ -148,20 +165,28 @@ it("shows no no-entries message when the file does not exist or an entry matches
         sport: "NFL",
         name: "NFL Sunday",
         start_time: "2026-10-04T17:00:00Z",
-        entries: [{ name: "FRIEND", rank: 1, points: 10, payout_cents: null }],
+        entries: [
+          { name: "DK_FRIEND", rank: 1, points: 10, payout_cents: null },
+        ],
       },
     ],
   };
-  renderSettings();
+  const queryClient = renderSettings();
 
-  await screen.findByText("(your login name)");
-  await vi.waitFor(() =>
-    expect(
-      vi
-        .mocked(fetch)
-        .mock.calls.some(([url]) => String(url).includes("/api/results")),
-    ).toBe(true),
-  );
+  await screen.findByDisplayValue("dk_friend");
+  await resultsApplied(queryClient);
+  expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
+});
+
+it("shows no no-entries message once the results are applied and the file does not exist", async () => {
+  saved = "dk_friend";
+  const queryClient = renderSettings();
+
+  await screen.findByDisplayValue("dk_friend");
+  await resultsApplied(queryClient);
+  expect(queryClient.getQueryData(["recent-results"])).toEqual({
+    results: null,
+  });
   expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
 });
 
