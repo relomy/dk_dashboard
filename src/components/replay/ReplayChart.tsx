@@ -1,6 +1,7 @@
 import {
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -185,11 +186,9 @@ function Ground({
       {chart.starts.map(({ x, label }) => (
         <g key={x}>
           <line x1={x} x2={x} y1={0} y2={height} stroke="var(--border)" />
-          {label === null ? null : (
-            <text x={x === 0 ? 0 : x + 5} y={height + 18}>
-              {label}
-            </text>
-          )}
+          <text x={x === 0 ? 0 : x + 5} y={height + 18}>
+            {label}
+          </text>
         </g>
       ))}
       {chart.gaps.map((gap) => (
@@ -220,7 +219,11 @@ export function ReplayChart({
   const id = useId();
   const [ref, width] = useWidth();
   const height = width >= 560 ? 280 : 196;
-  const chart = replayChart(replay, width, height);
+  // Playback and dragging render on every step; the geometry only changes with these.
+  const chart = useMemo(
+    () => replayChart(replay, width, height),
+    [replay, width, height],
+  );
   const chosen = replay.vips.indexOf(vip);
   const last = replay.steps.length - 1;
   const step = time.step ?? last;

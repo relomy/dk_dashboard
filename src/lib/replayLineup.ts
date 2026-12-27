@@ -1,5 +1,6 @@
-import { formatPoints, formatSigned } from "./format";
+import { formatPoints } from "./format";
 import { ownFigure, POINTS_CAPS, type LineupRow } from "./lineupRows";
+import { signedMargin } from "./panel";
 import { baseSport, slotChip } from "./playerCard";
 import type {
   Replay,
@@ -131,7 +132,7 @@ function playerRow(
     pointsScale: Math.min(1, Math.max(0, (points ?? 0) / cap)),
     stat: statOf(replay, player, status),
     statDot: status === null ? undefined : DOT[status],
-    statGain: gain > 0.005 ? `${formatSigned(gain)} in 15m` : undefined,
+    statGain: gain > 0.005 ? `${signedMargin(gain)} in 15m` : undefined,
     own: ownFigure(player.ownershipPct),
     ownPct: player.ownershipPct,
     bar: {

@@ -1,5 +1,5 @@
-import { formatPoints, formatSigned, DASH } from "./format";
-import { marginWord, type PanelView } from "./panel";
+import { formatPoints, DASH } from "./format";
+import { marginWord, signedMargin, type PanelView } from "./panel";
 import type { Fact } from "./panelFacts";
 import type { Replay, ReplayVip, TurningPoint } from "./replay";
 
@@ -170,7 +170,7 @@ export function turningText(replay: Replay, point: TurningPoint): TurningText {
       detail: cashLineMove(replay, step),
     };
   }
-  const gain = `${player.name} ${formatSigned(player.gained)}`;
+  const gain = `${player.name} ${signedMargin(player.gained)}`;
   const share =
     player.rostered || player.ownershipPct === null
       ? null

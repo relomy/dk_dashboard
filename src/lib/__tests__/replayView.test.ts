@@ -96,7 +96,7 @@ describe("turningText", () => {
 
   it("names a rostered gain with the player's score so far", () => {
     expect(turningText(data, point())).toMatchObject({
-      title: "Ari Alder +4",
+      title: "Ari Alder +4.00",
       detail: "9.00 so far",
     });
   });
@@ -112,13 +112,13 @@ describe("turningText", () => {
       player: { ...gained, rostered: false },
     });
     expect(turningText(data, missed)).toMatchObject({
-      title: "Missed Ari Alder +4",
+      title: "Missed Ari Alder +4.00",
       detail: "on 30% of entries",
     });
     expect(turningText(data, { ...missed, kind: "out_of_cash" })).toMatchObject(
       {
         title: "Out of the cash",
-        detail: "Ari Alder +4, on 30% of entries",
+        detail: "Ari Alder +4.00, on 30% of entries",
       },
     );
   });
@@ -144,7 +144,7 @@ describe("replayCaption", () => {
       replayCaption(replay({ endsFinal: false }), marked, null).title,
     ).toBe("Replay so far");
     expect(replayCaption(replay(), marked, 1).title).toBe("Just started");
-    expect(replayCaption(replay(), marked, 3).title).toBe("Ari Alder +4");
+    expect(replayCaption(replay(), marked, 3).title).toBe("Ari Alder +4.00");
   });
 });
 
@@ -181,7 +181,7 @@ describe("replayLineup", () => {
   });
 
   it("adds what a live player gained in 15 minutes, never across a gap", () => {
-    expect(replayLineup(data, vip(), 4)[0]?.statGain).toBe("+10.5 in 15m");
+    expect(replayLineup(data, vip(), 4)[0]?.statGain).toBe("+10.50 in 15m");
     expect(replayLineup(data, vip(), 5)[0]?.statGain).toBeUndefined();
   });
 });
@@ -194,6 +194,25 @@ describe("replayChart", () => {
     expect(chart.lines[0]?.line.match(/M/g)).toHaveLength(2);
     expect(replayGaps(data)).toEqual([{ before: 4, after: 5 }]);
     expect(chart.gaps).toEqual([{ x: 200, width: 250 }]);
+  });
+
+  it("marks only the start times whose labels fit", () => {
+    // Thirty tee times, half a minute apart, over the first quarter hour.
+    const field = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [
+        `golfer${i}`,
+        {
+          ...data.players.a,
+          gameStart: new Date(
+            Date.parse(data.steps[0].at) + i * 30_000,
+          ).toISOString(),
+        },
+      ]),
+    );
+    const { starts } = replayChart(replay({ players: field }), 450, 200);
+
+    expect(starts.map(({ x }) => x)).toEqual([0, 65, 130]);
+    expect(starts.every(({ label }) => label.length > 0)).toBe(true);
   });
 
   it("places steps by time and finds the nearest one", () => {

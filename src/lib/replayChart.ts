@@ -6,7 +6,7 @@ import { marginAt, replayGaps, timeLabel } from "./replayView";
 const PAD = 8;
 /** The smallest margin the chart makes room for either side of the line. */
 const MIN_SPAN = 8;
-/** Start times closer than this would print over each other. */
+/** Start times closer than this would print over each other, so only one of them is marked. */
 const LABEL_GAP = 64;
 
 export interface ChartLine {
@@ -27,6 +27,21 @@ function starts(replay: Replay): number[] {
     return at >= first - 15 * 60_000 && at <= last ? [Math.max(first, at)] : [];
   });
   return [...new Set(known.length > 0 ? known : [first])].sort((a, b) => a - b);
+}
+
+/** A rule and its time for each start whose time fits; golf has a tee time every few minutes. */
+function startMarks(
+  replay: Replay,
+  xAt: (time: number) => number,
+  width: number,
+) {
+  let marked = -LABEL_GAP;
+  return starts(replay).flatMap((time) => {
+    const x = xAt(time);
+    if (x - marked < LABEL_GAP || x > width - LABEL_GAP / 2) return [];
+    marked = x;
+    return [{ x, label: timeLabel(replay, new Date(time).toISOString()) }];
+  });
 }
 
 /** Where "cash line" fits: the right end whose stretch behind it has the lines furthest above. */
@@ -94,21 +109,12 @@ export function replayChart(replay: Replay, width: number, height: number) {
     };
   });
 
-  let labelled = -LABEL_GAP;
   return {
     xs,
     y,
     zero,
     lines,
-    starts: starts(replay).map((time) => {
-      const x = xAt(time);
-      const fits = x - labelled >= LABEL_GAP && x <= width - LABEL_GAP / 2;
-      if (fits) labelled = x;
-      return {
-        x,
-        label: fits ? timeLabel(replay, new Date(time).toISOString()) : null,
-      };
-    }),
+    starts: startMarks(replay, xAt, width),
     gaps: replayGaps(replay).map(({ before, after }) => ({
       x: xs[before] ?? 0,
       width: (xs[after] ?? 0) - (xs[before] ?? 0),
