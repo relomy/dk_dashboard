@@ -4,6 +4,7 @@ import producerSnapshot from "../../../public/mock/snapshots/live-2026-10-03T20-
 import { buildLiveModel, type LiveModel } from "../liveModel";
 import {
   createShiftsFeed,
+  type ShiftsFeed,
   type ShiftsStorage,
   type VipShiftItem,
 } from "../shifts";
@@ -92,6 +93,9 @@ export const KEY = {
   tuck: "5280874445",
 };
 
+export const showAll = (feed: ShiftsFeed) =>
+  feed.markShown(feed.feed().map((item) => item.id));
+
 export function seededFeed(clockAt = T0) {
   let clock = clockAt;
   const feed = createShiftsFeed({ storage: memoryStorage(), now: () => clock });
@@ -151,6 +155,12 @@ export const OUTSIDE = { distancePoints: -0.5 };
 export const MINUTE = 60_000;
 
 /* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
+export function takenAt(time: string) {
+  return (snapshot: any) => {
+    snapshot.snapshot_at = time;
+  };
+}
+
 export function completed(snapshot: any) {
   snapshot.sports.nfl.contests[0].state = "completed";
 }

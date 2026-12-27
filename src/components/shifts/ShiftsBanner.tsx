@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useProfiles } from "../../context/ProfileContext";
 import { useLatestSnapshot } from "../../hooks/useSnapshot";
 import { useLiveModel } from "../../hooks/useLiveModel";
+import { useMarkShown } from "../../hooks/useMarkShown";
 import { useShiftsFeed } from "../../hooks/useShiftsFeed";
 import type { LiveModel } from "../../lib/liveModel";
 import type { ShiftsFeed, AwaySummary } from "../../lib/shifts";
@@ -47,7 +48,8 @@ function ScopedBanner({
 /**
  * Rows join the banner when their item turns up unsurfaced and stay until dismissed (or the feed is marked seen),
  * so surfacing one never blanks the others while they are being read. Surfacing is explicit: only Dismiss calls
- * `markSurfaced`, so an item never dismissed shows again on the next load.
+ * `markSurfaced`, so an item never dismissed shows again on the next load, unless a quick return has cleared it as
+ * shown.
  */
 function BannerRows({
   feed,
@@ -76,6 +78,10 @@ function BannerRows({
     const item = items.find((candidate) => candidate.id === id);
     return item && !dismissedIds.includes(id) ? [item] : [];
   });
+  useMarkShown(
+    feed,
+    rows.map((item) => item.id),
+  );
   const summary = away && away !== dismissedAway ? away : null;
   if (rows.length === 0 && !summary) return null;
 

@@ -20,6 +20,7 @@ import { useProfiles } from "../context/ProfileContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLiveModel } from "../hooks/useLiveModel";
+import { useMarkShown } from "../hooks/useMarkShown";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import { useShiftsTimeline } from "../hooks/useShiftsTimeline";
 import { useTimelineView, type TimelineView } from "../hooks/useTimelineView";
@@ -39,6 +40,10 @@ export function ShiftsSummary() {
   const { feed, model } = useOutletContext<ShiftsOutletContext>();
   const items = useSyncExternalStore(feed.subscribe, feed.feed);
   const autoAdvanced = useSyncExternalStore(feed.subscribe, feed.autoAdvanced);
+  useMarkShown(
+    feed,
+    items.map((item) => item.id),
+  );
   const { activeProfile } = useProfiles();
   const username = activeProfile.rules.username;
   return (

@@ -1,6 +1,6 @@
 import type { LiveModel } from "./liveModel";
 import { AUTO_ADVANCE_MS, SUMMARY_MS } from "./shiftsConfig";
-import { digestOf, reconcileSeen } from "./shiftsDigest";
+import { type Digest, digestOf, reconcileSeen } from "./shiftsDigest";
 import {
   cashLineShift,
   netVipShifts,
@@ -15,6 +15,7 @@ import {
   isStoredState,
 } from "./shiftsLog";
 import type { LogEntry, StoredState } from "./shiftsLog";
+import { acknowledgeShown, withShown } from "./shiftsShown";
 import type { ShiftItem } from "./shiftsTypes";
 
 export {
@@ -67,7 +68,8 @@ export type {
  * (and removing `generated_at` from `liveUnreadAllowlist.json`). So a contest is identified by the model header
  * (name plus start time) and `snapshotAt` stands in for the snapshot's `generated_at`.
  *
- * Net VIP moves (rank, points, distance to cash) are compared against the Seen mark on each build.
+ * Net VIP moves (rank, points, distance to cash) are compared against the Seen mark on each build. A visit after a
+ * short absence moves the Seen mark on only for what has been on screen (see `markShown`).
  */
 
 /** The slice of the Web Storage API the feed uses; tests pass an in-memory stub. */
@@ -99,13 +101,21 @@ export interface ShiftsFeed {
   unsurfaced(): ShiftItem[];
   /** The away summary data, or null. */
   awaySummary(): AwaySummary | null;
-  /** True after a quick visit moved the Seen mark on by itself; cleared by the next visit or by `markSeen`. */
+  /**
+   * True after a quick visit moved the Seen mark on by itself and left nothing unseen; cleared by the next visit or
+   * by `markSeen`.
+   */
   autoAdvanced(): boolean;
   /** Advances the Seen mark to now and clears the High priority log. */
   markSeen(): void;
   /** The Seen mark's snapshot time, or null before the feed is seeded. Read-only; `subscribe` follows its moves. */
   seenSnapshotAt(): string | null;
-  /** Marks High items as shown; the items stay in the feed until `markSeen`. */
+  /**
+   * Records that these items are on screen. Call it only while the tab is visible. A quick visit clears what was
+   * shown, and keeps whatever has moved since.
+   */
+  markShown(ids: string[]): void;
+  /** Marks High items as dismissed from the banner; the items stay in the feed. */
   markSurfaced(ids: string[]): void;
   /** Calls `listener` after the feed changes; returns the function that stops it. */
   subscribe(listener: () => void): () => void;
@@ -157,6 +167,8 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
   let autoAdvanced = false;
   let currentKey: string | null = null;
   let seenAt: string | null = null;
+  /** The digest the current items were built from. */
+  let current: Digest | null = null;
   const readSeenAt = (): string | null =>
     currentKey ? (read(currentKey)?.seen.snapshotAt ?? null) : null;
   const listeners = new Set<() => void>();
@@ -191,19 +203,16 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
           autoAdvanced = false;
           return;
         }
+        current = digest;
         const awayMs = Math.max(0, digest.at - stored.last.at);
-        if (visit && awayMs < AUTO_ADVANCE_MS) {
-          // A quick look away: acknowledge everything, High priority log included.
-          write(storageKey, { ...stored, seen: digest, last: digest, log: [] });
-          autoAdvanced = true;
-          return;
-        }
-        const seen = reconcileSeen(stored.seen, digest);
-        const log = appendEntries(stored.log, [
+        const quick = visit && awayMs < AUTO_ADVANCE_MS;
+        // A quick look away: acknowledge what has been on screen, and nothing else.
+        const from = quick ? acknowledgeShown(stored, digest.at) : stored;
+        const seen = reconcileSeen(from.seen, digest);
+        const log = appendEntries(from.log, [
           ...detectCompletion(stored.last, digest),
           ...detectCrossings(stored.last, digest),
         ]);
-        write(storageKey, { ...stored, seen, last: digest, log });
         items = orderFeed([
           ...contestStateItems(log, digest.snapshotAt),
           ...withCrossings(
@@ -215,6 +224,18 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
           ),
           ...cashLineShift(seen, digest, seen.at),
         ]);
+        if (quick && items.length === 0) {
+          // Nothing is left unread, so the Seen mark moves all the way to now.
+          write(storageKey, {
+            contestKey: digest.contestKey,
+            seen: digest,
+            last: digest,
+            log: [],
+          });
+          autoAdvanced = true;
+          return;
+        }
+        write(storageKey, { ...from, seen, last: digest, log });
         if (visit && awayMs >= SUMMARY_MS && items.length > 0) {
           away = {
             unseenCount: items.length,
@@ -243,12 +264,24 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
         const stored = currentKey ? read(currentKey) : null;
         if (!currentKey || !stored) return;
         write(currentKey, {
-          ...stored,
+          contestKey: stored.contestKey,
           seen: { ...stored.last, at: now() },
+          last: stored.last,
           log: [],
         });
       } catch {
         // Acknowledging is best effort.
+      }
+    },
+    markShown(ids) {
+      try {
+        const stored = currentKey ? read(currentKey) : null;
+        const shown = items.filter((item) => ids.includes(item.id));
+        if (!currentKey || !current || shown.length === 0) return;
+        if (stored?.contestKey !== current.contestKey) return;
+        write(currentKey, withShown(stored, shown, current));
+      } catch {
+        // Best effort: an item not recorded as shown just stays unseen.
       }
     },
     markSurfaced(ids) {

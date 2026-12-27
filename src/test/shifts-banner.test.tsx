@@ -72,6 +72,7 @@ function stubFeed(initial: ShiftItem[], away: AwaySummary | null = null) {
     autoAdvanced: () => false,
     seenSnapshotAt: () => null,
     markSeen: vi.fn(),
+    markShown: vi.fn(),
     markSurfaced: vi.fn((ids: string[]) => {
       items = items.map((item) =>
         ids.includes(item.id) ? { ...item, surfaced: true } : item,
@@ -374,5 +375,24 @@ describe('the "while you were away" line', () => {
     expect(screen.queryByText(/away/i)).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(feed.markSurfaced).not.toHaveBeenCalled();
+  });
+});
+
+describe("the Shifts banner as a place shifts are shown", () => {
+  it("marks its rows as shown, and no item it does not list", async () => {
+    const { feed } = stubFeed([
+      crossingItem("empire"),
+      crossingItem("tuck", { priority: "normal", crossing: undefined }),
+    ]);
+    await renderBanner(feed);
+    expect(feed.markShown).toHaveBeenLastCalledWith(["vip-empire"]);
+  });
+
+  it("marks nothing while the tab is hidden", async () => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    const { feed } = stubFeed([crossingItem("empire")]);
+    await renderBanner(feed);
+    expect(feed.markShown).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });

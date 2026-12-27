@@ -15,7 +15,7 @@ export const CASH_LINE_POINTS_THRESHOLD = 1.0;
 export const CASH_LINE_RANK_THRESHOLD = 2;
 /** The High priority log keeps at most this many entries; the oldest are dropped first. */
 export const HIGH_LOG_CAP = 50;
-/** A visit after an absence shorter than this advances the Seen mark silently, in milliseconds. */
+/** A visit after an absence shorter than this silently clears the shifts already shown, in milliseconds. */
 export const AUTO_ADVANCE_MS = 10 * 60_000;
 /** A visit after an absence of at least this long sets the away summary (when something is unseen). */
 export const SUMMARY_MS = 30 * 60_000;

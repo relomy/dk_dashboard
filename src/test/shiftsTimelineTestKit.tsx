@@ -33,6 +33,7 @@ function stubFeed(): ShiftsFeed {
     autoAdvanced: () => false,
     seenSnapshotAt: () => null,
     markSeen: vi.fn(),
+    markShown: vi.fn(),
     markSurfaced: vi.fn(),
     subscribe: () => () => {},
   };
