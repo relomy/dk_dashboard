@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider } from "./context/AuthProvider";
 import { ProfileProvider } from "./context/ProfileProvider";
 import { useAuth } from "./hooks/useAuth";
+import ContestReplay from "./routes/ContestReplay";
 import ContestStandings from "./routes/ContestStandings";
 import AdminUsers from "./routes/AdminUsers";
 import ChangePassword from "./routes/ChangePassword";
@@ -86,6 +87,10 @@ function App() {
             <Route
               path="/my-contests/:contestId"
               element={<ContestStandings />}
+            />
+            <Route
+              path="/my-contests/:contestId/replay"
+              element={<ContestReplay />}
             />
             <Route path="/sport/:sport" element={<Sport />} />
             <Route path="/health" element={<Health />} />

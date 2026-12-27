@@ -20,22 +20,29 @@ export function Panel({
   view,
   corners,
   title,
+  time,
+  still = false,
   children,
 }: {
   view: PanelView;
   /** The square top corners under phone tabs; absent where there are no tabs. */
   corners?: { left: boolean; right: boolean };
   title?: ReactNode;
+  /** The moment the panel shows, at the right end of the status line. */
+  time?: string;
+  /** Figures jump to their values: a replay changes them faster than they roll. */
+  still?: boolean;
   children?: ReactNode;
 }) {
   const headline = useRolling(view.rollingMargin, signedMargin);
-  const points = useRolling(view.points, formatPoints);
+  const points = useRolling(still ? null : view.points, formatPoints);
   return (
     <section
       aria-label="Position"
       className={cn(
         LINEUP_COLUMN,
         PANEL_MOOD[view.mood],
+        time !== undefined && "relative",
         "px-4 pt-4.5 pb-3.5 md:px-7 md:pt-[22px] md:pb-[18px] motion-safe:transition-colors motion-safe:duration-300",
         corners
           ? cn(
@@ -71,6 +78,11 @@ export function Panel({
               </svg>
             )}
             {view.status}
+          </p>
+        )}
+        {time === undefined ? null : (
+          <p className="text-sm leading-[18px] text-(--panel-dim) max-md:ml-auto md:absolute md:top-[22px] md:right-7 md:text-[15px]">
+            {time}
           </p>
         )}
       </div>

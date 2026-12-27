@@ -3,7 +3,7 @@
 ## Runtime model
 
 - Static SPA hosted on Cloudflare Pages.
-- Pages Functions serve same-origin `/api/latest`, `/api/snapshot` and `/api/results`.
+- Pages Functions serve same-origin `/api/latest`, `/api/snapshot`, `/api/results` and `/api/replay`.
 - Production API target is same-origin `/api/*`.
 
 ## Deploy (Cloudflare Pages)
@@ -84,7 +84,9 @@ This wipes local auth tables and reseeds one owner with a temporary password.
 - `GET /api/latest` returns latest metadata plus manifest paths.
 - `GET /api/snapshot?path=...` returns snapshot or manifest JSON by path.
 - `GET /api/results` returns `results/recent.json` unchanged, or `404` (`results_not_found`) when none is published yet.
-- All three endpoints require an authenticated session cookie.
+- `GET /api/replay?contest_id=...` returns `results/replay/<contest_id>.json` unchanged, or `404`
+  (`replay_not_found`) when the contest has none.
+- All four endpoints require an authenticated session cookie.
 - Error format for `400/401/404/500`:
 
 ```json
@@ -128,6 +130,7 @@ For dev mock mode, this same shape lives under `public/mock`:
 - `public/mock/manifest/YYYY-MM-DD.json`
 - `public/mock/snapshots/*.json`
 - `public/mock/results/recent.json` (served for `/api/results`)
+- `public/mock/results/replay/<contest_id>.json` (served for `/api/replay`)
 
 ## R2 data publish (remote)
 
@@ -167,6 +170,8 @@ The producer's schema and golden envelopes are pinned at a `relomy/dk_results` c
   auto-merge off, delete the job.
 - Store the token as the Actions secret `PRODUCER_BUMP_TOKEN`. Scope it to this repository with **Contents**
   and **Pull requests** read/write access (the merge uses it too). Replace the secret when the token is rotated.
+- The replay file's schema and goldens (`contract/replay.schema.json`, `contract/replay-goldens/`, generating
+  `src/lib/generated/replay.ts`) are taken the same way, and skipped at a commit that has no replay schema.
 - The goldens are listed through the GitHub contents API. In CI the sync sends `GITHUB_TOKEN`, because anonymous
   requests share a 60-an-hour limit per runner IP; locally it runs anonymously. Transient 429 and 5xx
   responses are retried. If a run still fails, rerun it with `workflow_dispatch`.

@@ -1,6 +1,6 @@
-// Takes the producer's published contract (relomy/dk_results) at a commit: the exported JSON Schema and
-// golden envelopes are stored in contract/, the snapshot types are generated from the schema, and the
-// pin in contract/producer-pin.json is updated. The producer repository is public; no credentials.
+// Takes the producer's published contract (relomy/dk_results) at a commit: the exported JSON Schemas and
+// golden files of the snapshot and the replay file are stored in contract/, their types are generated
+// from the schemas, and the pin in contract/producer-pin.json is updated. The producer repository is public; no credentials.
 // Usage: npm run contract:sync              (re-sync at the commit already pinned)
 //        npm run contract:sync -- <sha>     (take a new producer commit)
 import {
