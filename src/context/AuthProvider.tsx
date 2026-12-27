@@ -31,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const currentUser = await fetchCurrentUser();
       if (!currentUser) {
+        queryClient.clear();
         setUser(null);
         setStatus("unauthenticated");
         return;
@@ -43,10 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? refreshError.message
           : "Unable to load session.";
       setError(message);
+      queryClient.clear();
       setUser(null);
       setStatus("unauthenticated");
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     void refresh();
