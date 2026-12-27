@@ -94,6 +94,7 @@ export interface PanelView {
 export const FIRST_START: Record<string, string> = {
   nfl: "first kickoff",
   cfb: "first kickoff",
+  soc: "first kickoff",
   nba: "first tip-off",
   mlb: "first pitch",
   golf: "first tee time",

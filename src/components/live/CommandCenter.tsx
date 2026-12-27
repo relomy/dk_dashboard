@@ -280,8 +280,8 @@ function CommandCenter({
         <div
           className={cn(
             "min-w-0 p-3 xl:overflow-y-auto",
-            // A VIP or Train fills the column: its panel hangs from the top bar and meets the rail.
-            view === "vips" || view === "trains" ? "md:p-0 md:pb-7" : "md:p-6",
+            // A view with a panel fills the column: it hangs from the top bar and meets the rail.
+            view === "leverage" ? "md:p-6" : "md:p-0 md:pb-7",
           )}
         >
           {main}

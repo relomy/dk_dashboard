@@ -61,10 +61,10 @@ describe("hot and cold markers", () => {
 
     expect(
       within(playerRow("Hot Guy")).getByRole("img", { name: /hot/i }),
-    ).toHaveTextContent("🔥");
+    ).toBeInTheDocument();
     expect(
       within(playerRow("Cold Guy")).getByRole("img", { name: /cold/i }),
-    ).toHaveTextContent("❄️");
+    ).toBeInTheDocument();
     expect(
       within(playerRow("Plain Guy")).queryByRole("img"),
     ).not.toBeInTheDocument();
@@ -172,6 +172,6 @@ describe("Players table edge cases", () => {
 
     expect(
       within(playerRow("Tier Unknown")).getAllByRole("cell")[6],
-    ).toHaveTextContent("—");
+    ).toHaveTextContent("–unavailable");
   });
 });

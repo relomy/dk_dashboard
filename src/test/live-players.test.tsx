@@ -18,17 +18,12 @@ import {
 // The sort, status and share tests need controlled values or statuses the captured pool lacks (every
 // player is in progress), so they replace the pool with `setPlayers` rows and say so.
 
-/** Player names in table order. The player cell reads "<team chip><name>"; the hand-built pools use FSU and MIZZ. */
+/** Player names in table order. */
 function playerNames() {
-  return within(playersTable())
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) =>
-      (within(row).getAllByRole("cell")[1].textContent ?? "").replace(
-        /^(FSU|MIZZ)/,
-        "",
-      ),
-    );
+  return Array.from(
+    playersTable().querySelectorAll("[data-row-name]"),
+    (name) => name.textContent,
+  );
 }
 
 describe("Players view", () => {
@@ -44,16 +39,15 @@ describe("Players view", () => {
     expect(playerRow("Trevor Lawrence")).toBeInTheDocument();
   });
 
-  it("shows position, team, name, game status, salary, ownership, points and value for each player", async () => {
+  it("shows position, name, game, salary, ownership, points and value for each player", async () => {
     await renderLive(load());
 
     const row = within(playerRow("Trevor Lawrence"));
     expect(row.getByRole("cell", { name: "QB" })).toBeInTheDocument();
-    expect(row.getByText("JAX")).toBeInTheDocument();
-    expect(row.getByText("In progress")).toBeInTheDocument();
+    expect(row.getAllByRole("cell")[2]).toHaveTextContent("In progress at CIN");
     expect(row.getByRole("cell", { name: "$5,900" })).toBeInTheDocument();
     expect(row.getByRole("cell", { name: "70.9%" })).toBeInTheDocument();
-    expect(row.getByRole("cell", { name: "9.4" })).toBeInTheDocument();
+    expect(row.getByRole("cell", { name: "9.44" })).toBeInTheDocument();
     expect(row.getByRole("cell", { name: "1.6" })).toBeInTheDocument();
   });
 
@@ -80,7 +74,7 @@ describe("Players view", () => {
     await renderLive(snapshot);
 
     const later = within(playerRow("Later Guy"));
-    expect(later.getByText("Pre-game")).toBeInTheDocument();
+    expect(later.getAllByText("Pre-game")[0]).toBeInTheDocument();
     expect(later.queryByText("0")).not.toBeInTheDocument();
     expect(
       within(playerRow("Playing Guy")).getByText("4.5"),
@@ -117,12 +111,12 @@ describe("Players view", () => {
     expect(playerNames()).toEqual(["Bravo", "Charlie", "Alpha"]);
 
     fireEvent.click(
-      within(playersTable()).getByRole("button", { name: "Pts" }),
+      within(playersTable()).getByRole("button", { name: "Points" }),
     );
     expect(playerNames()).toEqual(["Alpha", "Charlie", "Bravo"]);
 
     fireEvent.click(
-      within(playersTable()).getByRole("button", { name: "Pts" }),
+      within(playersTable()).getByRole("button", { name: "Points" }),
     );
     expect(playerNames()).toEqual(["Bravo", "Charlie", "Alpha"]);
 
@@ -156,13 +150,13 @@ describe("Players view", () => {
     ]);
     await renderLive(snapshot);
 
-    fireEvent.click(screen.getByRole("button", { name: "Still to play" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Still to play/ }));
     expect(
-      screen.getByRole("button", { name: "Still to play" }),
+      screen.getByRole("button", { name: /^Still to play/ }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(playerNames()).toEqual(["Playing Guy", "Later Guy"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByRole("button", { name: /^All/ }));
     expect(playerNames()).toHaveLength(3);
   });
 
@@ -170,7 +164,7 @@ describe("Players view", () => {
     // Nine pooled players are on a VIP's lineup; Josh Allen is a swing player no VIP rosters.
     await renderLive(load());
 
-    fireEvent.click(screen.getByRole("button", { name: "On a VIP" }));
+    fireEvent.click(screen.getByRole("button", { name: /^On a VIP/ }));
 
     const rows = within(playersTable()).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(9);
@@ -218,21 +212,29 @@ describe("Players view", () => {
     expect(screen.getByText(/no players match/i)).toBeInTheDocument();
   });
 
-  it("shows the avatars of the VIPs who roster each player", async () => {
+  it("shows up to four VIP avatars on a player, else three and a count naming the rest", async () => {
     await renderLive(load());
 
     // All six VIPs roster Lawrence; four roster Washington; none rosters Josh Allen.
     const lawrence = within(playerRow("Trevor Lawrence"));
-    for (const name of [
-      "cglenn91",
-      "Cubbiesftw23",
-      "tuck8989",
-      "EmpireMaker2",
-      "Aj_cray",
-      "Mcoleman1902",
-    ]) {
-      expect(lawrence.getByRole("link", { name })).toBeInTheDocument();
-    }
+    expect(lawrence.getAllByRole("link")).toHaveLength(3);
+    const shown = lawrence
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("aria-label"));
+    const rest = lawrence.getByRole("img", { name: /^also on/i });
+    expect(rest).toHaveTextContent("+3");
+    const all = [...shown, ...(rest.getAttribute("title") ?? "").split(", ")];
+    expect(all).toHaveLength(6);
+    expect(all).toEqual(
+      expect.arrayContaining([
+        "Aj_cray",
+        "Cubbiesftw23",
+        "EmpireMaker2",
+        "Mcoleman1902",
+        "cglenn91",
+        "tuck8989",
+      ]),
+    );
     expect(
       within(playerRow("Parker Washington")).getAllByRole("link"),
     ).toHaveLength(4);

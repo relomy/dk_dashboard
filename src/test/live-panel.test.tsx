@@ -243,6 +243,18 @@ describe("VIP panel: before the start", () => {
     minute: "2-digit",
   });
 
+  it("counts down to a kickoff for soccer, as for football", async () => {
+    const snapshot = upcoming("2026-10-04T16:18:00Z") as {
+      sports: Record<string, unknown>;
+    };
+    snapshot.sports.soc = snapshot.sports.nfl;
+    await renderLive(snapshot, "/live/soc?view=vips");
+
+    expect(
+      within(position()).getByText("first kickoff, in 42 minutes"),
+    ).toBeInTheDocument();
+  });
+
   it.each([
     ["2026-10-04T16:18:00Z", "first kickoff, in 42 minutes"],
     ["2026-10-04T16:00:00Z", "first kickoff, in 1 hour"],

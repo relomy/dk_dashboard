@@ -124,10 +124,10 @@ describe("ownership panel", () => {
     await renderLive(live());
     expect(dimmed()).toEqual([]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Still to play" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Still to play/ }));
     expect(dimmed()).toEqual(["Alpha"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.click(screen.getByRole("button", { name: /^All/ }));
     fireEvent.change(
       screen.getByRole("searchbox", { name: /search player or team/i }),
       { target: { value: "bravo" } },

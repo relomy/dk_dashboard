@@ -15,28 +15,38 @@ import type { LiveView, LiveViewState } from "./liveView";
 import { PANEL_MOOD, TONE_TEXT } from "./presentation";
 import ViewLink from "./ViewLink";
 
-/** A rail row with no panel to join: a plain pill, filled when it is the view showing. */
+/**
+ * A rail row without a standing: a plain pill, filled when it is the view showing. One that `joins`
+ * takes the neutral panel's tint instead and reaches it.
+ */
 function PlainRow({
   search,
   active,
   label,
   detail,
+  joins = false,
 }: {
   search: string;
   active: boolean;
   label: string;
   detail: string;
+  joins?: boolean;
 }) {
+  const joined = active && joins;
   return (
     <ViewLink
       search={search}
       active={active}
       variant="rail"
-      className={cn("mr-3 rounded-r-xl", active && "bg-accent")}
+      className={
+        joined
+          ? PANEL_MOOD.neutral
+          : cn("mr-3 rounded-r-xl", active && "bg-accent")
+      }
     >
       <span className="min-w-0 leading-[17px]">
         <span className="block font-[550]">{label}</span>
-        <span className="block text-xs text-muted-foreground">{detail}</span>
+        <span className={cn("block text-xs", dim(joined))}>{detail}</span>
       </span>
     </ViewLink>
   );
@@ -115,7 +125,9 @@ function LiveRail({
         search={searchFor("players")}
         active={view === "players"}
         label="Players"
-        detail="By ownership"
+        // The table's order until the user sorts it.
+        detail={`${model.pool.length} by ${model.contest.state === "upcoming" ? "salary" : "ownership"}`}
+        joins
       />
       {model.vips.length === 0 ? (
         <PlainRow

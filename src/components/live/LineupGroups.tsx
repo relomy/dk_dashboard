@@ -68,12 +68,19 @@ function Heading({
 function Columns({
   byScore,
   onSort,
+  className,
 }: {
   byScore: boolean;
   onSort: () => void;
+  className?: string;
 }) {
   return (
-    <div className="flex h-9 items-center border-b px-4 text-xs text-muted-foreground">
+    <div
+      className={cn(
+        "flex h-9 items-center border-b px-4 text-xs text-muted-foreground",
+        className,
+      )}
+    >
       <button
         type="button"
         onClick={onSort}
@@ -152,21 +159,37 @@ function Waiting({
   );
 }
 
+/**
+ * Where a group carries the column header: always, or only while the lineup is stacked or split. With
+ * nothing playing, the header leads the stacked groups but sits on the wide column once they split.
+ */
+type Header = "always" | "stacked" | "split" | null;
+
+const HEADER_CLASS = {
+  always: undefined,
+  stacked: "md:@min-[680px]:hidden",
+  split: "hidden md:@min-[680px]:flex",
+};
+
 function Group({
   group,
   byScore,
+  header,
   onSort,
   narrow,
 }: {
   group: LineupRowGroup;
   byScore: boolean;
+  header: Header;
+  onSort: () => void;
   /** Set on the group that takes the narrow column when the lineup splits. */
   narrow: boolean;
-  /** Set on the one group that carries the column header. */
-  onSort: (() => void) | null;
 }) {
   const headingId = useId();
   const rows = byScore ? byPoints(group.rows) : group.rows;
+  // Whether no column header of its own sits over the rows, stacked and split.
+  const bareStacked = header === null || header === "split";
+  const bareSplit = header === null || header === "stacked";
   return (
     <section aria-labelledby={headingId}>
       <Heading
@@ -174,17 +197,23 @@ function Group({
         title={group.title}
         summary={group.summary}
         className={
-          narrow && !onSort
+          narrow && bareSplit
             ? "md:@min-[680px]:border-b md:@min-[680px]:pb-11"
             : undefined
         }
       />
-      {onSort ? <Columns byScore={byScore} onSort={onSort} /> : null}
+      {header ? (
+        <Columns
+          byScore={byScore}
+          onSort={onSort}
+          className={HEADER_CLASS[header]}
+        />
+      ) : null}
       {/* A group under the column header's rule needs its own only when it has players to rule off. */}
       <ul
         className={cn(
-          !onSort && group.rows.some((row) => !row.locked) && "border-t",
-          narrow && !onSort && "md:@min-[680px]:border-t-0",
+          bareStacked && group.rows.some((row) => !row.locked) && "border-t",
+          (narrow || header === "split") && "md:@min-[680px]:border-t-0",
         )}
       >
         {rows.map((row) => (
@@ -220,6 +249,15 @@ function LineupGroups({
   const narrow = (group: LineupRowGroup) => group.id === "pre-game";
   const split =
     view.groups.some(narrow) && view.groups.some((group) => !narrow(group));
+  // Nothing is playing: the group that leads the stack takes the narrow column once split.
+  const wide =
+    split && first && narrow(first)
+      ? view.groups.find((group) => revealed(group) && !narrow(group))
+      : undefined;
+  const headerOf = (group: LineupRowGroup): Header => {
+    if (group === first) return wide ? "stacked" : "always";
+    return group === wide ? "split" : null;
+  };
   return (
     <div ref={ref} className={cn(LINEUP_COLUMN, "@container md:px-3")}>
       <div className={cn(split && SPLIT)}>
@@ -229,13 +267,15 @@ function LineupGroups({
             <div
               className={cn(
                 index > 0 && view.groups[index - 1] !== last && "mt-5",
+                group === wide && "md:@min-[680px]:mt-0",
                 split && (narrow(group) ? NARROW_COLUMN : WIDE_COLUMN),
               )}
             >
               <Group
                 group={group}
                 byScore={byScore}
-                onSort={group === first ? sort : null}
+                header={headerOf(group)}
+                onSort={sort}
                 narrow={split && narrow(group)}
               />
             </div>

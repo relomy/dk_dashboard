@@ -1,4 +1,3 @@
-import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import completedNbaGolden from "../../contract/goldens/completed_nba.json";
 import mlbGolden from "../../contract/goldens/mlb.json";
@@ -10,7 +9,7 @@ import { openPhoneRow, renderLive, stubPhone } from "./liveHarness";
 
 // The Players view's layout per sport: the desktop columns, and the phone's line and opened row.
 
-const TAIL = ["Salary", "Own ↓", "Pts", "Value", "VIPs"];
+const TAIL = ["Salary", "Own ↓", "Points", "Value", "VIPs"];
 const NON_GOLF_TAIL = ["Game", ...TAIL];
 
 describe("Players layout, NFL", () => {
@@ -33,12 +32,13 @@ describe("Players layout, NFL", () => {
     expect(vips).toHaveLength(1);
   });
 
-  it("keeps a player's name on one line", async () => {
+  it("carries the matchup under the name for when the Game column has no room", async () => {
     await renderLive(nfl(), "/live/nfl");
 
-    expect(within(cell("Jets", "Player")).getByText("Jets")).toHaveClass(
-      "whitespace-nowrap",
-    );
+    expect(
+      cell("Jets", "Player").querySelector("[data-row-line]"),
+    ).toHaveTextContent("NYJ, final");
+    expect(cell("Jets", "Game")).toHaveTextContent("NYJ, final");
   });
 });
 
@@ -46,18 +46,18 @@ describe("Players layout, golf", () => {
   it("lists the Cut chance while a cut is in play", async () => {
     await renderLive(golfWithCut(), PATH);
 
-    // jsdom ignores Tailwind's `hidden`, so the wide-only Top-5 and Top-20 headers are still in the DOM.
+    // jsdom ignores Tailwind's `hidden`, so the wide-only Top 5 and Top 20 headers are still in the DOM.
     expect(columns()).toEqual([
       "Pos",
       "Player",
-      "To Par",
+      "To par",
       "Today",
       "Thru",
       "Cut",
       "Win",
-      "Top-5",
-      "Top-10",
-      "Top-20",
+      "Top 5",
+      "Top 10",
+      "Top 20",
       ...TAIL,
     ]);
   });
@@ -68,13 +68,13 @@ describe("Players layout, golf", () => {
     expect(columns()).toEqual([
       "Pos",
       "Player",
-      "To Par",
+      "To par",
       "Today",
       "Thru",
       "Win",
-      "Top-5",
-      "Top-10",
-      "Top-20",
+      "Top 5",
+      "Top 10",
+      "Top 20",
       ...TAIL,
     ]);
   });
@@ -107,36 +107,36 @@ describe("Players layout, golf", () => {
     const golfColumns = [
       "Pos",
       "Player",
-      "To Par",
+      "To par",
       "Today",
       "Thru",
       "Win",
-      "Top-5",
-      "Top-10",
-      "Top-20",
+      "Top 5",
+      "Top 10",
+      "Top 20",
     ];
     expect(columns().slice(0, 9)).toEqual(golfColumns);
     for (const column of golfColumns.filter((name) => name !== "Player"))
-      expect(cell("Scottie Scheffler", column)).toHaveTextContent(/^—$/);
+      expect(cell("Scottie Scheffler", column)).toHaveTextContent(
+        /^–unavailable$/,
+      );
   });
 
-  it("renders a golfer's Today and Top-5 and Top-20, and a dash for Today on the withdrawn golfer", async () => {
+  it("renders a golfer's Today and Top 5 and Top 20, and a dash for Today on the withdrawn golfer", async () => {
     await renderLive(golfWithCut(), PATH);
 
     expect(cell("Rory McIlroy", "Today")).toHaveTextContent(/^−2$/);
-    expect(cell("Rory McIlroy", "Top-5")).toHaveTextContent(/^61%$/);
-    expect(cell("Rory McIlroy", "Top-20")).toHaveTextContent(/^95\.5%$/);
-    expect(cell("Viktor Hovland", "Today")).toHaveTextContent(/^—$/);
+    expect(cell("Rory McIlroy", "Top 5")).toHaveTextContent(/^61%$/);
+    expect(cell("Rory McIlroy", "Top 20")).toHaveTextContent(/^95\.5%$/);
+    expect(cell("Viktor Hovland", "Today")).toHaveTextContent(/^–unavailable$/);
   });
 
-  // jsdom has no layout, so this checks the class; the 1440 px fit is checked in a browser.
-  it("lets a long golfer name wrap", async () => {
-    await renderLive(golf(), PATH);
+  it("carries today and holes under the name for when their columns have no room", async () => {
+    await renderLive(golfWithCut(), PATH);
 
-    const name = within(cell("Rory McIlroy", "Player")).getByText(
-      "Rory McIlroy",
-    );
-    expect(name).not.toHaveClass("whitespace-nowrap");
+    expect(
+      cell("Rory McIlroy", "Player").querySelector("[data-row-line]"),
+    ).toHaveTextContent("today −2, thru 14");
   });
 
   it("renders a positive Today with its plus sign", async () => {
