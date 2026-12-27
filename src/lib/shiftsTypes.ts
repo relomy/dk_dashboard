@@ -66,7 +66,10 @@ export type CrossingPath = "in" | "out" | "in then out" | "out then in";
 /** A cash crossing carried on a VIP item. */
 export interface ItemCrossing {
   path: CrossingPath;
-  /** The cash line move in the same poll as the latest crossing, or null when the line did not move enough. */
+  /**
+   * The cash line move in the same poll as the latest crossing, only when that move alone explains the crossing;
+   * else null.
+   */
   cause: CashLineMove | null;
 }
 
