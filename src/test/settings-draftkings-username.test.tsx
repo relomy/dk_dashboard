@@ -94,7 +94,10 @@ async function resultsApplied(queryClient: QueryClient) {
       "success",
     ),
   );
-  await act(async () => {});
+  // React Query notifies observers on a timer, so flush one macrotask for the render.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 }
 
 it("shows the login name when none is saved, saves a name and clears it", async () => {
