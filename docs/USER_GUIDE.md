@@ -3,7 +3,8 @@
 ## First-time setup
 
 1. Open the app.
-2. Sign in with your dashboard username/password.
+2. Select `Email me a code`, enter your email and type in the code you receive. If that button isn't there, sign in with
+   your dashboard username/password.
 3. If prompted, change your temporary password before continuing.
 
 ## Getting an account
@@ -155,7 +156,9 @@
 
 ## Common troubleshooting
 
-- Login errors: verify username/password with your dashboard owner.
-- Session ended: the next time the page fetches data, the sign-in page appears. Signing in returns you to the page you were on.
+- Login errors: verify username/password with your dashboard owner. If no code arrives, or your email "isn't set up", ask
+  them to add your email.
+- Session ended: the next time the page fetches data, the sign-in page appears. Signing in returns you to the page you
+  were on.
 - Snapshot not found in history: timestamp not present in that manifest day.
 - Stale/error sport: check `Health` for status and updated time.

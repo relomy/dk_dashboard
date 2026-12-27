@@ -48,10 +48,12 @@ Notes:
 ## Authentication model
 
 - Browser access keys are removed.
-- App users authenticate with username/password via same-origin auth endpoints and HttpOnly session cookies.
+- App users authenticate with username/password via same-origin auth endpoints and HttpOnly session cookies. They can also sign in with an emailed code through Cloudflare Access when it is configured; it is off by default ([`docs/ACCESS_SIGN_IN.md`](docs/ACCESS_SIGN_IN.md)).
 - Required auth endpoints:
   - `GET /api/auth/csrf`
   - `POST /api/auth/login`
+  - `GET /api/auth/methods` (which ways of signing in are on)
+  - `GET /api/auth/access` (a page the browser visits, not a JSON endpoint; Cloudflare Access guards it)
   - `POST /api/auth/logout`
   - `GET /api/auth/me`
   - `POST /api/auth/change-password`
@@ -164,6 +166,7 @@ Pages Functions runtime requirements:
 - D1 binding variable name: `AUTH_DB`
 - Secret: `SESSION_PEPPER` (required)
 - Optional: `ALLOWED_ORIGINS` (comma-separated allowlist for state-changing requests)
+- Optional: `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, which together turn on Access sign-in ([`docs/ACCESS_SIGN_IN.md`](docs/ACCESS_SIGN_IN.md))
 - Optional legacy key: `DASHBOARD_API_KEY` (not used by app user flows)
 
 Auth posture is fail-closed in deployed environments:

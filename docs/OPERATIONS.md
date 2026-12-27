@@ -22,6 +22,7 @@ Pages Functions runtime configuration:
 - Add D1 binding `AUTH_DB`.
 - Add secret `SESSION_PEPPER` (required).
 - Optional: `ALLOWED_ORIGINS` (comma-separated allowlist for state-changing routes).
+- Optional: `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, which together turn on Access sign-in. Turning it on and off: [`ACCESS_SIGN_IN.md`](ACCESS_SIGN_IN.md).
 - Optional legacy secret `DASHBOARD_API_KEY` (no longer required for app user flows).
 - API/auth fail-closed behavior: if `SESSION_PEPPER` is missing, auth/session endpoints return:
   - `500` JSON error envelope with `error.code = "server_misconfigured"`.

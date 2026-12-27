@@ -1,11 +1,28 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import AuthLayout, { AuthLoading } from "../components/AuthLayout";
-import { AuthApiError } from "../lib/authApi";
+import {
+  AuthApiError,
+  fetchSignInMethods,
+  type SignInMethods,
+} from "../lib/authApi";
 import { useAuth } from "../hooks/useAuth";
+
+const ACCESS_MESSAGES = new Map([
+  [
+    "not_set_up",
+    "That email isn't set up on this dashboard. Ask the owner to add you.",
+  ],
+  ["failed", "We couldn't confirm your sign-in. Please try again."],
+  [
+    "unavailable",
+    "Sign-in by email is unavailable right now. Please try again in a few minutes.",
+  ],
+  ["off", "Sign-in by email isn't switched on. Use your password."],
+]);
 
 function Login() {
   const location = useLocation();
@@ -14,24 +31,42 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [methods, setMethods] = useState<SignInMethods | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSignInMethods().then((result) => {
+      if (!cancelled) {
+        setMethods(result);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (status === "loading") {
     return <AuthLoading />;
   }
+
+  const fromPath = (location.state as { from?: string } | null)?.from;
+  const nextPath = fromPath && fromPath !== "/login" ? fromPath : "/";
 
   if (status === "authenticated" && user) {
     if (user.must_change_password) {
       return <Navigate to="/change-password" replace />;
     }
     // This redirect runs as soon as sign-in succeeds, so it carries the return path.
-    const fromPath = (location.state as { from?: string } | null)?.from;
-    return (
-      <Navigate
-        to={fromPath && fromPath !== "/login" ? fromPath : "/"}
-        replace
-      />
-    );
+    return <Navigate to={nextPath} replace />;
   }
+
+  if (!methods) {
+    return <AuthLoading />;
+  }
+
+  const accessMessage = ACCESS_MESSAGES.get(
+    new URLSearchParams(location.search).get("access") ?? "",
+  );
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,40 +92,71 @@ function Login() {
   return (
     <AuthLayout
       title="Sign in"
-      description="Use your dashboard username and password."
+      description={
+        methods.access
+          ? "We email you a code. No password needed."
+          : "Use your dashboard username and password."
+      }
     >
-      <form onSubmit={(event) => void submit(event)} className="grid gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor="auth-username">Username</Label>
-          <Input
-            id="auth-username"
-            type="text"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            autoComplete="username"
-            required
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="auth-password">Password</Label>
-          <Input
-            id="auth-password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </div>
-        {error ? (
+      <div className="grid gap-4">
+        {accessMessage ? (
           <p role="alert" className="text-sm text-destructive">
-            {error}
+            {accessMessage}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={saving}>
-          {saving ? "Signing in..." : "Sign in"}
-        </Button>
-      </form>
+        {methods.access ? (
+          <>
+            {/* A full page load: Cloudflare Access takes over from here. */}
+            <Button asChild size="lg">
+              <a href={`/api/auth/access?next=${encodeURIComponent(nextPath)}`}>
+                Email me a code
+              </a>
+            </Button>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span aria-hidden className="h-px flex-1 bg-border" />
+              or
+              <span aria-hidden className="h-px flex-1 bg-border" />
+            </div>
+          </>
+        ) : null}
+        <form onSubmit={(event) => void submit(event)} className="grid gap-4">
+          <div className="grid gap-1.5">
+            <Label htmlFor="auth-username">Username</Label>
+            <Input
+              id="auth-username"
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+              required
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="auth-password">Password</Label>
+            <Input
+              id="auth-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            size="lg"
+            variant={methods.access ? "outline" : "default"}
+            disabled={saving}
+          >
+            {saving ? "Signing in..." : "Sign in"}
+          </Button>
+        </form>
+      </div>
     </AuthLayout>
   );
 }

@@ -4,19 +4,10 @@ import { guardCsrf, guardOrigin } from "../../_shared/requestGuard";
 import { verifyPassword } from "../../_shared/password";
 import { requireSessionPepper } from "../../_shared/security";
 import { asBoolean } from "../../_shared/sessionAuth";
-import {
-  generateId,
-  headersWithCookies,
-  issueSession,
-  jsonResponse,
-} from "../../_shared/sessionCookies";
+import { headersWithCookies, jsonResponse } from "../../_shared/sessionCookies";
+import { signIn } from "../../_shared/signIn";
 import type { EnvBindings } from "../../_shared/types";
-import {
-  findUserByUsername,
-  insertSession,
-  pruneSessionsToLimit,
-} from "../../_shared/authRepo";
-import { writeAuditEvent } from "../../_shared/audit";
+import { findUserByUsername } from "../../_shared/authRepo";
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -95,37 +86,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(pepper.status, pepper.code, pepper.message);
   }
 
-  const issuedAt = nowIso();
-  const session = await issueSession(request, pepper.value);
-
-  await insertSession(env.AUTH_DB, {
-    id: session.id,
-    userId: user.id,
-    tokenHash: session.tokenHash,
-    expiresAt: session.expiresAt,
-    createdAt: issuedAt,
-    rotatedFromSessionId: null,
-    ipHash: null,
-    userAgent: request.headers.get("user-agent"),
-  });
-  await pruneSessionsToLimit(env.AUTH_DB, user.id, 3, issuedAt);
-
-  await env.AUTH_DB.prepare(
-    "UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?",
-  )
-    .bind(issuedAt, issuedAt, user.id)
-    .run();
-
-  await writeAuditEvent(env.AUTH_DB, {
-    id: generateId("audit"),
-    actorUserId: user.id,
-    action: "login_success",
-    targetUserId: user.id,
-    metadataJson: null,
-    ipHash: null,
-    userAgent: request.headers.get("user-agent"),
-    createdAt: issuedAt,
-  });
+  const session = await signIn(request, env.AUTH_DB, pepper.value, user.id);
 
   return jsonResponse(
     {

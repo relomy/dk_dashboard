@@ -6,6 +6,9 @@ const DERIVED_KEY_BYTES = 32;
 const SALT_BYTES = 16;
 const ENCODER = new TextEncoder();
 
+/** Stored for a User who has no password; `verifyPassword` accepts nothing against it. */
+export const NO_PASSWORD_HASH = "none";
+
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) {

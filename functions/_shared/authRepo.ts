@@ -12,6 +12,8 @@ export interface UserWriteRecord {
   tempPasswordExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
+  email?: string | null;
+  draftkingsUsername?: string | null;
 }
 
 export interface UserRecord {
@@ -75,8 +77,8 @@ export async function createUser(
   await run(
     db,
     `INSERT INTO users (
-      id, username, password_hash, role, is_active, must_change_password, temp_password_expires_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id, username, password_hash, role, is_active, must_change_password, temp_password_expires_at, created_at, updated_at, email, draftkings_username
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       record.id,
       record.username,
@@ -87,6 +89,8 @@ export async function createUser(
       record.tempPasswordExpiresAt,
       record.createdAt,
       record.updatedAt,
+      record.email ?? null,
+      record.draftkingsUsername ?? null,
     ],
   );
 }
@@ -98,6 +102,27 @@ export async function findUserByUsername(
   return first<UserRecord>(db, "SELECT * FROM users WHERE username = ?", [
     username,
   ]);
+}
+
+export async function findUserByEmail(
+  db: D1Like,
+  email: string,
+): Promise<UserRecord | null> {
+  return first<UserRecord>(db, "SELECT * FROM users WHERE email = ?", [email]);
+}
+
+/** Ends a temporary password that was never replaced with the User's own. */
+export async function retireTemporaryPassword(
+  db: D1Like,
+  userId: string,
+  passwordHash: string,
+  updatedAt: string,
+): Promise<void> {
+  await run(
+    db,
+    "UPDATE users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = NULL, updated_at = ? WHERE id = ? AND must_change_password = 1",
+    [passwordHash, updatedAt, userId],
+  );
 }
 
 export async function insertSession(

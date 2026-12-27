@@ -1,13 +1,18 @@
+import { accessMode } from "../../_shared/access";
 import { writeAuditEvent } from "../../_shared/audit";
 import { createUser } from "../../_shared/authRepo";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
-import { hashPassword } from "../../_shared/password";
+import { hashPassword, NO_PASSWORD_HASH } from "../../_shared/password";
 import { asBoolean } from "../../_shared/sessionAuth";
 import type { EnvBindings } from "../../_shared/types";
+import { parseDraftKingsUsername, parseEmail } from "../../_shared/userFields";
 import {
+  emailInUse,
+  findEmailOwner,
   generateId,
   generateTempPassword,
+  isUniqueViolation,
   plusHours,
   requireOwner,
 } from "./_helpers";
@@ -29,7 +34,7 @@ export const onRequestGet: PagesFunction<EnvBindings> = async ({
   }
 
   const rows = await env.AUTH_DB.prepare(
-    "SELECT id, username, role, is_active, must_change_password, last_login_at FROM users ORDER BY username ASC",
+    "SELECT id, username, role, is_active, must_change_password, last_login_at, email, draftkings_username FROM users ORDER BY username ASC",
   )
     .bind()
     .all<{
@@ -39,6 +44,8 @@ export const onRequestGet: PagesFunction<EnvBindings> = async ({
       is_active: number;
       must_change_password: number;
       last_login_at: string | null;
+      email: string | null;
+      draftkings_username: string | null;
     }>();
 
   return new Response(
@@ -50,6 +57,8 @@ export const onRequestGet: PagesFunction<EnvBindings> = async ({
         is_active: asBoolean(row.is_active),
         must_change_password: asBoolean(row.must_change_password),
         last_login_at: row.last_login_at,
+        email: row.email ?? null,
+        draftkings_username: row.draftkings_username ?? null,
       })),
     }),
     {
@@ -89,6 +98,15 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return jsonError(400, "invalid_request", "Role must be owner or friend.");
   }
 
+  const email = parseEmail(body.email ?? null);
+  if (!email.ok) {
+    return jsonError(400, "invalid_request", email.message);
+  }
+  const draftKings = parseDraftKingsUsername(body.draftkings_username ?? null);
+  if (!draftKings.ok) {
+    return jsonError(400, "invalid_request", draftKings.message);
+  }
+
   const existing = await env.AUTH_DB.prepare(
     "SELECT id FROM users WHERE username = ?",
   )
@@ -97,28 +115,51 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   if (existing) {
     return jsonError(409, "user_exists", "Username already exists.");
   }
+  if (email.value && (await findEmailOwner(env.AUTH_DB, email.value))) {
+    return emailInUse();
+  }
 
   const nowIso = new Date().toISOString();
-  const temporaryPassword =
-    typeof body.temporary_password === "string" &&
-    body.temporary_password.length >= 12
-      ? body.temporary_password
-      : generateTempPassword();
-  const passwordHash = await hashPassword(temporaryPassword);
+  // A User who can sign in through Access needs no password unless the owner sets one.
+  const passwordless =
+    email.value !== null &&
+    (body.temporary_password ?? "") === "" &&
+    accessMode(request, env).kind !== "off";
+  let temporaryPassword: string | null = null;
+  if (!passwordless) {
+    temporaryPassword =
+      typeof body.temporary_password === "string" &&
+      body.temporary_password.length >= 12
+        ? body.temporary_password
+        : generateTempPassword();
+  }
+  const passwordHash =
+    temporaryPassword === null
+      ? NO_PASSWORD_HASH
+      : await hashPassword(temporaryPassword);
   const userId = generateId("usr");
-  const tempPasswordExpiresAt = plusHours(nowIso, 24);
+  const tempPasswordExpiresAt = passwordless ? null : plusHours(nowIso, 24);
 
-  await createUser(env.AUTH_DB, {
-    id: userId,
-    username,
-    passwordHash,
-    role,
-    isActive: true,
-    mustChangePassword: true,
-    tempPasswordExpiresAt,
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  });
+  try {
+    await createUser(env.AUTH_DB, {
+      id: userId,
+      username,
+      passwordHash,
+      role,
+      isActive: true,
+      mustChangePassword: !passwordless,
+      tempPasswordExpiresAt,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      email: email.value,
+      draftkingsUsername: draftKings.value,
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return emailInUse();
+    }
+    throw error;
+  }
 
   await writeAuditEvent(env.AUTH_DB, {
     id: generateId("audit"),
@@ -138,8 +179,10 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
         username,
         role,
         is_active: true,
-        must_change_password: true,
+        must_change_password: !passwordless,
         temp_password_expires_at: tempPasswordExpiresAt,
+        email: email.value,
+        draftkings_username: draftKings.value,
       },
       temporary_password: temporaryPassword,
     }),

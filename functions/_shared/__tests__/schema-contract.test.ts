@@ -35,4 +35,18 @@ describe("auth schema migration contract", () => {
     expect(sessionAuth).not.toContain("draftkings_username");
     expect(me).not.toContain("draftkings_username");
   });
+
+  it("adds a nullable, unique email column and keeps it out of the session lookup", async () => {
+    const sql = await readSql("../../../migrations/0004_users_email.sql");
+    expect(sql).toMatch(/ALTER TABLE users ADD COLUMN email TEXT;/);
+    expect(sql).toMatch(
+      /CREATE UNIQUE INDEX(?: IF NOT EXISTS)? idx_users_email ON users \(email\);/,
+    );
+    expect(sql).not.toMatch(/NOT NULL/i);
+
+    const sessionAuth = await readSql("../sessionAuth.ts");
+    const me = await readSql("../../api/auth/me.ts");
+    expect(sessionAuth).not.toContain("email");
+    expect(me).not.toContain("email");
+  });
 });

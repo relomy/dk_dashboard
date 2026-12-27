@@ -8,8 +8,7 @@ import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { requireAuthenticatedSession } from "../../_shared/sessionAuth";
 import { generateId, jsonResponse } from "../../_shared/sessionCookies";
 import type { EnvBindings } from "../../_shared/types";
-
-const MAX_DRAFTKINGS_USERNAME_LENGTH = 64;
+import { parseDraftKingsUsername } from "../../_shared/userFields";
 
 interface DraftKingsUsernameRow {
   draftkings_username: string | null;
@@ -66,23 +65,11 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
     return auth.response;
   }
 
-  const raw = body.draftkings_username;
-  if (raw !== null && typeof raw !== "string") {
-    return jsonError(
-      400,
-      "invalid_request",
-      "DraftKings username must be a string or null.",
-    );
+  const parsed = parseDraftKingsUsername(body.draftkings_username);
+  if (!parsed.ok) {
+    return jsonError(400, "invalid_request", parsed.message);
   }
-  const trimmed = raw === null ? "" : raw.trim();
-  if (Array.from(trimmed).length > MAX_DRAFTKINGS_USERNAME_LENGTH) {
-    return jsonError(
-      400,
-      "invalid_request",
-      `DraftKings username must be at most ${MAX_DRAFTKINGS_USERNAME_LENGTH} characters.`,
-    );
-  }
-  const saved = trimmed === "" ? null : trimmed;
+  const saved = parsed.value;
 
   const nowIso = new Date().toISOString();
   // One batch, so the name is never saved without its audit event.
