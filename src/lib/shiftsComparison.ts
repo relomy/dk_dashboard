@@ -8,6 +8,23 @@ import {
 } from "./shiftsDiff";
 import { appendEntries, contestStateItems, type LogEntry } from "./shiftsLog";
 import type { ShiftsComparison } from "./shiftsSummary";
+import type { CrossingPath, ShiftItem, VipShiftItem } from "./shiftsTypes";
+
+/** A VIP shift that carries a cash crossing. */
+export type CrossingItem = VipShiftItem &
+  Required<Pick<VipShiftItem, "crossing">>;
+
+/** The unread cash crossings among these items, one per VIP. */
+export function crossingsOf(items: ShiftItem[]): CrossingItem[] {
+  return items.filter(
+    (item): item is CrossingItem =>
+      item.kind === "vip" && item.crossing !== undefined,
+  );
+}
+
+/** The side of the line a crossing left the VIP on. */
+export const endsCashing = (path: CrossingPath): boolean =>
+  path === "in" || path === "out then in";
 
 /** Everything between a starting point and a build, High first. */
 export function compare(

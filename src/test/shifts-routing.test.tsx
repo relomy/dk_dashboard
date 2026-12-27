@@ -103,7 +103,7 @@ describe("/shifts/:sport", () => {
     expect(screen.getByText(/nothing has moved since/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /golf/i })).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /^Shifts, \d+ unseen$/ }),
+      screen.getByRole("link", { name: /^Shifts, .*cash crossings?$/ }),
     ).toBeInTheDocument();
   });
 

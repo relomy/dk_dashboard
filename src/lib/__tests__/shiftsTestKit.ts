@@ -46,7 +46,7 @@ export function feedOver(storage: ShiftsStorage | null) {
 
 export function expectQuiet(feed: ReturnType<typeof feedOver>) {
   expect(feed.feed()).toEqual([]);
-  expect(feed.unseenCount()).toBe(0);
+  expect(feed.feed().length).toBe(0);
   expect(feed.unsurfaced()).toEqual([]);
   expect(feed.awaySummary()).toBeNull();
 }

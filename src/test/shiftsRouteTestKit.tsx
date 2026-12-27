@@ -56,7 +56,6 @@ export function stubFeed(initial: ShiftItem[]) {
     holdPage: () => () => {},
     setPageVisible: () => {},
     openSummary: vi.fn(),
-    unseenCount: () => initial.length,
     unsurfaced: () =>
       initial.filter((item) => item.priority === "high" && !item.surfaced),
     awaySummary: () => null,

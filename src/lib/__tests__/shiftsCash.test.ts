@@ -73,7 +73,7 @@ describe("cash crossings", () => {
       rank: { from: 511, to: 511 },
       points: { from: 30.939999, to: 31.2 },
     });
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
   });
 
   it("carries the full lineup on a crossing item even when nothing in it changed", () => {
@@ -154,7 +154,7 @@ describe("cash line moves", () => {
         points: { from: 31.239998, to: points },
         rank: { from: 500, to: rank },
       });
-      expect(feed.unseenCount()).toBe(1);
+      expect(feed.feed().length).toBe(1);
     },
   );
 
@@ -347,7 +347,7 @@ describe("completed contest", () => {
       surfaced: false,
     });
     expect(feed.unsurfaced()).toEqual(contestItems(feed));
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     feed.record(nflModel({}, completed), { visit: false });
     feed.record(nflModel({}, completed), { visit: false });
     expect(contestItems(feed)).toHaveLength(1);

@@ -3,20 +3,35 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import ShiftsEntry from "../components/shifts/ShiftsEntry";
 import { ShiftsContext } from "../context/ShiftsContext";
-import type { CashLineShiftItem, ShiftItem, ShiftsFeed } from "../lib/shifts";
+import type {
+  CashLineShiftItem,
+  ShiftItem,
+  ShiftsFeed,
+  VipShiftItem,
+} from "../lib/shifts";
 
 afterEach(cleanup);
 
-function item(id: string, priority: ShiftItem["priority"]): CashLineShiftItem {
-  return {
+function item(id: string, crossed: boolean): CashLineShiftItem | VipShiftItem {
+  const shared = {
     id,
-    kind: "cash-line",
-    priority,
+    priority: crossed ? ("high" as const) : ("normal" as const),
     detectedAt: 0,
     snapshotAt: "2026-10-04T18:00:00Z",
-    parts: ["cash-line"],
-    points: { from: 100, to: 103 },
-    rank: { from: 40, to: 44 },
+    parts: [],
+  };
+  const move = { from: 1, to: 2 };
+  if (!crossed)
+    return { ...shared, kind: "cash-line", points: move, rank: move };
+  return {
+    ...shared,
+    kind: "vip",
+    vipKey: id,
+    rank: move,
+    points: move,
+    distanceToCashPoints: move,
+    distanceToCashRank: move,
+    crossing: { path: "in", cause: null },
   };
 }
 
@@ -26,7 +41,6 @@ function stubFeed(initial: ShiftItem[]) {
   const listeners = new Set<() => void>();
   const feed = {
     feed: () => items,
-    unseenCount: () => items.length,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -50,25 +64,25 @@ function renderEntry(feed: ShiftsFeed | null, sport: string | null = "nfl") {
 }
 
 describe("Shifts entry point", () => {
-  it("links to the sport’s Shifts page and labels the unseen count", () => {
-    renderEntry(stubFeed([item("a", "normal"), item("b", "normal")]).feed);
-    const link = screen.getByRole("link", { name: "Shifts, 2 unseen" });
+  it("links to the sport’s Shifts page and counts unread cash crossings only", () => {
+    renderEntry(
+      stubFeed([item("a", true), item("b", true), item("c", false)]).feed,
+    );
+    const link = screen.getByRole("link", {
+      name: "Shifts, 2 unread cash crossings",
+    });
     expect(link.getAttribute("href")).toBe("/shifts/nfl");
-    expect(screen.getByTestId("shifts-badge").textContent).toBe("2");
-    expect(screen.getByTestId("shifts-badge").dataset.tone).toBe("grey");
+    expect(screen.getByTestId("shifts-badge")).toHaveTextContent("2");
+    expect(screen.getByTestId("shifts-badge").dataset.variant).toBe(
+      "secondary",
+    );
   });
 
-  it("turns the badge red when any unseen item is High priority", () => {
-    renderEntry(stubFeed([item("a", "normal"), item("b", "high")]).feed);
-    expect(screen.getByRole("link", { name: "Shifts, 2 unseen" })).toBeTruthy();
-    expect(screen.getByTestId("shifts-badge").dataset.tone).toBe("red");
-  });
-
-  it("shows no badge when nothing is unseen", () => {
-    renderEntry(stubFeed([]).feed);
+  it("shows no badge without an unread crossing", () => {
+    renderEntry(stubFeed([item("a", false)]).feed);
     expect(
       screen
-        .getByRole("link", { name: "Shifts, 0 unseen" })
+        .getByRole("link", { name: "Shifts, no unread cash crossings" })
         .getAttribute("href"),
     ).toBe("/shifts/nfl");
     expect(screen.queryByTestId("shifts-badge")).toBeNull();
@@ -77,12 +91,10 @@ describe("Shifts entry point", () => {
   it("follows the count as the feed changes, without a remount", () => {
     const { feed, set } = stubFeed([]);
     renderEntry(feed);
-    act(() => set([item("a", "normal")]));
-    expect(screen.getByRole("link", { name: "Shifts, 1 unseen" })).toBeTruthy();
-    expect(screen.getByTestId("shifts-badge").dataset.tone).toBe("grey");
-    act(() => set([item("a", "normal"), item("b", "high")]));
-    expect(screen.getByRole("link", { name: "Shifts, 2 unseen" })).toBeTruthy();
-    expect(screen.getByTestId("shifts-badge").dataset.tone).toBe("red");
+    act(() => set([item("a", true)]));
+    expect(
+      screen.getByRole("link", { name: "Shifts, 1 unread cash crossing" }),
+    ).toBeInTheDocument();
     act(() => set([]));
     expect(screen.queryByTestId("shifts-badge")).toBeNull();
   });
@@ -92,8 +104,7 @@ describe("Shifts entry point", () => {
     expect(container.textContent).toBe("");
     unmount();
     expect(
-      renderEntry(stubFeed([item("a", "high")]).feed, null).container
-        .textContent,
+      renderEntry(stubFeed([item("a", true)]).feed, null).container.textContent,
     ).toBe("");
   });
 });

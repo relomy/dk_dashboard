@@ -27,7 +27,7 @@ describe("a quick return", () => {
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
     at(QUICK);
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 
@@ -151,7 +151,7 @@ describe("shown shifts", () => {
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
     showAll(feed);
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 

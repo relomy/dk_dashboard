@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  completed,
   modelOf,
   memoryStorage,
   T0,
   expectQuiet,
   nflModel,
-  KEY,
   seededFeed,
   showAll,
   vipItems,
@@ -58,7 +58,7 @@ describe("visits after a middling absence", () => {
     at(T0 + MINUTE + 10 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: true });
     expect(vipItems(feed)[0].rank).toEqual({ from: 511, to: 470 });
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(feed.awaySummary()).toBeNull();
   });
 
@@ -66,26 +66,21 @@ describe("visits after a middling absence", () => {
     const { feed, at } = feedWithUnseen();
     at(T0 + MINUTE + 29 * MINUTE + 59_000);
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(feed.awaySummary()).toBeNull();
   });
 });
 
 describe("visits after a long absence", () => {
-  it("sets the flag with the unseen count, top item and minutes away", () => {
+  it("sets the flag with the minutes away", () => {
     const { feed, at } = feedWithUnseen();
     at(T0 + MINUTE + 30 * MINUTE);
     feed.record(
       nflModel({ EmpireMaker2: { rank: 480 }, Cubbiesftw23: { rank: 1100 } }),
       { visit: true },
     );
-    expect(feed.awaySummary()).toEqual({
-      unseenCount: 2,
-      topItem: feed.feed()[0],
-      minutesAway: 30,
-    });
-    expect(feed.awaySummary()?.topItem).toMatchObject({ vipKey: KEY.cubbies });
-    expect(feed.unseenCount()).toBe(2);
+    expect(feed.awaySummary()).toEqual({ minutesAway: 30 });
+    expect(feed.feed().length).toBe(2);
   });
 
   it("measures the absence from the previous build, not from the Seen mark", () => {
@@ -95,11 +90,19 @@ describe("visits after a long absence", () => {
     expect(feed.awaySummary()?.minutesAway).toBe(179);
   });
 
-  it("leaves the flag unset when nothing is unseen", () => {
+  it("sets the flag even when nothing moved", () => {
     const { feed, at } = seededFeed();
     at(T0 + 45 * MINUTE);
     feed.record(nflModel(), { visit: true });
-    expectQuiet(feed);
+    expect(feed.feed()).toEqual([]);
+    expect(feed.awaySummary()).toEqual({ minutesAway: 45 });
+  });
+
+  it("leaves the flag unset for a completed contest, which has no cash line to cross", () => {
+    const { feed, at } = seededFeed();
+    at(T0 + 45 * MINUTE);
+    feed.record(nflModel({}, completed), { visit: true });
+    expect(feed.awaySummary()).toBeNull();
   });
 
   it("does not advance the Seen mark", () => {
@@ -117,10 +120,7 @@ describe("visits after a long absence", () => {
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
     at(T0 + 41 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
-    expect(feed.awaySummary()).toMatchObject({
-      unseenCount: 1,
-      minutesAway: 39,
-    });
+    expect(feed.awaySummary()).toEqual({ minutesAway: 39 });
     at(T0 + 42 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
     expect(feed.awaySummary()).toBeNull();
@@ -151,10 +151,7 @@ describe("visits after a long absence", () => {
       now: () => T0 + 2 * 60 * MINUTE,
     });
     later.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(later.awaySummary()).toMatchObject({
-      unseenCount: 1,
-      minutesAway: 120,
-    });
+    expect(later.awaySummary()).toEqual({ minutesAway: 120 });
   });
 });
 
@@ -164,7 +161,7 @@ describe("polls while the tab stays visible", () => {
     for (const minutes of [5, 20, 60, 600]) {
       at(T0 + minutes * MINUTE);
       feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
-      expect(feed.unseenCount()).toBe(1);
+      expect(feed.feed().length).toBe(1);
       expect(feed.awaySummary()).toBeNull();
     }
   });

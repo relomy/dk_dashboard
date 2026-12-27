@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../components/AppShell";
 import { AuthProvider } from "../context/AuthProvider";
 import { ProfileProvider } from "../context/ProfileProvider";
-import { load, vipOf } from "./liveHarness";
+import { contestOf, load, vipOf } from "./liveHarness";
 
 const store = new Map<string, string>();
 let pointer: string;
@@ -87,6 +87,19 @@ function pollWithMovedVip() {
   return snapshot;
 }
 
+/** A later snapshot where EmpireMaker2 has crossed into cashing. */
+function pollWithCrossing() {
+  const snapshot = pollWithMovedVip();
+  const rows = contestOf(snapshot).metrics.distance_to_cash.per_vip;
+  // oxlint-disable-next-line typescript/no-unsafe-call -- the fixture is untyped JSON
+  const row = rows.find(
+    (vip: { display_name: string }) => vip.display_name === "EmpireMaker2",
+  );
+  row.points_delta = 2.2;
+  row.rank_delta = -2;
+  return snapshot;
+}
+
 beforeEach(() => {
   store.clear();
   role = "owner";
@@ -109,7 +122,7 @@ describe("the Shifts entry point in the app shell", () => {
   it("links to the viewed sport’s Shifts page", async () => {
     renderShell("/live/nfl");
     const link = await screen.findByRole("link", {
-      name: /^Shifts, \d+ unseen$/,
+      name: /^Shifts, .*unread cash crossings?$/,
     });
     expect(link.getAttribute("href")).toBe("/shifts/nfl");
   });
@@ -118,7 +131,7 @@ describe("the Shifts entry point in the app shell", () => {
     store.set("dk_dashboard_last_sport", "golf");
     renderShell("/settings");
     const link = await screen.findByRole("link", {
-      name: /^Shifts, \d+ unseen$/,
+      name: /^Shifts, .*unread cash crossings?$/,
     });
     expect(link.getAttribute("href")).toBe("/shifts/golf");
   });
@@ -133,28 +146,33 @@ describe("the Shifts entry point in the app shell", () => {
     role = "friend";
     renderShell("/live/nfl");
     expect(
-      await screen.findByRole("link", { name: /^Shifts, \d+ unseen$/ }),
+      await screen.findByRole("link", {
+        name: /^Shifts, .*unread cash crossings?$/,
+      }),
     ).toBeTruthy();
   });
 
-  it("counts a poll’s new shifts without a page reload", async () => {
+  it("counts a poll’s new cash crossing without a page reload", async () => {
     const client = renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
+    await screen.findByRole("link", {
+      name: "Shifts, no unread cash crossings",
+    });
 
     await vi.waitFor(() =>
       expect(
         [...store.keys()].some((key) => key.startsWith("dk_dashboard_shifts_")),
       ).toBe(true),
     );
-    served["snapshots/second.json"] = pollWithMovedVip();
+    served["snapshots/second.json"] = pollWithCrossing();
     pointer = "snapshots/second.json";
     await act(async () => {
       await client.refetchQueries({ queryKey: ["latest"] });
     });
 
     expect(
-      await screen.findByRole("link", { name: "Shifts, 1 unseen" }),
+      await screen.findByRole("link", {
+        name: "Shifts, 1 unread cash crossing",
+      }),
     ).toBeTruthy();
-    expect(screen.getByTestId("shifts-badge").dataset.tone).toBe("grey");
   });
 });
