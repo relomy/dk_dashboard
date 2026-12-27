@@ -81,6 +81,25 @@
 - Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible: a High row in the banner, or any card on this page. The count in the top bar does not count. Anything not yet shown stays, and anything that has moved since it was shown is reported from where you saw it.
 - After a longer absence nothing is cleared by itself.
 
+## Contest replay
+
+`/my-contests/:contestId/replay` plays back how a finished contest went. No link leads there yet.
+
+- The chart draws every VIP's margin over the cash line across the slate, with the cash line at zero. The chosen VIP is
+  bold, green above the line and rose below; the others are thin lines in their own colours. Circles mark the chosen
+  VIP's turning points and faint rules the game start times.
+- The panel above gives the chosen VIP's margin, points and rank at the chosen time. At rest it shows the end of the
+  slate with the whole chart lit.
+- Choose a time by dragging the chart, tapping a turning point, or with the arrow keys once the chart has focus (Page
+  Up and Page Down move further, Home and End go to the start and end). What comes after that time is drawn faint.
+- Play takes about 20 seconds for a full Sunday and holds a second on each turning point. It starts only when you ask,
+  and dragging or choosing a turning point stops it. With reduced motion it steps from turning point to turning point.
+- Below: the share of the slate the VIP spent cashing, their best and worst margin, their turning points, and their
+  lineup at the chosen time. A player DraftKings had not revealed yet shows as Locked.
+- Switching VIP keeps the time. The VIP and the time are in the address, so a link opens at the same moment.
+- A hatched stretch is one with no snapshots: nothing is drawn there. A replay that stops before the contest ended says
+  so and calls nothing final.
+
 ## Shifts Timeline
 
 - Open the `Timeline` tab on the Shifts page; it has its own address, `/shifts/:sport/timeline`, so you can reload straight into it.

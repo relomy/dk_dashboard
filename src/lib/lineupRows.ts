@@ -20,7 +20,7 @@ import type { ContestState } from "./types";
 const CAPTAIN_MULTIPLIER = 1.5;
 
 /** The score at which the points figure reaches its largest; a Showdown uses its base sport's. */
-const POINTS_CAPS: Record<string, number> = {
+export const POINTS_CAPS: Record<string, number> = {
   nfl: 25,
   cfb: 30,
   mlb: 35,
@@ -59,6 +59,12 @@ export interface LineupRow {
   pointsScale: number;
   /** "" when the row has nothing to say under the name. */
   stat: string;
+  /** A game-status dot before the line under the name. */
+  statDot?: "pre-game" | "in-progress";
+  /** A recent scoring gain, in ink after that line. */
+  statGain?: string;
+  /** No value column at all, so ownership sits at the row's end. */
+  noValue?: boolean;
   own: string | null;
   /** 0 to 100 for the pie; null when ownership is missing. */
   ownPct: number | null;

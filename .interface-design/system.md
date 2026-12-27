@@ -157,4 +157,9 @@ accessible label.
 - Games (Live, only with two or more): below `768px` a ticker under the top bar that scrolls sideways, two lines per
   game; from `768px` a "Games" list at the foot of the left rail, one line per game. Live first, then upcoming,
   unknown and final (dimmed); a filled dot is live, a hollow one upcoming. Choosing a game filters Players to it.
+- Replay (`/my-contests/:contestId/replay`): the Live desktop columns (VIP rail, panel, right rail from `1280px`), with
+  turning points in the right rail and above the lineup below that. The margin chart sits inside the tinted panel and
+  is one slider. The chosen VIP's line is `2.5px`, green above the cash line and rose below; the others are `1.5px` in
+  their VIP colour, which repeats from the seventh VIP, so the chosen one is also named and bold. Time still to come is
+  drawn faint, and a stretch with no snapshots is hatched. The play button is a `44px` circle.
 - `list-panel` and `item-card` for timeline/profile lists.

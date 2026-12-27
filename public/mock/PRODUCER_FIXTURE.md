@@ -165,3 +165,17 @@ Not a producer capture: a hand-made, small stand-in for dk_results' `results/rec
 its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
 of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.
 The NBA contest has a null `start_time` and a null `paid_places`, so the "Date unknown" group and a contest with no cash line show in mock mode.
+
+## `results/replay/<contest_id>.json`
+
+Not producer captures. `node --import tsx scripts/fixtures/make-replay-fixture.ts` writes all three from a seeded
+generator with invented VIP and player names, in the format of relomy/dk_results#493, version 1
+(relomy/dk_dashboard#354). Open them at `/my-contests/<contest_id>/replay` in mock mode.
+
+- `900000001`: a full Sunday with 3 VIPs (one crosses the cash line, one stays above it, one never reaches it), and
+  players hidden until their games lock.
+- `900000002`: the same slate with 10 VIPs, two of whose lines run close together.
+- `900000003`: stops before the contest ends, misses snapshots from 2:30 to 3:05 New York time, has no entry count, and
+  ends with the first VIP level with the cash line.
+
+Do not refresh them with `fixture:refresh`.

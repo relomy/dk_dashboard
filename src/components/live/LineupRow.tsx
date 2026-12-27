@@ -49,6 +49,32 @@ function Value({ row }: { row: Row }) {
   );
 }
 
+const STAT_DOT = {
+  "pre-game": "border-[1.5px] border-game-pre-game",
+  "in-progress": "bg-game-in-progress",
+};
+
+/** The line under a name: a status dot and a recent gain when the row has them. */
+function Stat({ row }: { row: Row }) {
+  return (
+    <span className="min-w-0 flex-1">
+      {row.statDot ? (
+        <i
+          aria-hidden="true"
+          className={cn(
+            "mr-1.5 inline-block size-[7px] rounded-full",
+            STAT_DOT[row.statDot],
+          )}
+        />
+      ) : null}
+      {row.stat}
+      {row.statGain ? (
+        <b className="ml-1.5 font-semibold text-foreground">{row.statGain}</b>
+      ) : null}
+    </span>
+  );
+}
+
 /** Points grow in size and weight with the score, up to the sport's cap. */
 function Points({ row }: { row: Row }) {
   if (row.points === null) {
@@ -245,20 +271,25 @@ export function LineupRow({ row }: { row: Row }) {
   if (row.locked) return <LockedRow row={row} />;
   // With nothing under the name the row is one line, centred in the usual height.
   const oneLine = row.stat === "";
+  // With no salary figures to open there is nothing to press.
+  const Body = row.detail.length === 0 ? "div" : "button";
   return (
     <li
       data-row-id={row.id}
       data-dimmed={row.dimmed || undefined}
       className="relative bg-background tabular-nums"
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={detailId}
-        onClick={() => setOpen(!open)}
+      <Body
+        {...(Body === "button" && {
+          type: "button" as const,
+          "aria-expanded": open,
+          "aria-controls": detailId,
+          onClick: () => setOpen(!open),
+        })}
         className={cn(
           GRID,
-          "items-baseline pt-[11px] pb-3 text-left [--focus-offset:-2px] active:bg-foreground/5",
+          "items-baseline pt-[11px] pb-3 text-left [--focus-offset:-2px]",
+          Body === "button" && "active:bg-foreground/5",
           oneLine && "min-h-[68px] content-center",
         )}
       >
@@ -268,7 +299,7 @@ export function LineupRow({ row }: { row: Row }) {
             <Name row={row} />
             <span className="flex items-baseline justify-end text-[13px]">
               <Own row={row} />
-              <Value row={row} />
+              {row.noValue ? null : <Value row={row} />}
             </span>
           </>
         ) : (
@@ -276,13 +307,13 @@ export function LineupRow({ row }: { row: Row }) {
             <Name row={row} />
             <Points row={row} />
             <span className="col-span-2 col-start-2 mt-[3px] flex items-start text-[13px] leading-[18px] text-muted-foreground">
-              <span className="min-w-0 flex-1">{row.stat}</span>
+              <Stat row={row} />
               <Own row={row} />
-              <Value row={row} />
+              {row.noValue ? null : <Value row={row} />}
             </span>
           </>
         )}
-      </button>
+      </Body>
       <div
         id={detailId}
         className={cn(

@@ -1,0 +1,128 @@
+import type { Replay } from "./replay";
+import { marginAt, replayGaps, timeLabel } from "./replayView";
+
+// The margin chart's geometry: time across, each VIP's margin up, the cash line at zero.
+
+const PAD = 8;
+/** The smallest margin the chart makes room for either side of the line. */
+const MIN_SPAN = 8;
+/** Start times closer than this would print over each other. */
+const LABEL_GAP = 64;
+
+export interface ChartLine {
+  /** An SVG path, broken at gaps and unknown margins. */
+  line: string;
+  /** The same stretches closed to the cash line, for the fill. */
+  area: string;
+  margins: (number | null)[];
+}
+
+/** Game start times within the replay; its first step when the file names none. */
+function starts(replay: Replay): number[] {
+  const first = Date.parse(replay.steps[0]?.at ?? "");
+  const last = Date.parse(replay.steps.at(-1)?.at ?? "");
+  const known = Object.values(replay.players).flatMap(({ gameStart }) => {
+    const at = gameStart === null ? Number.NaN : Date.parse(gameStart);
+    // A start just before the first snapshot still labels the left edge.
+    return at >= first - 15 * 60_000 && at <= last ? [Math.max(first, at)] : [];
+  });
+  return [...new Set(known.length > 0 ? known : [first])].sort((a, b) => a - b);
+}
+
+/** Where "cash line" fits: the right end whose stretch behind it has the lines furthest above. */
+function labelX(lines: ChartLine[], xs: number[], width: number): number {
+  const LABEL = 64;
+  let best = width;
+  let room = -1;
+  xs.forEach((right) => {
+    if (right < LABEL) return;
+    const clear = Math.min(
+      ...lines.flatMap(({ margins }) =>
+        margins.map((margin, step) => {
+          const x = xs[step] ?? 0;
+          return margin !== null &&
+            margin >= 0 &&
+            x > right - LABEL &&
+            x <= right
+            ? margin
+            : Number.MAX_SAFE_INTEGER;
+        }),
+      ),
+    );
+    if (clear > room) [room, best] = [clear, right];
+  });
+  return best;
+}
+
+export function replayChart(replay: Replay, width: number, height: number) {
+  const times = replay.steps.map(({ at }) => Date.parse(at));
+  const first = times[0] ?? 0;
+  const span = (times.at(-1) ?? first) - first || 1;
+  const xAt = (time: number) => ((time - first) / span) * width;
+  const xs = times.map(xAt);
+  const margins = replay.vips.map((vip) =>
+    replay.steps.map((_, step) => marginAt(replay, vip, step)),
+  );
+  const known = margins.flat().filter((margin) => margin !== null);
+  const high = Math.max(MIN_SPAN, ...known);
+  const low = Math.min(-MIN_SPAN, ...known);
+  const y = (margin: number) =>
+    PAD + ((high - margin) / (high - low)) * (height - PAD * 2);
+  const zero = y(0);
+  const point = (step: number, margin: number) =>
+    `${(xs[step] ?? 0).toFixed(1)} ${y(margin).toFixed(1)}`;
+
+  const lines: ChartLine[] = margins.map((values) => {
+    const runs: { step: number; margin: number }[][] = [[]];
+    values.forEach((margin, step) => {
+      if (margin === null || replay.steps[step]?.gapBefore) runs.push([]);
+      if (margin !== null) runs.at(-1)?.push({ step, margin });
+    });
+    const drawn = runs.filter((run) => run.length > 0);
+    const path = (run: (typeof runs)[number]) =>
+      run.map(({ step, margin }) => `L${point(step, margin)}`).join("");
+    return {
+      margins: values,
+      line: drawn.map((run) => `M${path(run).slice(1)}`).join(""),
+      area: drawn
+        .map((run) => {
+          const from = (xs[run[0]?.step ?? 0] ?? 0).toFixed(1);
+          const to = (xs[run.at(-1)?.step ?? 0] ?? 0).toFixed(1);
+          return `M${from} ${zero}${path(run)}L${to} ${zero}Z`;
+        })
+        .join(""),
+    };
+  });
+
+  let labelled = -LABEL_GAP;
+  return {
+    xs,
+    y,
+    zero,
+    lines,
+    starts: starts(replay).map((time) => {
+      const x = xAt(time);
+      const fits = x - labelled >= LABEL_GAP && x <= width - LABEL_GAP / 2;
+      if (fits) labelled = x;
+      return {
+        x,
+        label: fits ? timeLabel(replay, new Date(time).toISOString()) : null,
+      };
+    }),
+    gaps: replayGaps(replay).map(({ before, after }) => ({
+      x: xs[before] ?? 0,
+      width: (xs[after] ?? 0) - (xs[before] ?? 0),
+    })),
+    cashLineX: labelX(lines, xs, width),
+    /** The step whose time is nearest a point across the chart. */
+    stepAt(x: number) {
+      return xs.reduce(
+        (best, at, step) =>
+          Math.abs(at - x) < Math.abs((xs[best] ?? 0) - x) ? step : best,
+        0,
+      );
+    },
+  };
+}
+
+export type Chart = ReturnType<typeof replayChart>;

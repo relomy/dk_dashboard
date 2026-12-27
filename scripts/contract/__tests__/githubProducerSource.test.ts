@@ -55,6 +55,17 @@ describe("githubProducerSource", () => {
     ).toBeUndefined();
   });
 
+  it("reads a replay schema the commit lacks as absent, and still fails on a missing snapshot schema", async () => {
+    fetchMock.mockImplementation(async () => response(404));
+
+    await expect(
+      githubProducerSource.readReplaySchema(COMMIT),
+    ).resolves.toBeNull();
+    await expect(githubProducerSource.readSchema(COMMIT)).rejects.toThrow(
+      "HTTP 404",
+    );
+  });
+
   it("retries a transient failure and then succeeds", async () => {
     fetchMock
       .mockResolvedValueOnce(response(503))
