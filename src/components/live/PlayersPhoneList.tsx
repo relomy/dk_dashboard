@@ -1,182 +1,135 @@
-import { Fragment, useId, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils";
-import { formatPointsShort } from "../../lib/format";
-import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
-import { visibleValue } from "../../lib/livePresentation";
+import { useState } from "react";
+import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
 import {
-  FuzzyMatchMark,
-  GameStatusDot,
-  OwnCell,
-  SortArrow,
-  ValueIconMark,
-  ValuePill,
-  VipAvatars,
-  type AvatarVip,
-} from "./atoms";
-import type { RowsProps } from "./playersLayout";
+  queryPool,
+  type PoolFilter,
+  type PoolSort,
+  type PoolSortKey,
+} from "../../lib/livePlayersQuery";
+import {
+  barScale,
+  filtersFor,
+  isDimmed,
+  leadFigure,
+  smallFigures,
+  sortsFor,
+} from "../../lib/playerList";
+import BehindBadge from "./BehindBadge";
+import { LINEUP_COLUMN } from "./presentation";
+import { FilterBar, SortBar } from "./PlayersPhoneControls";
+import { PlayerRow, type RowContext } from "./PlayersPhoneRow";
+import { useGlide } from "./useGlide";
 
-const PHONE_GRID = "grid grid-cols-[1fr_4rem_3.25rem_3rem] gap-2";
-
-function PhoneSortButton({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  align = "right",
-}: {
-  label: string;
-  sortKey: PoolSortKey;
+interface PhoneListProps {
+  model: LiveModel;
+  rows: LivePoolPlayer[];
   sort: PoolSort;
   onSort: (key: PoolSortKey) => void;
-  align?: "left" | "right";
-}) {
-  const active = sort.key === sortKey;
-  return (
-    <button
-      type="button"
-      onClick={() => onSort(sortKey)}
-      className={cn(
-        "uppercase",
-        align === "right" ? "text-right" : "text-left",
-        active && "text-foreground",
-      )}
-    >
-      {label}
-      <SortArrow active={active} dir={sort.dir} />
-    </button>
-  );
+  filter: PoolFilter;
+  onFilter: (filter: PoolFilter) => void;
+  search: string;
+  onSearch: (search: string) => void;
+  vipsOf: RowContext["vipsOf"];
+  avatarHref: RowContext["avatarHref"];
 }
 
+/** The phone's Players: filters, sorts and unboxed rows led by the number sorted by. */
 function PhoneList({
-  layout,
+  model,
   rows,
   sort,
   onSort,
+  filter,
+  onFilter,
+  search,
+  onSearch,
   vipsOf,
   avatarHref,
-}: RowsProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const detailsId = useId();
-  return (
-    <ul
-      aria-label="Players"
-      className="divide-y divide-border/50 overflow-hidden rounded-lg border"
-    >
-      <li
-        className={cn(
-          PHONE_GRID,
-          "bg-card px-3 py-1.5 text-[10px] tracking-wider text-muted-foreground uppercase",
-        )}
-      >
-        <PhoneSortButton
-          label="Player"
-          sortKey="name"
-          sort={sort}
-          onSort={onSort}
-          align="left"
-        />
-        <PhoneSortButton
-          label="Own"
-          sortKey="own"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Pts"
-          sortKey="points"
-          sort={sort}
-          onSort={onSort}
-        />
-        <PhoneSortButton
-          label="Val"
-          sortKey="value"
-          sort={sort}
-          onSort={onSort}
-        />
-      </li>
-      {rows.map((player) => {
-        const isOpen = expanded === player.key;
-        const vips = vipsOf(player);
-        return (
-          <li key={player.key}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={isOpen ? detailsId : undefined}
-              onClick={() => setExpanded(isOpen ? null : player.key)}
-              className={cn(
-                PHONE_GRID,
-                "w-full items-center px-3 py-2 text-left [--focus-offset:-2px]",
-              )}
-            >
-              <span className="min-w-0">
-                <span
-                  className={cn(
-                    "flex min-w-0 items-center gap-1 text-sm",
-                    player.gameStatus === "final" && "text-muted-foreground",
-                  )}
-                >
-                  <span className="truncate">{player.name}</span>
-                  <FuzzyMatchMark match={player.liveGolf?.fuzzyMatch} />
-                  <ValueIconMark icon={player.valueIcon} className="text-xs" />
-                </span>
-                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <GameStatusDot status={player.gameStatus} />
-                  {layout.phoneLine(player)}
-                  <VipAvatars vips={vips} hrefFor={avatarHref} small />
-                </span>
-              </span>
-              <OwnCell own={player.ownershipPct} />
-              <span className="text-right text-sm font-semibold tabular-nums">
-                {formatPointsShort(player.points)}
-              </span>
-              <span className="text-right">
-                <ValuePill value={visibleValue(player)} />
-              </span>
-            </button>
-            {isOpen ? (
-              <div
-                id={detailsId}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-card/60 px-3 py-2 text-xs text-muted-foreground"
-              >
-                {layout.phoneDetails.map((detail, index) => (
-                  <Fragment key={index}>{detail(player)}</Fragment>
-                ))}
-                {vips.length ? (
-                  <VipLinks vips={vips} avatarHref={avatarHref} />
-                ) : (
-                  <span>No VIPs</span>
-                )}
-              </div>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+}: PhoneListProps) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const { ref, remember } = useGlide(`${sort.key} ${sort.dir} ${filter}`);
+  const { pool, liveGolf: golf, sport } = model;
+  const { state } = model.contest;
+  const lead = leadFigure(sort.key);
+  const context: RowContext = {
+    sport,
+    golf,
+    showdown: /showdown$/i.test(sport),
+    lead,
+    small: smallFigures(lead, state),
+    scale: barScale(pool, lead),
+    vipsOf,
+    avatarHref,
+  };
+  const toggle = (key: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  // The cut card above already says how far behind the golf is.
+  const behind =
+    golf && golf.projectedCut?.behindMinutes == null
+      ? golf.behindMinutes
+      : null;
 
-function VipLinks({
-  vips,
-  avatarHref,
-}: {
-  vips: AvatarVip[];
-  avatarHref: (vip: AvatarVip) => string;
-}): ReactNode {
   return (
-    <span className="flex flex-wrap gap-1.5">
-      On:
-      {vips.map((vip) => (
-        <Link
-          key={vip.key}
-          to={{ search: avatarHref(vip) }}
-          className="text-foreground underline underline-offset-2"
-        >
-          {vip.name}
-        </Link>
-      ))}
-    </span>
+    <div ref={ref} className={LINEUP_COLUMN}>
+      <FilterBar
+        filters={filtersFor(pool, state).map((key) => ({
+          key,
+          count: queryPool(pool, { search: "", filter: key, sort }).length,
+        }))}
+        filter={filter}
+        onFilter={(next) => {
+          remember();
+          onFilter(next);
+        }}
+        search={search}
+        onSearch={onSearch}
+        note={<BehindBadge minutes={behind} />}
+      />
+      <SortBar
+        sorts={sortsFor(state)}
+        sort={sort}
+        onSort={(key) => {
+          remember();
+          onSort(key);
+        }}
+        small={context.small}
+      />
+      {rows.length === 0 ? (
+        <p className="px-4 py-3.5 text-sm text-muted-foreground">
+          No players match
+          {search.trim() ? (
+            <>
+              {" "}
+              <b className="font-semibold text-foreground">{search.trim()}</b>
+            </>
+          ) : null}
+          .
+        </p>
+      ) : (
+        <ul aria-label="Players">
+          {rows.map((player) => (
+            <PlayerRow
+              key={player.key}
+              player={player}
+              context={context}
+              dimmed={isDimmed(player, pool)}
+              open={open.has(player.key)}
+              onToggle={() => toggle(player.key)}
+            />
+          ))}
+        </ul>
+      )}
+      {golf?.unmatched ? (
+        <p className="px-4 py-3.5 text-[13px] text-muted-foreground">
+          {golf.unmatched} {golf.unmatched === 1 ? "golfer" : "golfers"} without
+          live golf
+        </p>
+      ) : null}
+    </div>
   );
 }
 

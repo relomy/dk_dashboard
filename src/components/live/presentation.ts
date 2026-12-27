@@ -60,3 +60,9 @@ export const PANEL_MOOD: Record<Mood, string> = {
   neutral:
     "bg-panel-neutral [--panel-bg:var(--panel-neutral)] [--panel-dim:var(--panel-dim-neutral)]",
 };
+
+/** The two small figures' columns; narrower under 380px, so 360px fits. */
+export const SMALL_WIDTHS = [
+  "w-[52px] max-[379px]:w-12",
+  "w-[46px] max-[379px]:w-[42px]",
+];

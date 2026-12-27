@@ -105,44 +105,31 @@ export interface AvatarVip {
   index: number;
 }
 
-/** Overlapping VIP avatars; each links to that VIP. `small` renders plain dots without links. */
+/** Overlapping VIP avatars; each links to that VIP. */
 export function VipAvatars({
   vips,
   hrefFor,
-  small,
 }: {
   vips: AvatarVip[];
   hrefFor: (vip: AvatarVip) => string;
-  small?: boolean;
 }) {
   if (vips.length === 0) return null;
   return (
     <span className="flex -space-x-1">
-      {vips.map((vip) => {
-        const className = cn(
-          "grid shrink-0 place-items-center rounded-full font-bold text-vip-foreground ring-2 ring-background",
-          small ? "size-3.5 text-[6px]" : "size-5 text-[8px]",
-          vipColorClass(vip.index),
-        );
-        return small ? (
-          <span
-            key={vip.key}
-            title={vip.name}
-            aria-hidden="true"
-            className={className}
-          />
-        ) : (
-          <Link
-            key={vip.key}
-            to={{ search: hrefFor(vip) }}
-            title={vip.name}
-            aria-label={vip.name}
-            className={className}
-          >
-            {vipInitials(vip.name)}
-          </Link>
-        );
-      })}
+      {vips.map((vip) => (
+        <Link
+          key={vip.key}
+          to={{ search: hrefFor(vip) }}
+          title={vip.name}
+          aria-label={vip.name}
+          className={cn(
+            "grid size-5 shrink-0 place-items-center rounded-full text-[8px] font-bold text-vip-foreground ring-2 ring-background",
+            vipColorClass(vip.index),
+          )}
+        >
+          {vipInitials(vip.name)}
+        </Link>
+      ))}
     </span>
   );
 }

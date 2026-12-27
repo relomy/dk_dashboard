@@ -152,8 +152,8 @@ describe("golf Players list on a phone", () => {
     await renderLive(golf(), PATH);
 
     const list = screen.getByRole("list", { name: /players/i });
-    expect(within(list).getByText("3 · −8 · 14")).toBeInTheDocument();
-    expect(within(list).getByText("T5 · −6 · 1:45")).toBeInTheDocument();
+    expect(within(list).getByText("−8, thru 14")).toBeInTheDocument();
+    expect(within(list).getByText("−6, tees off 1:45")).toBeInTheDocument();
     expect(screen.getByText(/without live golf/i)).toHaveTextContent(
       "1 golfer without live golf",
     );

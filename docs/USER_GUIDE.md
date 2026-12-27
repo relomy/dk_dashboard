@@ -35,6 +35,9 @@
 
 - Players (default): the player ownership table with game status, ownership, points, value, DraftKings
   hot/cold markers (only when the feed sends `value_icon`) and the VIPs rostering each player.
+  On a phone it is a list: the number sorted by is large on each row (ownership for A–Z), and opening a row shows
+  salary, projection and pace (golf: its chances) and a button for each VIP who has the player. "Still to play" hides
+  without game status or once everything is final, and "On a VIP" before the start.
 - Golf: the Players table's Pos is the leaderboard position, with To Par, Today (the round's score) and Thru (the tee
   time before a golfer starts); it has no Game column. VIP lineup cards show position and thru ("T5 · 14"). A "behind 18m" badge means DataGolf's data is 15 minutes or
   more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.

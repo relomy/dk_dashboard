@@ -2,14 +2,13 @@ import { cn } from "@/lib/utils";
 import { DASH, formatPct, formatToPar } from "../../lib/format";
 import {
   type GolfChance,
-  liveGolfLabel,
   shownChances,
   thruOrTeeTime,
 } from "../../lib/livePresentation";
 import { PlayerNameCell } from "./PlayerNameCell";
-import type { PhoneDetail, PlayerColumn } from "./playersLayout";
+import type { PlayerColumn } from "./playersLayout";
 
-// Golf's own columns and phone items. The shared columns (Salary to VIPs) stay in playersLayout.
+// Golf's own columns. The shared columns (Salary to VIPs) stay in playersLayout.
 
 /** Golf's own numeric columns pad less, so the table fits a 1440 px desktop. */
 const GOLF_CELL = "px-1.5 py-1.5 text-right text-xs tabular-nums";
@@ -95,38 +94,4 @@ export function golfLeadColumns(cutInPlay: boolean): PlayerColumn[] {
     THRU,
     ...chanceColumns(cutInPlay),
   ];
-}
-
-/** The phone's line under a golfer's name. */
-export const golfPhoneLine: PhoneDetail = (player) => (
-  <span>{liveGolfLabel(player.liveGolf, { toPar: true }) ?? DASH}</span>
-);
-
-/** A golfer's score for today, when DataGolf sent one. */
-const todayDetail: PhoneDetail = ({ liveGolf }) =>
-  liveGolf && liveGolf.today !== null ? (
-    <span>Today {formatToPar(liveGolf.today)}</span>
-  ) : null;
-
-/** A golfer's chances on one line. */
-function chancesDetail(cutInPlay: boolean): PhoneDetail {
-  return ({ liveGolf }) =>
-    liveGolf ? (
-      <span>
-        {shownChances(cutInPlay)
-          .map(({ field, label }) => `${label} ${formatPct(liveGolf[field])}`)
-          .join(" · ")}
-      </span>
-    ) : null;
-}
-
-/** A touch screen shows no tooltip, so the opened row spells the matched name out. */
-const dataGolfNameDetail: PhoneDetail = (player) =>
-  player.liveGolf?.fuzzyMatch?.dgName ? (
-    <span>DataGolf: {player.liveGolf.fuzzyMatch.dgName}</span>
-  ) : null;
-
-/** Golf's phone items that sit between the matchup and the game status. */
-export function golfPhoneDetails(cutInPlay: boolean): PhoneDetail[] {
-  return [todayDetail, chancesDetail(cutInPlay), dataGolfNameDetail];
 }
