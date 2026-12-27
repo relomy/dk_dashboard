@@ -84,13 +84,13 @@ Leave the Access application and the database column in place. They do nothing w
 
 ## When it goes wrong
 
-| What they see                        | Meaning                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| No code arrives                      | The email isn't on the Access list. Cloudflare doesn't say so on screen.    |
-| "That email isn't set up"            | No active User has that email.                                              |
-| "We couldn't confirm your sign-in"   | The token was refused. The Functions log says why: `ACCESS_DENIED`.         |
-| "Sign-in by email is unavailable"    | Cloudflare's signing keys couldn't be read, or `SESSION_PEPPER` is missing. |
-| "Sign-in by email isn't switched on" | A setting is missing or malformed.                                          |
+| What they see                        | Meaning                                                                                                                                                                                                     |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No code arrives                      | The email isn't on the Access list. Cloudflare doesn't say so on screen.                                                                                                                                    |
+| "That email isn't set up"            | No active User has that email.                                                                                                                                                                              |
+| "We couldn't confirm your sign-in"   | The token was refused. The Functions log says why: `ACCESS_DENIED`.                                                                                                                                         |
+| "Sign-in by email is unavailable"    | Cloudflare's signing keys or the database couldn't be read (is migration `0004` applied?), or `SESSION_PEPPER` is missing. The Functions log says which: `ACCESS_KEYS_UNAVAILABLE` or `ACCESS_UNAVAILABLE`. |
+| "Sign-in by email isn't switched on" | A setting is missing or malformed.                                                                                                                                                                          |
 
 Someone who used the wrong email keeps being signed in to Access with it. They can clear that at
 `https://<team-name>.cloudflareaccess.com/cdn-cgi/access/logout`, which signs them out of every Access site.

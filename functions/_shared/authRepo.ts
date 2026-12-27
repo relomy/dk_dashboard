@@ -1,3 +1,5 @@
+import { NO_PASSWORD_HASH } from "./password";
+
 interface D1Like {
   prepare: D1Database["prepare"];
 }
@@ -111,17 +113,17 @@ export async function findUserByEmail(
   return first<UserRecord>(db, "SELECT * FROM users WHERE email = ?", [email]);
 }
 
-/** Ends a temporary password that was never replaced with the User's own. */
+/** Ends the temporary password that was read, unless it has been replaced since. */
 export async function retireTemporaryPassword(
   db: D1Like,
   userId: string,
-  passwordHash: string,
+  temporaryHash: string,
   updatedAt: string,
 ): Promise<void> {
   await run(
     db,
-    "UPDATE users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = NULL, updated_at = ? WHERE id = ? AND must_change_password = 1",
-    [passwordHash, updatedAt, userId],
+    "UPDATE users SET password_hash = ?, must_change_password = 0, temp_password_expires_at = NULL, updated_at = ? WHERE id = ? AND must_change_password = 1 AND password_hash = ?",
+    [NO_PASSWORD_HASH, updatedAt, userId, temporaryHash],
   );
 }
 

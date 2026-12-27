@@ -126,6 +126,30 @@ describe("GET /api/auth/access", () => {
     });
   });
 
+  it("keeps a password reset that lands during the sign-in", async () => {
+    addUser(db, { id: "u1", email: EMAIL, mustChange: true });
+    const prepare = db.d1.prepare.bind(db.d1);
+    await signInWith({
+      env: {
+        AUTH_DB: {
+          ...db.d1,
+          prepare: (sql: string) => {
+            if (sql.includes("INSERT INTO sessions")) {
+              db.rows(
+                "UPDATE users SET password_hash = 'reset-hash' RETURNING id",
+              );
+            }
+            return prepare(sql);
+          },
+        },
+      },
+    });
+    expect(userRow()).toMatchObject({
+      password_hash: "reset-hash",
+      must_change_password: 1,
+    });
+  });
+
   it("says Access is off when it is not configured", async () => {
     addUser(db, { id: "u1", email: EMAIL });
     expectFailure(
@@ -207,6 +231,15 @@ describe("GET /api/auth/access", () => {
     });
     expect(response.headers.get("location")).toBe("http://localhost:8788/");
     expect(response.headers.getSetCookie()).toHaveLength(2);
+  });
+
+  it("keeps the page asked for when sign-in fails", async () => {
+    const response = await signInWith({
+      url: `${ORIGIN}/api/auth/access?next=${encodeURIComponent("/history?a=1&b=2")}`,
+    });
+    expect(response.headers.get("location")).toBe(
+      `${ORIGIN}/login?access=not_set_up&next=%2Fhistory%3Fa%3D1%26b%3D2`,
+    );
   });
 
   const nextLocation = async (next: string) => {

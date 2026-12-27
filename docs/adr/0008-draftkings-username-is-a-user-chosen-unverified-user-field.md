@@ -17,7 +17,7 @@ The name lives on the User, as a nullable `draftkings_username` column on `users
   never on another User. The Owner can also set anyone's name on the Admin users page, so a new User starts with it
   filled in (ADR-0009); the User can still change it. The URL says "account" because issue #300 fixed it; the glossary term is User.
 - **Kept out of sign-in.** The column is not read by the session lookup or `/api/auth/me`, so code deployed before the
-  migration is applied breaks only this endpoint, not sign-in.
+  migration is applied breaks only this endpoint and the Admin users page, not sign-in.
 - **Shape.** The value is trimmed, keeps its capitals, and is at most 64 characters. An empty value clears it.
 
 ## Consequences

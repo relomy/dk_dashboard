@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, type Location } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,25 @@ const ACCESS_MESSAGES = new Map([
   ],
   ["off", "Sign-in by email isn't switched on. Use your password."],
 ]);
+
+/** Where to go after sign-in: the page that asked for it, or the one a failed Access sign-in carried back. */
+function returnPath(location: Location): string {
+  const from = (location.state as { from?: string } | null)?.from;
+  if (from) {
+    return from;
+  }
+  // Anyone can write this one into a link, so it must stay on this site.
+  const next = new URLSearchParams(location.search).get("next");
+  if (!next?.startsWith("/") || !URL.canParse(next, window.location.origin)) {
+    return "/";
+  }
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin &&
+    !url.pathname.startsWith("//") &&
+    url.pathname !== "/login"
+    ? `${url.pathname}${url.search}${url.hash}`
+    : "/";
+}
 
 function Login() {
   const location = useLocation();
@@ -49,8 +68,7 @@ function Login() {
     return <AuthLoading />;
   }
 
-  const fromPath = (location.state as { from?: string } | null)?.from;
-  const nextPath = fromPath && fromPath !== "/login" ? fromPath : "/";
+  const nextPath = returnPath(location);
 
   if (status === "authenticated" && user) {
     if (user.must_change_password) {

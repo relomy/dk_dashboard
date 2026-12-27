@@ -11,6 +11,8 @@
 
 - Accounts are created by an owner user.
 - If you do not have credentials, ask the dashboard owner to create your user in `/admin/users`.
+- To sign in with an emailed code, give the owner your email. They add it to your user and to the list of emails allowed
+  to receive codes.
 - Owners are bootstrapped from operations commands; this is not self-service in the UI.
 
 ## Main pages

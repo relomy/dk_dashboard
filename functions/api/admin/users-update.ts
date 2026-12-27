@@ -1,4 +1,5 @@
 import { auditEventStatement } from "../../_shared/audit";
+import { findUserByEmail } from "../../_shared/authRepo";
 import { jsonError } from "../../_shared/errors";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonResponse } from "../../_shared/sessionCookies";
@@ -6,7 +7,6 @@ import type { EnvBindings } from "../../_shared/types";
 import { parseDraftKingsUsername, parseEmail } from "../../_shared/userFields";
 import {
   emailInUse,
-  findEmailOwner,
   generateId,
   isUniqueViolation,
   requireOwner,
@@ -67,8 +67,8 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   }
 
   if (email?.value) {
-    const holder = await findEmailOwner(env.AUTH_DB, email.value);
-    if (holder && holder !== userId) {
+    const holder = await findUserByEmail(env.AUTH_DB, email.value);
+    if (holder && holder.id !== userId) {
       return emailInUse();
     }
   }

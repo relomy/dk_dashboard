@@ -19,7 +19,7 @@ afterEach(() => {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
-const account = (overrides: Record<string, unknown>) => ({
+const adminUser = (overrides: Record<string, unknown>) => ({
   role: "friend",
   is_active: true,
   must_change_password: false,
@@ -27,7 +27,7 @@ const account = (overrides: Record<string, unknown>) => ({
   ...overrides,
 });
 
-const FRIEND = account({
+const FRIEND = adminUser({
   id: "u_friend",
   username: "friend_1",
   email: "friend@example.com",
@@ -57,7 +57,7 @@ function renderAdmin(onPost: (body: Record<string, unknown>) => Response) {
       if (url.includes("/api/admin/users")) {
         if (init?.method !== "POST") {
           return reply({
-            users: [FRIEND, account({ id: "u_plain", username: "plain" })],
+            users: [FRIEND, adminUser({ id: "u_plain", username: "plain" })],
           });
         }
         const { csrf_token: _, ...body } = JSON.parse(
@@ -121,7 +121,7 @@ it("creates a user who signs in by emailed code", async () => {
   const posted = renderAdmin(() =>
     reply(
       {
-        user: account({
+        user: adminUser({
           id: "u_new",
           username: "newbie",
           email: "new@example.com",
@@ -180,14 +180,18 @@ it("edits a user's details and closes the form", async () => {
   expect(screen.getByLabelText("Email")).toHaveFocus();
   expect(screen.getByLabelText("Email")).toHaveValue("friend@example.com");
   expect(
-    screen.getByText("Changing an email signs this person out."),
+    screen.getByText(
+      "Replacing an email signs this person out everywhere else.",
+    ),
   ).toBeInTheDocument();
 
   type("Email", "other@example.com");
   type("DraftKings username", "other_dk");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-  expect(await screen.findByText("other@example.com", { selector: "td" }));
+  expect(
+    await screen.findByText("other@example.com", { selector: "td" }),
+  ).toBeInTheDocument();
   expect(cellTexts(/friend_1/)[3]).toBe("other_dk");
   expect(
     screen.queryByRole("heading", { name: "Edit friend_1" }),
@@ -250,8 +254,24 @@ it("clears a field that is emptied", async () => {
     await screen.findByRole("row", { name: /friend_1.*—/ }),
   ).toBeInTheDocument();
   expect(cellTexts(/friend_1/)[3]).toBe("—");
-  expect(posted[0]).toMatchObject({
-    email: "friend@example.com",
-    draftkings_username: null,
-  });
+  // The untouched email is not sent, so a change made elsewhere survives.
+  expect(posted).toEqual([
+    {
+      path: "/api/admin/users-update",
+      user_id: "u_friend",
+      draftkings_username: null,
+    },
+  ]);
+});
+
+it("closes without saving when nothing changed", async () => {
+  const posted = renderAdmin(() => reply({}, 500));
+  await openEdit();
+
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(
+    screen.queryByRole("heading", { name: "Edit friend_1" }),
+  ).not.toBeInTheDocument();
+  expect(posted).toEqual([]);
 });

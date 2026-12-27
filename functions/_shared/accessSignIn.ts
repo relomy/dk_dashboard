@@ -6,7 +6,6 @@ import {
   type KeysFor,
 } from "./access";
 import { findUserByEmail, retireTemporaryPassword } from "./authRepo";
-import { NO_PASSWORD_HASH } from "./password";
 import { requireSessionPepper } from "./security";
 import { asBoolean } from "./sessionAuth";
 import { headersWithCookies } from "./sessionCookies";
@@ -23,7 +22,13 @@ function redirect(location: URL, cookies: string[] = []): Response {
 }
 
 function backToLogin(request: Request, failure: Failure): Response {
-  return redirect(new URL(`/login?access=${failure}`, request.url));
+  const login = new URL(`/login?access=${failure}`, request.url);
+  const { pathname, search, hash } = destination(request);
+  const next = `${pathname}${search}${hash}`;
+  if (next !== "/") {
+    login.searchParams.set("next", next);
+  }
+  return redirect(login);
 }
 
 /** The page asked for, when it is a page of this site; the home page otherwise. */
@@ -90,7 +95,7 @@ async function signInByEmail(
     await retireTemporaryPassword(
       env.AUTH_DB,
       user.id,
-      NO_PASSWORD_HASH,
+      user.password_hash,
       new Date().toISOString(),
     );
   }

@@ -1,6 +1,6 @@
 import { accessMode } from "../../_shared/access";
 import { writeAuditEvent } from "../../_shared/audit";
-import { createUser } from "../../_shared/authRepo";
+import { createUser, findUserByEmail } from "../../_shared/authRepo";
 import { readJsonObject, stringField } from "../../_shared/requestBody";
 import { jsonError } from "../../_shared/errors";
 import { hashPassword, NO_PASSWORD_HASH } from "../../_shared/password";
@@ -9,7 +9,6 @@ import type { EnvBindings } from "../../_shared/types";
 import { parseDraftKingsUsername, parseEmail } from "../../_shared/userFields";
 import {
   emailInUse,
-  findEmailOwner,
   generateId,
   generateTempPassword,
   isUniqueViolation,
@@ -115,7 +114,7 @@ export const onRequestPost: PagesFunction<EnvBindings> = async ({
   if (existing) {
     return jsonError(409, "user_exists", "Username already exists.");
   }
-  if (email.value && (await findEmailOwner(env.AUTH_DB, email.value))) {
+  if (email.value && (await findUserByEmail(env.AUTH_DB, email.value))) {
     return emailInUse();
   }
 

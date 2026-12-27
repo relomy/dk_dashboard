@@ -115,6 +115,36 @@ it("carries the page that asked for sign-in in the link", async () => {
   );
 });
 
+it("carries the page's search and hash too", async () => {
+  stubFetch(accessOn);
+  renderApp("/my-contests?sport=nfl#top");
+
+  expect(await emailLink()).toHaveAttribute(
+    "href",
+    "/api/auth/access?next=%2Fmy-contests%3Fsport%3Dnfl%23top",
+  );
+});
+
+it.each([
+  ["/history?a=1", "%2Fhistory%3Fa%3D1"],
+  ["//evil.com", "%2F"],
+  ["/\\evil.com", "%2F"],
+  ["/.//evil.com", "%2F"],
+  ["https://evil.com", "%2F"],
+  ["/login?access=off", "%2F"],
+])(
+  "after a failed sign-in, %s becomes the next try's page",
+  async (next, sent) => {
+    stubFetch(accessOn);
+    renderApp(`/login?access=failed&next=${encodeURIComponent(next)}`);
+
+    expect(await emailLink()).toHaveAttribute(
+      "href",
+      `/api/auth/access?next=${sent}`,
+    );
+  },
+);
+
 it("still signs in with a password when access is on", async () => {
   stubFetch(accessOn);
   renderApp("/login");

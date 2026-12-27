@@ -64,17 +64,6 @@ export function emailInUse(): Response {
   return jsonError(409, "email_in_use", "Another user already has that email.");
 }
 
-export async function findEmailOwner(
-  db: D1Database,
-  email: string,
-): Promise<string | null> {
-  const row = await db
-    .prepare("SELECT id FROM users WHERE email = ?")
-    .bind(email)
-    .first<{ id: string }>();
-  return row?.id ?? null;
-}
-
 /** The write lost a race for an email; `users.email` is the only column these writes can collide on. */
 export function isUniqueViolation(error: unknown): boolean {
   return (

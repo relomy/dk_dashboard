@@ -334,11 +334,11 @@ export type AdminUserDetails = Pick<
   "id" | "email" | "draftkings_username"
 >;
 
-/** A null field clears it. */
+/** A null field is cleared; a missing one stays as it is. */
 export async function updateAdminUser(input: {
   userId: string;
-  email: string | null;
-  draftkingsUsername: string | null;
+  email?: string | null;
+  draftkingsUsername?: string | null;
 }): Promise<AdminUserDetails> {
   const payload = await requestJson<{ user?: unknown }>(
     "/api/admin/users-update",

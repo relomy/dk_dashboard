@@ -29,7 +29,14 @@ function RequireAuthenticatedLayout() {
   }
 
   if (status !== "authenticated" || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    const { pathname, search, hash } = location;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${pathname}${search}${hash}` }}
+      />
+    );
   }
 
   if (user.must_change_password && location.pathname !== "/change-password") {

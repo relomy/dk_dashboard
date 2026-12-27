@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AdminUser } from "../../lib/types";
 
+/** Only the fields that were edited. */
 export interface UserDetails {
-  email: string | null;
-  draftkingsUsername: string | null;
+  email?: string | null;
+  draftkingsUsername?: string | null;
 }
 
 /** Key it by user id: the fields and focus are set up once, on mount. */
@@ -40,13 +41,25 @@ function EditUserForm({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Sending an untouched field could undo a change made since the list loaded.
+    const details: UserDetails = {};
+    const nextEmail = email.trim() || null;
+    const nextDraftkings = draftkingsUsername.trim() || null;
+    if (nextEmail !== (user.email ?? null)) {
+      details.email = nextEmail;
+    }
+    if (nextDraftkings !== (user.draftkings_username ?? null)) {
+      details.draftkingsUsername = nextDraftkings;
+    }
+    if (Object.keys(details).length === 0) {
+      onCancel();
+      return;
+    }
+
     setSaving(true);
     setError(null);
     try {
-      await onSave(user, {
-        email: email.trim() || null,
-        draftkingsUsername: draftkingsUsername.trim() || null,
-      });
+      await onSave(user, details);
     } catch (saveError) {
       setError(
         saveError instanceof Error ? saveError.message : "Unable to save user.",
@@ -64,7 +77,7 @@ function EditUserForm({
             <h2 className="break-all">Edit {user.username}</h2>
           </CardTitle>
           <CardDescription className="text-xs">
-            Changing an email signs this person out.
+            Replacing an email signs this person out everywhere else.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">

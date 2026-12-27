@@ -23,14 +23,15 @@ starts the dashboard's own 14-day sliding session. Everything after that works a
   path refuses everyone and the sign-in page shows only the password form.
 - **The token is always verified.** Signature, issuer, audience and expiry are checked in the Function, so an address
   that Access does not guard, such as a single deployment's URL, cannot be used to sign in.
-- **A local stand-in.** `ACCESS_DEV_EMAIL` replaces Access only on `http://localhost` and only when neither Access
-  setting exists.
+- **A local stand-in.** `ACCESS_DEV_EMAIL` replaces Access only on `http://localhost` or `http://127.0.0.1`, and only when
+  neither Access setting exists.
 
 ## Consequences
 
 - Removing someone from the Access list stops new sign-ins but does not end an open session. Deactivating the User does
   both, at once.
 - Signing out ends the dashboard session only. Signing in again may not ask for a code while the Access sign-in lasts.
+- Replacing or clearing a User's email ends their open sessions, so whoever held the old address is out.
 - `users.email` holds personal data. Only the Owner's user list returns it, and audit events and logs never include it.
 - The first Access sign-in retires a temporary password that was never replaced, so nobody who uses codes is asked to
   choose a password. A password someone chose keeps working.
