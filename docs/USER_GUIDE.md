@@ -43,8 +43,11 @@
   more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.
 - Golf chances: the Players table adds Cut (only while a cut is in play), Win, Top-5, Top-10 and Top-20, with Top-5 and
   Top-20 on wide screens only (on a phone, open a golfer's row for Today and every chance). "≈" marks a fuzzy Golfer match, a guess; its tooltip (on a phone, the opened row) names the DataGolf
-  golfer. The "Projected cut" card headlines the most likely cut score over a bar for every score, with the same
-  "behind" badge.
+  golfer.
+- Golf projected cut: while the feed has a Cut distribution, a "Projected cut" panel replaces the ownership panel. It
+  headlines the most likely cut score with its chance, counts the owned golfers on or inside it, and piles them as dots
+  on their score to par (brighter when more owned) over columns shaded by each score's chance, with the same "behind"
+  badge. Golfers without a score, and withdrawn golfers, are left out. A filter or search dims the other dots.
 - VIPs: a panel tinted by where the VIP stands (points above or below the cash line, points, rank, and the crowd:
   every entry as a dot on a score axis, the cash line between those cashing and the rest, your VIPs pinned above their
   entries and the entries tied with the selected one lit; drag or hover to read the rank at a score, tap a pin to switch

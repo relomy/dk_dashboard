@@ -1,30 +1,45 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { golf, golfWithCut, PATH } from "./liveGolfTestKit";
 import { renderLive, stubPhone, type Json } from "./liveHarness";
 
-// The Projected cut card in the golf Players view, over the golden with a cut in play: its `live_cut`
-// is E 12.15%, +1 54.82%, +2 28.01% and +3 5.02%.
+// The cut panel leading golf Players, over the golden with a cut in play: its `live_cut` is E 12.15%,
+// +1 54.82%, +2 28.01% and +3 5.02%.
 
-const card = () => screen.getByRole("region", { name: "Projected cut" });
-const queryCard = () => screen.queryByRole("region", { name: "Projected cut" });
-const headline = () =>
-  within(card()).getByRole("group", { name: "Most likely" });
+const panel = () => screen.getByRole("region", { name: "Projected cut" });
+const queryPanel = () =>
+  screen.queryByRole("region", { name: "Projected cut" });
+const text = (testId: string) =>
+  within(panel()).getByTestId(testId).textContent;
+const chart = () => within(panel()).getByRole("img");
 
-/** The distribution's bars as their text, in page order. */
-function bars() {
-  return within(within(card()).getByRole("list", { name: "Cut distribution" }))
-    .getAllByRole("listitem")
-    .map((bar) => bar.textContent);
-}
+/** Each column's chance, by its score, for the columns that have one. */
+const chances = () =>
+  within(chart())
+    .getAllByTestId("cut-column")
+    .flatMap((column) => {
+      const chance = within(column).queryByTestId("cut-chance");
+      return chance ? [[column.dataset.score, chance.textContent]] : [];
+    });
 
-/** The bars marked as the most likely score. */
-function highlighted() {
-  return within(card())
-    .getAllByRole("listitem")
-    .filter((bar) => bar.getAttribute("aria-current") === "true")
-    .map((bar) => bar.textContent);
-}
+/** The golfers on each score that has any. */
+const piles = () =>
+  Object.fromEntries(
+    within(chart())
+      .getAllByTestId("cut-column")
+      .flatMap((column) => {
+        const dots = within(column).queryAllByTestId("cut-dot");
+        return dots.length
+          ? [[column.dataset.score, dots.map((dot) => dot.dataset.player)]]
+          : [];
+      }),
+  );
+
+const dimmed = () =>
+  within(chart())
+    .getAllByTestId("cut-dot")
+    .filter((dot) => dot.dataset.dimmed === "true")
+    .map((dot) => dot.dataset.player);
 
 function withDistribution(distribution: Json[]) {
   const snapshot = golfWithCut();
@@ -32,31 +47,68 @@ function withDistribution(distribution: Json[]) {
   return snapshot;
 }
 
-describe("Projected cut card", () => {
-  it("headlines the most likely cut score with its chance", async () => {
+/** The golden with one golfer's Live golf changed. */
+function withGolfer(name: string, liveGolf: Json) {
+  const snapshot = golfWithCut();
+  const player = snapshot.sports.golf.players.find(
+    (entry: Json) => entry.name === name,
+  );
+  Object.assign(player.live_golf, liveGolf);
+  return snapshot;
+}
+
+describe("cut panel", () => {
+  it("headlines the most likely cut score with its chance and the golfers inside it", async () => {
     await renderLive(golfWithCut(), PATH);
 
-    expect(headline()).toHaveTextContent(/^Most likely\+154.82% chance$/);
+    expect(text("cut-headline")).toBe("+1");
+    expect(text("cut-likelihood")).toBe("55%");
+    expect(text("cut-count")).toBe("7 of 8 owned golfers inside it");
   });
 
-  it("shows a bar for every score in score order, the most likely one highlighted", async () => {
+  it("replaces the ownership panel", async () => {
     await renderLive(golfWithCut(), PATH);
 
-    expect(bars()).toEqual(["E12.15%", "+154.82%", "+228.01%", "+35.02%"]);
-    expect(highlighted()).toEqual(["+154.82%"]);
+    expect(screen.queryByRole("region", { name: "Ownership" })).toBeNull();
   });
 
-  it("orders the bars by score however the feed lists them", async () => {
-    await renderLive(
-      withDistribution([
-        { score_to_par: 1, pct: 60 },
-        { score_to_par: -2, pct: 10 },
-        { score_to_par: 0, pct: 30 },
-      ]),
-      PATH,
+  it("gives every score of the Cut distribution a shaded column and its chance", async () => {
+    await renderLive(golfWithCut(), PATH);
+
+    expect(chances()).toEqual([
+      ["0", "12"],
+      ["1", "55"],
+      ["2", "28"],
+      ["3", "5"],
+    ]);
+    expect(within(chart()).getAllByTestId("cut-shade")).toHaveLength(4);
+  });
+
+  it("puts one dot per owned golfer with a score on their score", async () => {
+    await renderLive(golfWithCut(), PATH);
+
+    expect(Object.values(piles()).flat()).toHaveLength(8);
+    expect(piles()["0"]).toHaveLength(1);
+    expect(piles()["3"]).toHaveLength(1);
+    expect(Object.values(piles()).flat()).not.toContain("Sahith Theegala");
+    // Withdrawn in the golden itself, with no score.
+    expect(Object.values(piles()).flat()).not.toContain("Viktor Hovland");
+  });
+
+  it("leaves a withdrawn golfer out of the dots and the count", async () => {
+    await renderLive(withGolfer("Rory McIlroy", { position: "WD" }), PATH);
+
+    expect(Object.values(piles()).flat()).not.toContain("Rory McIlroy");
+    expect(text("cut-count")).toBe("6 of 7 owned golfers inside it");
+    expect(chart()).toHaveAccessibleName(/2 withdrawn golfers left out\./);
+  });
+
+  it("describes the picture, with the exact chances", async () => {
+    await renderLive(golfWithCut(), PATH);
+
+    expect(chart()).toHaveAccessibleName(
+      /^Chance of the cut by score: E 12\.15%, \+1 54\.82%, \+2 28\.01%, \+3 5\.02%\. Owned golfers by score: .* 7 of 8 inside \+1\. 1 withdrawn golfer left out\.$/,
     );
-
-    expect(bars()).toEqual(["−210%", "E30%", "+160%"]);
   });
 
   it("takes the lower score when two are equally likely, however they are listed", async () => {
@@ -69,26 +121,47 @@ describe("Projected cut card", () => {
       PATH,
     );
 
-    expect(headline()).toHaveTextContent(/^Most likely\+145% chance$/);
-    expect(highlighted()).toEqual(["+145%"]);
+    expect(text("cut-headline")).toBe("+1");
+  });
+
+  it.each([
+    ["a filter", () => screen.getByRole("button", { name: /^On a VIP/ })],
+    ["a search", null],
+  ])("dims the dots %s does not match", async (_, filter) => {
+    await renderLive(golfWithCut(), PATH);
+    expect(dimmed()).toEqual([]);
+
+    if (filter) fireEvent.click(filter());
+    else
+      fireEvent.change(
+        screen.getByRole("searchbox", { name: "Search player or team" }),
+        { target: { value: "McIlroy" } },
+      );
+
+    expect(dimmed().length).toBeGreaterThan(0);
+    expect(dimmed().length).toBeLessThan(8);
+    expect(dimmed()).not.toContain("Rory McIlroy");
   });
 
   it("shows on a phone too", async () => {
     stubPhone();
     await renderLive(golfWithCut(), PATH);
 
-    expect(headline()).toHaveTextContent("+1");
+    expect(text("cut-headline")).toBe("+1");
   });
 
-  it("shows no card without a Cut distribution", async () => {
+  it("gives way to the Most owned panel without a Cut distribution", async () => {
     await renderLive(golf(), PATH);
 
-    expect(queryCard()).not.toBeInTheDocument();
+    expect(queryPanel()).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Ownership" })).toHaveTextContent(
+      /^Most owned/,
+    );
   });
 });
 
-describe("Projected cut card behind badge", () => {
-  const badge = () => within(card()).queryByText(/^behind \d+m$/);
+describe("cut panel behind badge", () => {
+  const badge = () => within(panel()).queryByText(/^behind \d+m$/);
 
   /** The golden taken at `snapshotAt`; its DataGolf update time is 11:56:30Z. */
   function takenAt(snapshotAt: string) {
@@ -111,7 +184,7 @@ describe("Projected cut card behind badge", () => {
   });
 });
 
-describe("Projected cut card behind badge in hours", () => {
+describe("cut panel behind badge in hours", () => {
   /**
    * The cut golden with every DataGolf update time 12 hours before the golden's own, and the `thru` of
    * every matched golfer as `thru(index)` says.
@@ -132,7 +205,7 @@ describe("Projected cut card behind badge in hours", () => {
     return snapshot;
   }
 
-  it("shows hours on the table and the card while a golfer is mid-round", async () => {
+  it("shows hours on the table and the panel while a golfer is mid-round", async () => {
     await renderLive(
       twelveHoursBehind((index) => (index === 0 ? "9" : "F")),
       PATH,
