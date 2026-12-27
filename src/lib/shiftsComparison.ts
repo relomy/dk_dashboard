@@ -1,3 +1,4 @@
+import { AUTO_ADVANCE_MS } from "./shiftsConfig";
 import { type Digest, reconcileSeen } from "./shiftsDigest";
 import {
   cashLineShift,
@@ -34,6 +35,7 @@ export function compare(
 export function createHeldPoint(onRelease: () => void) {
   let held: { log: LogEntry[]; comparison: ShiftsComparison } | null = null;
   let pages = 0;
+  let hiddenAt: number | null = null;
   return {
     comparison: () => held?.comparison ?? null,
     drop() {
@@ -56,6 +58,21 @@ export function createHeldPoint(onRelease: () => void) {
         log,
         comparison: compare(sport, reconcileSeen(from, digest), digest, log),
       };
+    },
+    /**
+     * The tab was hidden or shown. After a long absence the starting point is dropped, so the comparison restarts
+     * from the Seen mark; true when that happened.
+     */
+    setPageVisible(visible: boolean, at: number): boolean {
+      if (!visible) {
+        hiddenAt ??= at;
+        return false;
+      }
+      const stale = hiddenAt !== null && at - hiddenAt >= AUTO_ADVANCE_MS;
+      hiddenAt = null;
+      if (!stale || !held) return false;
+      held = null;
+      return true;
     },
     holdPage(): () => void {
       pages += 1;

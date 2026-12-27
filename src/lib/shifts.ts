@@ -112,6 +112,11 @@ export interface ShiftsFeed {
    */
   holdPage(): () => void;
   /**
+   * Report the tab being hidden or shown while the Shifts page is up. Back after `AUTO_ADVANCE_MS` or more, the
+   * held starting point is dropped and the comparison restarts from the Seen mark.
+   */
+  setPageVisible(visible: boolean): void;
+  /**
    * The Summary of `sport` is on screen: keeps the Seen mark as the Summary's starting point, unless one is held,
    * then advances the Seen mark to now and clears the High priority log. Call it only while the tab is visible.
    */
@@ -262,6 +267,11 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
     seenSnapshotAt: () => seenAt,
     comparison: () => held.comparison() ?? unread,
     holdPage: held.holdPage,
+    setPageVisible(visible) {
+      if (!held.setPageVisible(visible, now())) return;
+      seenAt = readSeenAt();
+      notify();
+    },
     unseenCount: () => items.length,
     unsurfaced: () =>
       items.filter((item) => item.priority === "high" && !item.surfaced),

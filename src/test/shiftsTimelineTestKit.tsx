@@ -34,6 +34,7 @@ function stubFeed(): ShiftsFeed {
     openSummary: vi.fn(),
     comparison: () => null,
     holdPage: () => () => {},
+    setPageVisible: () => {},
     markShown: vi.fn(),
     markSurfaced: vi.fn(),
     subscribe: () => () => {},

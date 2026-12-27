@@ -54,6 +54,7 @@ export function stubFeed(initial: ShiftItem[]) {
     feed: () => initial,
     comparison: () => null,
     holdPage: () => () => {},
+    setPageVisible: () => {},
     openSummary: vi.fn(),
     unseenCount: () => initial.length,
     unsurfaced: () =>
@@ -69,10 +70,12 @@ export function stubFeed(initial: ShiftItem[]) {
 
 /** A real feed over the NFL fixture that last saw `builds[0]` and has since recorded the rest. */
 export function recordedFeed(...builds: LiveModel[]) {
-  const feed = createShiftsFeed({
-    storage: memoryStorage(),
-    now: () => Date.parse("2026-10-04T18:41:34Z"),
-  });
+  return recordedFeedAt(() => Date.parse("2026-10-04T18:41:34Z"), ...builds);
+}
+
+/** `recordedFeed` over a clock the test moves. */
+export function recordedFeedAt(now: () => number, ...builds: LiveModel[]) {
+  const feed = createShiftsFeed({ storage: memoryStorage(), now });
   builds.forEach((model, index) => feed.record(model, { visit: index === 0 }));
   return feed;
 }

@@ -7,7 +7,12 @@ import {
   OUTSIDE,
   takenAt,
 } from "../lib/__tests__/shiftsTestKit";
-import { NAME, recordedFeed, renderShifts } from "./shiftsRouteTestKit";
+import {
+  NAME,
+  recordedFeed,
+  recordedFeedAt,
+  renderShifts,
+} from "./shiftsRouteTestKit";
 
 const crossed = () =>
   recordedFeed(nflModel(), nflModel({ EmpireMaker2: INSIDE }));
@@ -121,6 +126,47 @@ describe("the Summary", () => {
     expect(feed.seenSnapshotAt()).toBe(seenAt);
     fireEvent.click(screen.getByRole("tab", { name: "Summary" }));
     expect(rows()[0]).toHaveTextContent("Moved in.");
+  });
+
+  it.each([
+    { minutes: 9, kept: true },
+    { minutes: 10, kept: false },
+  ])(
+    "after $minutes minutes hidden, keeps the starting point: $kept",
+    async ({ minutes, kept }) => {
+      let time = Date.parse("2026-10-04T18:41:34Z");
+      const feed = recordedFeedAt(
+        () => time,
+        nflModel(),
+        nflModel({ EmpireMaker2: INSIDE }, takenAt("2026-10-04T18:43:00Z")),
+      );
+      await renderShifts(feed);
+      const seenAt = feed.seenSnapshotAt();
+      setVisibility("hidden");
+      act(() => void document.dispatchEvent(new Event("visibilitychange")));
+      // A poll while hidden must not count as the tab having been seen.
+      time += (minutes - 1) * 60_000;
+      act(() =>
+        feed.record(
+          nflModel({ EmpireMaker2: INSIDE }, takenAt("2026-10-04T18:46:34Z")),
+          { visit: false },
+        ),
+      );
+      time += 60_000;
+      setVisibility("visible");
+      act(() => void document.dispatchEvent(new Event("visibilitychange")));
+      expect(rows()[0]).toHaveTextContent(kept ? "Moved in." : "No change");
+      expect(feed.seenSnapshotAt() === seenAt).toBe(kept);
+    },
+  );
+
+  it("keeps every dot inside its track", async () => {
+    await renderShifts(crossed());
+    for (const dot of screen.getAllByTestId("track-dot")) {
+      const left = parseFloat(dot.style.left);
+      expect(left).toBeGreaterThanOrEqual(4);
+      expect(left).toBeLessThanOrEqual(96);
+    }
   });
 
   it("leaves shifts unread while the tab is hidden, until it is visible again", async () => {

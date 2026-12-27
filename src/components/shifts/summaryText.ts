@@ -77,6 +77,8 @@ export type Scale = (margin: number) => number;
 
 /** The narrowest share of the scale either side of the cash line, so its three labels never meet. */
 const MIN_SIDE = 0.32;
+/** Room kept at each end, as a percentage, so a dot at an extreme stays inside its track. */
+const END_PAD = 4;
 /** The scale's reach when every margin is level. */
 const LEVEL_REACH = 10;
 
@@ -93,5 +95,6 @@ export function scaleOf(vips: SummaryVip[]): Scale {
   const ratio = MIN_SIDE / (1 - MIN_SIDE);
   below = Math.max(below, above * ratio);
   above = Math.max(above, below * ratio);
-  return (margin) => ((margin + below) / (below + above)) * 100;
+  return (margin) =>
+    END_PAD + ((margin + below) / (below + above)) * (100 - 2 * END_PAD);
 }

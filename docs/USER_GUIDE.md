@@ -82,7 +82,7 @@
 - Crossings come first, then the biggest moves in points to cash. A VIP with nothing new comes last and reads `No change`.
 - The heading says when the comparison starts and how far the cash line has moved since.
 - Tap a row on a phone to see the players who scored, newly revealed players and the stats line. On a wider screen they sit in a panel beside the rows.
-- Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Switching to the Timeline and back keeps them; reloading counts as leaving.
+- Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Switching to the Timeline and back keeps them; reloading counts as leaving. So does coming back to a Shifts page left in a hidden tab for 10 minutes or more: the rows, and the Timeline divider, restart from the last moment you could see the Summary. A shorter absence keeps them.
 - Anything that arrives while the tab is hidden stays unread until you can see the Summary.
 - Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible, such as a High row in the banner. The count in the top bar does not count. After a longer absence nothing is cleared by itself.
 - Once the contest completes, the page shows final standings.

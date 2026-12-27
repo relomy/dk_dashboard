@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, useLayoutEffect } from "react";
 import {
   Outlet,
   useMatch,
@@ -195,12 +195,28 @@ function ShiftsPage({
   );
 }
 
+/**
+ * Tells the feed when the tab is hidden and shown. A layout effect, so this listens before the Summary does and
+ * the restart after a long absence comes before the Summary marks things seen.
+ */
+function useReportPageVisibility(feed: ShiftsFeed | null) {
+  useLayoutEffect(() => {
+    if (!feed) return;
+    const report = () =>
+      feed.setPageVisible(document.visibilityState === "visible");
+    report();
+    document.addEventListener("visibilitychange", report);
+    return () => document.removeEventListener("visibilitychange", report);
+  }, [feed]);
+}
+
 function Shifts() {
   const { sport } = useParams();
   const feed = useShiftsFeed();
   const outcome = useLatestSnapshot();
   const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
   const result = useLiveModel(snapshot, sport?.toLowerCase());
+  useReportPageVisibility(feed);
 
   if (outcome.kind !== "ready")
     return <SnapshotNotReady outcome={outcome} title="Shifts" />;

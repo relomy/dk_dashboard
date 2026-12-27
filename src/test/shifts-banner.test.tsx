@@ -72,6 +72,7 @@ function stubFeed(initial: ShiftItem[], away: AwaySummary | null = null) {
     seenSnapshotAt: () => null,
     comparison: () => null,
     holdPage: () => () => {},
+    setPageVisible: () => {},
     openSummary: vi.fn(),
     markShown: vi.fn(),
     markSurfaced: vi.fn((ids: string[]) => {
