@@ -8,7 +8,10 @@ import { LINEUP_COLUMN } from "./presentation";
 
 const WIDTH = 76;
 const HEIGHT = 28;
-/** The live file appears a few updates into a contest. */
+/**
+ * The live file appears a few updates into a contest, and can come back after a long gap, so Live
+ * keeps asking for as long as the contest runs.
+ */
 const LOOK_AGAIN_MS = 5 * 60_000;
 
 /** The way into the replay while the contest runs, on the focused VIP. No file, no row. */
@@ -25,7 +28,7 @@ export function ContestSoFar({
   const live = model.contest.state === "live";
   const { data } = useReplay(model.contest.id, {
     enabled: live,
-    missingRefreshMs: LOOK_AGAIN_MS,
+    keepAskingMs: LOOK_AGAIN_MS,
   });
   const replay = data?.replay;
   if (!live || !replay || replayPhase(replay, now) !== "running") return null;

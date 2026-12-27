@@ -241,7 +241,7 @@ function ContestReplay() {
   const [params] = useSearchParams();
   const back =
     params.get("from") === "live" ? (
-      <Link to="/live" className="block underline">
+      <Link to="/" className="block underline">
         Back to Live
       </Link>
     ) : (

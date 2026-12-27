@@ -12,6 +12,7 @@ import {
   clockAfter,
   liveReplay,
   MINUTE,
+  updatesAgo,
   type LiveFile,
 } from "./replayLiveKit";
 
@@ -85,6 +86,28 @@ describe("the way in from Live", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(row()).not.toBeInTheDocument();
+  });
+
+  it("comes back after a gap of over an hour", async () => {
+    let back = false;
+    // Thirty five-minute updates short: two and a half hours old.
+    const stale = updatesAgo(liveReplay(), 30);
+    open(() => json(back ? liveReplay() : stale));
+    await after(0);
+    expect(row()).not.toBeInTheDocument();
+
+    back = true;
+    await after(5 * MINUTE);
+
+    expect(row()).toBeInTheDocument();
+  });
+
+  it("stops asking once it has a finished file", async () => {
+    const fetchMock = open(file({ live: false }));
+    await after(0);
+    await after(30 * MINUTE);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("appears once the file does", async () => {

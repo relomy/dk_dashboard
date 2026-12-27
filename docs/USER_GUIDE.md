@@ -122,7 +122,7 @@ finished replay yet; the way into a running one is described [below](#following-
 
 - While a contest runs, the VIP panel on Live has a row, "The contest so far", with a small line of the chosen VIP's
   margin. It opens the replay on that VIP, and the back link there returns to Live. The row appears only when the contest
-  has a replay file that is still being updated.
+  has a replay file that is still being updated; if updates resume after a gap, the row returns within 5 minutes.
 - The page is tagged Live and looks for an update every minute. The chart ends at "now", the play button reads "Replay so
   far" with the time of the last update under it, and the share of time cashing is "so far".
 - At the end of the chart the page follows each update. If you are looking back it stays on the time you chose (or the

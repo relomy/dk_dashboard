@@ -206,8 +206,24 @@ function Ground({
   );
 }
 
-/** A dashed rule at the moment the user last looked. */
-function SeenLine({
+/** A dashed rule at the moment the user last looked, drawn behind the margins. */
+function SeenLine({ x, height }: { x: number; height: number }) {
+  return (
+    <line
+      data-testid="seen-line"
+      x1={x}
+      x2={x}
+      y1={0}
+      y2={height}
+      stroke="var(--foreground)"
+      strokeDasharray="3 4"
+      opacity={0.55}
+    />
+  );
+}
+
+/** The rule's label, drawn over the margins so they don't strike it through. */
+function SeenLabel({
   x,
   width,
   height,
@@ -216,29 +232,19 @@ function SeenLine({
   width: number;
   height: number;
 }) {
-  // The label sits after the rule, or before it where it would run off the chart.
+  // It sits after the rule, or before it where it would run off the chart.
   const before = x > width - 100;
   return (
-    <g data-testid="seen-line">
-      <line
-        x1={x}
-        x2={x}
-        y1={0}
-        y2={height}
-        stroke="var(--foreground)"
-        strokeDasharray="3 4"
-        opacity={0.55}
-      />
-      <text
-        x={before ? x - 6 : x + 6}
-        // Clear of the time handle, which rides along the foot.
-        y={height - 14}
-        textAnchor={before ? "end" : "start"}
-        className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
-      >
-        you last looked
-      </text>
-    </g>
+    <text
+      data-testid="seen-label"
+      x={before ? x - 6 : x + 6}
+      // Clear of the time handle, which rides along the foot.
+      y={height - 14}
+      textAnchor={before ? "end" : "start"}
+      className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
+    >
+      you last looked
+    </text>
   );
 }
 
@@ -329,7 +335,7 @@ export function ReplayChart({
       >
         <Ground chart={chart} id={id} height={height} />
         {chart.seenX === null ? null : (
-          <SeenLine x={chart.seenX} width={width} height={height} />
+          <SeenLine x={chart.seenX} height={height} />
         )}
         {running ? (
           <text x={width} y={height + 18} textAnchor="end">
@@ -374,6 +380,9 @@ export function ReplayChart({
         >
           cash line
         </text>
+        {chart.seenX === null ? null : (
+          <SeenLabel x={chart.seenX} width={width} height={height} />
+        )}
         {vip.turningPoints.map((point) => (
           <circle
             key={point.step}

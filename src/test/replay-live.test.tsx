@@ -224,8 +224,15 @@ describe("when you last looked", () => {
     const state = seenMark(liveReplay(), AT);
     await open([liveReplay()]);
 
-    expect(screen.getByTestId("seen-line")).toHaveTextContent(
-      "you last looked",
+    // The rule is behind the margins and its label over them, so no margin strikes it through.
+    const margin = screen.getAllByTestId("turning-mark")[0]!;
+    const label = screen.getByTestId("seen-label");
+    expect(label).toHaveTextContent("you last looked");
+    expect(
+      screen.getByTestId("seen-line").compareDocumentPosition(margin),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText("cash line").compareDocumentPosition(label)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(marked()).toBeInTheDocument();
     const rows = within(points()).getAllByRole("listitem");
@@ -339,5 +346,16 @@ describe("opened from Live", () => {
       "/live/nfl?view=vips&vip=c111",
     );
     expect(search()).toBe("?vip=c111&from=live");
+  });
+
+  it("links back to the start page when there is no replay", async () => {
+    stubReplay(() =>
+      json({ error: { code: "replay_not_found", message: "none" } }, 404),
+    );
+    renderReplay("?from=live", "300400");
+
+    expect(
+      await screen.findByRole("link", { name: "Back to Live" }),
+    ).toHaveAttribute("href", "/");
   });
 });
