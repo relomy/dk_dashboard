@@ -16,7 +16,7 @@ function sportFromPath(pathname: string): string | null {
   const match =
     matchPath("/live/:sport", pathname) ??
     matchPath("/sport/:sport", pathname) ??
-    matchPath("/shifts/:sport", pathname);
+    matchPath("/shifts/:sport/*", pathname);
   return match?.params.sport ?? null;
 }
 

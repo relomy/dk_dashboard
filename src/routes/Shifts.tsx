@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   Outlet,
   useMatch,
@@ -8,19 +8,14 @@ import {
 } from "react-router-dom";
 import { Tabs } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import {
-  CashLineShiftCard,
-  ContestShiftCard,
-  VipShiftCard,
-} from "../components/shifts/ShiftCard";
-import { vipName } from "../components/shifts/shiftText";
+import { cn } from "@/lib/utils";
+import { SummaryView } from "../components/shifts/SummaryView";
 import PageMessage from "../components/PageMessage";
 import { TimelineRail } from "../components/shifts/TimelineRail";
 import { useProfiles } from "../context/ProfileContext";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLiveModel } from "../hooks/useLiveModel";
-import { useMarkShown } from "../hooks/useMarkShown";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import { useShiftsTimeline } from "../hooks/useShiftsTimeline";
 import { useTimelineView, type TimelineView } from "../hooks/useTimelineView";
@@ -35,54 +30,27 @@ interface ShiftsOutletContext {
   view: TimelineView;
 }
 
-/** The "since you looked" Summary, the child route at a sport's address. */
+/** The "since you looked" Summary, the child route at a sport's address. Opening it marks everything seen. */
 export function ShiftsSummary() {
   const { feed, model } = useOutletContext<ShiftsOutletContext>();
-  const items = useSyncExternalStore(feed.subscribe, feed.feed);
-  const autoAdvanced = useSyncExternalStore(feed.subscribe, feed.autoAdvanced);
-  useMarkShown(
-    feed,
-    items.map((item) => item.id),
-  );
+  const comparison = useSyncExternalStore(feed.subscribe, feed.comparison);
   const { activeProfile } = useProfiles();
-  const username = activeProfile.rules.username;
+  useEffect(() => {
+    const open = () => {
+      if (document.visibilityState === "visible") feed.openSummary(model.sport);
+    };
+    open();
+    document.addEventListener("visibilitychange", open);
+    return () => document.removeEventListener("visibilitychange", open);
+  }, [feed, model.sport, comparison]);
+  if (comparison?.sport !== model.sport)
+    return <PageMessage>Loading shifts...</PageMessage>;
   return (
-    <div className="space-y-3">
-      <div className="flex justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={items.length === 0}
-          onClick={() => feed.markSeen()}
-        >
-          Mark as seen
-        </Button>
-      </div>
-      {items.length === 0 ? (
-        <div className="space-y-1 py-8 text-center text-sm text-muted-foreground">
-          <p>Nothing has moved since you last looked.</p>
-          {autoAdvanced ? (
-            <p>Moved on by itself because you were only away briefly.</p>
-          ) : null}
-        </div>
-      ) : null}
-      {items.map((item) => {
-        switch (item.kind) {
-          case "vip":
-            return (
-              <VipShiftCard
-                key={item.id}
-                item={item}
-                name={vipName(model, item.vipKey, username)}
-              />
-            );
-          case "cash-line":
-            return <CashLineShiftCard key={item.id} item={item} />;
-          case "contest-state":
-            return <ContestShiftCard key={item.id} item={item} />;
-        }
-      })}
-    </div>
+    <SummaryView
+      comparison={comparison}
+      model={model}
+      username={activeProfile.rules.username}
+    />
   );
 }
 
@@ -181,6 +149,8 @@ function ShiftsPage({
   const navigate = useNavigate();
   const { activeProfile } = useProfiles();
   const view = useTimelineView(model, activeProfile.rules);
+  // The Summary keeps its starting point until the whole Shifts page is left, not just its tab.
+  useEffect(() => feed.holdPage(), [feed]);
   // The route owns the selected tab: arrow keys, Space, Enter and clicks all end in a navigation.
   const show = (value: string) => {
     if (value !== tab)
@@ -189,25 +159,32 @@ function ShiftsPage({
       );
   };
   return (
-    <div className="mx-auto max-w-3xl space-y-3 p-4">
-      <h1 className="text-lg font-semibold">Shifts</h1>
-      <Tabs.Root value={tab} onValueChange={show}>
-        <Tabs.List className="flex items-center gap-1">
-          <Tabs.Trigger
-            value="summary"
-            onClick={() => show("summary")}
-            className={TAB_CLASS}
-          >
-            Summary
-          </Tabs.Trigger>
-          <Tabs.Trigger
-            value="timeline"
-            onClick={() => show("timeline")}
-            className={TAB_CLASS}
-          >
-            Timeline
-          </Tabs.Trigger>
-        </Tabs.List>
+    <div
+      className={cn(
+        "mx-auto space-y-3 p-4",
+        tab === "summary" ? "max-w-5xl" : "max-w-3xl",
+      )}
+    >
+      <Tabs.Root value={tab} onValueChange={show} className="space-y-3">
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl font-semibold tracking-tight">Shifts</h1>
+          <Tabs.List className="flex items-center gap-1">
+            <Tabs.Trigger
+              value="summary"
+              onClick={() => show("summary")}
+              className={TAB_CLASS}
+            >
+              Summary
+            </Tabs.Trigger>
+            <Tabs.Trigger
+              value="timeline"
+              onClick={() => show("timeline")}
+              className={TAB_CLASS}
+            >
+              Timeline
+            </Tabs.Trigger>
+          </Tabs.List>
+        </div>
         <Tabs.Content value={tab}>
           <Outlet
             context={{ feed, model, view } satisfies ShiftsOutletContext}

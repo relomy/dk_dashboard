@@ -52,40 +52,6 @@ describe("visits after a short absence", () => {
   });
 });
 
-describe("the Seen mark moving on by itself", () => {
-  it("is reported after a visit that auto-advanced it, and stays through polls", () => {
-    const { feed, at } = feedWithUnseen();
-    at(T0 + 5 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(feed.autoAdvanced()).toBe(true);
-    at(T0 + 10 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
-    expect(feed.autoAdvanced()).toBe(true);
-  });
-
-  it("is not reported on the first build or after a visit that left shifts accumulating", () => {
-    const { feed, at } = seededFeed();
-    expect(feed.autoAdvanced()).toBe(false);
-    at(T0 + 20 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(feed.autoAdvanced()).toBe(false);
-  });
-
-  it("is cleared by marking as seen and by the next visit", () => {
-    const { feed, at } = feedWithUnseen();
-    at(T0 + 5 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    feed.markSeen();
-    expect(feed.autoAdvanced()).toBe(false);
-    at(T0 + 10 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(feed.autoAdvanced()).toBe(true);
-    at(T0 + 50 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    expect(feed.autoAdvanced()).toBe(false);
-  });
-});
-
 describe("visits after a middling absence", () => {
   it("lets shifts accumulate as unseen, with no summary", () => {
     const { feed, at } = feedWithUnseen();
@@ -204,11 +170,11 @@ describe("polls while the tab stays visible", () => {
   });
 });
 
-describe("marking as seen", () => {
+describe("opening the Summary", () => {
   it("advances the Seen mark to now, so the feed empties and later moves measure from here", () => {
     const { feed, at } = feedWithUnseen();
     at(T0 + 2 * MINUTE);
-    feed.markSeen();
+    feed.openSummary("nfl");
     expectQuiet(feed);
     at(T0 + 3 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: false });
@@ -221,7 +187,7 @@ describe("marking as seen", () => {
     feed.markSurfaced([feed.feed()[0].id]);
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
     expect(feed.feed()).toHaveLength(1);
-    feed.markSeen();
+    feed.openSummary("nfl");
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
     expectQuiet(feed);
   });
@@ -231,7 +197,7 @@ describe("marking as seen", () => {
     const first = createShiftsFeed({ storage, now: () => T0 });
     first.record(nflModel(), { visit: true });
     first.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
-    first.markSeen();
+    first.openSummary("nfl");
     const second = createShiftsFeed({ storage, now: () => T0 + MINUTE });
     second.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
     expectQuiet(second);
@@ -241,7 +207,7 @@ describe("marking as seen", () => {
     const { feed, at } = feedWithUnseen();
     at(T0 + 40 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
-    feed.markSeen();
+    feed.openSummary("nfl");
     expect(feed.awaySummary()).toBeNull();
   });
 });
@@ -279,15 +245,16 @@ describe("the Seen mark's snapshot time", () => {
     expect(feed.seenSnapshotAt()).toBe(SEEN_AT);
   });
 
-  it("stays put on a later build and moves to the newest build when marked seen", () => {
+  it("stays put on a later build, and on opening the Summary", () => {
     const { feed } = seededFeed();
     feed.record(
       nflModel({}, (snapshot) => (snapshot.snapshot_at = LATER_AT)),
       { visit: false },
     );
     expect(feed.seenSnapshotAt()).toBe(SEEN_AT);
-    feed.markSeen();
-    expect(feed.seenSnapshotAt()).toBe(LATER_AT);
+    // Opening the Summary holds the time it compares from; a fresh feed reads where the mark moved to.
+    feed.openSummary("nfl");
+    expect(feed.seenSnapshotAt()).toBe(SEEN_AT);
   });
 
   it("moves when a quick visit advances the Seen mark on its own", () => {
@@ -314,7 +281,7 @@ describe("the Seen mark's snapshot time", () => {
     const { feed } = seededFeed();
     let notified = 0;
     feed.subscribe(() => notified++);
-    feed.markSeen();
+    feed.openSummary("nfl");
     expect(notified).toBe(1);
   });
 });

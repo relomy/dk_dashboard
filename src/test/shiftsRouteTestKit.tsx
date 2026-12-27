@@ -4,8 +4,15 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, vi } from "vitest";
 import { ProfileContext } from "../context/ProfileContext";
 import { ShiftsContext } from "../context/ShiftsContext";
-import type { ShiftItem, ShiftsFeed, VipShiftItem } from "../lib/shifts";
-import Shifts, { ShiftsSummary } from "../routes/Shifts";
+import { memoryStorage } from "../lib/__tests__/shiftsTestKit";
+import type { LiveModel } from "../lib/liveModel";
+import {
+  createShiftsFeed,
+  type ShiftItem,
+  type ShiftsFeed,
+  type VipShiftItem,
+} from "../lib/shifts";
+import Shifts, { ShiftsSummary, ShiftsTimeline } from "../routes/Shifts";
 import { load } from "./liveHarness";
 
 // Sample feed outputs over the NFL fixture's VIPs (provenance in public/mock/PRODUCER_FIXTURE.md).
@@ -40,33 +47,33 @@ export function vipItem(
   };
 }
 
-/** A feed stub holding fixed items; `markSeen` empties it, as the real feed does, and notifies. */
-export function stubFeed(
-  initial: ShiftItem[],
-  flags: { autoAdvanced?: boolean } = {},
-) {
-  let items = initial;
-  const listeners = new Set<() => void>();
+/** A feed stub holding fixed items and no comparison, for tests that only need the page shell around it. */
+export function stubFeed(initial: ShiftItem[]) {
   const feed = {
     record: vi.fn(),
-    feed: () => items,
-    unseenCount: () => items.length,
+    feed: () => initial,
+    comparison: () => null,
+    holdPage: () => () => {},
+    openSummary: vi.fn(),
+    unseenCount: () => initial.length,
     unsurfaced: () =>
-      items.filter((item) => item.priority === "high" && !item.surfaced),
+      initial.filter((item) => item.priority === "high" && !item.surfaced),
     awaySummary: () => null,
-    autoAdvanced: () => flags.autoAdvanced ?? false,
     seenSnapshotAt: () => null,
-    markSeen: vi.fn(() => {
-      items = [];
-      listeners.forEach((listener) => listener());
-    }),
     markShown: vi.fn(),
     markSurfaced: vi.fn(),
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
+    subscribe: () => () => {},
   } satisfies ShiftsFeed;
+  return feed;
+}
+
+/** A real feed over the NFL fixture that last saw `builds[0]` and has since recorded the rest. */
+export function recordedFeed(...builds: LiveModel[]) {
+  const feed = createShiftsFeed({
+    storage: memoryStorage(),
+    now: () => Date.parse("2026-10-04T18:41:34Z"),
+  });
+  builds.forEach((model, index) => feed.record(model, { visit: index === 0 }));
   return feed;
 }
 
@@ -131,6 +138,7 @@ export async function renderShifts(
             <Routes>
               <Route path="/shifts/:sport" element={<Shifts />}>
                 <Route index element={<ShiftsSummary />} />
+                <Route path="timeline" element={<ShiftsTimeline />} />
               </Route>
             </Routes>
           </ShiftsContext.Provider>

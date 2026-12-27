@@ -145,6 +145,11 @@ Not a producer capture. A copy of `snapshots/live-mock-nfl-live-card.json` with 
 without minutes left, upcoming today and the next day, unknown and final), matchups and game statuses to match it, and
 one VIP renamed, for the game strip (relomy/dk_dashboard#278). Do not refresh it with `fixture:refresh`.
 
+## `snapshots/live-mock-nfl-completed.json`
+
+Not a producer capture. A copy of `snapshots/live-mock-nfl-games.json` with the primary contest `completed`, for the
+Shifts Summary's final standings (relomy/dk_dashboard#358). Do not refresh it with `fixture:refresh`.
+
 ## `snapshots/live-mock-my-lineup.json`
 
 Not a producer capture. A copy of `snapshots/live-mock-nfl-live-card.json` where two VIP lineups are renamed to the mock

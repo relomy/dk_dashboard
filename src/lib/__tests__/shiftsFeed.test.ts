@@ -100,7 +100,7 @@ describe("unusable storage", () => {
   it("leaves the feed empty when storage throws", () => {
     const feed = feedOver(throwingStorage);
     expect(() => feed.record(modelOf("cfb"), { visit: true })).not.toThrow();
-    expect(() => feed.markSeen()).not.toThrow();
+    expect(() => feed.openSummary("cfb")).not.toThrow();
     expect(() => feed.markSurfaced(["x"])).not.toThrow();
     expectQuiet(feed);
   });
@@ -121,11 +121,11 @@ describe("unusable storage", () => {
 });
 
 describe("acknowledging", () => {
-  it("markSurfaced and markSeen change nothing on a seeded feed", () => {
+  it("markSurfaced and openSummary change nothing on a seeded feed", () => {
     const feed = feedOver(memoryStorage());
     feed.record(modelOf("cfb"), { visit: true });
     expect(() => feed.markSurfaced(["missing"])).not.toThrow();
-    expect(() => feed.markSeen()).not.toThrow();
+    expect(() => feed.openSummary("cfb")).not.toThrow();
     expectQuiet(feed);
   });
 });
@@ -323,7 +323,7 @@ describe("subscribing to the feed", () => {
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
     const seenCounts: number[] = [];
     feed.subscribe(() => seenCounts.push(feed.unseenCount()));
-    feed.markSeen();
+    feed.openSummary("nfl");
     expect(seenCounts).toEqual([0]);
   });
 

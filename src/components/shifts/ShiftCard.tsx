@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ArrowDown,
   ArrowUp,
@@ -10,17 +9,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { DASH, formatPoints, formatRank, formatSigned } from "../../lib/format";
+import { DASH, formatPoints, formatSigned } from "../../lib/format";
 import type { GameStatus } from "../../lib/liveModel";
-import type {
-  CashLineShiftItem,
-  ContestShiftItem,
-  LineupSlotDiff,
-  Move,
-  VipShiftItem,
-} from "../../lib/shifts";
-import type { ReactNode } from "react";
-import { contestStateText, lineMoveText, PATH_TEXT } from "./shiftText";
+import type { LineupSlotDiff, Move } from "../../lib/shifts";
 
 /**
  * One figure as `from → to` with an arrow for the direction it moved. Rank is better when it falls; points and the
@@ -207,103 +198,5 @@ export function LineupDiff({ lineup }: { lineup: LineupSlotDiff[] }) {
         </ul>
       ) : null}
     </div>
-  );
-}
-
-function ShiftCardFrame({
-  title,
-  high,
-  children,
-}: {
-  title: string;
-  high: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <article>
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>
-            <h2 className="flex items-center gap-2">
-              {title}
-              {high ? <Badge variant="destructive">High</Badge> : null}
-            </h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">{children}</CardContent>
-      </Card>
-    </article>
-  );
-}
-
-export function VipShiftCard({
-  item,
-  name,
-}: {
-  item: VipShiftItem;
-  name: string;
-}) {
-  return (
-    <ShiftCardFrame title={name} high={item.priority === "high"}>
-      {item.finishedCashing === undefined ? null : (
-        <p>
-          {item.finishedCashing
-            ? "Finished cashing"
-            : "Finished outside the cash line"}
-        </p>
-      )}
-      {item.crossing ? (
-        <>
-          <p>{PATH_TEXT[item.crossing.path]}</p>
-          {item.crossing.cause && lineMoveText(item.crossing.cause) ? (
-            <p className="text-muted-foreground">
-              The cash line moved {lineMoveText(item.crossing.cause)}. Their
-              lineup did not cause this.
-            </p>
-          ) : null}
-        </>
-      ) : null}
-      <MoveRow
-        label="Rank"
-        move={item.rank}
-        format={formatRank}
-        lowerIsBetter
-        places
-      />
-      <MoveRow label="Points" move={item.points} format={formatPoints} />
-      {item.finishedCashing === undefined ? (
-        <MoveRow
-          label="To cash"
-          move={item.distanceToCashPoints}
-          format={formatSigned}
-        />
-      ) : null}
-      {item.lineup && item.lineup.length > 0 ? (
-        <LineupDiff lineup={item.lineup} />
-      ) : null}
-    </ShiftCardFrame>
-  );
-}
-
-/** A rising cash line is not an improvement for anyone, so its arrows carry no good or bad reading. */
-export function CashLineShiftCard({ item }: { item: CashLineShiftItem }) {
-  return (
-    <ShiftCardFrame title="Cash line" high={item.priority === "high"}>
-      <MoveRow
-        label="Points"
-        move={item.points}
-        format={formatPoints}
-        neutral
-      />
-      <MoveRow label="Rank" move={item.rank} format={formatRank} neutral />
-    </ShiftCardFrame>
-  );
-}
-
-export function ContestShiftCard({ item }: { item: ContestShiftItem }) {
-  return (
-    <ShiftCardFrame title="Contest" high={item.priority === "high"}>
-      <p>{contestStateText(item.state.to)}.</p>
-    </ShiftCardFrame>
   );
 }

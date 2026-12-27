@@ -1,0 +1,76 @@
+import { type Digest, reconcileSeen } from "./shiftsDigest";
+import {
+  cashLineShift,
+  netVipShifts,
+  orderFeed,
+  withCrossings,
+} from "./shiftsDiff";
+import { appendEntries, contestStateItems, type LogEntry } from "./shiftsLog";
+import type { ShiftsComparison } from "./shiftsSummary";
+
+/** Everything between a starting point and a build, High first. */
+export function compare(
+  sport: string,
+  from: Digest,
+  to: Digest,
+  log: LogEntry[],
+): ShiftsComparison {
+  return {
+    sport,
+    from,
+    to,
+    items: orderFeed([
+      ...contestStateItems(log, to.snapshotAt),
+      ...withCrossings(netVipShifts(from, to, from.at), from, to, log, from.at),
+      ...cashLineShift(from, to, from.at),
+    ]),
+  };
+}
+
+/**
+ * The Summary's starting point, held while the Shifts page is on screen: the Seen mark as it stood when the
+ * Summary opened, with its own log, so later builds compare from there while the Seen mark moves on.
+ */
+export function createHeldPoint(onRelease: () => void) {
+  let held: { log: LogEntry[]; comparison: ShiftsComparison } | null = null;
+  let pages = 0;
+  return {
+    comparison: () => held?.comparison ?? null,
+    drop() {
+      held = null;
+    },
+    /** Keeps the current starting point, else takes this one. */
+    take(sport: string, from: Digest, to: Digest, log: LogEntry[]) {
+      held ??= { log, comparison: compare(sport, from, to, log) };
+    },
+    /** Carries the held comparison to a new build; another contest drops it. */
+    advance(digest: Digest, entries: Parameters<typeof appendEntries>[1]) {
+      if (!held) return;
+      const { sport, from, to } = held.comparison;
+      if (to.contestKey !== digest.contestKey) {
+        held = null;
+        return;
+      }
+      const log = appendEntries(held.log, entries);
+      held = {
+        log,
+        comparison: compare(sport, reconcileSeen(from, digest), digest, log),
+      };
+    },
+    holdPage(): () => void {
+      pages += 1;
+      let left = false;
+      return () => {
+        if (left) return;
+        left = true;
+        pages -= 1;
+        // Deferred, so a page that remounts at once (as under React's StrictMode) keeps its starting point.
+        queueMicrotask(() => {
+          if (pages > 0 || !held) return;
+          held = null;
+          onRelease();
+        });
+      };
+    },
+  };
+}

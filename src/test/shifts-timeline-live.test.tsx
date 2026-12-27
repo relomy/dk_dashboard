@@ -102,7 +102,7 @@ describe("the Seen mark's divider", () => {
     const seen = seenFeed(stamp(4));
     renderAt("/shifts/nfl/timeline", { feed: seen.feed });
     await screen.findAllByRole("article");
-    expect(seen.feed.markSeen).not.toHaveBeenCalled();
+    expect(seen.feed.openSummary).not.toHaveBeenCalled();
   });
 });
 

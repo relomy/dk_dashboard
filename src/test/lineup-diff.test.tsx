@@ -1,7 +1,13 @@
-import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { LineupDiff } from "../components/shifts/ShiftCard";
 import type { LineupSlotDiff } from "../lib/shifts";
-import { renderShifts, stubFeed, vipItem } from "./shiftsRouteTestKit";
 
 /** One slot of a sample lineup diff, as the feed emits it: an unchanged live player unless overridden. */
 function slot(
@@ -36,15 +42,17 @@ function scorer(
   });
 }
 
-describe("the lineup diff on a VIP card", () => {
-  it("shows a collapsed Lineup row counting the changed players, which toggles the diff open and closed", async () => {
+afterEach(cleanup);
+
+describe("the lineup diff", () => {
+  it("shows a collapsed Lineup row counting the changed players, which toggles the diff open and closed", () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5),
       slot("s2", "Travis Kelce"),
       slot("s3", "Tyreek Hill"),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
-    const toggle = await screen.findByRole("button", {
+    render(<LineupDiff lineup={lineup} />);
+    const toggle = screen.getByRole("button", {
       name: /lineup · 1 of 3 changed/i,
     });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -57,7 +65,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(screen.queryByText("Josh Allen")).toBeNull();
   });
 
-  it("lists every slot in the order the feed gives them, showing both statuses for a game that changed and one otherwise", async () => {
+  it("lists every slot in the order the feed gives them, showing both statuses for a game that changed and one otherwise", () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5, {
         gameStatus: { from: "in-progress", to: "final" },
@@ -67,8 +75,8 @@ describe("the lineup diff on a VIP card", () => {
         gameStatus: { from: "pre-game", to: "pre-game" },
       }),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
-    fireEvent.click(await screen.findByRole("button", { name: /lineup/i }));
+    render(<LineupDiff lineup={lineup} />);
+    fireEvent.click(screen.getByRole("button", { name: /lineup/i }));
     const rows = screen.getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining("Josh Allen"),
@@ -81,7 +89,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(within(rows[1]).queryByText(/(Pre|Live|Final) →/)).toBeNull();
   });
 
-  it('tags a reveal "Revealed" and shows its points as — → points', async () => {
+  it('tags a reveal "Revealed" and shows its points as — → points', () => {
     const lineup = [
       slot("s1", "Dalton Kincaid", {
         points: { from: null, to: 12.4 },
@@ -91,9 +99,9 @@ describe("the lineup diff on a VIP card", () => {
       }),
       scorer("s2", "Josh Allen", 4.5),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
+    render(<LineupDiff lineup={lineup} />);
     fireEvent.click(
-      await screen.findByRole("button", { name: /lineup · 2 of 2 changed/i }),
+      screen.getByRole("button", { name: /lineup · 2 of 2 changed/i }),
     );
     const [revealed, other] = screen.getAllByRole("listitem");
     expect(within(revealed).getByText("Revealed")).toBeTruthy();
@@ -103,7 +111,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(within(other).getByText("10.00 → 14.50")).toBeTruthy();
   });
 
-  it('shows a still-hidden slot with a lock and "Still hidden", and no points, status or name', async () => {
+  it('shows a still-hidden slot with a lock and "Still hidden", and no points, status or name', () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5),
       slot("s2", "Locked", {
@@ -114,9 +122,9 @@ describe("the lineup diff on a VIP card", () => {
         gameStatus: { from: null, to: null },
       }),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
+    render(<LineupDiff lineup={lineup} />);
     fireEvent.click(
-      await screen.findByRole("button", { name: /lineup · 1 of 2 changed/i }),
+      screen.getByRole("button", { name: /lineup · 1 of 2 changed/i }),
     );
     const hidden = screen.getAllByRole("listitem")[1];
     expect(
@@ -128,7 +136,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(within(hidden).queryByText("Revealed")).toBeNull();
   });
 
-  it("shows each delta's direction by its sign in neutral ink, and dims unchanged players with a delta of 0.00", async () => {
+  it("shows each delta's direction by its sign in neutral ink, and dims unchanged players with a delta of 0.00", () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5),
       slot("s2", "Travis Kelce", {
@@ -143,9 +151,9 @@ describe("the lineup diff on a VIP card", () => {
         gameStatus: { from: null, to: "in-progress" },
       }),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
+    render(<LineupDiff lineup={lineup} />);
     fireEvent.click(
-      await screen.findByRole("button", { name: /lineup · 2 of 4 changed/i }),
+      screen.getByRole("button", { name: /lineup · 2 of 4 changed/i }),
     );
     const [up, down, same, swapped] = screen.getAllByRole("listitem");
     for (const delta of [
@@ -162,7 +170,7 @@ describe("the lineup diff on a VIP card", () => {
     expect(swapped.className).toMatch(/opacity-50/);
   });
 
-  it("shows the stats line under the name only when the data has one, and does not count a stats-only change", async () => {
+  it("shows the stats line under the name only when the data has one, and does not count a stats-only change", () => {
     const lineup = [
       scorer("s1", "Josh Allen", 4.5, {
         stats: { from: null, to: "245 YDS, 2 TD" },
@@ -170,65 +178,13 @@ describe("the lineup diff on a VIP card", () => {
       slot("s2", "Travis Kelce"),
       slot("s3", "Tyreek Hill", { stats: { from: "1 TD", to: "2 TD" } }),
     ];
-    await renderShifts(stubFeed([vipItem("empire", { lineup })]));
+    render(<LineupDiff lineup={lineup} />);
     fireEvent.click(
-      await screen.findByRole("button", { name: /lineup · 1 of 3 changed/i }),
+      screen.getByRole("button", { name: /lineup · 1 of 3 changed/i }),
     );
     const [withStats, without, statsOnly] = screen.getAllByRole("listitem");
     expect(within(withStats).getByText("245 YDS, 2 TD")).toBeTruthy();
     expect(within(without).queryByText(/YDS|TD/)).toBeNull();
     expect(within(statsOnly).getByText("2 TD")).toBeTruthy();
-  });
-
-  it("shows no lineup row on a final-standing card, or on a card with no lineup to compare", async () => {
-    await renderShifts(
-      stubFeed([
-        vipItem("empire", {
-          finishedCashing: true,
-          distanceToCashPoints: { from: null, to: null },
-          distanceToCashRank: { from: null, to: null },
-        }),
-        vipItem("tuck", { lineup: [] }),
-      ]),
-    );
-    const cards = await screen.findAllByRole("article");
-    expect(cards).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: /lineup/i })).toBeNull();
-  });
-});
-
-describe("the Shifts tab shell", () => {
-  it("shows Summary selected, with Timeline beside it, and a panel that holds the Summary", async () => {
-    await renderShifts(stubFeed([vipItem("empire")]));
-    const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Summary", "Timeline"]);
-    expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual([
-      "true",
-      "false",
-    ]);
-    const panel = screen.getByRole("tabpanel");
-    expect(panel.getAttribute("aria-labelledby")).toBe(tabs[0].id);
-    expect(
-      within(panel).getByRole("button", { name: "Mark as seen" }),
-    ).toBeTruthy();
-    expect(within(panel).getAllByRole("article")).toHaveLength(1);
-  });
-
-  it("keeps the tab focusable by keyboard and shows a visible focus ring on it", async () => {
-    await renderShifts(stubFeed([]));
-    const tab = await screen.findByRole("tab", { name: "Summary" });
-    tab.focus();
-    expect(document.activeElement).toBe(tab);
-    expect(tab.className).toContain("focus-visible:ring");
-  });
-
-  it("shows the not-renderable message without a tab strip for a sport with nothing to follow", async () => {
-    await renderShifts(stubFeed([]), undefined, 200, "/shifts/mlb");
-    expect(
-      await screen.findByText(
-        "There is nothing to follow live for this sport.",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByRole("tablist")).toBeNull();
   });
 });
