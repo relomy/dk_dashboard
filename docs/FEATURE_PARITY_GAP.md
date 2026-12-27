@@ -57,9 +57,10 @@ Status: Covered
 
 Status: Covered
 
-- The Leverage view renders `users_not_cashing`, `avg_pmr_remaining`, and up to ten `top_remaining_players` below Ownership leaders.
+- The Leverage view shows `users_not_cashing` and `avg_pmr_remaining` in its facts strip, a dash when `non_cashing` is missing; its player list was dropped there as a repeat of Swing players (#337).
+- The desktop rail still renders both figures and up to ten `top_remaining_players`.
 - Missing/empty handling:
-  - missing `non_cashing` => unavailable
+  - rail: missing `non_cashing` => unavailable
   - missing `top_remaining_players` in present section => unavailable top list
   - empty `top_remaining_players` => explicit empty-state
 

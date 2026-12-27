@@ -10,7 +10,7 @@ import {
   type OwnershipChart,
 } from "../../lib/ownershipPanel";
 import { Missing } from "./cardAtoms";
-import { LINEUP_COLUMN, PANEL_MOOD } from "./presentation";
+import { OWNERSHIP_PANEL } from "./presentation";
 import { useWidth } from "./useCrowdCanvas";
 import { useCrowdPointer } from "./useCrowdPointer";
 
@@ -202,16 +202,7 @@ function OwnershipPanel({
 }) {
   const view = useMemo(() => ownershipPanel(model), [model]);
   return (
-    <section
-      aria-label="Ownership"
-      className={cn(
-        LINEUP_COLUMN,
-        PANEL_MOOD.neutral,
-        // On phones it hangs from the top bar, edge to edge.
-        "-mt-3 px-4 pt-4.5 pb-3.5 tabular-nums md:mt-0 md:rounded-xl md:px-7 md:pt-[22px] md:pb-[18px]",
-        className,
-      )}
-    >
+    <section aria-label="Ownership" className={cn(OWNERSHIP_PANEL, className)}>
       {view.status === null ? null : (
         <p className="text-sm leading-[18px] font-semibold md:text-[15px]">
           {view.status}

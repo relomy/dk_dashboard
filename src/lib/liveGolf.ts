@@ -38,7 +38,7 @@ function isMidRound(liveGolf: PlayerPoolRow["liveGolf"]): boolean {
   return liveGolf?.thru != null && liveGolf.thru !== "F";
 }
 
-/** The Projected cut card's figures; null without a Cut distribution. */
+/** The cut panel's figures; null without a Cut distribution. */
 function projectedCut(
   liveCut: LiveCut | undefined,
   snapshotAt: string,

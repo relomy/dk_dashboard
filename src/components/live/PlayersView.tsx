@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
 import type { LiveModel, LivePoolPlayer } from "../../lib/liveModel";
 import {
   defaultSortDir,
@@ -9,11 +8,14 @@ import {
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
+import CutPanel from "./CutPanel";
 import OwnershipPanel from "./OwnershipPanel";
-import ProjectedCutCard from "./ProjectedCutCard";
 import type { AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
 import PlayersTable from "./PlayersTable";
+
+/** From tablets up the panel hangs from the top bar. */
+const PANEL_EDGE = "md:rounded-t-none";
 
 interface PlayersViewProps {
   model: LiveModel;
@@ -85,21 +87,17 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
 
   return (
     <div>
-      <OwnershipPanel
-        model={model}
-        lit={lit}
-        // The cut card needs air on a phone; the phone list brings its own. From tablets up the
-        // panel hangs from the top bar.
-        className={cn(
-          model.liveGolf?.projectedCut && "mb-3",
-          "md:mb-0 md:rounded-t-none",
-        )}
-      />
       {model.liveGolf?.projectedCut ? (
-        <div className="md:px-7 md:pt-4 md:[&>section]:mb-0">
-          <ProjectedCutCard cut={model.liveGolf.projectedCut} />
-        </div>
-      ) : null}
+        <CutPanel
+          cut={model.liveGolf.projectedCut}
+          pool={model.pool}
+          isPhone={isPhone}
+          lit={lit}
+          className={PANEL_EDGE}
+        />
+      ) : (
+        <OwnershipPanel model={model} lit={lit} className={PANEL_EDGE} />
+      )}
       <h2 className="sr-only">Players</h2>
       {model.pool.length === 0 ? (
         <p className="text-sm text-muted-foreground md:px-7 md:pt-4">

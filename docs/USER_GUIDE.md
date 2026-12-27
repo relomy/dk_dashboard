@@ -43,8 +43,11 @@
   more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.
 - Golf chances: the Players table adds Cut (only while a cut is in play), Win, Top-5, Top-10 and Top-20, with Top-5 and
   Top-20 on wide screens only (on a phone, open a golfer's row for Today and every chance). "≈" marks a fuzzy Golfer match, a guess; its tooltip (on a phone, the opened row) names the DataGolf
-  golfer. The "Projected cut" card headlines the most likely cut score over a bar for every score, with the same
-  "behind" badge.
+  golfer.
+- Golf projected cut: while the feed has a Cut distribution, a "Projected cut" panel replaces the ownership panel. It
+  headlines the most likely cut score with its chance, counts the owned golfers on or inside it, and piles them as dots
+  on their score to par (brighter when more owned) over columns shaded by each score's chance, with the same "behind"
+  badge. Golfers without a score, and withdrawn golfers, are left out. A filter or search dims the other dots.
 - VIPs: a panel tinted by where the VIP stands (points above or below the cash line, points, rank, and the crowd:
   every entry as a dot on a score axis, the cash line between those cashing and the rest, your VIPs pinned above their
   entries and the entries tied with the selected one lit; drag or hover to read the rank at a score, tap a pin to switch
@@ -54,7 +57,12 @@
 - Trains: the same panel and crowd for the Train's lineup, its entries lit, how many players each VIP shares with it, its share of the field, PMR,
   average ownership, the grouped lineup and a few riding entries.
 - Lineup cards show each player's matchup from the player pool, unless the pool only repeats the game status there.
-- Leverage panel (desktop column, tablet below, phone tab):
+- Leverage (the phone's tab, and `?view=leverage` at any width): VIP tabs saying how much chalkier or rarer each is
+  than the field, a panel with their ownership left against the field average (every VIP pinned on one bar), three facts
+  (entries below cash, their average PMR, the VIP's PMR), swing players grouped into Fade, Have and "Not known yet"
+  (a locked slot could hide them) by the share of entries below cash with each, and the entries with the most ownership
+  left. Golf, before the start, all final and a feed missing figures say so instead.
+- Leverage rail (desktop column, tablet below the other views):
   - swing players from `metrics.threat.top_swing_players`, marked HAVE/FADE against the focused VIP
     (or the focused Train on the Trains view)
   - leverage vs field: each VIP's ownership remaining against the field average

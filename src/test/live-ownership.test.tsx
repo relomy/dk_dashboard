@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { golf, golfWithCut, PATH } from "./liveGolfTestKit";
+import { golf, PATH } from "./liveGolfTestKit";
 import {
   load,
   renderLive,
@@ -186,21 +186,15 @@ describe("ownership panel", () => {
     expect(within(panel()).queryByRole("img")).toBeNull();
   });
 
-  it.each([
-    ["without a cut", golf],
-    ["with a projected cut", golfWithCut],
-  ] as const)(
-    "never shows golf anything unrevealed, %s",
-    async (_name, snapshot) => {
-      await renderLive(snapshot(), PATH);
+  it("never shows golf anything unrevealed", async () => {
+    await renderLive(golf(), PATH);
 
-      expect(panel()).toHaveTextContent("Most owned");
-      expect(panel()).toHaveTextContent("golfers owned");
-      expect(axis()).toBe("Bar height is ownership");
-      expect(panel()).not.toHaveTextContent("not revealed");
-      expect(within(panel()).queryByTestId("ownership-hidden")).toBeNull();
-    },
-  );
+    expect(panel()).toHaveTextContent("Most owned");
+    expect(panel()).toHaveTextContent("golfers owned");
+    expect(axis()).toBe("Bar height is ownership");
+    expect(panel()).not.toHaveTextContent("not revealed");
+    expect(within(panel()).queryByTestId("ownership-hidden")).toBeNull();
+  });
 
   it("waits for the start", async () => {
     const snapshot = live();

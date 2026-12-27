@@ -88,10 +88,7 @@ describe("Leverage panel", () => {
         screen.getByRole("heading", { name: "Swing players" }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("heading", { name: "Leverage vs field" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("heading", { name: "Ownership leaders" }),
+        screen.getByRole("heading", { name: "Most ownership left" }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("table", { name: /players/i }),

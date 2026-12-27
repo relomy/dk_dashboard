@@ -114,7 +114,7 @@ export function countdown(startMs: number, now: number): string | null {
   return `in ${unit(Math.floor(minutes / 1_440), "day")}`;
 }
 
-function notStarted(model: LiveModel, now: number) {
+export function notStarted(model: LiveModel, now: number) {
   const { startTime } = model.contest;
   const start = startTime === null ? Number.NaN : Date.parse(startTime);
   if (Number.isNaN(start))

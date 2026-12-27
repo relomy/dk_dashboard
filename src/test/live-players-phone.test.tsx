@@ -336,7 +336,7 @@ describe("phone Players before the start", () => {
 });
 
 describe("phone golf notes", () => {
-  it("keeps the behind badge beside the filters when there is no cut card", async () => {
+  it("keeps the behind badge beside the filters when there is no cut panel", async () => {
     stubPhone();
     const snapshot = golf() as Editable;
     snapshot.snapshot_at = "2026-10-04T12:15:10Z";
@@ -345,7 +345,7 @@ describe("phone golf notes", () => {
     expect(screen.getAllByText("behind 18m")).toHaveLength(1);
   });
 
-  it("leaves the badge to the cut card when there is one", async () => {
+  it("leaves the badge to the cut panel when there is one", async () => {
     stubPhone();
     const snapshot = golfWithCut() as Editable;
     snapshot.snapshot_at = "2026-10-04T12:15:10Z";

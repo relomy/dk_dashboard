@@ -66,3 +66,6 @@ export const SMALL_WIDTHS = [
   "w-[52px] max-[379px]:w-12",
   "w-[46px] max-[379px]:w-[42px]",
 ];
+
+/** The neutral panel leading Players. On phones it hangs from the top bar, edge to edge. */
+export const OWNERSHIP_PANEL = `${LINEUP_COLUMN} ${PANEL_MOOD.neutral} -mt-3 px-4 pt-4.5 pb-3.5 tabular-nums md:mt-0 md:rounded-xl md:px-7 md:pt-[22px] md:pb-[18px]`;
