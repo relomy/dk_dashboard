@@ -2,7 +2,7 @@ import { HIGH_LOG_CAP } from "./shiftsConfig";
 import type { Digest } from "./shiftsDigest";
 import { vipsByKey } from "./shiftsDigest";
 import { cashLineMoved, cashLineMoveOf, itemId, moveOf } from "./shiftsMoves";
-import type { CashLineMove, ContestShiftItem } from "./shiftsTypes";
+import type { CashLineMove, ContestShiftItem, Move } from "./shiftsTypes";
 import type { ContestState } from "./types";
 
 /** A cash crossing in the High priority log. Later tickets add other entry kinds to this union. */
@@ -83,8 +83,24 @@ export function isStoredState(value: unknown): value is StoredState {
 type NewCrossing = Omit<CrossingEntry, "seq" | "id">;
 
 /**
+ * Whether the line's move alone explains a crossing: the VIP's points now, held against the previous line, would
+ * have left them on the side they started. A score equal to the line cashes; unknown figures explain nothing.
+ */
+function lineAloneCrossed(
+  points: number | null,
+  line: Move<number | null>,
+  direction: "in" | "out",
+): boolean {
+  const { from, to } = line;
+  if (points === null || from === null || to === null) return false;
+  return direction === "out"
+    ? to > from && points >= from
+    : to < from && points < from;
+}
+
+/**
  * Cash crossings between two consecutive builds, for VIPs present on both sides. A cash line move in the same poll
- * is carried as the cause.
+ * is carried as the cause only when that move alone explains the crossing.
  */
 export function detectCrossings(last: Digest, current: Digest): NewCrossing[] {
   // A flip in the poll that completes the contest still counts; from the next poll on only final standings are
@@ -92,7 +108,7 @@ export function detectCrossings(last: Digest, current: Digest): NewCrossing[] {
   if (last.contestState === "completed") return [];
   const before = vipsByKey(last.vips);
   const move = cashLineMoveOf(last, current);
-  const cause = cashLineMoved(move) ? move : null;
+  const lineMoved = cashLineMoved(move);
   const crossings: NewCrossing[] = [];
   const handledKeys = new Set<string>();
   for (const vip of current.vips) {
@@ -100,13 +116,17 @@ export function detectCrossings(last: Digest, current: Digest): NewCrossing[] {
     if (!prior || handledKeys.has(vip.key)) continue;
     handledKeys.add(vip.key);
     if (prior.cashing === vip.cashing) continue;
+    const direction = vip.cashing ? "in" : "out";
     crossings.push({
       kind: "crossing",
       vipKey: vip.key,
-      direction: vip.cashing ? "in" : "out",
+      direction,
       at: current.at,
       surfaced: false,
-      cause,
+      cause:
+        lineMoved && lineAloneCrossed(vip.points, move.points, direction)
+          ? move
+          : null,
     });
   }
   return crossings;

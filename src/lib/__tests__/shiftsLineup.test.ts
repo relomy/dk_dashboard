@@ -378,11 +378,11 @@ describe("pair diff", () => {
   });
 
   it("carries a cash line move in the same step as the crossing cause", () => {
-    const items = diff(nflModel({ EmpireMaker2: INSIDE }, cashLine(33.5, 505)));
+    const items = diff(nflModel({ EmpireMaker2: INSIDE }, cashLine(29, 495)));
     const vip = items.find((item): item is VipShiftItem => item.kind === "vip");
     expect(vip?.crossing?.cause).toEqual({
-      points: { from: 31.239998, to: 33.5 },
-      rank: { from: 500, to: 505 },
+      points: { from: 31.239998, to: 29 },
+      rank: { from: 500, to: 495 },
     });
   });
 
