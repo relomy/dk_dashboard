@@ -49,10 +49,16 @@ export function LeverageLeaders({
                 <th scope="col" className={`${HEAD} text-left`}>
                   entry
                 </th>
-                <th scope="col" className={`${HEAD} w-14 text-right`}>
+                <th
+                  scope="col"
+                  className={cn(HEAD, "text-right", rail ? "w-10" : "w-14")}
+                >
                   PMR
                 </th>
-                <th scope="col" className={`${HEAD} w-[66px] text-right`}>
+                <th
+                  scope="col"
+                  className={cn(HEAD, "text-right", rail ? "w-12" : "w-[66px]")}
+                >
                   {rail ? "left" : "own left"}
                 </th>
               </tr>
