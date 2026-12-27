@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useCallback,
   useEffect,
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const refresh = useCallback(async () => {
     setStatus("loading");
@@ -29,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const currentUser = await fetchCurrentUser();
       if (!currentUser) {
+        queryClient.clear();
         setUser(null);
         setStatus("unauthenticated");
         return;
@@ -41,21 +44,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? refreshError.message
           : "Unable to load session.";
       setError(message);
+      queryClient.clear();
       setUser(null);
       setStatus("unauthenticated");
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const login = useCallback(async (username: string, password: string) => {
-    setError(null);
-    const nextUser = await loginRequest({ username, password });
-    setUser(nextUser);
-    setStatus("authenticated");
-  }, []);
+  const login = useCallback(
+    async (username: string, password: string) => {
+      setError(null);
+      const nextUser = await loginRequest({ username, password });
+      queryClient.clear();
+      setUser(nextUser);
+      setStatus("authenticated");
+    },
+    [queryClient],
+  );
 
   const logout = useCallback(async () => {
     setError(null);
@@ -64,10 +72,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Signing out should clear local state even when the backend session is already gone.
     } finally {
+      queryClient.clear();
       setUser(null);
       setStatus("unauthenticated");
     }
-  }, []);
+  }, [queryClient]);
 
   const updatePassword = useCallback(
     async (currentPassword: string | undefined, nextPassword: string) => {
