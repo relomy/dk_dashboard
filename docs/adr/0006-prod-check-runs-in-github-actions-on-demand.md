@@ -25,6 +25,23 @@ with the account ID as repository secrets.
   leaves a draft PR adding the failing snapshot as a prod fixture (in `contract/prod-fixtures/`, outside the site build); one that fails only on the
   producer's presence warnings is meant to leave an issue for a producer fix.
 
+## What a `pr` run trusts
+
+A `pr` run executes the PR's code, chosen by whoever dispatches it. `main` is unprotected, so the risk that
+matters is a write token, more than the read-only R2 key.
+
+- **Trusted with the R2 secrets:** the code of a PR whose head is in this repository. A fork PR is refused before
+  any of its code runs. This limits Prod Check only; forks can still open PRs.
+- **Not trusted with the repository:** the job that runs code (`npm ci`, `prod:check`, `fixture:refresh`) has a
+  read-only token and does not persist it. The jobs with a write token run no code from the checkout or npm.
+- **Not trusted with the cache:** the workflow sets `cache-mode: none`. A dispatched run on the default branch can
+  otherwise save caches that later privileged jobs restore.
+- **Not trusted as text:** the report reaches the comment job as an artifact and is posted as an indented code block.
+  Its verdict is still the PR code's own claim.
+
+Requiring approval for `pr` runs (environment reviewers) was rejected: it mainly protects the read-only key and adds
+a click to every run.
+
 We rejected:
 
 - **A required check on every PR.** Its verdict depends on what is live that day, so it would be red or green
