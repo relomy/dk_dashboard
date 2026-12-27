@@ -113,7 +113,11 @@ function Small({
 }
 
 /** A filled dot for a game in progress, a ring for one to come; final needs none. */
-function StatusDot({ status }: { status: LivePoolPlayer["gameStatus"] }) {
+export function StatusDot({
+  status,
+}: {
+  status: LivePoolPlayer["gameStatus"];
+}) {
   if (status !== "in-progress" && status !== "pre-game") return null;
   return (
     <>

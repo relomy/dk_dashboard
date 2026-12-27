@@ -1,19 +1,28 @@
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useSnapshotClock } from "../../hooks/useSnapshotClock";
+import { leverageRows, type LeverageRow } from "../../lib/leverage";
 import {
-  DASH,
-  formatPct,
-  formatPmr,
-  formatPoints,
-  formatRank,
-  formatSigned,
-} from "../../lib/format";
-import { fieldCaption, leverageRows } from "../../lib/leverage";
-import type { LiveLineupPlayer, LiveModel } from "../../lib/liveModel";
-import { haveOrFade } from "../../lib/livePresentation";
-import { vipColorClass } from "./presentation";
+  isAllFinal,
+  leverageFacts,
+  leverageWord,
+  opensText,
+  verdictOf,
+  verdictSentence,
+  wholePct,
+} from "../../lib/leveragePhone";
+import type { LiveLineupPlayer, LiveModel, LiveVip } from "../../lib/liveModel";
+import { notStarted, squareCorners } from "../../lib/panel";
+import { baseSport } from "../../lib/playerCard";
+import { VipAvatar } from "./atoms";
+import { FocusTabs } from "./FocusTabs";
+import { LeverageLeaders } from "./LeverageLeaders";
+import { LeverageLevel } from "./LeverageLevel";
+import { LeverageSwing } from "./LeverageSwing";
+import { FactsStrip } from "./Panel";
+import { LINEUP_COLUMN, PANEL_MOOD } from "./presentation";
 
-/** The lineup HAVE/FADE is measured against: the focused VIP, or the focused Train on the Trains view. */
+/** The lineup the desktop rail's HAVE/FADE is measured against: the focused VIP, or the focused Train. */
 export interface LeverageFocus {
   label: string;
   /** The VIP's key when a VIP is in focus, so Leverage vs field can highlight them. */
@@ -21,287 +30,268 @@ export interface LeverageFocus {
   lineup: LiveLineupPlayer[];
 }
 
-function PanelSection({
-  title,
+type Corners = ReturnType<typeof squareCorners> | null;
+
+/** The neutral panel: under the tabs where there are some, else hanging from the top bar. */
+function Slab({
+  corners,
   children,
 }: {
-  title: string;
+  corners: Corners;
   children: ReactNode;
 }) {
-  const headingId = useId();
   return (
-    <section aria-labelledby={headingId}>
-      <h2
-        id={headingId}
-        className="text-xs font-semibold tracking-widest text-muted-foreground uppercase"
-      >
-        {title}
-      </h2>
+    <section
+      aria-label="Position"
+      className={cn(
+        LINEUP_COLUMN,
+        PANEL_MOOD.neutral,
+        "px-4 pt-4.5 pb-3.5 md:px-7 md:pt-[22px] md:pb-[18px]",
+        corners
+          ? cn(
+              "rounded-t-xl",
+              corners.left && "rounded-tl-none",
+              corners.right && "rounded-tr-none",
+            )
+          : "-mt-3 rounded-b-xl md:mt-0 md:rounded-t-none",
+      )}
+    >
       {children}
     </section>
   );
 }
 
-function Note({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-sm text-muted-foreground">{children}</p>;
-}
+const STATUS = "text-sm leading-[18px] font-semibold md:text-[15px]";
+const HEADLINE =
+  "text-[46px] leading-[50px] font-[650] tracking-[-0.045em] whitespace-nowrap max-[379px]:text-[42px] md:text-[64px] md:leading-[70px]";
+const WHY =
+  "mt-2.5 max-w-[56ch] text-sm leading-5 text-(--panel-dim) md:text-[15px]";
 
-function SwingPlayers({
-  model,
-  focus,
+function Standing({
+  rows,
+  selected,
+  max,
+  corners,
 }: {
-  model: LiveModel;
-  focus: LeverageFocus | null;
+  rows: LeverageRow[];
+  selected: number;
+  max: number;
+  corners: Corners;
 }) {
-  const { threat } = model;
+  const { vip, own, field, partial } = rows[selected];
+  if (own === null || field === null) {
+    return (
+      <Slab corners={corners}>
+        <p className="text-sm leading-5 font-semibold">
+          {own === null
+            ? `${vip.name}'s ownership left isn't in this contest's feed.`
+            : "The field average isn't in this contest's feed."}
+        </p>
+      </Slab>
+    );
+  }
+  const { kind, difference } = verdictOf(own, field);
+  const side = kind === "chalkier" ? "over" : "under";
+  const locked = vip.players?.filter((player) => player.locked).length ?? 0;
   return (
-    <PanelSection title="Swing players">
-      <p className="mt-1 text-xs text-muted-foreground">
-        Unfinished, most owned
-        {focus ? (
-          <>
-            {" "}
-            — vs <span className="text-foreground">{focus.label}</span>
-          </>
-        ) : null}
+    <Slab corners={corners}>
+      <p className={STATUS}>
+        {kind === "level"
+          ? "Level with the field"
+          : `${kind === "chalkier" ? "Chalkier" : "Rarer"} than the field`}
       </p>
-      {threat.availability === "unavailable" ? (
-        <Note>Swing players are unavailable for this contest.</Note>
-      ) : threat.data.swingPlayers.length === 0 ? (
-        <Note>No swing players right now.</Note>
-      ) : (
-        <ul className="mt-3 space-y-1">
-          {threat.data.swingPlayers.map((player) => {
-            const mark = haveOrFade(focus?.lineup ?? null, player);
-            return (
-              <li
-                key={player.key}
-                className="flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-card"
-              >
-                {mark ? (
-                  <span
-                    className={cn(
-                      "w-12 shrink-0 rounded border px-1 text-center text-[10px] font-bold",
-                      mark === "have"
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-foreground/40 text-foreground",
-                    )}
-                  >
-                    {mark === "have" ? "HAVE" : "FADE"}
-                  </span>
-                ) : null}
-                <span className="min-w-0 flex-1 truncate">{player.name}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatPct(player.ownershipRemainingPct)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </PanelSection>
+      <p className="mt-1 flex items-baseline justify-between gap-3 tabular-nums">
+        <span className={HEADLINE}>{wholePct(own)}</span>
+        {kind === "level" ? null : (
+          <span className="text-[26px] leading-[50px] font-[550] tracking-[-0.03em] md:text-[36px] md:leading-[70px]">
+            {difference}
+          </span>
+        )}
+      </p>
+      <p className="flex justify-between gap-3 text-[13px] leading-[18px] text-(--panel-dim) md:text-sm">
+        <span>ownership left</span>
+        {kind === "level" ? null : <span>points {side} the field</span>}
+      </p>
+      <LeverageLevel rows={rows} selected={selected} field={field} max={max} />
+      <p className={WHY}>{verdictSentence(kind, vip.name, locked, partial)}</p>
+    </Slab>
   );
 }
 
-function LeverageVsField({
+/** Before the start: when the view opens, and nothing under it. */
+function Upcoming({ model }: { model: LiveModel }) {
+  const now = useSnapshotClock();
+  const { status, headline } = notStarted(model, now);
+  return (
+    <Slab corners={null}>
+      {status ? <p className={STATUS}>{status}</p> : null}
+      <p className={cn("mt-1", HEADLINE)}>{headline}</p>
+      <p className={WHY}>{opensText(baseSport(model.sport))}</p>
+    </Slab>
+  );
+}
+
+function Final() {
+  return (
+    <Slab corners={null}>
+      <p className={STATUS}>Final</p>
+      <p className={cn("mt-1 tabular-nums", HEADLINE)}>
+        0% <span className="text-[22px] tracking-normal">left</span>
+      </p>
+      <p className={WHY}>
+        No ownership left. Every game is final, so nothing can swing.
+      </p>
+    </Slab>
+  );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return <p className="px-4 pt-2 text-sm leading-5 md:px-7">{children}</p>;
+}
+
+/** What is left to say when the feed cannot compare anyone: a note, then the leaders. */
+function LeadersOnly({
   model,
-  focus,
+  children,
 }: {
   model: LiveModel;
-  focus: LeverageFocus | null;
-}) {
-  const { rows, field, max } = leverageRows(model);
-  return (
-    <PanelSection title="Leverage vs field">
-      {rows.length === 0 ? (
-        <Note>No VIPs to compare with the field.</Note>
-      ) : (
-        <div className="mt-3 space-y-3">
-          {rows.map((row, index) => {
-            const { vip, own, field: vipField } = row;
-            return (
-              <div
-                key={vip.key}
-                role="group"
-                aria-label={vip.name}
-                className={cn(
-                  "text-xs",
-                  vip.key === focus?.vipKey
-                    ? "text-foreground"
-                    : "text-muted-foreground",
-                )}
-              >
-                <div className="mb-1 flex justify-between gap-2">
-                  <span className="truncate">{vip.name}</span>
-                  <span className="flex shrink-0 items-center gap-2 tabular-nums">
-                    {row.partial ? (
-                      <span
-                        title="A locked or unresolved slot undercounts this VIP's remaining ownership"
-                        className="rounded bg-muted px-1 font-sans text-[10px] text-muted-foreground"
-                      >
-                        Partial
-                      </span>
-                    ) : null}
-                    <span>{own === null ? "Unavailable" : formatPct(own)}</span>
-                    {row.uniquenessDeltaPct === null ? null : (
-                      <span title="Uniqueness delta: positive means more unique than the field">
-                        <span className="sr-only">Uniqueness delta </span>
-                        {`${formatSigned(row.uniquenessDeltaPct)}%`}
-                      </span>
-                    )}
-                  </span>
-                </div>
-                <div className="relative h-2 rounded-full bg-muted">
-                  {own === null ? null : (
-                    <div
-                      className={cn(
-                        "h-full rounded-full",
-                        vipColorClass(index),
-                      )}
-                      style={{ width: `${(own / max) * 100}%` }}
-                    />
-                  )}
-                  {vipField === null ? null : (
-                    <div
-                      aria-hidden="true"
-                      className="absolute top-[-3px] h-[14px] w-0.5 bg-cash-line"
-                      style={{ left: `${(vipField / max) * 100}%` }}
-                    />
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          <p className="text-[11px] text-muted-foreground">
-            {field === null ? (
-              "Field average unavailable."
-            ) : (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="mr-1 inline-block h-2 w-0.5 bg-cash-line"
-                />
-                {`${fieldCaption(model.fieldOwnershipRemaining?.scope ?? null)} avg remaining ${formatPct(field)}`}
-              </>
-            )}
-          </p>
-        </div>
-      )}
-    </PanelSection>
-  );
-}
-
-function OwnershipLeaders({ model }: { model: LiveModel }) {
-  const leaders = model.ownershipLeaders;
-  return (
-    <PanelSection title="Ownership leaders">
-      {leaders.availability === "unavailable" ? (
-        <Note>Ownership leaders are unavailable for this contest.</Note>
-      ) : leaders.data.entries.length === 0 ? (
-        <Note>No ownership leaders yet.</Note>
-      ) : (
-        <table className="mt-2 w-full text-xs tabular-nums">
-          <thead className="text-[10px] tracking-wider text-muted-foreground uppercase">
-            <tr>
-              <th className="py-1 text-left font-normal">
-                <span className="sr-only">Rank</span>#
-              </th>
-              <th className="py-1 text-left font-normal">Entry</th>
-              <th className="py-1 text-right font-normal">
-                <span className="sr-only">Ownership remaining</span>
-                <span aria-hidden="true">Own left</span>
-              </th>
-              <th className="py-1 text-right font-normal">PMR</th>
-              <th className="py-1 text-right font-normal">Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            {leaders.data.entries.map((entry) => (
-              <tr key={entry.key} className="border-b border-border/50">
-                <td className="py-1 text-muted-foreground">
-                  {formatRank(entry.rank)}
-                </td>
-                <td className="max-w-28 truncate py-1">{entry.name ?? DASH}</td>
-                <td className="py-1 text-right">
-                  {formatPct(entry.ownershipRemainingPct)}
-                </td>
-                <td className="py-1 text-right text-muted-foreground">
-                  {formatPmr(entry.pmr)}
-                </td>
-                <td className="py-1 text-right">
-                  {formatPoints(entry.points)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </PanelSection>
-  );
-}
-
-function NonCashingSummary({ model }: { model: LiveModel }) {
-  const summary = model.nonCashing;
-  const remainingPlayers =
-    summary.availability === "available"
-      ? summary.data.topRemainingPlayers
-      : null;
-
-  return (
-    <PanelSection title="Non-cashing summary">
-      {summary.availability === "unavailable" ? (
-        <Note>Non-cashing summary is unavailable for this contest.</Note>
-      ) : (
-        <>
-          <p className="mt-2 text-sm">
-            {summary.data.entriesNotCashing.toLocaleString()} entries not
-            cashing
-            <span className="mx-2 text-muted-foreground" aria-hidden="true">
-              ·
-            </span>
-            Average PMR remaining {formatPmr(summary.data.avgPmrRemaining)}
-          </p>
-          {remainingPlayers === null ? (
-            <Note>Remaining players are unavailable.</Note>
-          ) : remainingPlayers.length === 0 ? (
-            <Note>No non-cashing players have a game remaining.</Note>
-          ) : (
-            <ul className="mt-3 space-y-1">
-              {remainingPlayers.map((player, index) => (
-                <li
-                  key={`${player.name}-${index}`}
-                  className="flex justify-between gap-2 rounded px-2 py-1 text-sm"
-                >
-                  <span className="min-w-0 truncate">{player.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {formatPct(player.ownershipRemainingPct)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-    </PanelSection>
-  );
-}
-
-/** Swing players marked HAVE/FADE against the lineup in focus, each VIP's leverage against the field, and the ownership leaders. */
-function LeveragePanel({
-  model,
-  focus,
-}: {
-  model: LiveModel;
-  focus: LeverageFocus | null;
+  children: ReactNode;
 }) {
   return (
-    <div className="space-y-6">
-      <SwingPlayers model={model} focus={focus} />
-      <LeverageVsField model={model} focus={focus} />
-      <OwnershipLeaders model={model} />
-      <NonCashingSummary model={model} />
+    <div className={LINEUP_COLUMN}>
+      <Note>{children}</Note>
+      <LeverageLeaders model={model} />
     </div>
   );
+}
+
+function Compared({
+  model,
+  vip,
+  vipHref,
+}: {
+  model: LiveModel;
+  vip: LiveVip | null;
+  vipHref: (vip: LiveVip) => string;
+}) {
+  const { rows, max } = leverageRows(model);
+  const selected = vip ? model.vips.indexOf(vip) : -1;
+  const { threat } = model;
+  return (
+    <>
+      {vip ? (
+        // From 768px the column has no padding for the tabs' margins to bleed into.
+        <div className="md:px-3 md:pt-3">
+          <FocusTabs
+            label="VIPs"
+            roomy
+            activeKey={vip.key}
+            tabs={rows.map((row, index) => ({
+              key: row.vip.key,
+              search: vipHref(row.vip),
+              lead: (
+                <VipAvatar
+                  name={row.vip.name}
+                  index={index}
+                  className="size-6.5 rounded-full text-[10px] max-[379px]:size-6"
+                />
+              ),
+              title: (
+                <span className="text-[13px] max-[379px]:text-[12.5px]">
+                  {row.vip.name}
+                </span>
+              ),
+              word: leverageWord(row),
+              tone: "neutral",
+              mood: "neutral",
+            }))}
+          />
+        </div>
+      ) : null}
+      {vip ? (
+        <Standing
+          rows={rows}
+          selected={selected}
+          max={max}
+          corners={squareCorners(selected, rows.length)}
+        />
+      ) : (
+        <div className={LINEUP_COLUMN}>
+          <Note>No VIPs to compare with the field.</Note>
+        </div>
+      )}
+      <FactsStrip facts={leverageFacts(model, vip)} />
+      <div className={cn(LINEUP_COLUMN, "border-t")}>
+        {threat.availability === "available" ? (
+          <LeverageSwing
+            model={model}
+            players={threat.data.swingPlayers}
+            vip={vip}
+          />
+        ) : (
+          <p className="px-4 pt-[22px] text-sm md:px-7">
+            Swing players aren't in this contest's feed.
+          </p>
+        )}
+        <LeverageLeaders model={model} />
+      </div>
+    </>
+  );
+}
+
+/**
+ * The Leverage view: the VIP in focus against the field, the swing players they have or don't, and the
+ * entries with the most still to come. Where there is nothing to compare, it says why.
+ */
+function LeveragePanel({
+  model,
+  vip,
+  vipHref,
+}: {
+  model: LiveModel;
+  vip: LiveVip | null;
+  /** The `search` of a link to a VIP's leverage. */
+  vipHref: (vip: LiveVip) => string;
+}) {
+  const sport = baseSport(model.sport);
+  if (sport === "golf" || sport === "pga") {
+    // Golf never gets swing players or a field average; before the start nobody can have finished.
+    return model.contest.state === "upcoming" ? (
+      <div className={LINEUP_COLUMN}>
+        <Note>
+          <b className="font-semibold">
+            Golf has no swing players or field average.
+          </b>
+        </Note>
+      </div>
+    ) : (
+      <LeadersOnly model={model}>
+        <b className="font-semibold">
+          Golf has no swing players or field average.
+        </b>{" "}
+        <span className="text-muted-foreground">
+          Its feed doesn't say who has finished.
+        </span>
+      </LeadersOnly>
+    );
+  }
+  if (model.contest.state === "upcoming") return <Upcoming model={model} />;
+  if (isAllFinal(model)) return <Final />;
+  const noField = leverageRows(model).rows.every((row) => row.field === null);
+  if (
+    model.threat.availability === "unavailable" &&
+    noField &&
+    model.fieldOwnershipRemaining === null
+  ) {
+    return (
+      <LeadersOnly model={model}>
+        <b className="font-semibold">
+          Swing players and the field average aren't in this contest's feed.
+        </b>
+      </LeadersOnly>
+    );
+  }
+  return <Compared model={model} vip={vip} vipHref={vipHref} />;
 }
 
 export default LeveragePanel;
