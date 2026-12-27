@@ -16,6 +16,7 @@ import {
 import { vipSelection } from "../../lib/crowd";
 import { vipFacts } from "../../lib/panelFacts";
 import { useSnapshotClock } from "../../hooks/useSnapshotClock";
+import { CrossingNote } from "../shifts/CrossingNote";
 import { Crowd } from "./Crowd";
 import { FocusTabs } from "./FocusTabs";
 import LineupGroups from "./LineupGroups";
@@ -97,6 +98,7 @@ export function VipView({
           </h2>
         }
       >
+        <CrossingNote model={model} vipKey={vip.key} />
         <Crowd
           model={model}
           selection={vipSelection(model, vip)}

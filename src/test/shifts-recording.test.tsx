@@ -119,7 +119,7 @@ function FeedProbe() {
   const shifts = useShiftsFeed();
   return (
     <output data-testid="feed-probe">
-      {shifts ? `feed:${shifts.unseenCount()}` : "no-feed"}
+      {shifts ? `feed:${shifts.feed().length}` : "no-feed"}
     </output>
   );
 }

@@ -49,10 +49,10 @@ function crossedFeed() {
 describe("opening the Summary", () => {
   it("clears the unread shifts and keeps comparing from before", () => {
     const { feed } = crossedFeed();
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     feed.holdPage();
     feed.openSummary("nfl");
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
     expect(feed.unsurfaced()).toEqual([]);
     expect(feed.awaySummary()).toBeNull();
     expect(row(feed, KEY.empire)).toMatchObject({ shifted: true, path: "in" });
@@ -65,10 +65,10 @@ describe("opening the Summary", () => {
     at(T0 + 2 * MINUTE);
     feed.record(nflModel({ EmpireMaker2: OUTSIDE }), { visit: false });
     // Unread again, and held from before the first open.
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(row(feed, KEY.empire).path).toBe("in then out");
     feed.openSummary("nfl");
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
     expect(row(feed, KEY.empire).path).toBe("in then out");
   });
 
@@ -84,7 +84,7 @@ describe("opening the Summary", () => {
   it("does nothing for a sport the feed is not following", () => {
     const { feed } = crossedFeed();
     feed.openSummary("cfb");
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
   });
 
   it("keeps the Seen mark's time until the page is left", async () => {

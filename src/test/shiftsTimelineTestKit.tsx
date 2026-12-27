@@ -27,7 +27,6 @@ function stubFeed(): ShiftsFeed {
   return {
     record: vi.fn(),
     feed: () => NO_ITEMS,
-    unseenCount: () => 0,
     unsurfaced: () => [],
     awaySummary: () => null,
     seenSnapshotAt: () => null,

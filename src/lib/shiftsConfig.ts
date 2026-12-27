@@ -17,6 +17,6 @@ export const CASH_LINE_RANK_THRESHOLD = 2;
 export const HIGH_LOG_CAP = 50;
 /** A visit after an absence shorter than this silently clears the shifts already shown, in milliseconds. */
 export const AUTO_ADVANCE_MS = 10 * 60_000;
-/** A visit after an absence of at least this long sets the away summary (when something is unseen). */
+/** A visit after an absence of at least this long sets the away summary. */
 export const SUMMARY_MS = 30 * 60_000;
 // ----------------------------------------------------------------------------------------------------------------

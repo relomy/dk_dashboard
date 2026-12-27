@@ -25,6 +25,8 @@ export {
   VIP_RANK_THRESHOLD,
 } from "./shiftsConfig";
 export type { Digest } from "./shiftsDigest";
+export { crossingsOf, endsCashing } from "./shiftsComparison";
+export type { CrossingItem } from "./shiftsComparison";
 export { REASON_LEAD, reasonText } from "./shiftsReason";
 export type { ReasonFigures } from "./shiftsReason";
 export { summaryVips } from "./shiftsSummary";
@@ -79,10 +81,8 @@ export interface ShiftsStorage {
   removeItem(key: string): void;
 }
 
-/** Set when a visit follows a long absence and something is unseen. */
+/** Set when a visit to a live contest with a cash line follows a long absence. */
 export interface AwaySummary {
-  unseenCount: number;
-  topItem: ShiftItem;
   minutesAway: number;
 }
 
@@ -96,7 +96,6 @@ export interface ShiftsFeed {
   record(model: LiveModel, options: RecordOptions): void;
   /** Everything unseen for the last recorded sport, High priority first. */
   feed(): ShiftItem[];
-  unseenCount(): number;
   /** High priority items not yet passed to `markSurfaced`. */
   unsurfaced(): ShiftItem[];
   /** The away summary data, or null. */
@@ -250,13 +249,14 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
           return;
         }
         write(storageKey, { ...from, seen, last: digest, log });
-        if (visit && awayMs >= SUMMARY_MS && items.length > 0) {
-          away = {
-            unseenCount: items.length,
-            topItem: items[0],
-            minutesAway: Math.floor(awayMs / 60_000),
-          };
-        }
+        const { contestState, cashLine } = digest;
+        if (
+          visit &&
+          awayMs >= SUMMARY_MS &&
+          contestState === "live" &&
+          cashLine.points !== null
+        )
+          away = { minutesAway: Math.floor(awayMs / 60_000) };
       } catch {
         items = [];
         away = null;
@@ -272,7 +272,6 @@ export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {
       seenAt = readSeenAt();
       notify();
     },
-    unseenCount: () => items.length,
     unsurfaced: () =>
       items.filter((item) => item.priority === "high" && !item.surfaced),
     awaySummary: () => away,

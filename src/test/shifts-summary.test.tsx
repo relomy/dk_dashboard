@@ -105,7 +105,7 @@ describe("the Summary", () => {
   it("marks everything seen on opening, and keeps comparing from before through polls", async () => {
     const feed = crossed();
     await renderShifts(feed);
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
     expect(rows()[0]).toHaveTextContent("Moved in.");
     act(() =>
       feed.record(
@@ -113,7 +113,7 @@ describe("the Summary", () => {
         { visit: false },
       ),
     );
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
     expect(rows()[0]).toHaveTextContent("Moved in, then back out.");
   });
 
@@ -173,10 +173,10 @@ describe("the Summary", () => {
     setVisibility("hidden");
     const feed = crossed();
     await renderShifts(feed);
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
     expect(rows()[0]).toHaveTextContent("Moved in.");
     setVisibility("visible");
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
   });
 });

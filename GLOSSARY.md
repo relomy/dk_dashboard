@@ -387,7 +387,7 @@ move alone explains the crossing.
 The point in time the Shifts feed measures from: the primary contest as you last
 acknowledged it. Everything newer is unseen. A quick return to the dashboard
 acknowledges only the VIP shifts, cash line moves and state changes that have
-been on screen, such as in the banner. Opening the Shifts Summary acknowledges
+been on screen, such as in the banner or a VIP panel. Opening the Shifts Summary acknowledges
 everything.
 _Avoid_: baseline
 

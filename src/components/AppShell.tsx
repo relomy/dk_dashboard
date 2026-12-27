@@ -86,7 +86,9 @@ function AppShell() {
             </div>
           </div>
         </header>
-        <ShiftsBanner sport={shiftsSport} />
+        {matchPath("/shifts/:sport/*", pathname) ? null : (
+          <ShiftsBanner sport={shiftsSport} />
+        )}
         <TopBarSlotContext.Provider value={slot}>
           <main className="flex-1">
             <Outlet />

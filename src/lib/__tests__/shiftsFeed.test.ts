@@ -160,7 +160,7 @@ describe("net VIP shifts", () => {
       distanceToCashRank: { from: -11, to: -20 },
     });
     expect(typeof item.id).toBe("string");
-    expect(feed.unseenCount()).toBe(1);
+    expect(feed.feed().length).toBe(1);
   });
 
   it.each([
@@ -171,7 +171,7 @@ describe("net VIP shifts", () => {
     const { feed } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: change }), { visit: false });
     expect(feed.feed()).toEqual([]);
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
   });
 
   it.each([
@@ -210,7 +210,7 @@ describe("net VIP shifts", () => {
       KEY.tuck,
       KEY.empire,
     ]);
-    expect(feed.unseenCount()).toBe(3);
+    expect(feed.feed().length).toBe(3);
   });
 
   it("ignores a VIP that appears only in the current model", () => {
@@ -243,7 +243,7 @@ describe("net VIP shifts", () => {
       { visit: false },
     );
     expect(feed.feed()).toEqual([]);
-    expect(feed.unseenCount()).toBe(0);
+    expect(feed.feed().length).toBe(0);
   });
 
   it("keeps the Seen mark across feed instances over the same storage", () => {
@@ -313,7 +313,7 @@ describe("subscribing to the feed", () => {
   it("notifies a subscriber after a build is recorded, with the feed already updated", () => {
     const { feed } = seededFeed();
     const seenCounts: number[] = [];
-    feed.subscribe(() => seenCounts.push(feed.unseenCount()));
+    feed.subscribe(() => seenCounts.push(feed.feed().length));
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
     expect(seenCounts).toEqual([1]);
   });
@@ -322,7 +322,7 @@ describe("subscribing to the feed", () => {
     const { feed } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
     const seenCounts: number[] = [];
-    feed.subscribe(() => seenCounts.push(feed.unseenCount()));
+    feed.subscribe(() => seenCounts.push(feed.feed().length));
     feed.openSummary("nfl");
     expect(seenCounts).toEqual([0]);
   });

@@ -1,20 +1,26 @@
-import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Clock } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { ChevronRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useProfiles } from "../../context/ProfileContext";
 import { useLatestSnapshot } from "../../hooks/useSnapshot";
 import { useLiveModel } from "../../hooks/useLiveModel";
 import { useMarkShown } from "../../hooks/useMarkShown";
 import { useShiftsFeed } from "../../hooks/useShiftsFeed";
 import type { LiveModel } from "../../lib/liveModel";
-import type { ShiftsFeed, AwaySummary } from "../../lib/shifts";
-import { awayText, describeItem } from "./shiftText";
+import {
+  crossingsOf,
+  type AwaySummary,
+  type CrossingItem,
+  type ShiftsFeed,
+} from "../../lib/shifts";
+import { BannerCrossings } from "./BannerCrossings";
+import { crossingsInWords } from "./bannerText";
+import { awayText, contestStateText } from "./shiftText";
 
 /**
- * The banner under the top bar: one row per High item not yet surfaced, plus one "while you were away" line after a
- * long absence. Renders nothing without a feed (outside the shell) or without a model for `sport`.
+ * The one-row banner under the top bar, about the cash line: who crossed it, that the contest completed, or that
+ * nobody crossed during a long absence. Renders nothing without a feed (outside the shell) or without a model for
+ * `sport`.
  */
 function ShiftsBanner({ sport }: { sport: string | null }) {
   const feed = useShiftsFeed();
@@ -35,7 +41,7 @@ function ScopedBanner({
   if (!sport || result?.kind !== "ready") return null;
   // Switching sport or Profile starts the banner over for that scope.
   return (
-    <BannerRows
+    <BannerRow
       key={`${result.model.sport}:${activeProfile.id}`}
       feed={feed}
       model={result.model}
@@ -46,12 +52,10 @@ function ScopedBanner({
 }
 
 /**
- * Rows join the banner when their item turns up unsurfaced and stay until dismissed (or the feed is marked seen),
- * so surfacing one never blanks the others while they are being read. Surfacing is explicit: only Dismiss calls
- * `markSurfaced`, so an item never dismissed shows again on the next load, unless a quick return has cleared it as
- * shown.
+ * Completion wins over crossings, and crossings over the absence line. Only the X calls `markSurfaced`, and it
+ * dismisses everything the banner stands for, so nothing dismissed comes back.
  */
-function BannerRows({
+function BannerRow({
   feed,
   model,
   sport,
@@ -64,85 +68,80 @@ function BannerRows({
 }) {
   const items = useSyncExternalStore(feed.subscribe, feed.feed);
   const away = useSyncExternalStore(feed.subscribe, feed.awaySummary);
-  const [shownIds, setShownIds] = useState<string[]>([]);
-  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const [dismissedAway, setDismissedAway] = useState<AwaySummary | null>(null);
 
-  const unsurfaced = items.filter(
-    (item) => item.priority === "high" && !item.surfaced,
+  const completion = items.find(
+    (item) =>
+      item.kind === "contest-state" &&
+      item.state.to === "completed" &&
+      !item.surfaced,
   );
-  const fresh = unsurfaced.filter((item) => !shownIds.includes(item.id));
-  if (fresh.length > 0)
-    setShownIds([...shownIds, ...fresh.map((item) => item.id)]);
-  const rows = shownIds.flatMap((id) => {
-    const item = items.find((candidate) => candidate.id === id);
-    return item && !dismissedIds.includes(id) ? [item] : [];
-  });
+  const crossings = crossingsOf(items);
+  const unsurfaced: CrossingItem[] = crossings.filter((item) => !item.surfaced);
+  const shown = completion ? [completion] : unsurfaced;
   useMarkShown(
     feed,
-    rows.map((item) => item.id),
+    shown.map((item) => item.id),
   );
-  const summary = away && away !== dismissedAway ? away : null;
-  if (rows.length === 0 && !summary) return null;
+  // A crossing still unread makes "nobody crossed" false, even once its row is dismissed.
+  const quiet =
+    away && away !== dismissedAway && crossings.length === 0 ? away : null;
+  if (shown.length === 0 && !quiet) return null;
 
-  const shiftsPath = `/shifts/${sport}`;
+  const dismiss = () => {
+    feed.markSurfaced(
+      [...(completion ? [completion] : []), ...unsurfaced].map(
+        (item) => item.id,
+      ),
+    );
+    setDismissedAway(away);
+  };
+
   return (
     <section aria-label="Shifts banner" className="border-b bg-card text-sm">
-      <ul className="divide-y">
-        {summary ? (
-          <BannerRow
-            lead={
-              <Clock
-                aria-hidden="true"
-                className="size-4 text-muted-foreground"
-              />
-            }
-            text={`While you were away (${awayText(summary.minutesAway)}): ${summary.unseenCount} unseen, top: ${describeItem(summary.topItem, model, username)}`}
-            action={{ label: "Open", to: shiftsPath }}
-            onDismiss={() => setDismissedAway(summary)}
+      <div className="flex h-12 items-center">
+        <Link
+          to={`/shifts/${sport}`}
+          aria-label={
+            !completion && unsurfaced.length > 0
+              ? `${crossingsInWords(model, unsurfaced, username)}. Open Shifts`
+              : undefined
+          }
+          className="flex h-full min-w-0 flex-1 items-center gap-2 pl-3 [--focus-offset:-2px] md:gap-3 md:pl-7"
+        >
+          {completion ? (
+            <span className="min-w-0 flex-1 truncate font-semibold">
+              {contestStateText("completed")}
+            </span>
+          ) : unsurfaced.length > 0 ? (
+            <BannerCrossings
+              model={model}
+              crossings={unsurfaced}
+              username={username}
+            />
+          ) : (
+            <span className="min-w-0 flex-1 truncate">
+              {`Nobody crossed the cash line in ${awayText(quiet!.minutesAway)}`}
+            </span>
+          )}
+          <span className="hidden shrink-0 text-muted-foreground md:inline">
+            See what moved
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
           />
-        ) : null}
-        {rows.map((item) => (
-          <BannerRow
-            key={item.id}
-            lead={<Badge variant="destructive">High</Badge>}
-            text={describeItem(item, model, username)}
-            action={{ label: "View", to: shiftsPath }}
-            onDismiss={() => {
-              setDismissedIds([...dismissedIds, item.id]);
-              feed.markSurfaced([item.id]);
-            }}
-          />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function BannerRow({
-  lead,
-  text,
-  action,
-  onDismiss,
-}: {
-  lead: ReactNode;
-  text: string;
-  action: { label: string; to: string };
-  onDismiss: () => void;
-}) {
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2">
-      {lead}
-      <span className="min-w-0 flex-1 basis-48">{text}</span>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <Button asChild variant="outline" size="sm">
-          <Link to={action.to}>{action.label}</Link>
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onDismiss}>
-          Dismiss
-        </Button>
+        </Link>
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={dismiss}
+          className="grid size-11 shrink-0 place-items-center text-muted-foreground [--focus-offset:-2px] hover:text-foreground md:mr-4"
+        >
+          <X aria-hidden="true" className="size-4" />
+        </button>
       </div>
-    </li>
+    </section>
   );
 }
 

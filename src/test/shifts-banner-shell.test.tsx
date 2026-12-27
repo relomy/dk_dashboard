@@ -5,7 +5,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,6 +79,7 @@ function renderShell(path: string) {
             <Routes>
               <Route element={<AppShell />}>
                 <Route path="/live/:sport" element={<p>live page</p>} />
+                <Route path="/shifts/:sport/*" element={<p>shifts page</p>} />
               </Route>
             </Routes>
           </ProfileProvider>
@@ -161,20 +161,27 @@ describe("the Shifts banner in the app shell", () => {
   it("shows nothing before anything crosses the cash line", async () => {
     renderShell("/live/nfl");
     await screen.findByText("live page");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
+    await screen.findByRole("link", {
+      name: "Shifts, no unread cash crossings",
+    });
     expect(banner()).toBeNull();
   });
 
-  it("shows a row for a crossing on any page, linking to the Shifts page", async () => {
+  const row = () =>
+    screen.findByRole("link", { name: /Open Shifts|cash line/ });
+
+  it("shows a crossing on the Live page, linking to the Shifts page", async () => {
     const { client } = renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
+    await screen.findByRole("link", {
+      name: "Shifts, no unread cash crossings",
+    });
     vi.setSystemTime(T0 + MINUTE);
     await poll(client, cashedIn("EmpireMaker2"));
-    const [row] = await screen.findAllByRole("listitem");
-    expect(row.textContent).toContain("EmpireMaker2 moved into cashing");
+    expect(await row()).toHaveTextContent("EmpireMaker2 in");
+    expect((await row()).getAttribute("href")).toBe("/shifts/nfl");
     expect(
-      within(row).getByRole("link", { name: "View" }).getAttribute("href"),
-    ).toBe("/shifts/nfl");
+      screen.getByRole("link", { name: "Shifts, 1 unread cash crossing" }),
+    ).toBeInTheDocument();
   });
 
   it("is shown to a friend too", async () => {
@@ -182,103 +189,80 @@ describe("the Shifts banner in the app shell", () => {
     const { client } = renderShell("/live/nfl");
     await screen.findByText("live page");
     await poll(client, cashedIn("EmpireMaker2"));
-    expect(await screen.findByRole("listitem")).toBeTruthy();
-    expect(banner()).not.toBeNull();
+    expect(await row()).toHaveTextContent("EmpireMaker2 in");
   });
 
-  it("does not bring a dismissed row back after a reload, and brings back one that was never dismissed", async () => {
+  it.each(["/shifts/nfl", "/shifts/nfl/timeline"])(
+    "is not on %s",
+    async (path) => {
+      const first = renderShell("/live/nfl");
+      await seeded();
+      first.unmount();
+      served["snapshots/first.json"] = cashedIn("EmpireMaker2");
+      vi.setSystemTime(T0 + MINUTE * 20);
+      renderShell(path);
+      await screen.findByText("shifts page");
+      await screen.findByRole("link", {
+        name: "Shifts, 1 unread cash crossing",
+      });
+      expect(banner()).toBeNull();
+    },
+  );
+
+  it("does not bring a dismissed banner back after a reload, and brings back one that was never dismissed", async () => {
     const first = renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
+    await screen.findByRole("link", {
+      name: "Shifts, no unread cash crossings",
+    });
     vi.setSystemTime(T0 + MINUTE);
-    await poll(first.client, cashedIn("EmpireMaker2", "tuck8989"));
-    const rows = await screen.findAllByRole("listitem");
-    expect(rows).toHaveLength(2);
-    const empire = rows.find((row) =>
-      row.textContent?.includes("EmpireMaker2"),
-    ) as HTMLElement;
-    fireEvent.click(within(empire).getByRole("button", { name: "Dismiss" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    await poll(first.client, cashedIn("EmpireMaker2"));
+    await row();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(banner()).toBeNull();
 
     first.unmount();
     served["snapshots/first.json"] = cashedIn("EmpireMaker2", "tuck8989");
     pointer = "snapshots/first.json";
     vi.setSystemTime(T0 + 20 * MINUTE);
+    const second = renderShell("/live/nfl");
+    expect(await row()).toHaveTextContent("tuck8989 in");
+    expect(banner()).not.toHaveTextContent("EmpireMaker2");
+
+    second.unmount();
+    vi.setSystemTime(T0 + 41 * MINUTE);
     renderShell("/live/nfl");
-    const [row] = await screen.findAllByRole("listitem");
-    expect(row.textContent).toContain("tuck8989 moved into cashing");
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(await row()).toHaveTextContent("tuck8989 in");
   });
 
-  it('shows one "while you were away" line after a long absence with something unseen', async () => {
-    const first = renderShell("/live/nfl");
-    await seeded();
-    first.unmount();
-
-    served["snapshots/first.json"] = cashedIn("EmpireMaker2");
-    vi.setSystemTime(T0 + 45 * MINUTE + 5000);
-    renderShell("/live/nfl");
-    const summary = await screen.findByText(/while you were away/i);
-    const row = summary.closest("li") as HTMLElement;
-    expect(row.textContent).toContain("45 minutes");
-    expect(row.textContent).toContain("1 unseen");
-    expect(row.textContent).toContain("EmpireMaker2 moved into cashing");
-    expect(
-      within(row).getByRole("link", { name: "Open" }).getAttribute("href"),
-    ).toBe("/shifts/nfl");
-    expect(screen.getAllByText(/while you were away/i)).toHaveLength(1);
-  });
-
-  it("shows no summary after a long absence with nothing unseen", async () => {
+  it("says nobody crossed after a long absence", async () => {
     const first = renderShell("/live/nfl");
     await seeded();
     first.unmount();
 
     vi.setSystemTime(T0 + 45 * MINUTE + 5000);
     renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
-    expect(banner()).toBeNull();
+    expect(await row()).toHaveTextContent(
+      "Nobody crossed the cash line in 45 min",
+    );
   });
 
-  it("shows the rows for the sport on screen and updates them when the sport changes", async () => {
+  it("shows the sport on screen and follows a change of sport", async () => {
     const { client } = renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
+    await screen.findByRole("link", {
+      name: "Shifts, no unread cash crossings",
+    });
     fireEvent.click(await screen.findByRole("link", { name: /golf/i }));
-    await screen.findByRole("link", { name: /^Shifts, \d+ unseen$/ });
+    await screen.findByRole("link", { name: /^Shifts, .*cash crossings?$/ });
 
     vi.setSystemTime(T0 + MINUTE);
     const both = cashedIn("EmpireMaker2");
     const golf = golfCashedIn();
     both.sports.golf = golf.sports.golf;
     await poll(client, both);
-    const [golfRow] = await screen.findAllByRole("listitem");
-    expect(golfRow.textContent).toContain("Cubbiesftw23 moved into cashing");
+    expect(await row()).toHaveTextContent("Cubbiesftw23 in");
 
     fireEvent.click(screen.getByRole("link", { name: /nfl/i }));
-    const [nflRow] = await screen.findAllByRole("listitem");
-    expect(nflRow.textContent).toContain("EmpireMaker2 moved into cashing");
-    expect(screen.queryByText(/Cubbiesftw23 moved into cashing/)).toBeNull();
-  });
-
-  it('says "You" for the VIP the active Profile\'s username rule matches', async () => {
-    store.set(
-      "dk_dashboard_profiles",
-      JSON.stringify([
-        { id: "me", name: "Me", rules: { username: "EmpireMaker2" } },
-      ]),
-    );
-    store.set("dk_dashboard_active_profile_id", "me");
-    const { client } = renderShell("/live/nfl");
-    await screen.findByRole("link", { name: "Shifts, 0 unseen" });
-    vi.setSystemTime(T0 + MINUTE);
-    await poll(client, cashedIn("EmpireMaker2", "tuck8989"));
-    const rows = await screen.findAllByRole("listitem");
-    const text = rows.map((row) => row.textContent ?? "");
-    expect(text.some((line) => line.includes("You moved into cashing"))).toBe(
-      true,
-    );
-    expect(
-      text.some((line) => line.includes("tuck8989 moved into cashing")),
-    ).toBe(true);
-    expect(text.some((line) => line.includes("EmpireMaker2"))).toBe(false);
+    expect(await row()).toHaveTextContent("EmpireMaker2 in");
+    expect(banner()).not.toHaveTextContent("Cubbiesftw23");
   });
 });

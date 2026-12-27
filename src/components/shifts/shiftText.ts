@@ -3,7 +3,7 @@ import type { LiveModel } from "../../lib/liveModel";
 import type { CashLineMove, CrossingPath, ShiftItem } from "../../lib/shifts";
 import type { ContestState } from "../../lib/types";
 
-/** Words for a VIP item's cash crossing, as a card line; the banner lowercases the first letter to follow a name. */
+/** Words for a VIP item's cash crossing, as a card line. */
 export const PATH_TEXT: Record<CrossingPath, string> = {
   in: "Moved into cashing",
   out: "Fell out of cashing",
@@ -49,7 +49,7 @@ export function vipName(
 const lowerFirst = (text: string) =>
   text.charAt(0).toLowerCase() + text.slice(1);
 
-/** One feed item as a sentence for the banner, without its full stop. */
+/** One feed item as a sentence, without its full stop. */
 export function describeItem(
   item: ShiftItem,
   model: LiveModel,
@@ -74,18 +74,12 @@ export function describeItem(
   }
 }
 
-function plural(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? "" : "s"}`;
-}
-
 /** How long the user was away: minutes under an hour, else hours and the minutes left over. */
 export function awayText(minutes: number): string {
-  if (minutes < 60) return plural(minutes, "minute");
-  const hours = Math.floor(minutes / 60);
+  if (minutes < 60) return `${minutes} min`;
   const rest = minutes % 60;
-  return rest === 0
-    ? plural(hours, "hour")
-    : `${plural(hours, "hour")} ${plural(rest, "minute")}`;
+  const hours = `${Math.floor(minutes / 60)} h`;
+  return rest === 0 ? hours : `${hours} ${rest} min`;
 }
 
 /** A place as an ordinal: 1st, 2nd, 3rd, 11th. */

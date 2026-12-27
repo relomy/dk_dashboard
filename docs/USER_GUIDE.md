@@ -75,6 +75,14 @@
   - golf, before the start, all final and a feed missing figures show one short note instead
 - A snapshot whose `schema_version` is not 3 shows an unsupported-format message (ADR 0002).
 
+## Cash crossings on other pages
+
+- A one-row banner under the top bar says who crossed the cash line: one or two names with `in` or `out`, or for three or more, up to four avatars and a count. A VIP who crossed both ways shows the side they ended on.
+- When the contest completes the banner says so instead. Back after 30 minutes or more with nobody across a live cash line, it says `Nobody crossed the cash line in 2 h`.
+- Tapping the row opens the Shifts Summary. The `×` dismisses the whole banner; a later crossing brings it back. There is no banner on the Shifts pages.
+- The number on the bell in the top bar counts unread cash crossings. Dismissing the banner does not read them; opening the Summary does.
+- While a VIP's crossing is unread, their panel in the VIPs view says what happened: `Fell out of cashing since 2:08 PM. Scored 12.30, but the line rose 23.52.`
+
 ## Shifts Summary
 
 - One row per VIP on a shared points scale, with the cash line as a fixed amber mark. A ring is where the VIP was, a dot is where they are now; green means cashing and rose means not. Level with the line counts as cashing.
@@ -84,7 +92,7 @@
 - Tap a row on a phone to see the players who scored, newly revealed players and the stats line. On a wider screen they sit in a panel beside the rows.
 - Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Switching to the Timeline and back keeps them; reloading counts as leaving. So does coming back to a Shifts page left in a hidden tab for 10 minutes or more: the rows, and the Timeline divider, restart from the last moment you could see the Summary. A shorter absence keeps them.
 - Anything that arrives while the tab is hidden stays unread until you can see the Summary.
-- Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible, such as a High row in the banner. The count in the top bar does not count. After a longer absence nothing is cleared by itself.
+- Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible, such as a crossing in the banner or the sentence in a VIP panel. The count in the top bar does not count. After a longer absence nothing is cleared by itself.
 - Once the contest completes, the page shows final standings.
 
 ## Contest replay
