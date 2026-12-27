@@ -1,8 +1,8 @@
 import { HIGH_LOG_CAP } from "./shiftsConfig";
+import type { Shown } from "./shiftsShown";
 import type { Digest } from "./shiftsDigest";
 import { vipsByKey } from "./shiftsDigest";
 import { cashLineMoved, cashLineMoveOf, itemId, moveOf } from "./shiftsMoves";
-import type { Shown } from "./shiftsShown";
 import type { CashLineMove, ContestShiftItem } from "./shiftsTypes";
 import type { ContestState } from "./types";
 
