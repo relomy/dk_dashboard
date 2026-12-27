@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   GOLDENS_DIR,
   PIN_PATH,
+  REPLAY_GOLDENS_DIR,
+  REPLAY_SCHEMA_PATH,
+  REPLAY_TYPES_PATH,
   SCHEMA_PATH,
   TYPES_PATH,
   syncContract,
@@ -37,6 +40,10 @@ function producer(
       reads.push(`${name}@${commit}`),
       `{"golden":"${name}"}\n`
     ),
+    // A commit from before the producer published the replay file.
+    readReplaySchema: () => null,
+    listReplayGoldens: () => [],
+    readReplayGolden: () => "",
     ...overrides,
   };
 }
@@ -87,6 +94,40 @@ describe("syncContract", () => {
     );
     expect(types).toContain("export interface SnapshotEnvelope");
     expect(types).toContain("generated_at: string");
+  });
+
+  it("leaves the replay contract out when the commit has no replay schema", async () => {
+    const files = repo();
+
+    await syncContract(COMMIT, { source: producer(), files });
+
+    expect(
+      [...files.files.keys()].filter((path) => path.includes("replay")),
+    ).toEqual([]);
+  });
+
+  it("stores the replay schema, goldens and types when the commit has them", async () => {
+    const files = repo({ [`${REPLAY_GOLDENS_DIR}/retired.json`]: "{}" });
+    const schema = JSON.stringify({
+      title: "ReplayFile",
+      type: "object",
+      properties: { contest_id: { type: "string" } },
+      required: ["contest_id"],
+    });
+    const source = producer({
+      readReplaySchema: () => schema,
+      listReplayGoldens: () => ["replay.json"],
+      readReplayGolden: () => "{}\n",
+    });
+
+    await syncContract(COMMIT, { source, files });
+
+    expect(files.files.get(REPLAY_SCHEMA_PATH)).toBe(schema);
+    expect(files.files.get(`${REPLAY_GOLDENS_DIR}/replay.json`)).toBe("{}\n");
+    expect(files.files.has(`${REPLAY_GOLDENS_DIR}/retired.json`)).toBe(false);
+    expect(files.files.get(REPLAY_TYPES_PATH)).toContain(
+      "export interface ReplayFile",
+    );
   });
 
   it("removes goldens the producer no longer has at the commit", async () => {

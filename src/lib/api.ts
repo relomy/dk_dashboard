@@ -50,6 +50,12 @@ export function buildApiUrl(
     return withBase("/mock/results/recent.json");
   }
 
+  if (useMock && path.startsWith("/api/replay?contest_id=")) {
+    const id = new URL(path, "http://local.dev").searchParams.get("contest_id");
+
+    return withBase(`/mock/results/replay/${id}.json`);
+  }
+
   if (useMock && path.startsWith("/api/snapshot?path=")) {
     const url = new URL(path, "http://local.dev");
     const snapshotPath = url.searchParams.get("path");

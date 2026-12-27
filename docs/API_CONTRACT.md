@@ -4,13 +4,21 @@ This dashboard is a static SPA and reads data from HTTP endpoints only.
 
 ## Authentication
 
-- `/api/latest`, `/api/snapshot` and `/api/results` require an authenticated session cookie.
+- `/api/latest`, `/api/snapshot`, `/api/results` and `/api/replay` require an authenticated session cookie.
 - Session auth is established through `/api/auth/*` endpoints (`csrf`, `login`, `me`, `logout`, `change-password`); `/api/account/draftkings-username` reads and sets the signed-in user's own DraftKings username.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## `GET /api/results`
 
 Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. dk_results owns the format (`docs/snapshot-schema/recent-results.md` in that repo). The dashboard reads `schema_version` (only `1`; any other is a load error) and `contests[]` with `contest_id`, `sport`, `name`, `start_time`, `paid_places` (integer or null) and `entries[]` of `name`, `rank`, `points` and `payout_cents`. A rank at or above `paid_places` is cashed; it is never worked out from payouts. A null `paid_places` hides the cash line, the tint, the distance and the paid places. It shows a null `start_time`, `points` or `payout_cents` as a dash, and drops a contest or entry missing any other field.
+
+## `GET /api/replay?contest_id=...`
+
+Returns `results/replay/<contest_id>.json` unchanged. `contest_id` must be 1 to 20 digits (`400`, `invalid_contest_id`).
+`404` (`replay_not_found`) means the contest has no replay; the dashboard shows that as an empty state. dk_results owns
+the format (version 1, relomy/dk_results#493). The dashboard reads it in `src/lib/replay.ts`: a `schema_version` other
+than `1`, or a per-step array whose length differs from `steps`, is a load error. It hatches only the stretches marked
+`steps[].gap_before`, and calls nothing final unless `ends_final` is true.
 
 ## `GET /api/latest`
 

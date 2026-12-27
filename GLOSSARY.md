@@ -251,6 +251,18 @@ _Avoid_: time remaining
 **Non-cashing**:
 Entries currently sitting below the cash line.
 
+**Margin**:
+An entry's points minus the cash line's points at one moment. Zero is level with the line.
+
+**Replay**:
+The playback of a finished contest, showing each VIP's margin through the slate.
+_Avoid_: history (the browsable list of past snapshots)
+
+**Turning point**:
+A moment in a replay where a VIP crossed the cash line, or their margin moved most. It names the player who gained,
+never a play: snapshots only show points changing.
+_Avoid_: highlight, key play
+
 ### Trains and leverage
 
 **Train**:
