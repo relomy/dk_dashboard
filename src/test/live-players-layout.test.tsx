@@ -6,7 +6,7 @@ import nflLiveSelectionGolden from "../../contract/goldens/nfl_live_selection.js
 import nflGolden from "../../contract/goldens/nfl_mid_slate.json";
 import zeroVipGolden from "../../contract/goldens/zero_vip.json";
 import { cell, columns, golf, golfWithCut, PATH } from "./liveGolfTestKit";
-import { openPhoneRow, renderLive, stubPhone, type Json } from "./liveHarness";
+import { openPhoneRow, renderLive, stubPhone } from "./liveHarness";
 
 // The Players view's layout per sport: the desktop columns, and the phone's line and opened row.
 
@@ -22,20 +22,15 @@ describe("Players layout, NFL", () => {
     expect(columns()).toEqual(["Pos", "Player", ...NON_GOLF_TAIL]);
   });
 
-  it("shows position and team under the name on a phone, and salary, matchup and status when opened", async () => {
+  it("shows the matchup under the name on a phone, and salary, projection and pace when opened", async () => {
     stubPhone();
     await renderLive(nfl(), "/live/nfl");
 
-    const { line, items } = openPhoneRow("Jets");
+    const { line, facts, vips } = openPhoneRow("Jets");
 
-    expect(line).toBe("DST · NYJ");
-    expect(items).toEqual([
-      "$2,800",
-      "9.00 pts · 8% own",
-      "—",
-      "Final",
-      "On:vip_at_line",
-    ]);
+    expect(line).toBe("NYJ, final");
+    expect(facts).toEqual(["Salary $2,800"]);
+    expect(vips).toHaveLength(1);
   });
 
   it("keeps a player's name on one line", async () => {
@@ -84,21 +79,23 @@ describe("Players layout, golf", () => {
     ]);
   });
 
-  it("shows Live golf under the name on a phone, and the chances when opened", async () => {
+  it("shows Live golf under the name on a phone, and salary, today and the chances when opened", async () => {
     stubPhone();
     await renderLive(golfWithCut(), PATH);
 
-    const { line, items } = openPhoneRow("Rory McIlroy");
+    const { line, facts, vips } = openPhoneRow("Rory McIlroy");
 
-    expect(line).toBe("3 · −8 · 14");
-    expect(items).toEqual([
-      "$11,000",
-      "0.00 pts · 22% own",
-      "—",
+    expect(line).toBe("−8, thru 14");
+    expect(facts).toEqual([
+      "Salary $11,000",
       "Today −2",
-      "Cut 99.88% · Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
-      "On:vipgolfer",
+      "Make cut 99.88%",
+      "Win 15.25%",
+      "Top 5 61%",
+      "Top 10 82%",
+      "Top 20 95.5%",
     ]);
+    expect(vips).toHaveLength(1);
   });
 
   it("keeps the golf columns, blank, when no row carries Live golf", async () => {
@@ -121,30 +118,6 @@ describe("Players layout, golf", () => {
     expect(columns().slice(0, 9)).toEqual(golfColumns);
     for (const column of golfColumns.filter((name) => name !== "Player"))
       expect(cell("Scottie Scheffler", column)).toHaveTextContent(/^—$/);
-  });
-
-  it("opens a final golfer's status after the chances and DataGolf's name", async () => {
-    stubPhone();
-    const snapshot: Json = golf();
-    const fitzpatrick = snapshot.sports.golf.players.find(
-      (player: Json) => player.name === "Matthew Fitzpatrick",
-    );
-    fitzpatrick.game_status = "Final";
-
-    await renderLive(snapshot, PATH);
-
-    const { items } = openPhoneRow("Matthew Fitzpatrick");
-
-    expect(items).toEqual([
-      "$7,000",
-      "0.00 pts · 3.5% own",
-      "—",
-      "Today E",
-      "Win 10% · Top-5 30% · Top-10 50% · Top-20 70%",
-      "DataGolf: Fitzpatrick, Matt",
-      "Final",
-      "No VIPs",
-    ]);
   });
 
   it("renders a golfer's Today and Top-5 and Top-20, and a dash for Today on the withdrawn golfer", async () => {

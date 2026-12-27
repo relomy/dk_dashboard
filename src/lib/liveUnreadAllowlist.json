@@ -34,7 +34,6 @@
   "sports.*.games[].start_time": "The Live view shows no game strip yet; the games[] fields are read when #278 lands",
   "sports.*.games[].state": "The Live view shows no game strip yet; the games[] fields are read when #278 lands",
   "sports.*.players[].live_golf.dg_id": "DataGolf's golfer id: diagnostic, for writing a Name correction",
-  "sports.*.players[].rt_projection": "Read for VIP lineup and Train players, through their matching pool player; the completed NBA golden has no VIP and no Train, so nothing reads it there",
   "sports.*.players[].stats_text": "Read for VIP lineup and Train players, through their matching pool player; the completed NBA golden has no VIP and no Train, so nothing reads it there",
   "sports.*.primary_contest.contest_id": "Contest selection matches configured contest_key; contest_id is the last fallback",
   "sports.*.primary_contest.selected_at": "Producer bookkeeping on how the primary contest was picked; nothing to show",

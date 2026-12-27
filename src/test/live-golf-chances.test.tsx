@@ -1,7 +1,13 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { cell, columns, golf, golfWithCut, PATH } from "./liveGolfTestKit";
-import { playerRow, renderLive, stubPhone, type Json } from "./liveHarness";
+import {
+  openPhoneRow,
+  playerRow,
+  renderLive,
+  stubPhone,
+  type Json,
+} from "./liveHarness";
 
 // Golfer chances and the Golfer match mark in the golf Players view.
 
@@ -57,33 +63,27 @@ describe("golf Players table Cut %", () => {
 });
 
 describe("golf Players list on a phone", () => {
-  /** Opens a golfer's row and returns the list item. */
-  function expand(golfer: string) {
-    const row = screen.getByRole("button", { name: new RegExp(golfer) });
-    fireEvent.click(row);
-    return within(row.closest("li")!);
-  }
-
   it("shows a golfer's chances when their row is opened", async () => {
     stubPhone();
     await renderLive(golfWithCut(), PATH);
 
-    expect(
-      expand("Rory McIlroy").getByText(
-        "Cut 99.88% · Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
-      ),
-    ).toBeInTheDocument();
+    expect(openPhoneRow("Rory McIlroy").facts).toEqual(
+      expect.arrayContaining(["Make cut 99.88%", "Win 15.25%"]),
+    );
   });
 
-  it("leaves out Cut % when no cut is in play", async () => {
+  it("leaves out Make cut when no cut is in play", async () => {
     stubPhone();
     await renderLive(golf(), PATH);
 
-    expect(
-      expand("Rory McIlroy").getByText(
-        "Win 15.25% · Top-5 61% · Top-10 82% · Top-20 95.5%",
-      ),
-    ).toBeInTheDocument();
+    expect(openPhoneRow("Rory McIlroy").facts).toEqual([
+      "Salary $11,000",
+      "Today −2",
+      "Win 15.25%",
+      "Top 5 61%",
+      "Top 10 82%",
+      "Top 20 95.5%",
+    ]);
   });
 });
 

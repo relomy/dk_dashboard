@@ -13,6 +13,7 @@ import {
   type PoolSort,
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
+import { filtersFor, sortsFor } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
 import ProjectedCutCard from "./ProjectedCutCard";
 import { SortArrow, type AvatarVip } from "./atoms";
@@ -35,9 +36,22 @@ interface PlayersViewProps {
 
 /** The player ownership table (the group's sheet), with VIP avatars, sorting, filters and search. */
 function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
-  const [sort, setSort] = useState<PoolSort>({ key: "own", dir: "desc" });
+  // Null until the user sorts, so the default can follow the screen and the contest.
+  const [chosen, setChosen] = useState<PoolSort | null>(null);
   const [filter, setFilter] = useState<PoolFilter>("all");
   const [search, setSearch] = useState("");
+
+  // The phone hides sorts and filters that mean nothing; a hidden choice falls back to the default.
+  const { state } = model.contest;
+  const sort = useMemo<PoolSort>(() => {
+    const sorts = isPhone ? sortsFor(state) : null;
+    if (chosen && (!sorts || sorts.includes(chosen.key))) return chosen;
+    const key = sorts?.[0] ?? "own";
+    return { key, dir: defaultSortDir(key) };
+  }, [chosen, isPhone, state]);
+  if (isPhone && !filtersFor(model.pool, state).includes(filter)) {
+    setFilter("all");
+  }
 
   const rows = useMemo(
     () => queryPool(model.pool, { search, filter, sort }),
@@ -45,9 +59,9 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
   );
 
   const toggleSort = (key: PoolSortKey) =>
-    setSort((current) =>
-      current.key === key
-        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+    setChosen(
+      sort.key === key
+        ? { key, dir: sort.dir === "asc" ? "desc" : "asc" }
         : { key, dir: defaultSortDir(key) },
     );
 
@@ -67,67 +81,84 @@ function PlayersView({ model, isPhone, vipHref }: PlayersViewProps) {
       {model.liveGolf?.projectedCut ? (
         <ProjectedCutCard cut={model.liveGolf.projectedCut} />
       ) : null}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="mr-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="text-lg font-bold md:text-xl">Players</h2>
-          {model.liveGolf ? <LiveGolfNotes golf={model.liveGolf} /> : null}
-        </div>
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search player or team"
-          aria-label="Search player or team"
-          className="h-8 w-full bg-card sm:w-56"
-        />
-        <div
-          role="group"
-          aria-label="Filter players"
-          className="flex rounded-md bg-card p-0.5 text-xs ring-1 ring-border"
-        >
-          {FILTERS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={cn(
-                "rounded px-2.5 py-1",
-                filter === key
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {model.pool.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No players in the pool yet.
-        </p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No players match.</p>
-      ) : isPhone ? (
-        <PhoneList
-          layout={layout}
-          rows={rows}
-          sort={sort}
-          onSort={toggleSort}
-          vipsOf={vipsOf}
-          avatarHref={avatarHref}
-        />
+      {isPhone ? (
+        <>
+          <h2 className="sr-only">Players</h2>
+          {model.pool.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No players in the pool yet.
+            </p>
+          ) : (
+            <PhoneList
+              model={model}
+              rows={rows}
+              sort={sort}
+              onSort={toggleSort}
+              filter={filter}
+              onFilter={setFilter}
+              search={search}
+              onSearch={setSearch}
+              vipsOf={vipsOf}
+              avatarHref={avatarHref}
+            />
+          )}
+        </>
       ) : (
-        <PlayersTable
-          layout={layout}
-          rows={rows}
-          sort={sort}
-          onSort={toggleSort}
-          vipsOf={vipsOf}
-          avatarHref={avatarHref}
-        />
+        <>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="mr-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className="text-lg font-bold md:text-xl">Players</h2>
+              {model.liveGolf ? <LiveGolfNotes golf={model.liveGolf} /> : null}
+            </div>
+            <Input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search player or team"
+              aria-label="Search player or team"
+              className="h-8 w-full bg-card sm:w-56"
+            />
+            <div
+              role="group"
+              aria-label="Filter players"
+              className="flex rounded-md bg-card p-0.5 text-xs ring-1 ring-border"
+            >
+              {FILTERS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                  className={cn(
+                    "rounded px-2.5 py-1",
+                    filter === key
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {model.pool.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No players in the pool yet.
+            </p>
+          ) : rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No players match.</p>
+          ) : (
+            <PlayersTable
+              layout={layout}
+              rows={rows}
+              sort={sort}
+              onSort={toggleSort}
+              vipsOf={vipsOf}
+              avatarHref={avatarHref}
+            />
+          )}
+        </>
       )}
     </div>
   );

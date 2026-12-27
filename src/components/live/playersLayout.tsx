@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  DASH,
-  formatPct,
-  formatPoints,
-  formatPointsShort,
-} from "../../lib/format";
+import { DASH, formatPointsShort } from "../../lib/format";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import type { PoolSort, PoolSortKey } from "../../lib/livePlayersQuery";
 import { visibleValue } from "../../lib/livePresentation";
@@ -16,11 +11,7 @@ import {
   VipAvatars,
   type AvatarVip,
 } from "./atoms";
-import {
-  golfLeadColumns,
-  golfPhoneDetails,
-  golfPhoneLine,
-} from "./golfPlayersColumns";
+import { golfLeadColumns } from "./golfPlayersColumns";
 import { PlayerNameCell } from "./PlayerNameCell";
 import { formatSalary, GAME_STATUS_LABEL } from "./presentation";
 
@@ -46,20 +37,13 @@ export interface PlayerColumn {
   sortKey?: PoolSortKey;
 }
 
-/** One item of the phone's opened row; null when it doesn't apply to the player. */
-export type PhoneDetail = (player: LivePoolPlayer) => ReactNode;
-
-/** What the Players view shows for a sport: the desktop table, and the phone's line and opened row. */
+/** What the Players view's table shows for a sport. */
 export interface PlayersLayout {
   /** The desktop table's columns, in order. */
   columns: PlayerColumn[];
-  /** The phone's line under the player's name. */
-  phoneLine: (player: LivePoolPlayer) => ReactNode;
-  /** The phone's opened-row items in order, before the VIPs. */
-  phoneDetails: PhoneDetail[];
 }
 
-/** What the Players table and the phone list both take. */
+/** What the Players table takes. */
 export interface RowsProps {
   layout: PlayersLayout;
   rows: LivePoolPlayer[];
@@ -156,35 +140,9 @@ const VIPS: PlayerColumn = {
   ),
 };
 
-const salaryDetail: PhoneDetail = (player) => (
-  <span>{formatSalary(player.salary)}</span>
-);
-
-const exactDetail: PhoneDetail = (player) => (
-  <span>
-    {formatPoints(player.points)} pts · {formatPct(player.ownershipPct)} own
-  </span>
-);
-
-const matchupDetail: PhoneDetail = (player) => <span>{player.matchup}</span>;
-
-/** The game's status, unless the matchup already says it. */
-const statusDetail: PhoneDetail = (player) =>
-  player.gameStatus &&
-  GAME_STATUS_LABEL[player.gameStatus].toLowerCase() !==
-    player.matchup.toLowerCase() ? (
-    <span>{GAME_STATUS_LABEL[player.gameStatus]}</span>
-  ) : null;
-
 /** Today's non-golf layout. */
 const DEFAULT_LAYOUT: PlayersLayout = {
   columns: [POS, PLAYER, GAME, SALARY, OWN, POINTS, VALUE, VIPS],
-  phoneLine: (player) => (
-    <>
-      {player.position} · {player.team}
-    </>
-  ),
-  phoneDetails: [salaryDetail, exactDetail, matchupDetail, statusDetail],
 };
 
 /** The Players view's layout for a sport: golf's leaderboard, or every other sport's table. */
@@ -198,14 +156,6 @@ export function playersLayout(golf: LiveGolfSummary | null): PlayersLayout {
       POINTS,
       VALUE,
       VIPS,
-    ],
-    phoneLine: golfPhoneLine,
-    phoneDetails: [
-      salaryDetail,
-      exactDetail,
-      matchupDetail,
-      ...golfPhoneDetails(golf.cutInPlay),
-      statusDetail,
     ],
   };
 }

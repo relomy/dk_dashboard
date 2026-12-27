@@ -205,7 +205,9 @@ function minutesLabel(minutes: number): string {
  * A pool player's clock: "Nm" once the feed gives the minutes left, "Final" (or Postponed and the
  * like) when the game is over, else the feed's own status text. Golf's old card shows that text as is.
  */
-export function clockOf(pooled: Player | undefined): string | null {
+export function clockOf(
+  pooled: Pick<Player, "time_remaining_minutes" | "game_status"> | undefined,
+): string | null {
   // Read before the status decides the clock, so the unread-path detector sees the field on an
   // all-final snapshot too.
   const minutesLeft = numberOrNull(pooled?.time_remaining_minutes);

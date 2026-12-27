@@ -15,6 +15,10 @@ export interface PlayerPoolRow {
   /** Actual fantasy points (v3 `fantasy_points`). */
   points: number | null;
   value: number | null;
+  /** The real-time projection (`rt_projection`). */
+  projection: number | null;
+  /** Minutes left in the player's game; null when the feed sends none. */
+  minutesLeft: number | null;
   status: string;
   /** DraftKings' hot/cold marker; null when the feed sends none (no dashboard-side thresholds). */
   valueIcon: ValueIcon | null;
@@ -89,6 +93,8 @@ function toRow(player: Player, index: number): PlayerPoolRow {
     ownershipPct: numberOrNull(player.ownership_pct),
     points: numberOrNull(player.fantasy_points),
     value: numberOrNull(player.value),
+    projection: numberOrNull(player.rt_projection),
+    minutesLeft: numberOrNull(player.time_remaining_minutes),
     status: player.game_status ?? DASH,
     valueIcon: readValueIcon(player.value_icon),
     liveGolf: liveGolfOf(player),

@@ -8,7 +8,6 @@ import {
   type LiveSwingPlayer,
   type LiveTrainCloseness,
 } from "./liveModel";
-import { formatToPar } from "./format";
 
 // How the Live views label and show what the view model holds: train closeness, lineup
 // ownership and coverage, lineup groups, HAVE/FADE and hidden values.
@@ -117,25 +116,6 @@ export function haveOrFade(
 /** Holes completed, else the tee time before the golfer starts; null with neither. */
 export function thruOrTeeTime(liveGolf: GolferLiveGolf | null): string | null {
   return liveGolf?.thru ?? liveGolf?.teeTime ?? null;
-}
-
-/**
- * A golfer's Live golf inline, "T5 · 14" (the tee time before they start), with the score to par between
- * them when `toPar` asks for it ("T5 · −6 · 14"); null with nothing to show.
- */
-export function liveGolfLabel(
-  liveGolf: GolferLiveGolf | null,
-  { toPar = false } = {},
-): string | null {
-  if (!liveGolf) return null;
-  const parts = [
-    liveGolf.position,
-    toPar && liveGolf.scoreToPar !== null
-      ? formatToPar(liveGolf.scoreToPar)
-      : null,
-    thruOrTeeTime(liveGolf),
-  ];
-  return parts.filter(Boolean).join(" · ") || null;
 }
 
 const GOLF_CHANCES = [

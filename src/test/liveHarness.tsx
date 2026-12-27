@@ -270,8 +270,8 @@ export function playerRow(name: string) {
 }
 
 /**
- * Opens a player's row in the phone list; returns the line under the name and the opened row's items
- * in order. The opened row is found through the button's `aria-controls`.
+ * Opens a player's row in the phone list; returns the line under the name, the opened row's figures as
+ * "label value" and its VIP buttons. The opened row is found through the button's `aria-controls`.
  */
 export function openPhoneRow(player: string) {
   const button = screen.getByRole("button", { name: new RegExp(player) });
@@ -280,10 +280,13 @@ export function openPhoneRow(player: string) {
     button.getAttribute("aria-controls") ?? "",
   );
   if (!opened) throw new Error(`${player}'s phone row did not open`);
-  // The name's block holds two lines: the name, then the line under it.
-  const nameBlock = button.firstElementChild;
   return {
-    line: nameBlock?.lastElementChild?.textContent ?? null,
-    items: Array.from(opened.children).map((child) => child.textContent),
+    line: button.querySelector("[data-row-line]")?.textContent ?? null,
+    facts: Array.from(opened.querySelectorAll("dl > div"), (fact) =>
+      Array.from(fact.children, (part) => part.textContent).join(" "),
+    ),
+    vips: within(opened)
+      .queryAllByRole("link")
+      .map((link) => link.getAttribute("href")),
   };
 }

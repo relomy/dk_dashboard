@@ -14,6 +14,16 @@ const HUE_CLASS: Record<PositionHue, string> = {
 const CHIP_BOX =
   "inline-flex h-[19px] w-[38px] shrink-0 items-center justify-center rounded-[5px] text-[11px] leading-none font-[650] tracking-[0.01em]";
 
+/** A figure the feed did not send: a dash that says so. */
+export function Missing() {
+  return (
+    <span className="font-normal text-muted-foreground">
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">unavailable</span>
+    </span>
+  );
+}
+
 /**
  * An outlined chip for a lineup position, one hue per position family. The Showdown Captain (CPT)
  * is neutral text with a transparent interior and a rainbow gradient 1px border, drawn by a masked

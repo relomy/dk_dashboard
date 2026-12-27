@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   load,
   location,
+  openPhoneRow,
   playerRow,
   playersTable,
   rail,
@@ -454,24 +455,25 @@ describe("phones", () => {
     ).toBeInTheDocument();
   });
 
-  it("condenses rows and expands one on tap to show salary, game and the VIPs who roster the player", async () => {
+  it("shows two-line rows and opens one to its salary and a button per VIP", async () => {
     stubPhone();
     const snapshot = load();
     await renderLive(snapshot);
 
     const row = screen.getByRole("button", { name: /trevor lawrence/i });
     expect(row).toHaveAttribute("aria-expanded", "false");
-    expect(row).toHaveTextContent("70.9%");
-    expect(row).toHaveTextContent("9.41.6");
-    expect(screen.queryByText("$5,900")).not.toBeInTheDocument();
+    expect(row).toHaveTextContent("own % 70.9%");
+    expect(row).toHaveTextContent("pts 9.4val 1.6");
 
-    fireEvent.click(row);
+    const { line, facts } = openPhoneRow("Trevor Lawrence");
     expect(row).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("$5,900")).toBeInTheDocument();
-    expect(screen.getByText("at CIN")).toBeInTheDocument();
-    expect(screen.getByText("9.44 pts · 70.86% own")).toBeInTheDocument();
+    expect(line).toBe("at CIN");
+    expect(facts[0]).toBe("Salary $5,900");
 
-    fireEvent.click(screen.getByRole("link", { name: "EmpireMaker2" }));
+    const opened = document.getElementById(
+      row.getAttribute("aria-controls") ?? "",
+    )!;
+    fireEvent.click(within(opened).getByRole("link", { name: "EmpireMaker2" }));
     expect(location()).toBe(
       `/live/nfl?view=vips&vip=${String(vipOf(snapshot, "EmpireMaker2").entry_key)}`,
     );

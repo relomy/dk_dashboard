@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LineupRow as Row, RowDetailItem } from "../../lib/lineupRows";
 import { FuzzyMatchMark } from "./atoms";
-import { PositionChip } from "./cardAtoms";
+import { Missing, PositionChip } from "./cardAtoms";
 import { OwnPie } from "./OwnPie";
 import { HeatIcon, LockIcon } from "./rowIcons";
 import { TIER_TONE } from "./tierTone";
@@ -10,16 +10,6 @@ import { TIER_TONE } from "./tierTone";
 const GRID = "grid w-full grid-cols-[38px_minmax(0,1fr)_auto] gap-x-2.5 px-4";
 export const OWN_WIDTH = "w-[58px]";
 export const VALUE_WIDTH = "w-[38px]";
-
-/** A figure the feed did not send: a dash that says so. */
-function Missing() {
-  return (
-    <span className="font-normal text-muted-foreground">
-      <span aria-hidden="true">–</span>
-      <span className="sr-only">unavailable</span>
-    </span>
-  );
-}
 
 function toneOf(tier: RowDetailItem["tier"]): string {
   return tier && tier !== "unknown" ? TIER_TONE[tier].text : "text-foreground";

@@ -125,7 +125,7 @@ function chipOf(player: LiveLineupPlayer, context: Context): SlotChip {
 const PRE_GAME = /^(\S+)@(\S+)\s+(\d{1,2}):(\d{2})\s*([AP]M)\s*(.*)$/i;
 
 /** "FSU@MIZZ 07:30PM ET" -> the two teams and "7:30 PM ET". */
-function startOf(player: LiveLineupPlayer) {
+export function startOf(player: Pick<LiveLineupPlayer, "gameInfo">) {
   const found = PRE_GAME.exec(player.gameInfo?.trim() ?? "");
   if (!found) return null;
   const [, away, home, hour, minute, half, zone] = found;
@@ -152,7 +152,9 @@ function gameOf(player: LiveLineupPlayer): string | null {
 }
 
 /** The player's side of their game: "at MIZZ", "vs FSU", else the matchup as sent. */
-function sideOf(player: LiveLineupPlayer): string | null {
+export function sideOf(
+  player: Pick<LiveLineupPlayer, "matchup" | "team" | "gameInfo">,
+): string | null {
   if (player.matchup) return player.matchup.trim().replace(/^vs\./i, "vs");
   const start = startOf(player);
   if (!start) return null;
@@ -249,7 +251,7 @@ function statOf(
 }
 
 /** Points per $1,000 of salary; null without both. */
-function perThousand(points: number | null, salary: number | null) {
+export function perThousand(points: number | null, salary: number | null) {
   return points === null || salary === null || salary <= 0
     ? null
     : points / (salary / 1000);
