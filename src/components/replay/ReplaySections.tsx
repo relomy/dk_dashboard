@@ -1,13 +1,15 @@
 import { Pause, Play } from "lucide-react";
+import { Fragment, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { formatRank } from "../../lib/format";
 import { marginWord, moodOf, toneOf } from "../../lib/panel";
-import type { Replay, ReplayVip } from "../../lib/replay";
+import { isOpen, type Replay, type ReplayVip } from "../../lib/replay";
 import { replayLineup } from "../../lib/replayLineup";
 import {
   marginAt,
   replayCaption,
   stepTime,
+  timeLabel,
   turningText,
 } from "../../lib/replayView";
 import { VipAvatar } from "../live/atoms";
@@ -127,18 +129,25 @@ export function Transport({
   step,
   playing,
   onToggle,
+  running,
+  onLive,
 }: {
   replay: Replay;
   vip: ReplayVip;
   step: number | null;
   playing: boolean;
   onToggle: () => void;
+  running: boolean;
+  /** Returns to the latest update, from an earlier time of a running contest. */
+  onLive: () => void;
 }) {
-  const { title, detail } = replayCaption(replay, vip, step);
+  const play = useRef<HTMLButtonElement>(null);
+  const { title, detail } = replayCaption(replay, vip, step, running);
   const Icon = playing ? Pause : Play;
   return (
     <div className="mt-3 flex items-center gap-3">
       <button
+        ref={play}
         type="button"
         aria-label={playing ? "Pause" : "Play"}
         onClick={onToggle}
@@ -154,6 +163,19 @@ export function Transport({
           {detail}
         </small>
       </p>
+      {running && step !== null ? (
+        <button
+          type="button"
+          onClick={() => {
+            onLive();
+            // This button goes away, so focus moves to the one that stays.
+            play.current?.focus();
+          }}
+          className="h-11 shrink-0 rounded-full bg-foreground/10 px-4 text-[13px] font-semibold whitespace-nowrap"
+        >
+          Back to live
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -163,13 +185,39 @@ export function TurningPoints({
   vip,
   step,
   onSeek,
+  seenAt,
 }: {
   replay: Replay;
   vip: ReplayVip;
   /** Null at rest, when none is the current one. */
   step: number | null;
   onSeek: (step: number) => void;
+  /** When the user last looked, which splits the list; null leaves it whole. */
+  seenAt: number | null;
 }) {
+  // A running contest lists the newest first; a finished one reads from the start.
+  const newestFirst = isOpen(replay);
+  const points = newestFirst
+    ? [...vip.turningPoints].reverse()
+    : vip.turningPoints;
+  const at = (point: (typeof points)[number]) =>
+    Date.parse(replay.steps[point.step]?.at ?? "");
+  const first = Date.parse(replay.steps[0]?.at ?? "");
+  const last = Date.parse(replay.steps.at(-1)?.at ?? "");
+  const marked =
+    seenAt !== null && points.length > 0 && seenAt >= first && seenAt <= last;
+  // Before the first point on the far side of the mark, or after them all.
+  const found = marked
+    ? points.findIndex((point) =>
+        newestFirst ? at(point) <= seenAt : at(point) > seenAt,
+      )
+    : -1;
+  const divider = found === -1 ? points.length : found;
+  const mark = marked ? (
+    <li className="border-b px-4 py-2 text-xs font-semibold text-muted-foreground md:px-0">
+      You last looked at {timeLabel(replay, new Date(seenAt).toISOString())}
+    </li>
+  ) : null;
   return (
     <section aria-label="Turning points">
       <div className="px-4 pt-5 pb-1.5 md:px-7 xl:px-0 xl:pt-0">
@@ -181,41 +229,45 @@ export function TurningPoints({
         </p>
       </div>
       <ol className="md:mx-7 xl:mx-0">
-        {vip.turningPoints.map((point) => {
+        {points.map((point, index) => {
           const { time, title, detail, margin } = turningText(replay, point);
           return (
-            <li key={point.step} className="border-b">
-              <button
-                type="button"
-                aria-current={step === point.step ? "true" : undefined}
-                onClick={() => onSeek(point.step)}
-                className="grid w-full grid-cols-[62px_minmax(0,1fr)_auto] items-baseline gap-2.5 px-4 py-[11px] text-left [--focus-offset:-2px] aria-[current]:bg-foreground/10 md:px-0 xl:grid-cols-[58px_minmax(0,1fr)_auto] xl:gap-2 xl:px-0"
-              >
-                <time
-                  dateTime={replay.steps[point.step]?.at}
-                  className="text-[13px] whitespace-nowrap text-muted-foreground"
+            <Fragment key={replay.steps[point.step]?.at}>
+              {index === divider ? mark : null}
+              <li className="border-b">
+                <button
+                  type="button"
+                  aria-current={step === point.step ? "true" : undefined}
+                  onClick={() => onSeek(point.step)}
+                  className="grid w-full grid-cols-[62px_minmax(0,1fr)_auto] items-baseline gap-2.5 px-4 py-[11px] text-left [--focus-offset:-2px] aria-[current]:bg-foreground/10 md:px-0 xl:grid-cols-[58px_minmax(0,1fr)_auto] xl:gap-2 xl:px-0"
                 >
-                  {time}
-                </time>
-                <span>
-                  <b className="block text-[15px] leading-5 font-semibold xl:text-sm">
-                    {title}
-                  </b>
-                  {detail === null ? null : (
-                    <small className="block text-[13px] leading-[18px] text-muted-foreground">
-                      {detail}
-                    </small>
-                  )}
-                </span>
-                <span
-                  className={cn("text-sm font-semibold", marginTone(margin))}
-                >
-                  {marginWord(margin)}
-                </span>
-              </button>
-            </li>
+                  <time
+                    dateTime={replay.steps[point.step]?.at}
+                    className="text-[13px] whitespace-nowrap text-muted-foreground"
+                  >
+                    {time}
+                  </time>
+                  <span>
+                    <b className="block text-[15px] leading-5 font-semibold xl:text-sm">
+                      {title}
+                    </b>
+                    {detail === null ? null : (
+                      <small className="block text-[13px] leading-[18px] text-muted-foreground">
+                        {detail}
+                      </small>
+                    )}
+                  </span>
+                  <span
+                    className={cn("text-sm font-semibold", marginTone(margin))}
+                  >
+                    {marginWord(margin)}
+                  </span>
+                </button>
+              </li>
+            </Fragment>
           );
         })}
+        {divider === points.length ? mark : null}
       </ol>
     </section>
   );
@@ -225,11 +277,13 @@ export function Lineup({
   replay,
   vip,
   step,
+  running,
 }: {
   replay: Replay;
   vip: ReplayVip;
   /** Null at rest, at the end. */
   step: number | null;
+  running: boolean;
 }) {
   const last = replay.steps.length - 1;
   const rows = replayLineup(replay, vip, step ?? last);
@@ -239,7 +293,11 @@ export function Lineup({
       <div className="flex items-baseline gap-2 px-4 pt-5 pb-1 md:px-7">
         <h2 className="text-lg font-semibold tracking-tight">Lineup</h2>
         <p className="text-[13px] text-muted-foreground">
-          {final ? "final" : `at ${stepTime(replay, step ?? last)}`}
+          {final
+            ? "final"
+            : running && step === null
+              ? "now"
+              : `at ${stepTime(replay, step ?? last)}`}
         </p>
       </div>
       {rows.length === 0 ? (

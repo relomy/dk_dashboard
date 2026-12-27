@@ -114,6 +114,7 @@ export function buildLiveModel(
       sport: sportKey,
       snapshotAt: snapshot.snapshot_at,
       contest: {
+        id: contest.contest_id,
         name: contest.name,
         state: normalizeContestState(contest.state),
         startTime: contest.start_time || null,

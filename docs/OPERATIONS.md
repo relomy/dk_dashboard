@@ -85,8 +85,8 @@ This wipes local auth tables and reseeds one owner with a temporary password.
 - `GET /api/latest` returns latest metadata plus manifest paths.
 - `GET /api/snapshot?path=...` returns snapshot or manifest JSON by path.
 - `GET /api/results` returns `results/recent.json` unchanged, or `404` (`results_not_found`) when none is published yet.
-- `GET /api/replay?contest_id=...` returns `results/replay/<contest_id>.json` unchanged, or `404`
-  (`replay_not_found`) when the contest has none.
+- `GET /api/replay?contest_id=...` returns `results/replay/<contest_id>.json` unchanged, or else
+  `results/live-replay/<contest_id>.json`, or `404` (`replay_not_found`) when the contest has neither.
 - All four endpoints require an authenticated session cookie.
 - Error format for `400/401/404/500`:
 

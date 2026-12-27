@@ -24,6 +24,8 @@ export type Section<T> =
   | { availability: "available"; data: T };
 
 export interface LiveContestHeader {
+  /** DraftKings' contest ID, which names the contest's replay. */
+  id: string;
   name: string;
   state: ContestState;
   /** The contest's start time; null when absent. */

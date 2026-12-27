@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchJson } from "../lib/api";
-import { parseReplay, type Replay } from "../lib/replay";
+import { isOpen, parseReplay, type Replay } from "../lib/replay";
+import { replayRefreshMs } from "../lib/replayRunning";
 
 /** `replay` is null when the contest has none, which is not an error. */
 async function loadReplay(
@@ -20,12 +21,34 @@ async function loadReplay(
   }
 }
 
-export function useReplay(contestId: string) {
+export function useReplay(
+  contestId: string,
+  {
+    enabled = true,
+    keepAskingMs = false,
+  }: {
+    enabled?: boolean;
+    /**
+     * How often to ask while there is no file, or once an unfinished one is too old for
+     * `replayRefreshMs` to go on. Without it the second case stops.
+     */
+    keepAskingMs?: number | false;
+  } = {},
+) {
   return useQuery({
     queryKey: ["replay", contestId],
     queryFn: () => loadReplay(contestId),
-    // A published replay is never rewritten.
-    staleTime: 3_600_000,
+    enabled,
+    // A finished replay is never rewritten. A live file, or none yet, is looked for again on reopening.
+    staleTime: ({ state }) =>
+      state.data?.replay && !state.data.replay.live ? 3_600_000 : 0,
+    refetchInterval: ({ state }) => {
+      const replay = state.data?.replay;
+      if (!replay) return keepAskingMs;
+      return isOpen(replay)
+        ? replayRefreshMs(replay, Date.now()) || keepAskingMs
+        : false;
+    },
     retry: false,
   });
 }

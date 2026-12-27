@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { FactsStrip, Panel } from "../components/live/Panel";
@@ -16,14 +16,17 @@ import TopBarSlot from "../components/TopBarSlot";
 import { useIsPhone, useMediaQuery } from "../hooks/useMediaQuery";
 import { useReplay } from "../hooks/useReplay";
 import { useReplayTime } from "../hooks/useReplayTime";
+import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { squareCorners } from "../lib/panel";
-import type { Replay, ReplayVip } from "../lib/replay";
+import { isOpen, type Replay, type ReplayVip } from "../lib/replay";
+import { replayPhase, type ReplayPhase } from "../lib/replayRunning";
 import {
   replayFacts,
   replayGaps,
   replayPanel,
   stepTime,
 } from "../lib/replayView";
+import { readSeenMark } from "../lib/shifts";
 
 const weekday = (iso: string | null) =>
   iso === null || Number.isNaN(Date.parse(iso))
@@ -45,17 +48,17 @@ function contestLine(replay: Replay): string {
 }
 
 /** What the file can't show: the slate's end, and stretches with no snapshots. */
-function Notes({ replay }: { replay: Replay }) {
+function Notes({ replay, phase }: { replay: Replay; phase: ReplayPhase }) {
   const gaps = replayGaps(replay);
-  if (replay.endsFinal && gaps.length === 0) return null;
+  const whole = phase === "final" || phase === "running";
+  if (whole && gaps.length === 0) return null;
+  const end = stepTime(replay, replay.steps.length - 1);
   return (
     <div className="pt-3 text-[13px] text-muted-foreground max-md:px-1 md:px-7">
-      {replay.endsFinal ? null : (
-        <p>
-          This replay stops at {stepTime(replay, replay.steps.length - 1)},
-          before the contest ended.
-        </p>
-      )}
+      {phase === "stopped" ? <p>Updates stopped at {end}.</p> : null}
+      {phase === "partial" ? (
+        <p>This replay stops at {end}, before the contest ended.</p>
+      ) : null}
       {gaps.map(({ before, after }) => (
         <p key={after}>
           No snapshots between {stepTime(replay, before)} and{" "}
@@ -66,6 +69,26 @@ function Notes({ replay }: { replay: Replay }) {
   );
 }
 
+/** Live while it runs, Final once it has finished; neither when the updates stopped short. */
+function PhaseTag({ phase }: { phase: ReplayPhase }) {
+  if (phase === "running") {
+    return (
+      <span className="flex shrink-0 items-center gap-1.5">
+        <i
+          aria-hidden="true"
+          className="size-2 rounded-full bg-status-fresh motion-safe:animate-pulse"
+        />
+        Live
+      </span>
+    );
+  }
+  return phase === "final" ? (
+    <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-xs font-semibold tracking-widest text-foreground uppercase">
+      Final
+    </span>
+  ) : null;
+}
+
 function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
   const isPhone = useIsPhone();
   const wide = useMediaQuery("(min-width: 1280px)");
@@ -73,8 +96,28 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
   const time = useReplayTime(replay, holds);
   const step = time.step ?? replay.steps.length - 1;
   const index = replay.vips.indexOf(vip);
+  const now = useSnapshotClock();
+  const phase = replayPhase(replay, now);
+  const running = phase === "running";
+  // Read once, so the line doesn't move while the page is open. The page never writes the mark.
+  const [mark] = useState(() =>
+    readSeenMark(replay.sport, {
+      name: replay.contestName,
+      startTime: replay.startTime,
+    }),
+  );
+  const seenAt = isOpen(replay) && mark !== null ? Date.parse(mark) : null;
+  const [params] = useSearchParams();
+  const fromLive = params.get("from") === "live";
+  const back = fromLive
+    ? {
+        to: `/live/${replay.sport}?${new URLSearchParams({ view: "vips", vip: vip.key }).toString()}`,
+        label: "Live",
+      }
+    : { to: "/my-contests", label: "My contests" };
   const hrefFor = (item: ReplayVip) => {
     const search = new URLSearchParams({ vip: item.key });
+    if (fromLive) search.set("from", "live");
     if (time.param !== null) search.set("t", time.param);
     return `?${search.toString()}`;
   };
@@ -85,28 +128,45 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
       vip={vip}
       step={time.step}
       onSeek={time.seek}
+      seenAt={seenAt}
     />
   );
   return (
     <div>
       <h1 className="sr-only">Replay: {replay.contestName}</h1>
       <TopBarSlot>
-        <Link
-          to={`/my-contests/${replay.contestId}`}
-          className="hidden max-w-md truncate text-muted-foreground md:block"
-        >
-          {contestLine(replay)}
-        </Link>
+        <span className="hidden min-w-0 items-center gap-3 text-muted-foreground md:flex">
+          {fromLive ? (
+            <Link to={back.to} className="shrink-0">
+              ‹ {back.label}
+            </Link>
+          ) : null}
+          {/* A running contest has no final standings to link to. */}
+          {isOpen(replay) ? (
+            <span className="max-w-md truncate">{contestLine(replay)}</span>
+          ) : (
+            <Link
+              to={`/my-contests/${replay.contestId}`}
+              className="max-w-md truncate"
+            >
+              {contestLine(replay)}
+            </Link>
+          )}
+          <PhaseTag phase={phase} />
+        </span>
       </TopBarSlot>
       {isPhone ? (
         <p className="flex h-10 items-center gap-2.5 px-4 text-[13px] text-muted-foreground">
-          <Link to="/my-contests" className="shrink-0">
-            ‹ My contests
+          <Link to={back.to} className="shrink-0">
+            ‹ {back.label}
           </Link>
           <b className="truncate font-semibold text-foreground">
             {replay.contestName}
           </b>
-          <span className="ml-auto shrink-0">{weekday(replay.startTime)}</span>
+          <span className="ml-auto flex shrink-0 items-center gap-2">
+            {running ? null : weekday(replay.startTime)}
+            <PhaseTag phase={phase} />
+          </span>
         </p>
       ) : null}
       <div className="grid md:grid-cols-[256px_minmax(0,1fr)] xl:h-[calc(100vh-var(--app-header-height,37px))] xl:grid-cols-[256px_minmax(0,1fr)_320px]">
@@ -118,22 +178,37 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
             corners={
               isPhone ? squareCorners(index, replay.vips.length) : undefined
             }
-            time={stepTime(replay, step)}
+            time={
+              running && time.step === null ? "Now" : stepTime(replay, step)
+            }
             still={time.busy}
           >
-            <ReplayChart replay={replay} vip={vip} time={time} />
+            <ReplayChart
+              replay={replay}
+              vip={vip}
+              time={time}
+              running={running}
+              seenAt={seenAt}
+            />
             <Transport
               replay={replay}
               vip={vip}
               step={time.step}
               playing={time.playing}
               onToggle={time.togglePlay}
+              running={running}
+              onLive={() => time.seek(replay.steps.length - 1)}
             />
           </Panel>
-          <Notes replay={replay} />
+          <Notes replay={replay} phase={phase} />
           <FactsStrip facts={replayFacts(replay, vip)} />
           {wide ? null : <div className={LINEUP_COLUMN}>{turningPoints}</div>}
-          <Lineup replay={replay} vip={vip} step={time.step} />
+          <Lineup
+            replay={replay}
+            vip={vip}
+            step={time.step}
+            running={running}
+          />
         </div>
         {wide ? (
           <aside className="ml-3 min-w-0 overflow-y-auto border-l px-5 py-[22px]">
@@ -163,13 +238,20 @@ function ReplayFor({ replay }: { replay: Replay }) {
 function ContestReplay() {
   const { contestId = "" } = useParams();
   const query = useReplay(contestId);
-  const back = (
-    <Link to="/my-contests" className="block underline">
-      Back to My contests
-    </Link>
-  );
+  const [params] = useSearchParams();
+  const back =
+    params.get("from") === "live" ? (
+      <Link to="/" className="block underline">
+        Back to Live
+      </Link>
+    ) : (
+      <Link to="/my-contests" className="block underline">
+        Back to My contests
+      </Link>
+    );
 
-  if (query.isError) {
+  // A failed refresh keeps what is on screen.
+  if (query.isError && !query.data) {
     return (
       <PageMessage title="Replay" tone="error">
         Could not load the replay.{" "}

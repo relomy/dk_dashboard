@@ -1,5 +1,9 @@
 import type { LiveModel } from "./liveModel";
-import { AUTO_ADVANCE_MS, SUMMARY_MS } from "./shiftsConfig";
+import {
+  AUTO_ADVANCE_MS,
+  STORAGE_KEY_PREFIX,
+  SUMMARY_MS,
+} from "./shiftsConfig";
 import { type Digest, digestOf, reconcileSeen } from "./shiftsDigest";
 import { compare, createHeldPoint } from "./shiftsComparison";
 import {
@@ -9,6 +13,8 @@ import {
   isStoredState,
 } from "./shiftsLog";
 import type { LogEntry, StoredState } from "./shiftsLog";
+import { defaultStorage } from "./shiftsStorage";
+import type { ShiftsStorage } from "./shiftsStorage";
 import { acknowledgeShown, withShown } from "./shiftsShown";
 import type { ShiftsComparison } from "./shiftsSummary";
 import type { ShiftItem } from "./shiftsTypes";
@@ -74,12 +80,8 @@ export type {
  * moves it all the way (see `openSummary`), while the page keeps comparing from where it stood (see `holdPage`).
  */
 
-/** The slice of the Web Storage API the feed uses; tests pass an in-memory stub. */
-export interface ShiftsStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem(key: string): void;
-}
+export type { ShiftsStorage } from "./shiftsStorage";
+export { readSeenMark } from "./shiftsSeen";
 
 /** Set when a visit to a live contest with a cash line follows a long absence. */
 export interface AwaySummary {
@@ -141,16 +143,6 @@ export interface ShiftsFeedOptions {
   storage?: ShiftsStorage | null;
   /** Defaults to `Date.now`. */
   now?: () => number;
-}
-
-const STORAGE_KEY_PREFIX = "dk_dashboard_shifts_";
-
-function defaultStorage(): ShiftsStorage | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export function createShiftsFeed(options: ShiftsFeedOptions = {}): ShiftsFeed {

@@ -1,7 +1,12 @@
 import { formatPoints, DASH } from "./format";
 import { marginWord, signedMargin, type PanelView } from "./panel";
 import type { Fact } from "./panelFacts";
-import type { Replay, ReplayVip, TurningPoint } from "./replay";
+import {
+  isOpen,
+  type Replay,
+  type ReplayVip,
+  type TurningPoint,
+} from "./replay";
 
 // What the replay page says about one VIP at one step. Every time, tint and word comes from the
 // same margin, so the panel, the chart, the tabs and the rail can't disagree.
@@ -129,7 +134,11 @@ export function replayFacts(replay: Replay, vip: ReplayVip): Fact[] {
     {
       label: "Cashing for",
       value: first ? `${Math.round((cashing / scored.length) * 100)}%` : null,
-      sub: replay.endsFinal ? "of the slate" : "of the slate so far",
+      sub: isOpen(replay)
+        ? "so far"
+        : replay.endsFinal
+          ? "of the slate"
+          : "of the slate so far",
     },
     extreme("Best", best),
     extreme("Worst", worst),
@@ -201,11 +210,13 @@ export function replayCaption(
   replay: Replay,
   vip: ReplayVip,
   step: number | null,
+  running = false,
 ): { title: string; detail: string } {
   if (step === null) {
+    const end = stepTime(replay, replay.steps.length - 1);
     return {
       title: replay.endsFinal ? "Replay the slate" : "Replay so far",
-      detail: `${stepTime(replay, 0)} to ${stepTime(replay, replay.steps.length - 1)}`,
+      detail: running ? `Updated ${end}` : `${stepTime(replay, 0)} to ${end}`,
     };
   }
   const latest = vip.turningPoints.filter((point) => point.step <= step).at(-1);

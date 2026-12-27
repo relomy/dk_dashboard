@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,15 +23,17 @@ function renderVip(feed: ShiftsFeed, name = NAME.empire) {
   const vip = model.vips.find((candidate) => candidate.name === name)!;
   render(
     <MemoryRouter>
-      <ShiftsContext.Provider value={feed}>
-        <VipView
-          model={model}
-          vip={vip}
-          tabbed={false}
-          trainHref={() => ""}
-          vipHref={() => ""}
-        />
-      </ShiftsContext.Provider>
+      <QueryClientProvider client={new QueryClient()}>
+        <ShiftsContext.Provider value={feed}>
+          <VipView
+            model={model}
+            vip={vip}
+            tabbed={false}
+            trainHref={() => ""}
+            vipHref={() => ""}
+          />
+        </ShiftsContext.Provider>
+      </QueryClientProvider>
     </MemoryRouter>,
   );
   return screen.getByRole("region", { name: "Position" });

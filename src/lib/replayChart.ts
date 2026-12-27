@@ -34,11 +34,13 @@ function startMarks(
   replay: Replay,
   xAt: (time: number) => number,
   width: number,
+  /** Room kept clear at the right end, where a running contest says "now". */
+  clear: number,
 ) {
   let marked = -LABEL_GAP;
   return starts(replay).flatMap((time) => {
     const x = xAt(time);
-    if (x - marked < LABEL_GAP || x > width - LABEL_GAP / 2) return [];
+    if (x - marked < LABEL_GAP || x > width - clear) return [];
     marked = x;
     return [{ x, label: timeLabel(replay, new Date(time).toISOString()) }];
   });
@@ -69,7 +71,15 @@ function labelX(lines: ChartLine[], xs: number[], width: number): number {
   return best;
 }
 
-export function replayChart(replay: Replay, width: number, height: number) {
+export function replayChart(
+  replay: Replay,
+  width: number,
+  height: number,
+  {
+    running = false,
+    seenAt = null,
+  }: { running?: boolean; seenAt?: number | null } = {},
+) {
   const times = replay.steps.map(({ at }) => Date.parse(at));
   const first = times[0] ?? 0;
   const span = (times.at(-1) ?? first) - first || 1;
@@ -114,7 +124,17 @@ export function replayChart(replay: Replay, width: number, height: number) {
     y,
     zero,
     lines,
-    starts: startMarks(replay, xAt, width),
+    starts: startMarks(
+      replay,
+      xAt,
+      width,
+      running ? LABEL_GAP + PAD * 2 : LABEL_GAP / 2,
+    ),
+    /** Where the user last looked; null when that is unknown or outside the chart. */
+    seenX:
+      seenAt === null || seenAt < first || seenAt > (times.at(-1) ?? first)
+        ? null
+        : xAt(seenAt),
     gaps: replayGaps(replay).map(({ before, after }) => ({
       x: xs[before] ?? 0,
       width: (xs[after] ?? 0) - (xs[before] ?? 0),

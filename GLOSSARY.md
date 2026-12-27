@@ -265,7 +265,7 @@ Entries currently sitting below the cash line.
 An entry's points minus the cash line's points at one moment. Zero is level with the line.
 
 **Replay**:
-The playback of a finished contest, showing each VIP's margin through the slate.
+The playback of a contest, finished or still running, showing each VIP's margin through the slate.
 _Avoid_: history (the browsable list of past snapshots)
 
 **Turning point**:

@@ -1,5 +1,6 @@
 /**
- * A finished contest's replay file (`results/replay/<contest_id>.json`, served by `/api/replay`).
+ * A contest's replay file, served by `/api/replay`: `results/replay/<contest_id>.json` once it has finished, else
+ * `results/live-replay/<contest_id>.json` while it runs (relomy/dk_results#495), which adds `live: true`.
  * dk_results owns the format (relomy/dk_results#493, version 1). Its schema is not published yet, so
  * these types are written by hand; `npm run contract:sync` takes the schema and golden once it is.
  */
@@ -74,12 +75,17 @@ export interface Replay {
   startTime: string | null;
   /** False when the file stops before the contest ended, so nothing in it is final. */
   endsFinal: boolean;
+  /** The file written while the contest runs. A finished replay's file never says so. */
+  live: boolean;
   paidPlaces: number | null;
   entryCount: number | null;
   steps: ReplayStep[];
   players: Record<string, ReplayPlayer>;
   vips: ReplayVip[];
 }
+
+/** A live file that hasn't seen the contest end, so more may follow. */
+export const isOpen = (replay: Replay) => replay.live && !replay.endsFinal;
 
 const invalid = () => new Error("Invalid replay response.");
 
@@ -217,6 +223,7 @@ export function parseReplay(payload: unknown): Replay {
     contestName: text(file.contest_name),
     startTime: optionalText(file.start_time),
     endsFinal: file.ends_final === true,
+    live: file.live === true,
     paidPlaces: optionalNumber(file.paid_places),
     entryCount: optionalNumber(file.entry_count),
     steps,

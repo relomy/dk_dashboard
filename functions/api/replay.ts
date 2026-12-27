@@ -19,9 +19,10 @@ export const onRequestGet: PagesFunction<EnvBindings> = async ({
     return jsonError(400, "invalid_contest_id", "contest_id must be digits.");
   }
 
-  const replay = await env.dk_dashboard_data.get(
-    `results/replay/${contestId}.json`,
-  );
+  // The finished file wins; the live one covers the contest until it is published.
+  const replay =
+    (await env.dk_dashboard_data.get(`results/replay/${contestId}.json`)) ??
+    (await env.dk_dashboard_data.get(`results/live-replay/${contestId}.json`));
   if (!replay) {
     return jsonError(404, "replay_not_found", "This contest has no replay.");
   }

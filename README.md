@@ -113,7 +113,7 @@ Returns `results/recent.json` unchanged: the primary contests finished in the la
 
 ### `GET /api/replay?contest_id=...`
 
-Returns `results/replay/<contest_id>.json` unchanged, or `404` (`replay_not_found`) when the contest has none.
+Returns `results/replay/<contest_id>.json` unchanged, or else the running contest's `results/live-replay/<contest_id>.json`, or `404` (`replay_not_found`) when the contest has neither.
 
 Error responses for these endpoints use:
 
