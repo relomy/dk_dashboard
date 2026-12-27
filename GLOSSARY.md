@@ -156,8 +156,16 @@ _Avoid_: game state, phase
 
 **Total ownership**:
 The sum of ownership across every player in the pool — about one hundred
-percent per lineup slot. Broken down by game status into final, in play, and
-pre-game.
+percent per lineup slot. Broken down by game status into final, in play and not
+started, with status unknown kept apart.
+
+**To come**:
+The share of total ownership in play, not started or not revealed. Status unknown
+is not counted.
+
+**Not revealed**:
+Ownership behind locked slots, which the feed does not name: slot count times one
+hundred percent, less the pool's total ownership. Golf has none.
 
 **Lineup ownership**:
 The sum of ownership across one lineup's players; high means chalky, low means

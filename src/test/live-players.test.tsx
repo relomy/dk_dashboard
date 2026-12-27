@@ -263,47 +263,6 @@ describe("Players view", () => {
   });
 });
 
-describe("Total ownership", () => {
-  it("splits the pool ownership into Final, In play and Pre-game shares with the raw total", async () => {
-    const snapshot = load();
-    setPlayers(snapshot, [
-      { name: "Done Guy", ownership_pct: 100, game_status: "Final" },
-      { name: "Playing Guy", ownership_pct: 60, game_status: "In-Progress" },
-      {
-        name: "Later Guy",
-        ownership_pct: 40,
-        game_status: "FSU@MIZZ 07:30PM ET",
-      },
-    ]);
-    await renderLive(snapshot);
-
-    const bar = screen.getByRole("region", { name: /total ownership/i });
-    expect(within(bar).getByText("200%")).toBeInTheDocument();
-    const shares = within(bar).getByRole("list", {
-      name: /game status shares/i,
-    });
-    expect(
-      within(shares)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent),
-    ).toEqual(["Final 50%", "In play 30%", "Pre-game 20%"]);
-    expect(bar).toHaveAttribute(
-      "title",
-      "Total ownership 200% — Final 100% · In play 60% · Pre-game 40%",
-    );
-    expect(bar).not.toHaveTextContent(/locked/i);
-  });
-
-  it("says game status is unavailable when the sport has none", async () => {
-    await renderLive(load(), "/live/golf");
-
-    const bar = screen.getByRole("region", { name: /total ownership/i });
-    expect(
-      within(bar).getByText(/game status isn't available for this sport/i),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("views and URL state", () => {
   const LARGEST = "23a5671f0c78";
 

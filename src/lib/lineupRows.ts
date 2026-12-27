@@ -29,7 +29,7 @@ const POINTS_CAPS: Record<string, number> = {
 };
 const GOLF_CAP = 100;
 const DEFAULT_CAP = 60;
-const KICKOFF_SPORTS = new Set(["nfl", "cfb"]);
+export const KICKOFF_SPORTS = new Set(["nfl", "cfb"]);
 
 export interface RowDetailItem {
   label: string;
@@ -137,7 +137,9 @@ export function startOf(player: Pick<LiveLineupPlayer, "gameInfo">) {
 }
 
 /** The player's game as "AWAY@HOME", from their matchup and team, else the pre-game info. */
-function gameOf(player: LiveLineupPlayer): string | null {
+export function gameOf(
+  player: Pick<LiveLineupPlayer, "matchup" | "team" | "gameInfo">,
+): string | null {
   const matchup = player.matchup?.trim() ?? "";
   const side = /^(at|vs\.?)\s+(\S+)$/i.exec(matchup);
   if (side && player.team) {

@@ -11,7 +11,6 @@ import type {
   GameStatus,
   LiveLineupPlayer,
   LivePoolPlayer,
-  LiveTotalOwnership,
 } from "./liveModelTypes";
 import {
   buildPlayerPool,
@@ -278,24 +277,4 @@ export function buildPool(
       ),
     };
   });
-}
-
-export function buildTotalOwnership(players: Player[]): LiveTotalOwnership {
-  const sums = { total: 0, final: 0, inPlay: 0, preGame: 0 };
-  for (const player of players) {
-    const own = numberOrNull(player.ownership_pct) ?? 0;
-    sums.total += own;
-    const status = classifyGameStatus(player.game_status);
-    if (status === "final") sums.final += own;
-    else if (status === "in-progress") sums.inPlay += own;
-    else if (status === "pre-game") sums.preGame += own;
-  }
-  const share = (part: number) =>
-    sums.total > 0 ? (part / sums.total) * 100 : 0;
-  return {
-    ...sums,
-    finalShare: share(sums.final),
-    inPlayShare: share(sums.inPlay),
-    preGameShare: share(sums.preGame),
-  };
 }
