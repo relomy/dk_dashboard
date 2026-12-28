@@ -143,7 +143,10 @@ describe("replayCaption", () => {
     expect(
       replayCaption(replay({ endsFinal: false }), marked, null).title,
     ).toBe("Replay so far");
-    expect(replayCaption(replay(), marked, 1).title).toBe("Just started");
+    expect(replayCaption(replay(), marked, 1)).toEqual({
+      title: "No turning points yet",
+      detail: null,
+    });
     expect(replayCaption(replay(), marked, 3).title).toBe("Ari Alder +4.00");
   });
 });

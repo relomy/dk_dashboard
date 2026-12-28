@@ -9,7 +9,13 @@ import {
 } from "react";
 import type { ReplayTime } from "../../hooks/useReplayTime";
 import type { Replay, ReplayVip } from "../../lib/replay";
-import { replayChart, type Chart } from "../../lib/replayChart";
+import {
+  replayChart,
+  seenLabelPreference,
+  seenLabelSide,
+  type Chart,
+  type SeenSide,
+} from "../../lib/replayChart";
 import { marginAt, stepTime } from "../../lib/replayView";
 import { marginWord } from "../../lib/panel";
 import { vipColorToken } from "../live/presentation";
@@ -109,6 +115,7 @@ function Cursor({
   return (
     <>
       <line
+        data-testid="cursor-line"
         x1={x}
         x2={x}
         y1={0}
@@ -225,22 +232,29 @@ function SeenLine({ x, height }: { x: number; height: number }) {
 /** The rule's label, drawn over the margins so they don't strike it through. */
 function SeenLabel({
   x,
+  cursor,
   width,
   height,
 }: {
   x: number;
+  cursor: number;
   width: number;
   height: number;
 }) {
-  // It sits after the rule, or before it where it would run off the chart.
-  const before = x > width - 100;
+  const [side, setSide] = useState<SeenSide | null>(null);
+  const next = seenLabelSide(x, cursor, width, side);
+  // Kept from render to render, so the label only moves when the cursor reaches it.
+  if (next !== side) setSide(next);
+  const after = (next ?? seenLabelPreference(x, width)) === "after";
   return (
     <text
       data-testid="seen-label"
-      x={before ? x - 6 : x + 6}
+      x={after ? x + 6 : x - 6}
       // Clear of the time handle, which rides along the foot.
       y={height - 14}
-      textAnchor={before ? "end" : "start"}
+      textAnchor={after ? "start" : "end"}
+      // Out of sight while the cursor leaves it no room; the rule stays.
+      opacity={next === null ? 0 : 1}
       className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
     >
       you last looked
@@ -381,7 +395,12 @@ export function ReplayChart({
           cash line
         </text>
         {chart.seenX === null ? null : (
-          <SeenLabel x={chart.seenX} width={width} height={height} />
+          <SeenLabel
+            x={chart.seenX}
+            cursor={cursor}
+            width={width}
+            height={height}
+          />
         )}
         {vip.turningPoints.map((point) => (
           <circle

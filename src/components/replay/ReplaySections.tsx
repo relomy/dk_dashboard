@@ -156,13 +156,15 @@ export function Transport({
       >
         <Icon aria-hidden="true" className="size-[18px] fill-current" />
       </button>
-      <p className="min-h-10 min-w-0 flex-1">
+      <p className="flex min-h-10 min-w-0 flex-1 flex-col justify-center">
         <b className="block truncate text-[15px] leading-5 font-semibold">
           {title}
         </b>
-        <small className="block truncate text-[13px] leading-5 text-(--panel-dim)">
-          {detail}
-        </small>
+        {detail ? (
+          <small className="block truncate text-[13px] leading-5 text-(--panel-dim)">
+            {detail}
+          </small>
+        ) : null}
       </p>
       {running && step !== null ? (
         <button

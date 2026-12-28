@@ -71,6 +71,44 @@ function labelX(lines: ChartLine[], xs: number[], width: number): number {
   return best;
 }
 
+/** About how wide "you last looked" draws. */
+const SEEN_LABEL_WIDTH = 92;
+/** Room the cursor must leave a side that is not showing the label, so it doesn't flicker. */
+const TAKE = 5;
+/** How close the cursor may come to the showing label before it moves or hides. */
+const KEEP = 1;
+
+export type SeenSide = "after" | "before";
+
+/** Which side of its rule the label prefers: after it, unless that runs off the chart. */
+export const seenLabelPreference = (x: number, width: number): SeenSide =>
+  x + 6 + SEEN_LABEL_WIDTH > width ? "before" : "after";
+
+/**
+ * The side of the rule where the label stays inside the chart and the time cursor doesn't strike
+ * through it, keeping the side it is on while it can; null hides it.
+ */
+export function seenLabelSide(
+  x: number,
+  cursor: number,
+  width: number,
+  current: SeenSide | null,
+): SeenSide | null {
+  const clear = (side: SeenSide, room: number) => {
+    const left = side === "after" ? x + 6 : x - 6 - SEEN_LABEL_WIDTH;
+    const right = left + SEEN_LABEL_WIDTH;
+    return (
+      left >= 0 &&
+      right <= width &&
+      (cursor < left - room || cursor > right + room)
+    );
+  };
+  if (current && clear(current, KEEP)) return current;
+  const preferred = seenLabelPreference(x, width);
+  const other: SeenSide = preferred === "after" ? "before" : "after";
+  return [preferred, other].find((side) => clear(side, TAKE)) ?? null;
+}
+
 export function replayChart(
   replay: Replay,
   width: number,
