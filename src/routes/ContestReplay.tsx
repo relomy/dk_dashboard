@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { FactsStrip, Panel } from "../components/live/Panel";
@@ -24,6 +24,7 @@ import {
   replayFacts,
   replayGaps,
   replayPanel,
+  startsLate,
   stepTime,
 } from "../lib/replayView";
 import { readSeenMark } from "../lib/shifts";
@@ -50,11 +51,17 @@ function contestLine(replay: Replay): string {
 /** What the file can't show: the slate's end, and stretches with no snapshots. */
 function Notes({ replay, phase }: { replay: Replay; phase: ReplayPhase }) {
   const gaps = replayGaps(replay);
+  const late = startsLate(replay);
   const whole = phase === "final" || phase === "running";
-  if (whole && gaps.length === 0) return null;
+  if (whole && !late && gaps.length === 0) return null;
   const end = stepTime(replay, replay.steps.length - 1);
   return (
     <div className="pt-3 text-[13px] text-muted-foreground max-md:px-1 md:px-7">
+      {late ? (
+        <p>
+          This replay starts at {stepTime(replay, 0)}, after the contest began.
+        </p>
+      ) : null}
       {phase === "stopped" ? <p>Updates stopped at {end}.</p> : null}
       {phase === "partial" ? (
         <p>This replay stops at {end}, before the contest ended.</p>
@@ -221,7 +228,7 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
 }
 
 /** The chosen VIP is the URL's `vip`, else the file's first. */
-function ReplayFor({ replay }: { replay: Replay }) {
+function ReplayFor({ replay, back }: { replay: Replay; back: ReactNode }) {
   const [params] = useSearchParams();
   const vip =
     replay.vips.find((item) => item.key === params.get("vip")) ??
@@ -231,6 +238,7 @@ function ReplayFor({ replay }: { replay: Replay }) {
   ) : (
     <PageMessage title="Replay">
       No VIPs are tracked in this contest.
+      {back}
     </PageMessage>
   );
 }
@@ -270,7 +278,7 @@ function ContestReplay() {
     return <PageMessage title="Replay">Loading the replay…</PageMessage>;
   }
   return query.data.replay ? (
-    <ReplayFor key={contestId} replay={query.data.replay} />
+    <ReplayFor key={contestId} replay={query.data.replay} back={back} />
   ) : (
     <PageMessage title="Replay">
       There is no replay for this contest.

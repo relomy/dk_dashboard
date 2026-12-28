@@ -167,7 +167,7 @@ VIPs ranked below them. Do not refresh them with `fixture:refresh`.
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
 30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
-its final-standings page work without the real bucket. The mock user is named `mock`; the NFL contest has two spellings
+its final-standings page work without the real bucket. The mock user is named `mock`; the `mock-nfl-1` contest has two spellings
 of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.
 The NBA contest has a null `start_time` and a null `paid_places`, so the "Date unknown" group and a contest with no cash line show in mock mode.
 
@@ -182,6 +182,9 @@ generator with invented VIP and player names, in the format of relomy/dk_results
 - `900000002`: the same slate with 10 VIPs, two of whose lines run close together.
 - `900000003`: stops before the contest ends, misses snapshots from 2:30 to 3:05 New York time, has no entry count, and
   ends with the first VIP level with the cash line.
+- `900000006`: a golf contest over four days, so its times carry the weekday.
+- `900000007`: no VIPs, so nothing links to it.
+- `900000008`: starts 25 minutes after the contest.
 - `300400`: a live file (`live: true`) with 3 VIPs for the contest in `snapshots/live-mock-crowd.json`, last step
   2026-10-04T21:40Z.
 - `900000004`: a live file with 10 VIPs, last step 2026-12-20T22:40Z.
@@ -191,5 +194,8 @@ generator with invented VIP and player names, in the format of relomy/dk_results
 it, for example with Playwright's clock); otherwise the page says updates stopped. To see Live's "The contest so far" row,
 also run with `VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd.json`. Mock mode reads
 `results/replay/` only; the fallback to `results/live-replay/` is in the Pages Function.
+
+`results/recent.json` lists `900000001` and `900000006` to `900000008`, so their pages under `/my-contests` show which
+have a Replay link. Live's Final row has one with `snapshots/live-mock-nfl-completed.json` (contest `300400`).
 
 Do not refresh them with `fixture:refresh`.

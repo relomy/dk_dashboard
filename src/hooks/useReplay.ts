@@ -52,3 +52,9 @@ export function useReplay(
     retry: false,
   });
 }
+
+/** Whether there is a replay worth linking to: a file that reads and has VIPs. */
+export function useHasReplay(contestId: string): boolean {
+  const { data } = useReplay(contestId);
+  return (data?.replay?.vips.length ?? 0) > 0;
+}

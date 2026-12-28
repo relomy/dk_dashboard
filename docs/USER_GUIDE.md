@@ -100,8 +100,10 @@
 
 ## Contest replay
 
-`/my-contests/:contestId/replay` plays back how a contest went, and follows it while it is running. No link leads to a
-finished replay yet; the way into a running one is described [below](#following-a-running-contest).
+`/my-contests/:contestId/replay` plays back how a contest went, and follows it while it is running. A finished contest
+has two ways in: the Replay row under its name on its page in My contests, and Replay at the right end of Live's Final
+row, whose back link returns to Live. Both are left out when the contest has no replay or one with no VIPs. The way in
+while it runs is described [below](#following-a-running-contest).
 
 - The chart draws every VIP's margin over the cash line across the slate, with the cash line at zero. The chosen VIP is
   bold, green above the line and rose below; the others are thin lines in their own colours. Circles mark the chosen
@@ -113,7 +115,8 @@ finished replay yet; the way into a running one is described [below](#following-
 - Play takes about 20 seconds for a full Sunday and holds a second on each turning point. It starts only when you ask,
   and dragging or choosing a turning point stops it. With reduced motion it steps from turning point to turning point.
 - Below: the share of the slate the VIP spent cashing, their best and worst margin, their turning points, and their
-  lineup at the chosen time. A player DraftKings had not revealed yet shows as Locked.
+  lineup at the chosen time. A replay that starts more than 12 minutes after the contest says when it starts; once it is no longer running it counts
+  the share of the replay instead. A player DraftKings had not revealed yet shows as Locked.
 - Switching VIP keeps the time. The VIP and the time are in the address, so a link opens at the same moment.
 - A hatched stretch is one with no snapshots: nothing is drawn there. A finished replay is tagged Final. One that stops
   before the contest ended says so and calls nothing final.

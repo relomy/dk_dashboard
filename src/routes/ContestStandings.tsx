@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import PageMessage from "../components/PageMessage";
+import { ReplayLink } from "../components/replay/ReplayLink";
 import Payout from "../components/Payout";
 import PositionBar from "../components/PositionBar";
 import {
@@ -416,6 +417,10 @@ function ContestStandings() {
             : ` · ${contest.paidPlaces} paid places`}
         </p>
       </div>
+      <ReplayLink
+        contestId={contest.contestId}
+        className="h-11 justify-between rounded-md border px-3 text-sm hover:bg-card"
+      />
       {mineEntry ? (
         <ResultCard
           contest={contest}

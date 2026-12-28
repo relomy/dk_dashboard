@@ -27,17 +27,34 @@ export function marginAt(
 
 const DAY_MS = 20 * 3_600_000;
 
-/** "7:15 PM" in local time, with the weekday when the replay runs over several days. */
-export function timeLabel(replay: Replay, iso: string): string {
+/** A local time in two parts; `day` is null unless the replay runs over several days. */
+export function timeParts(replay: Replay, iso: string) {
   const first = replay.steps[0]?.at ?? iso;
   const last = replay.steps.at(-1)?.at ?? iso;
   const days = Date.parse(last) - Date.parse(first) > DAY_MS;
-  return new Date(iso).toLocaleTimeString("en-US", {
-    ...(days && { weekday: "short" }),
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const date = new Date(iso);
+  return {
+    day: days ? date.toLocaleDateString("en-US", { weekday: "short" }) : null,
+    clock: date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+  };
 }
+
+/** "7:15 PM" in local time, with the weekday when the replay runs over several days. */
+export function timeLabel(replay: Replay, iso: string): string {
+  const { day, clock } = timeParts(replay, iso);
+  return day === null ? clock : `${day} ${clock}`;
+}
+
+/** A first step later than this after the start means the feed picked the contest up late. */
+const LATE_MS = 12 * 60_000;
+
+export const startsLate = (replay: Replay) =>
+  replay.startTime !== null &&
+  Date.parse(replay.steps[0]?.at ?? "") - Date.parse(replay.startTime) >
+    LATE_MS;
 
 export const stepTime = (replay: Replay, step: number) =>
   timeLabel(replay, replay.steps[step]?.at ?? "");
@@ -136,9 +153,11 @@ export function replayFacts(replay: Replay, vip: ReplayVip): Fact[] {
       value: first ? `${Math.round((cashing / scored.length) * 100)}%` : null,
       sub: isOpen(replay)
         ? "so far"
-        : replay.endsFinal
-          ? "of the slate"
-          : "of the slate so far",
+        : startsLate(replay)
+          ? "of the replay"
+          : replay.endsFinal
+            ? "of the slate"
+            : "of the slate so far",
     },
     extreme("Best", best),
     extreme("Worst", worst),

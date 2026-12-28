@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useIsPhone } from "../../hooks/useMediaQuery";
 import { formatAge, formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
+import { ReplayLink } from "../replay/ReplayLink";
 import TopBarSlot from "../TopBarSlot";
 import { GameTicker } from "./GameStrip";
 import LeveragePanel from "./LeveragePanel";
@@ -70,6 +71,12 @@ function FinalMarker({
           </time>
         </span>
       ) : null}
+      {/* As tall as the row, taking the border's pixel so the row doesn't grow. */}
+      <ReplayLink
+        contestId={contest.id}
+        search="from=live"
+        className="-mr-4 -mb-px ml-auto h-9 pr-4 pl-4 [--focus-offset:-2px]"
+      />
     </div>
   );
 }
