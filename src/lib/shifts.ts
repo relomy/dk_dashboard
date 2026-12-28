@@ -65,7 +65,7 @@ export type {
  */
 
 export type { ShiftsStorage } from "./shiftsStorage";
-export { readSeenMark } from "./shiftsSeen";
+export { passedSeenMark, readSeenMark, seenMarkState } from "./shiftsSeen";
 
 /** Set when a visit to a live contest with a cash line follows a long absence. */
 export interface AwaySummary {

@@ -42,12 +42,12 @@ describe("the Shifts header's way into the replay", () => {
 
   it("reads Replay once the file has seen the contest end", async () => {
     await open(endedReplay);
-    expect(await replayLink("Replay")).toBeTruthy();
+    expect(await replayLink("Replay")).toBeInTheDocument();
   });
 
   it("reads Replay for a completed contest whose file never saw the end", async () => {
     await open(liveReplay, "completed");
-    expect(await replayLink("Replay")).toBeTruthy();
+    expect(await replayLink("Replay")).toBeInTheDocument();
   });
 
   it.each([

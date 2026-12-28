@@ -37,7 +37,7 @@ function lineupFor(feed: ShiftsFeed, vipKey: string = KEY.empire) {
 }
 
 describe("lineup diff", () => {
-  it("lists every slot of the lineup, the scoring player first with its own points move", () => {
+  it("lists every revealed slot, the scoring player first with its own points move", () => {
     const { feed } = seededFeed();
     feed.record(
       empireModel((snapshot) =>
@@ -46,18 +46,16 @@ describe("lineup diff", () => {
       { visit: false },
     );
     const lineup = lineupFor(feed);
-    expect(lineup).toHaveLength(9);
+    expect(lineup).toHaveLength(6);
     expect(lineup[0]).toMatchObject({
-      slot: "QB",
       name: "Trevor Lawrence",
       playerKey: LAWRENCE,
-      points: { from: 9.44, to: 15.44 },
       pointsMove: 6,
-      locked: { from: false, to: false },
+      revealed: false,
     });
   });
 
-  it("orders changed players by absolute points move, then unchanged players, then still-hidden slots", () => {
+  it("orders players by absolute points move and leaves still-hidden slots out", () => {
     const { feed } = seededFeed();
     feed.record(
       empireModel((snapshot) => {
@@ -67,27 +65,9 @@ describe("lineup diff", () => {
       }),
       { visit: false },
     );
-    const lineup = lineupFor(feed);
-    expect(lineup.map((slot) => [slot.slot, slot.pointsMove])).toEqual([
-      ["RB", -5],
-      ["QB", 1],
-      ["DST", 1],
-      ["RB", 0],
-      ["WR", 0],
-      ["WR", 0],
-      ["WR", null],
-      ["TE", null],
-      ["FLEX", null],
+    expect(lineupFor(feed).map((slot) => slot.pointsMove)).toEqual([
+      -5, 1, 1, 0, 0, 0,
     ]);
-    const hidden = lineup.slice(-3);
-    expect(
-      hidden.every(
-        (slot) =>
-          slot.locked.to &&
-          slot.points.to === null &&
-          slot.points.from === null,
-      ),
-    ).toBe(true);
   });
 
   it("reports a stats line only when it adds information", () => {
@@ -155,14 +135,13 @@ describe("lineup diff", () => {
     );
     const lineup = lineupFor(feed);
     expect(lineup[0]).toMatchObject({
-      slot: "TE",
       name: "Tyler Higbee",
       playerKey: HIGBEE,
-      points: { from: null, to: 4.2 },
       pointsMove: 4.2,
-      locked: { from: true, to: false },
+      revealed: true,
     });
-    expect(lineup.filter((slot) => slot.locked.to)).toHaveLength(2);
+    // The two other locked slots stay out.
+    expect(lineup).toHaveLength(7);
   });
 
   it("treats a swap as no shift and no cross-player points move", () => {
@@ -189,9 +168,8 @@ describe("lineup diff", () => {
       (slot) => slot.name === "Dontayvion Wicks",
     );
     expect(swappedIn).toMatchObject({
-      points: { from: null, to: 3.3 },
       pointsMove: null,
-      locked: { from: false, to: false },
+      revealed: false,
     });
     expect(lineupFor(feed).some((slot) => slot.playerKey === WASHINGTON)).toBe(
       false,
@@ -227,14 +205,13 @@ describe("lineup diff", () => {
     // Position 5 was locked, so it is a reveal: Washington's whole 7.5 is its move, though he sat in position 4 before.
     const revealed = lineup.find((slot) => slot.playerKey === WASHINGTON);
     expect(revealed).toMatchObject({
-      locked: { from: true, to: false },
-      points: { from: null, to: 7.5 },
+      revealed: true,
       pointsMove: 7.5,
     });
     // Position 4 changed player: a swap, with no points move.
     const swapped = lineup.find((slot) => slot.name === "Dontayvion Wicks");
     expect(swapped).toMatchObject({
-      locked: { from: false, to: false },
+      revealed: false,
       pointsMove: null,
     });
     expect(lineup[0]).toBe(revealed);
@@ -287,7 +264,6 @@ describe("lineup diff", () => {
       { visit: false },
     );
     expect(lineupFor(feed)[0]).toMatchObject({
-      points: { from: 9.44, to: 13.44 },
       pointsMove: 4,
     });
   });

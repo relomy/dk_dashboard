@@ -135,7 +135,8 @@ while it runs are described [below](#following-a-running-contest).
   nearest one, once older steps are thinned out), and "Back to live" returns to the end.
 - A dashed line marks when you last looked at Shifts for this contest, and turning points, newest first, are divided
   there. Both are left out if Shifts has nothing for the contest or that time is off the chart. Opening the replay does not
-  change what Shifts counts as seen.
+  change what Shifts counts as seen. Opened from the Shifts heading, the line marks where you had last looked before that visit to Shifts, though opening
+  Shifts has since marked everything seen.
 - When the last update is 12 minutes old the Live tag goes and the page says when updates stopped; it does not call the
   contest final. It then looks every 5 minutes, and stops once the last update is an hour old. Reload to look again.
 

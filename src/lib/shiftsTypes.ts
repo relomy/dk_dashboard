@@ -20,21 +20,19 @@ interface ShiftItemBase {
 }
 
 /**
- * One slot of a VIP's lineup diff. Points and the `stats` line follow the player (matched by `playerKey`);
- * `locked` follows the slot position.
+ * One revealed slot of a VIP's lineup diff. Points and the `stats` line follow the player (matched by
+ * `playerKey`); `revealed` follows the slot position.
  */
 export interface LineupSlotDiff {
   /** The slot's key in the Live model (`slot-index`). */
   key: string;
-  slot: string;
-  /** The current player's name; the locked label for a still-hidden slot. */
+  /** The current player's name. */
   name: string;
   playerKey: string | null;
-  /** Raw points; `from` is null for a revealed or swapped-in player, both are null for a hidden slot. */
-  points: Move<number | null>;
   /** The player's own points move. A reveal's move is the player's first points. Null when not comparable. */
   pointsMove: number | null;
-  locked: Move<boolean>;
+  /** The slot was still hidden at the starting point. */
+  revealed: boolean;
   /** Present only when the `stats` line adds information: it changed to a non-empty line. */
   stats?: Move<string | null>;
 }

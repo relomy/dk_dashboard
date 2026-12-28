@@ -49,9 +49,7 @@ function Player({ player }: { player: LineupSlotDiff }) {
       <p className="flex items-center justify-between gap-3 leading-5">
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{player.name}</span>
-          {player.locked.from ? (
-            <Badge variant="outline">Revealed</Badge>
-          ) : null}
+          {player.revealed ? <Badge variant="outline">Revealed</Badge> : null}
         </span>
         <b className="shrink-0 font-semibold">
           {player.pointsMove === null

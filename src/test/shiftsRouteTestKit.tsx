@@ -161,15 +161,14 @@ export async function renderShifts(
     </QueryClientProvider>,
   );
   if (snapshotStatus === 200 && feed) {
-    await waitFor(() =>
+    // The page's heading also titles the snapshot's loading message, so wait for that to go first.
+    await waitFor(() => {
+      expect(screen.queryByText("Loading snapshot...")).toBeNull();
       expect(
-        screen.queryByText("Loading shifts...") ??
-          screen.queryByRole("list", { name: "VIPs" }) ??
-          screen.queryByRole("list", { name: "Final standings" }) ??
-          screen.queryByText(/no VIPs are tracked/i) ??
+        screen.queryByRole("heading", { name: "Shifts" }) ??
           screen.queryByText(/nothing to follow/i),
-      ).toBeTruthy(),
-    );
+      ).toBeTruthy();
+    });
   }
 }
 

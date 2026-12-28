@@ -32,10 +32,9 @@ function playerIdOf(player: PlayerDigest): string {
 }
 
 /**
- * The lineup diff: one entry per slot of the current lineup, by absolute points move, with still-hidden slots last.
- * A locked slot now unlocked is a reveal, decided by slot position: no points before, the first points as its move.
- * Every other move is the player's own points, matched by `playerKey`; a player who appears (a late swap) is not
- * compared.
+ * The lineup diff: one entry per revealed slot of the current lineup, by absolute points move. A locked slot now
+ * unlocked is a reveal, decided by slot position: the player's first points are its move. Every other move is the
+ * player's own points, matched by `playerKey`; a player who appears (a late swap) is not compared.
  */
 export function lineupDiff(
   before: PlayerDigest[],
@@ -45,47 +44,27 @@ export function lineupDiff(
   for (const player of before)
     if (!player.locked && !prior.has(playerIdOf(player)))
       prior.set(playerIdOf(player), player);
-  const shown: LineupSlotDiff[] = [];
-  const hidden: LineupSlotDiff[] = [];
-  after.forEach((player, index) => {
-    const wasLocked = before[index]?.locked ?? false;
-    const locked = moveOf(wasLocked, player.locked);
-    if (player.locked) {
-      hidden.push({
-        key: player.key,
-        slot: player.slot,
-        name: player.name,
-        playerKey: null,
-        points: moveOf(null, null),
-        pointsMove: null,
-        locked,
-      });
-      return;
-    }
-    const reveal = wasLocked;
-    const match = reveal ? undefined : prior.get(playerIdOf(player));
-    const points = moveOf(match?.points ?? null, player.points);
-    const pointsMove = reveal
-      ? player.points
-      : pointsMoveOf(points.from, points.to);
+  const slots = after.flatMap((player, index): LineupSlotDiff[] => {
+    if (player.locked) return [];
+    const revealed = before[index]?.locked ?? false;
+    const match = revealed ? undefined : prior.get(playerIdOf(player));
     const slot: LineupSlotDiff = {
       key: player.key,
-      slot: player.slot,
       name: player.name,
       playerKey: player.playerKey,
-      points,
-      pointsMove,
-      locked,
+      pointsMove: revealed
+        ? player.points
+        : pointsMoveOf(match?.points ?? null, player.points),
+      revealed,
     };
     const stats = moveOf(match?.stats ?? null, player.stats);
-    if ((match || reveal) && stats.to !== null && !sameValue(stats))
+    if ((match || revealed) && stats.to !== null && !sameValue(stats))
       slot.stats = stats;
-    shown.push(slot);
+    return [slot];
   });
-  shown.sort(
+  return slots.sort(
     (a, b) => Math.abs(b.pointsMove ?? 0) - Math.abs(a.pointsMove ?? 0),
   );
-  return [...shown, ...hidden];
 }
 
 /**

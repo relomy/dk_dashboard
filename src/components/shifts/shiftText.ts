@@ -1,6 +1,5 @@
 import type { LiveModel } from "../../lib/liveModel";
 import type { CrossingPath } from "../../lib/shifts";
-import type { ContestState } from "../../lib/types";
 
 /** Words for a VIP item's cash crossing. */
 export const PATH_TEXT: Record<CrossingPath, string> = {
@@ -9,13 +8,6 @@ export const PATH_TEXT: Record<CrossingPath, string> = {
   "in then out": "Crossed into cashing and back out",
   "out then in": "Fell out of cashing and back in",
 };
-
-/** A contest state change as a sentence without its full stop. */
-export function contestStateText(state: ContestState): string {
-  return state === "completed"
-    ? "The contest is complete: the final standings are in"
-    : `The contest is now ${state}`;
-}
 
 /**
  * "You" only for the VIP the active Profile's `username` rule matches (an exact match on the lineup's display

@@ -379,7 +379,8 @@ _Avoid_: contract bump, producer update
 
 **VIP shift**:
 One reported difference in a VIP's standing or lineup since the Seen mark: a move
-in rank, points or distance to cash, a player's points, or a slot reveal. Each has a High or Normal priority.
+in rank, points or distance to cash, a player's points, or a slot reveal. Each
+has a High or Normal priority.
 _Avoid_: change, event, delta, alert
 
 **Cash crossing**:

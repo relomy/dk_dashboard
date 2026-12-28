@@ -10,7 +10,7 @@ import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLiveModel } from "../hooks/useLiveModel";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import type { LiveModel } from "../lib/liveModel";
-import type { ShiftsFeed } from "../lib/shifts";
+import { seenMarkState, type ShiftsFeed } from "../lib/shifts";
 
 /** The "since you looked" Summary. Opening it marks everything seen. */
 function Summary({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
@@ -40,15 +40,18 @@ function ShiftsPage({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
   // The Summary keeps its starting point until the Shifts page is left.
   useEffect(() => feed.holdPage(), [feed]);
   const { id, state } = model.contest;
+  // Where the Summary counts from, for the replay's "you last looked" mark.
+  const seenAt = useSyncExternalStore(feed.subscribe, feed.seenSnapshotAt);
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-4">
       <div className="flex items-center gap-4">
         <h1 className="text-xl font-semibold tracking-tight">Shifts</h1>
         <ReplayLink
           contestId={id}
-          openLabel={state === "completed" ? "Replay" : "Contest so far"}
+          openLabel={state === "live" ? "Contest so far" : "Replay"}
           keepAskingMs={state === "live" && LOOK_AGAIN_MS}
           className="ml-auto h-11 rounded-md px-2 text-sm"
+          state={seenAt === null ? undefined : seenMarkState(seenAt)}
         />
       </div>
       <Summary feed={feed} model={model} />

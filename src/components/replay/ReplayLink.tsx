@@ -11,6 +11,7 @@ export function ReplayLink({
   className,
   openLabel = "Replay",
   keepAskingMs,
+  state,
 }: {
   contestId: string;
   /** The query of the replay's address, such as where its back link leads. */
@@ -20,12 +21,15 @@ export function ReplayLink({
   openLabel?: string;
   /** How often to look again while there is no file; see `useReplay`. */
   keepAskingMs?: number | false;
+  /** Router state for the replay, such as `seenMarkState`. */
+  state?: unknown;
 }) {
   const replay = useLinkableReplay(contestId, keepAskingMs);
   if (!replay) return null;
   return (
     <Link
       to={{ pathname: `/my-contests/${contestId}/replay`, search }}
+      state={state}
       className={cn("flex items-center gap-1 font-medium", className)}
     >
       {isOpen(replay) ? openLabel : "Replay"}
