@@ -1,13 +1,10 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 import {
-  holdLine,
+  headline,
   restingSlice,
-  restLine,
   sliceAt,
-  sliceShare,
   sliceSpans,
-  sliceTitle,
   solidGroups,
   type GameState,
   type Holding,
@@ -134,6 +131,8 @@ interface PlayerStripProps {
   /** The players the chosen game and "Still to play" leave in; null when neither is on. */
   eligible: ReadonlySet<string> | null;
   picked: string | null;
+  /** The players the list holds. */
+  listed: ReadonlyArray<{ ownershipPct: number | null }>;
   /** Keeps a player, or lets go of the one already kept. */
   onPick: (key: string | null) => void;
   className?: string;
@@ -150,6 +149,7 @@ function PlayerStrip({
   lit,
   eligible,
   picked,
+  listed,
   onPick,
   className,
 }: PlayerStripProps) {
@@ -163,21 +163,9 @@ function PlayerStrip({
     view.slices.find((slice) => slice.key === key);
   const kept = find(picked);
   const named = find(read) ?? kept;
-  const shown = named ?? restingSlice(view, group, eligible);
-  // Null when the filters leave nobody to name.
-  const headline = shown
-    ? {
-        share: `${sliceShare(shown)}%`,
-        title: sliceTitle(shown),
-        line: named ? holdLine(view, shown) : restLine(view, shown),
-        spoken: `${sliceTitle(shown)}, ${sliceShare(shown)}% owned, ${holdLine(view, shown)}`,
-      }
-    : {
-        share: "–",
-        title: "No players match",
-        line: "Clear a filter to see more",
-        spoken: "No players match",
-      };
+  const resting = restingSlice(view, group, eligible);
+  const shown = named ?? resting;
+  const said = headline(view, named, resting, listed);
   const toggle = (key: string) => onPick(key === picked ? null : key);
   const toggleShown = () => {
     if (shown) toggle(shown.key);
@@ -218,8 +206,8 @@ function PlayerStrip({
         className="flex w-full items-center gap-3 text-left"
       >
         <span className="min-w-[92px] text-[42px] leading-[48px] font-bold tracking-[-0.045em] whitespace-nowrap">
-          {headline.share.replace("%", "")}
-          {shown ? (
+          {said.share.replace("%", "")}
+          {said.share.endsWith("%") ? (
             <>
               <small className="text-[22px] font-semibold">%</small>
               <span className="sr-only"> owned</span>
@@ -227,11 +215,12 @@ function PlayerStrip({
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-base leading-[22px] font-semibold">
-            {headline.title}
+          <span className="flex text-base leading-[22px] font-semibold whitespace-pre">
+            <span className="truncate">{said.name}</span>
+            <span className="shrink-0">{said.points}</span>
           </span>
-          <span className="block text-[13px] leading-[18px] text-(--panel-dim)">
-            {headline.line}
+          <span className="block truncate text-[13px] leading-[18px] text-(--panel-dim)">
+            {said.line}
           </span>
         </span>
       </button>
@@ -240,7 +229,7 @@ function PlayerStrip({
         <input
           type="range"
           aria-label="Players by ownership"
-          aria-valuetext={headline.spoken}
+          aria-valuetext={said.spoken}
           min={shown ? 1 : 0}
           max={view.slices.length}
           step={1}

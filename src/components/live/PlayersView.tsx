@@ -212,6 +212,7 @@ function PlayersView({
           lit={lit}
           eligible={eligible}
           picked={picked}
+          listed={matching}
           onPick={keep}
         />
       ) : model.liveGolf?.projectedCut ? (

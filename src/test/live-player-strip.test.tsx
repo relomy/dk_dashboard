@@ -161,9 +161,7 @@ describe("phone Players strip", () => {
     fireEvent.pointerDown(strip(), { ...at, clientX: 0 });
     expect(headline()).toHaveTextContent("Every VIP has this player");
     fireEvent.pointerMove(strip(), { ...at, clientX: BRAVO * WIDTH });
-    expect(headline()).toHaveTextContent(
-      "Bravo, 5.0 pts1 of 2 VIPs has this player",
-    );
+    expect(headline()).toHaveTextContent("Bravo, 5.0 ptsOn 1 of 2 VIPs");
     fireEvent.pointerUp(strip(), { ...at, clientX: BRAVO * WIDTH });
 
     expect(headline()).toHaveTextContent("Charlie");
@@ -315,7 +313,7 @@ describe("phone Players strip", () => {
       }),
     ).toHaveTextContent("2not showing");
     tap(BRAVO);
-    expect(headline()).toHaveTextContent("1 of 2 VIPs is showing this player");
+    expect(headline()).toHaveTextContent("Showing on 1 of 2 VIPs");
   });
 
   it("makes two groups for one VIP, and hides an empty one", async () => {
@@ -468,7 +466,7 @@ describe("phone Players strip", () => {
     ]);
     expect(headline()).toHaveTextContent("Most popular not showing");
     tap(BRAVO);
-    expect(headline()).toHaveTextContent("1 of 2 VIPs is showing this player");
+    expect(headline()).toHaveTextContent("Showing on 1 of 2 VIPs");
   });
 
   it("keeps the earlier panel when no VIP has a lineup", async () => {
@@ -564,5 +562,31 @@ describe("phone Players strip", () => {
     expect(within(panel()).getByTestId("strip-games")).toHaveTextContent(
       "41% done32% playing18% to come9% no status",
     );
+  });
+
+  it("says nobody is owned when only unowned players are left", async () => {
+    const snapshot = slate({
+      statuses: ["Final", "Final", "In-Progress", "In-Progress"],
+    }) as Editable & {
+      sports: { nfl: { players: Array<Record<string, unknown>> } };
+    };
+    for (const player of snapshot.sports.nfl.players.slice(2))
+      player.ownership_pct = 0;
+    await renderLive(snapshot);
+
+    fireEvent.click(stillToPlay() as HTMLElement);
+
+    expect(names()).toHaveLength(2);
+    expect(headline()).toHaveTextContent(
+      "0% ownedNobody ownedEvery player listed is at 0%",
+    );
+    expect(headline()).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "nobody by this name" },
+    });
+
+    expect(headline()).toHaveTextContent("–No players match");
   });
 });
