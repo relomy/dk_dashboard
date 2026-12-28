@@ -37,8 +37,13 @@ function between(
   const dots = new Map(from.dots.map((dot) => [dot.key, dot]));
   const pins = new Map(from.pins.map((pin) => [pin.vip, pin]));
   const share = easeOut(done);
+  // Zooming moves the line too, so every dot keeps pace with it and none crosses it on the way.
+  const together = from.zoomed || to.zoomed;
+  // The baseline stays put while the height changes.
+  const drop = to.height - from.height;
   return {
     ...to,
+    bandEnd: mix(from.bandEnd, to.bandEnd, share),
     lineX:
       to.lineX === null || from.lineX === null
         ? to.lineX
@@ -46,13 +51,15 @@ function between(
     dots: to.dots.map((dot, index) => {
       const old = dots.get(dot.key);
       if (!old) return dot;
-      const late = easeOut(
-        Math.min(1, Math.max(0, done * 1.35 - ((index % 40) / 40) * 0.35)),
-      );
+      const late = together
+        ? share
+        : easeOut(
+            Math.min(1, Math.max(0, done * 1.35 - ((index % 40) / 40) * 0.35)),
+          );
       return {
         ...dot,
         x: mix(old.x, dot.x, late),
-        y: mix(old.y, dot.y, late),
+        y: mix(old.y + drop, dot.y, late),
       };
     }),
     pins: to.pins.map((pin) => {
@@ -62,7 +69,7 @@ function between(
         ...pin,
         x: mix(old.x, pin.x, share),
         dotX: mix(old.dotX, pin.dotX, share),
-        dotY: mix(old.dotY, pin.dotY, share),
+        dotY: mix(old.dotY + drop, pin.dotY, share),
       };
     }),
   };

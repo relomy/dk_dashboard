@@ -15,6 +15,8 @@ import type { LiveModel } from "../../lib/liveModel";
 import { VipAvatar } from "./atoms";
 import { useCrowdCanvas, useWidth } from "./useCrowdCanvas";
 import { useCrowdPointer } from "./useCrowdPointer";
+import { useCrowdZoom } from "./useCrowdZoom";
+import { CrowdZoomButton } from "./CrowdZoomButton";
 
 /** Dot pitch and pile height limits: the phone's, and the desktop's. */
 const PHONE = { maxPitch: 9, maxHeight: 142 };
@@ -38,7 +40,11 @@ function CashLabel({ x, cashLine }: { x: number; cashLine: number }) {
     label.style.left = `${Math.max(least, Math.min(most, x - width / 2))}px`;
   });
   return (
-    <span ref={ref} className="absolute font-semibold text-cash-line">
+    <span
+      ref={ref}
+      // Glides with the line it names.
+      className="absolute font-semibold text-cash-line motion-safe:transition-[left] motion-safe:duration-750 motion-safe:ease-[cubic-bezier(0.25,1,0.5,1)]"
+    >
       {`cash ${cashLine.toFixed(2)}`}
     </span>
   );
@@ -138,18 +144,21 @@ function CrowdDrawing({
 }) {
   const isPhone = useIsPhone();
   const [field, width] = useWidth();
-  const layout = useMemo(
-    () =>
-      layoutCrowd({
-        entries: data.entries,
-        cashLine: data.cashLine,
-        level: data.level !== null,
-        floor: data.cut?.floor ?? null,
-        width,
-        ...(isPhone ? PHONE : DESKTOP),
-      }),
-    [data, width, isPhone],
-  );
+  const { zoom, other, button } = useCrowdZoom(data, selection);
+  const layout = useMemo(() => {
+    const input = {
+      entries: data.entries,
+      cashLine: data.cashLine,
+      level: data.level !== null,
+      floor: data.cut?.floor ?? null,
+      width,
+      ...(isPhone ? PHONE : DESKTOP),
+    };
+    // Both views take the taller one's height, so the button stays under the finger.
+    const minHeight =
+      other === undefined ? 0 : layoutCrowd({ ...input, zoom: other }).height;
+    return layoutCrowd({ ...input, zoom, minHeight });
+  }, [data, width, zoom, other, isPhone]);
   const { scrub, handlers } = useCrowdPointer({
     pins: layout.pins,
     width,
@@ -165,43 +174,48 @@ function CrowdDrawing({
   const note = cutNote(data);
   return (
     <div className="mt-3.5 md:mt-1.5">
-      <div
-        ref={field}
-        data-testid="crowd-field"
-        className="relative cursor-crosshair touch-pan-y select-none"
-        {...handlers}
-      >
-        <canvas
-          ref={canvas}
-          role="img"
-          aria-label={describeCrowd(data, selection)}
-          className="block w-full"
-          style={{ height: layout.height }}
-        />
-        {layout.pins.map((pin) => {
-          const vip = model.vips[pin.vip];
-          const on = pin.vip === selection.vip;
-          return (
-            <span
-              key={vip.key}
-              data-testid="crowd-pin"
-              // The drawing places it, in the same frame as its stem.
-              data-pin={pin.vip}
-              className={cn(
-                "pointer-events-none absolute top-0.5 left-0 -ml-3",
-                on && "z-10",
-              )}
-            >
-              <VipAvatar
-                name={vip.name}
-                index={pin.vip}
-                className="size-6 rounded-full text-[9px] ring-2 ring-(--panel-bg)"
-              />
-            </span>
-          );
-        })}
+      {/* Pins out of range wait past the edge, clipped rather than widening the page. The room
+          either side keeps the rings of those at the edges. */}
+      <div className="-mx-1 overflow-x-clip px-1">
+        <div
+          ref={field}
+          data-testid="crowd-field"
+          className="relative cursor-crosshair touch-pan-y select-none"
+          {...handlers}
+        >
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={describeCrowd(data, selection)}
+            className="block w-full"
+            style={{ height: layout.height }}
+          />
+          {layout.pins.map((pin) => {
+            const vip = model.vips[pin.vip];
+            const on = pin.vip === selection.vip;
+            return (
+              <span
+                key={vip.key}
+                data-testid="crowd-pin"
+                // The drawing places it, in the same frame as its stem.
+                data-pin={pin.vip}
+                className={cn(
+                  "pointer-events-none absolute top-0.5 left-0 -ml-3",
+                  on && "z-10",
+                )}
+              >
+                <VipAvatar
+                  name={vip.name}
+                  index={pin.vip}
+                  className="size-6 rounded-full text-[9px] ring-2 ring-(--panel-bg)"
+                />
+              </span>
+            );
+          })}
+        </div>
       </div>
       <Axis data={data} layout={layout} scrub={scrub} />
+      {button === null ? null : <CrowdZoomButton {...button} />}
       {note === null ? null : (
         <p className="mt-2 flex gap-2 text-[13px] leading-[18px] text-(--panel-dim)">
           <i

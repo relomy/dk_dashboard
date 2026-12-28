@@ -76,7 +76,9 @@
 - VIPs: a panel tinted by where the VIP stands (points above or below the cash line, points, rank, and the crowd:
   every entry as a dot on a score axis, the cash line between those cashing and the rest, your VIPs pinned above their
   entries and the entries tied with the selected one lit; drag or hover to read the rank at a score, tap a pin to switch
-  VIP), a link to the Train they share most with, three facts (projection, PMR, average ownership; distance to first
+  VIP). On a phone, when a few very high scores would squash everyone else together, the crowd opens zoomed in around
+  the cash line: "3 higher" under it shows them, and "Zoom in" goes back. The choice stays until you change sport or
+  contest. A faded edge on the VIP tabs means there is more to scroll to), a link to the Train they share most with, three facts (projection, PMR, average ownership; distance to first
   once final) and the grouped lineup. Golf shows distance to first and holes left. Before the start the panel counts down
   and the facts are the contest's entries, paid places and fee.
 - Trains: the same panel and crowd for the Train's lineup, its entries lit, how many players each VIP shares with it, its share of the field, PMR,

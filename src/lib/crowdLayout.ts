@@ -27,6 +27,10 @@ export interface CrowdInput {
   /** The lowest score the feed's standings reach, when they stop short of the field. */
   floor: number | null;
   width: number;
+  /** A zoomed range; entries above it are placed off the right edge, out of sight. */
+  zoom?: { low: number; high: number } | null;
+  /** The least the drawing's height may be, so zooming in and out moves nothing below it. */
+  minHeight?: number;
   maxPitch: number;
   maxHeight: number;
 }
@@ -61,6 +65,7 @@ export interface CrowdLayout {
   bandEnd: number;
   low: number;
   high: number;
+  zoomed: boolean;
 }
 
 const cents = (value: number) => Math.round(value * 100) / 100;
@@ -80,7 +85,9 @@ function range({
   entries,
   cashLine,
   floor,
+  zoom,
 }: CrowdInput): Pick<Scale, "low" | "high"> {
+  if (zoom) return { low: zoom.low, high: zoom.high };
   const scores = entries.flatMap(({ score }) =>
     score === null ? [] : [score],
   );
@@ -119,8 +126,12 @@ function median(entries: CrowdEntry[]): number {
  * Each entry, nearest the cash line first, takes the column on its own side that is lowest and closest
  * to its score. VIPs go last, so they sit on the surface of the pile.
  */
-function pile(input: CrowdInput, scale: Scale): Placed[] {
-  const { entries, cashLine, floor } = input;
+function pile(
+  input: CrowdInput,
+  scale: Scale,
+  entries: CrowdEntry[],
+): Placed[] {
+  const { cashLine, floor } = input;
   const line = lineColumn(input, scale);
   const from = floor === null ? 0 : column(floor, scale);
   const centre = cashLine ?? median(entries);
@@ -155,11 +166,11 @@ function pile(input: CrowdInput, scale: Scale): Placed[] {
 }
 
 /** A level block, filled row by row, with the VIPs spread along its top row. */
-function block(input: CrowdInput, scale: Scale): Placed[] {
+function block(scale: Scale, entries: CrowdEntry[]): Placed[] {
   const { columns } = scale;
-  const anonymous = input.entries.filter((entry) => entry.vip === null);
-  const vips = input.entries.filter((entry) => entry.vip !== null);
-  const total = input.entries.length;
+  const anonymous = entries.filter((entry) => entry.vip === null);
+  const vips = entries.filter((entry) => entry.vip !== null);
+  const total = entries.length;
   const taken = new Map<number, CrowdEntry>();
   vips.forEach((entry, index) => {
     const share =
@@ -227,10 +238,12 @@ function scaleAt(input: CrowdInput, pitch: number): Scale {
 }
 
 /** The largest dots whose tallest column fits; past the smallest the area grows rather than lose a dot. */
-function fit(input: CrowdInput) {
+function fit(input: CrowdInput, entries: CrowdEntry[]) {
   for (let pitch = input.maxPitch; ; pitch--) {
     const scale = scaleAt(input, pitch);
-    const placed = (input.level ? block : pile)(input, scale);
+    const placed = input.level
+      ? block(scale, entries)
+      : pile(input, scale, entries);
     const rows = placed.reduce((most, p) => Math.max(most, p.row + 1), 0);
     if (rows * pitch <= input.maxHeight || pitch <= MIN_PITCH)
       return { pitch, scale, placed, rows };
@@ -238,10 +251,16 @@ function fit(input: CrowdInput) {
 }
 
 export function layoutCrowd(input: CrowdInput): CrowdLayout {
-  const { pitch, scale, placed, rows } = fit(input);
+  const out = (entry: CrowdEntry) =>
+    !!input.zoom && entry.score !== null && entry.score > input.zoom.high;
+  const { pitch, scale, placed, rows } = fit(
+    input,
+    input.entries.filter((entry) => !out(entry)),
+  );
   const tall = rows * pitch + 4;
   const area = Math.max(
     MIN_HEIGHT,
+    (input.minHeight ?? 0) - PIN_AREA - 1,
     rows * pitch > input.maxHeight ? tall : Math.min(input.maxHeight, tall),
   );
   const bottom = PIN_AREA + area;
@@ -252,6 +271,18 @@ export function layoutCrowd(input: CrowdInput): CrowdLayout {
     cashing,
     x: scale.offset + at * pitch + pitch / 2,
     y: bottom - pitch / 2 - row * pitch,
+  }));
+  // Out of range, a dot waits past the right edge, so zooming out glides it in from there.
+  const beyond = input.entries.filter(out).map((entry) => ({
+    key: entry.key,
+    score: entry.score,
+    vip: entry.vip,
+    cashing: input.cashLine === null ? null : true,
+    x: Math.max(
+      input.width + pitch,
+      scale.offset + column(entry.score ?? 0, scale) * pitch + pitch / 2,
+    ),
+    y: bottom - pitch / 2,
   }));
   const vipDots = dots
     .filter((dot) => dot.vip !== null)
@@ -265,13 +296,27 @@ export function layoutCrowd(input: CrowdInput): CrowdLayout {
     width: input.width,
     height: bottom + 1,
     pitch,
-    dots,
-    pins: vipDots.map((dot, index) => ({
-      vip: dot.vip ?? 0,
-      x: centres[index],
-      dotX: dot.x,
-      dotY: dot.y,
-    })),
+    dots: [...dots, ...beyond],
+    pins: [
+      ...vipDots.map((dot, index) => ({
+        vip: dot.vip ?? 0,
+        x: centres[index],
+        dotX: dot.x,
+        dotY: dot.y,
+      })),
+      ...beyond.flatMap((dot) =>
+        dot.vip === null
+          ? []
+          : [
+              {
+                vip: dot.vip,
+                x: input.width + PIN_SIZE,
+                dotX: dot.x,
+                dotY: dot.y,
+              },
+            ],
+      ),
+    ],
     lineX: line === null ? null : scale.offset + line * pitch,
     bandEnd:
       input.floor === null
@@ -279,6 +324,7 @@ export function layoutCrowd(input: CrowdInput): CrowdLayout {
         : scale.offset + column(input.floor, scale) * pitch,
     low: scale.low,
     high: scale.high,
+    zoomed: !!input.zoom,
   };
 }
 

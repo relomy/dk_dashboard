@@ -34,6 +34,10 @@ Notes:
 - To check the lineup rows at narrow widths, use the synthetic live-card snapshot: in-progress players with a game clock, points and a stat line, and the long name "Equanimeous St. Brown". It is derived from the `nfl_mid_slate` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-live-card.json npm run dev`,
   then open `/live/nfl?view=vips&vip=e08`.
+- To check the phone's crowd zoom and scrolling VIP tabs, use the synthetic snapshot with a few scores far above the
+  rest. It is not a producer capture:
+  `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd-outliers.json npm run dev`,
+  then open `/live/nfl?view=vips` at a phone width.
 - To check a Showdown Captain's own price on a lineup row, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
   then open `/live/nbashowdown?view=vips` and open Victor Wembanyama's row.
