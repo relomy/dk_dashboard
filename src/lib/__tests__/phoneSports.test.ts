@@ -139,3 +139,47 @@ describe("slate progress", () => {
     expect(one("nfl", payload).progress).toEqual([]);
   });
 });
+
+describe("a game's own clock", () => {
+  const live = (id: number, home: string, clock?: number, state = "live") => ({
+    ...game(id, `${home} away`, home, state),
+    time_remaining_minutes: clock,
+  });
+  const nfl = (games: ReturnType<typeof live>[], players: object[] = []) =>
+    one("nfl", sport({ games, players: players as never }));
+
+  it("leads the game line and the progress line, before any player's", () => {
+    const built = nfl([live(1, "B", 15)], [playing("B", 45)]);
+
+    expect(built).toMatchObject({ line: "B away at B, 15m left" });
+    expect(played(built)).toEqual([0.75]);
+  });
+
+  it("measures each game with a clock, and leaves the rest to their players", () => {
+    const built = nfl(
+      [live(1, "B", 30), live(2, "D"), live(3, "F")],
+      [playing("D", 45)],
+    );
+
+    expect(played(built)).toEqual([0.5, 0.25, null]);
+  });
+
+  it("reads a clock of 0 as live, with no finished segment", () => {
+    const built = nfl([live(1, "B", 0), live(2, "D", 15)]);
+
+    expect(played(built)).toEqual([null, 0.75]);
+    expect(nfl([live(1, "B", 0)], [playing("B", 45)]).line).toBe(
+      "B away at B, live",
+    );
+  });
+
+  it("is ignored unless the game is live", () => {
+    const built = nfl([
+      live(1, "B", 20, "final"),
+      live(2, "D", 20, "upcoming"),
+    ]);
+
+    expect(built.line).toBe("1 game to come");
+    expect(played(built)).toEqual([1, 0]);
+  });
+});

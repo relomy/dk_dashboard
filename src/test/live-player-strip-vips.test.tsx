@@ -94,6 +94,8 @@ describe("phone Players strip VIP wording", () => {
     await renderLive(snapshot);
 
     expect(headline()).toHaveTextContent("Most popular not shown");
+    expect(groups().at(-1)).toHaveTextContent("2not shown");
+    expect(groups().at(-1)).toHaveAccessibleName("2 not shown on any VIP");
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Showed on 2 of 3 VIPs");
     tap(DELTA);

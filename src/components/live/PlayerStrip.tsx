@@ -296,8 +296,8 @@ function PlayerStrip({
             type="button"
             aria-pressed={group === holding}
             aria-label={
-              label === "not showing"
-                ? `${count} not showing on any VIP`
+              label.startsWith("not ")
+                ? `${count} ${label} on any VIP`
                 : undefined
             }
             onClick={() => {

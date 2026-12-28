@@ -5,7 +5,13 @@
 import { normalizeContestState } from "./contestDisplay";
 import { formatPoints } from "./format";
 import type { LiveSnapshot, LiveSport } from "./interpretedSnapshot";
-import { buildGames, playersOf, startText, type LiveGame } from "./liveGames";
+import {
+  buildGames,
+  ownClock,
+  playersOf,
+  startText,
+  type LiveGame,
+} from "./liveGames";
 import { minutesLabel } from "./livePlayers";
 import type { GameStatus } from "./liveModelTypes";
 import { resolvePrimaryContest, type LiveModel } from "./liveModel";
@@ -66,7 +72,10 @@ export function phoneSportLabel(key: string): string {
   return `${variant[1]} ${variant[2].charAt(0)}${variant[2].slice(1).toLowerCase()}`;
 }
 
-/** Minutes left in a live game, where its players agree on a clock no longer than regulation. */
+/**
+ * Minutes left in a live game, by its own clock, else where its players agree; either way no longer than
+ * regulation.
+ */
 function agreedMinutes(
   sport: LiveSport,
   game: LiveGame,
@@ -75,6 +84,8 @@ function agreedMinutes(
   if (game.minutesLeft === null) return null;
   const raw = sport.games?.find((g) => String(g.competition_id) === game.id);
   if (!raw) return null;
+  const own = ownClock(raw);
+  if (own !== null) return own <= regulation ? own : null;
   const minutes = playersOf(raw, sport.players).flatMap((player) => {
     const left = numberOrNull(player.time_remaining_minutes);
     return left === null || /^final$/i.test(String(player.game_status))
@@ -83,8 +94,6 @@ function agreedMinutes(
   });
   const [first] = minutes;
   return first !== undefined &&
-    // A live game at 0 minutes has not said how it stands: overtime, or a clock not yet cleared.
-    first > 0 &&
     first <= regulation &&
     minutes.every((left) => left === first)
     ? first
@@ -161,7 +170,7 @@ function runningLine(
   const matchup = `${first.away} at ${first.home}`;
   if (stale) return { line: matchup, live: true };
   const clock =
-    first.minutesLeft === null || first.minutesLeft <= 0
+    first.minutesLeft === null
       ? "live"
       : `${minutesLabel(first.minutesLeft)} left`;
   return { line: `${matchup}, ${clock}`, live: true };

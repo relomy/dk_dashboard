@@ -60,9 +60,9 @@
   come, naming any share with no game status.
 - Games (only when the snapshot carries two or more): a row under the top bar that swipes sideways on a phone, a "Games"
   list in the left rail from tablets up. Live games come first, then upcoming (start time, with the weekday on another
-  day), unknown (matchup only) and final. A live game shows "11m left" when one of its players carries the minutes, else
-  "Live". Choosing a game opens Players with only its players, dimming the rest in the ownership panel; choosing it again
-  there clears it. When two games are between the same teams, either shows both teams' players and neither shows time left.
+  day), unknown (matchup only) and final. A live game shows "11m left" from its own clock (NBA and NFL), else from its
+  players' minutes, else "Live"; a clock at 0 reads "Live" too, and stale data shows no clock. Choosing a game opens Players with only its players, dimming the rest in the ownership panel; choosing it again
+  there clears it. When two games are between the same teams, either shows both teams' players and neither takes a player's minutes.
 - Golf: the Players table's Pos is the leaderboard position, with To Par, Today (the round's score) and Thru (the tee
   time before a golfer starts); it has no Game column. VIP lineup cards show position and thru ("T5 · 14"). A "behind 18m" badge means DataGolf's data is 15 minutes or
   more older than the snapshot. Golfers with no Live golf show blanks, and the view counts them when others have it.

@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { golf, PATH } from "./liveGolfTestKit";
 import { load, renderLive, setPlayers, setVips } from "./liveHarness";
 
@@ -144,6 +144,8 @@ describe("ownership panel", () => {
       ],
       "nflshowdown",
     );
+    // Fresh data: stale data shows no clock.
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-04T18:42:00Z"));
     await renderLive(snapshot, "/live/nflshowdown");
 
     expect(panel()).toHaveTextContent("ATL at NO, 21m left");

@@ -53,7 +53,13 @@ function model(
     vips?: ReturnType<typeof vip>[];
   } = {},
 ): LiveModel {
-  return { sport, pool, vips, contest: { state, startTime } } as never;
+  return {
+    sport,
+    pool,
+    vips,
+    games: [],
+    contest: { state, startTime },
+  } as never;
 }
 
 const chartOf = (value: LiveModel): OwnershipChart => {

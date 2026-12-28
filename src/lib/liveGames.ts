@@ -15,7 +15,10 @@ export interface LiveGame {
   /** The producer's state; for its `unknown`, what the game's players agree on, else null. */
   status: GameStatus | null;
   startTime: string;
-  /** A live game's minutes left, where one of its players carries them; else null. */
+  /**
+   * The minutes left to show for a live game: its own clock, else its players'. Null with neither, and
+   * at 0, which may be the end of a period or overtime about to start.
+   */
   minutesLeft: number | null;
   /** Its players say it was postponed or cancelled, and the producer does not say it is on or over. */
   calledOff: boolean;
@@ -83,9 +86,31 @@ function minutesLeftIn(game: Game, players: LiveSport["players"]) {
   return minutes.length === 0 ? null : Math.max(...minutes);
 }
 
+/** The game's own clock, sent only for some sports; a game the producer does not call live has none. */
+export const ownClock = (game: Game) =>
+  game.state === "live" ? numberOrNull(game.time_remaining_minutes) : null;
+
+/** The model of stale data, on which no game shows a clock. */
+export const withoutClocks = <M extends { games: LiveGame[] }>(model: M) => ({
+  ...model,
+  stale: true,
+  games: model.games.map((game) => ({ ...game, minutesLeft: null })),
+});
+
+/** Minutes left in a live game: null without a clock, and at 0. */
+function minutesShown(
+  game: Game,
+  players: LiveSport["players"],
+  shared: boolean,
+) {
+  const minutes =
+    ownClock(game) ?? (shared ? null : minutesLeftIn(game, players));
+  return minutes === null || minutes <= 0 ? null : minutes;
+}
+
 /**
  * The games in the order the strip lists them; within a status, the producer's (start time) order.
- * When two games share their teams, neither gets minutes left: a player's could belong to the other.
+ * When two games share their teams, neither takes its players' minutes: they could belong to the other.
  */
 export function buildGames(sport: LiveSport): LiveGame[] {
   const games = sport.games ?? [];
@@ -110,8 +135,8 @@ export function buildGames(sport: LiveSport): LiveGame[] {
         status,
         startTime: game.start_time,
         minutesLeft:
-          status === "in-progress" && !shared
-            ? minutesLeftIn(game, sport.players)
+          status === "in-progress"
+            ? minutesShown(game, sport.players, shared)
             : null,
       };
     })

@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   load,
   location,
@@ -46,6 +46,10 @@ const SLATE = [
 function slate(games = SLATE): Editable {
   const snapshot = load() as Editable;
   snapshot.snapshot_at = local(4, 14);
+  // Fresh data: stale data shows no clock.
+  vi.spyOn(Date, "now").mockReturnValue(
+    Date.parse(snapshot.snapshot_at) + 60_000,
+  );
   snapshot.sports.nfl.contests[0].state = "live";
   setPlayers(snapshot, [
     {

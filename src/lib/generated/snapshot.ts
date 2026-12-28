@@ -176,9 +176,13 @@ export type Home = string;
  */
 export type StartTime1 = string;
 /**
- * `upcoming`, `live`, `final` (DraftKings `ScoresOfficial`), or `unknown` for any other value.
+ * `upcoming`, `live`, `final` (DraftKings `CompetitionOver` or `ScoresOfficial`, so scores may still be unofficial), or `unknown` for any other value.
  */
 export type State1 = "upcoming" | "live" | "final" | "unknown";
+/**
+ * NBA and NFL games while `live`: game minutes left, or in overtime the minutes left in that period. Omitted when DraftKings' clock is missing or out of range.
+ */
+export type TimeRemainingMinutes = number;
 /**
  * The draft group's games, ordered by `start_time` then `competition_id`. Omitted when the draftables read fails or yields no game.
  */
@@ -253,7 +257,7 @@ export type Top5Pct = number;
 export type WinPct = number;
 export type RtProjection = number;
 export type StatsText = string;
-export type TimeRemainingMinutes = number;
+export type TimeRemainingMinutes1 = number;
 export type ValueIcon = "fire" | "ice";
 export type Players = SportPlayer[];
 export type ContestId1 = string;
@@ -493,6 +497,7 @@ export interface Game {
   home: Home;
   start_time: StartTime1;
   state: State1;
+  time_remaining_minutes?: TimeRemainingMinutes;
 }
 /**
  * Present on a golf sport payload while a cut is in play.
@@ -518,7 +523,7 @@ export interface SportPlayer {
   live_golf?: LiveGolf;
   rt_projection?: RtProjection;
   stats_text?: StatsText;
-  time_remaining_minutes?: TimeRemainingMinutes;
+  time_remaining_minutes?: TimeRemainingMinutes1;
   value_icon?: ValueIcon;
   [k: string]: unknown;
 }
