@@ -19,7 +19,6 @@ const replay = (over: Partial<ListedReplay> = {}): ListedReplay => ({
   name: "NFL Double Up",
   startTime: at(1),
   endsFinal: true,
-  live: false,
   expiresAt: null,
   margins: [2, -1],
   ...over,
@@ -115,6 +114,54 @@ describe("mergeContests", () => {
     expect(
       merge({ replays: [replay({ margins: [] })], results })[0],
     ).toMatchObject({ target: "standings" });
+  });
+
+  const own = {
+    rankLabel: "3",
+    fieldSize: null,
+    distance: null,
+    position: null,
+  };
+  const done = running({ kind: "finished", progress: null, mine: own });
+
+  it("keeps the snapshot's own result when the results do not have the contest", () => {
+    expect(merge({ snapshot: [done], replays: [replay()] })[0]).toMatchObject({
+      target: "replay",
+      mine: own,
+    });
+  });
+
+  it("opens a finished snapshot contest's early replay, keeping the final margins", () => {
+    expect(
+      merge({ snapshot: [done], replays: [replay({ endsFinal: false })] }),
+    ).toMatchObject([
+      { target: "replay", margins: [1], stopsEarly: false, mine: own },
+    ]);
+  });
+
+  it("still opens a contest whose replay has no VIPs", () => {
+    expect(
+      merge({ snapshot: [done], replays: [replay({ margins: [] })] })[0],
+    ).toMatchObject({ target: "live" });
+  });
+
+  it("puts upcoming contests soonest first", () => {
+    const soon = running({ kind: "upcoming", startTime: at(-1) });
+    const later = running({
+      contestId: "2",
+      kind: "upcoming",
+      startTime: at(-2),
+    });
+
+    expect(
+      merge({ snapshot: [later, soon] }).map((item) => item.contestId),
+    ).toEqual(["1", "2"]);
+  });
+
+  it("says how many VIP margins it does not know", () => {
+    expect(vipSummary(running({ kind: "finished", margins: [2, null] }))).toBe(
+      "1 of 2 cashed, 1 unknown",
+    );
   });
 
   it("leaves out a replay past its expiry", () => {

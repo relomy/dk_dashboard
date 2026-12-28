@@ -38,7 +38,7 @@ export interface ContestItem {
   target: "replay" | "standings" | "live" | null;
   /** The final standings are published, so they can be opened. */
   inResults: boolean;
-  /** A running contest's game line; null otherwise. */
+  /** The game line of a running or upcoming contest; null otherwise. */
   progress: { line: string; stale: boolean } | null;
   /** Null when the user did not enter, or nothing says so. */
   mine: OwnResult | null;
@@ -89,31 +89,35 @@ function resultItems(
   });
 }
 
-/** A replay over what the results already say about the same contest. */
+/** A replay over what the results and the snapshot already say about the same contest. */
 function withReplay(
   replay: ListedReplay,
   result: ContestItem | undefined,
+  current: ContestItem | undefined,
 ): ContestItem {
   const hasVips = replay.margins.length > 0;
+  // A replay without VIPs has nothing to play, so the row opens whatever else there is.
+  const other = result ? "standings" : current ? "live" : null;
   return {
     contestId: replay.contestId,
     sport: replay.sport,
     name: replay.name,
-    startTime: replay.startTime ?? result?.startTime ?? null,
+    startTime:
+      replay.startTime ?? result?.startTime ?? current?.startTime ?? null,
     kind: "finished",
     margins: replay.margins,
     stopsEarly: !replay.endsFinal,
-    // A replay without VIPs has nothing to play.
-    target: hasVips ? "replay" : result ? "standings" : null,
+    target: hasVips ? "replay" : other,
     inResults: result !== undefined,
     progress: null,
-    mine: result?.mine ?? null,
+    mine: result?.mine ?? current?.mine ?? null,
   };
 }
 
 /**
  * Each contest once. A published result or a replay that saw the end beats a snapshot that still calls
- * the contest running; the snapshot beats a replay that stopped early.
+ * the contest running. A replay that stopped early only adds something to play to a snapshot's finished
+ * contest, and nothing to one that is running.
  */
 export function mergeContests({
   snapshot,
@@ -128,26 +132,29 @@ export function mergeContests({
       item,
     ]),
   );
-  const early: ListedReplay[] = [];
+  const inSnapshot = new Map(snapshot.map((item) => [item.contestId, item]));
   for (const replay of replays) {
     if (replay.expiresAt !== null && Date.parse(replay.expiresAt) <= now)
       continue;
-    if (!replay.endsFinal && !merged.has(replay.contestId)) early.push(replay);
-    else
-      merged.set(
-        replay.contestId,
-        withReplay(replay, merged.get(replay.contestId)),
-      );
+    const result = merged.get(replay.contestId);
+    const current = inSnapshot.get(replay.contestId);
+    if (replay.endsFinal || result || !current) {
+      merged.set(replay.contestId, withReplay(replay, result, current));
+    } else if (current.kind === "finished" && replay.margins.length > 0) {
+      merged.set(replay.contestId, { ...current, target: "replay" });
+    }
   }
   for (const item of snapshot) {
     if (!merged.has(item.contestId)) merged.set(item.contestId, item);
   }
-  for (const replay of early) {
-    if (!merged.has(replay.contestId))
-      merged.set(replay.contestId, withReplay(replay, undefined));
-  }
+  // Newest first, but the next to start leads the upcoming contests.
+  const order = (item: ContestItem) =>
+    item.kind === "upcoming" ? -startMs(item) : startMs(item);
   return [...merged.values()].sort(
-    (a, b) => startMs(b) - startMs(a) || a.contestId.localeCompare(b.contestId),
+    (a, b) =>
+      Number(a.kind === "upcoming") - Number(b.kind === "upcoming") ||
+      order(b) - order(a) ||
+      a.contestId.localeCompare(b.contestId),
   );
 }
 
@@ -167,10 +174,11 @@ export function vipSummary(item: ContestItem): string | null {
   const over = margins.filter(
     (margin) => margin !== null && margin >= 0,
   ).length;
-  if (item.kind === "running") return `${over} of ${count} cashing`;
-  return item.stopsEarly
-    ? `${over} of ${count} cashing when the replay stops`
-    : `${over} of ${count} cashed`;
+  const unknown = margins.filter((margin) => margin === null).length;
+  let did = "cashed";
+  if (item.kind === "running") did = "cashing";
+  else if (item.stopsEarly) did = "cashing when the replay stops";
+  return `${over} of ${count} ${did}${unknown ? `, ${unknown} unknown` : ""}`;
 }
 
 export function bestMargin(margins: (number | null)[]): number | null {

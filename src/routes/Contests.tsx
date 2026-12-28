@@ -5,10 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { ContestRow } from "../components/contests/ContestRow";
 import NoEntriesMessage from "../components/NoEntriesMessage";
 import PageMessage from "../components/PageMessage";
-import {
-  useContests,
-  type Contests as ContestsData,
-} from "../hooks/useContests";
+import { useContests, type ContestsData } from "../hooks/useContests";
 import { finishedDays, type ContestItem } from "../lib/contestList";
 import { phoneSportLabel } from "../lib/phoneSports";
 import { cashedSummary, findUserEntries } from "../lib/recentResults";
@@ -117,6 +114,7 @@ function List({
   sport,
   search,
   weeks,
+  partial,
   onOlder,
 }: {
   items: ContestItem[];
@@ -125,6 +123,8 @@ function List({
   sport: string;
   search: string;
   weeks: number;
+  /** Part of the list is missing, so an empty one says nothing about the contests. */
+  partial: boolean;
   onOlder: (weeks: number) => void;
 }) {
   // The user's own results are kept for 30 days, so all of them show.
@@ -163,9 +163,11 @@ function List({
         />
       ))}
       {items.length === 0 ? (
-        <p className="px-4 pt-7 text-sm text-muted-foreground">
-          No {label}contests{own ? " of yours" : ""} yet.
-        </p>
+        partial ? null : (
+          <p className="px-4 pt-7 text-sm text-muted-foreground">
+            No {label}contests{own ? " of yours" : ""} yet.
+          </p>
+        )
       ) : days.length === 0 && olderWeeks !== null ? (
         <p className="px-4 pt-7 text-sm text-muted-foreground">
           No finished {label}contests in the last{" "}
@@ -204,7 +206,7 @@ function Contests() {
   };
 
   if (data.loading) {
-    return <PageMessage title="Contests">Loading…</PageMessage>;
+    return <PageMessage title="Contests">Loading contests…</PageMessage>;
   }
 
   const entered = data.items.some((item) => item.mine);
@@ -271,6 +273,7 @@ function Contests() {
         sport={sport}
         search={search}
         weeks={weeks}
+        partial={data.failed.length > 0 || data.unsupported !== null}
         onOlder={(next) => set("weeks", String(next))}
       />
     </div>

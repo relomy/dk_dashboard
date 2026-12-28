@@ -36,10 +36,21 @@ function ownResult(model: LiveModel, username: string): OwnResult | null {
   let distance: OwnResult["distance"] = null;
   if (line !== null && best.points !== null) {
     const diff = Math.round((best.points - line) * 100) / 100;
-    distance =
-      diff >= 0
-        ? { kind: "above", label: `${formatPoints(diff)} above cash line` }
-        : { kind: "below", label: `${formatPoints(-diff)} below cash line` };
+    const short = formatPoints(-diff);
+    if (diff === 0) distance = { kind: "on", label: "On the cash line" };
+    else if (diff > 0)
+      distance = {
+        kind: "above",
+        label: `${formatPoints(diff)} above cash line`,
+      };
+    else
+      distance = {
+        kind: "below",
+        label:
+          model.contest.state === "completed"
+            ? `Missed by ${short}`
+            : `${short} below cash line`,
+      };
   }
   return {
     rankLabel: best.rank === null ? null : String(best.rank),
@@ -79,8 +90,9 @@ export function snapshotContests(
         stopsEarly: false,
         target: "live" as const,
         inResults: false,
+        // An upcoming contest's line says when it starts.
         progress:
-          kind === "running"
+          kind !== "finished"
             ? {
                 line: [sport.line, sport.warning].filter(Boolean).join(" · "),
                 stale: sport.warning !== null,

@@ -9,7 +9,7 @@ import { useReplayList } from "./useReplayList";
 import { useLatestSnapshot } from "./useSnapshot";
 import { useSnapshotClock } from "./useSnapshotClock";
 
-export interface Contests {
+export interface ContestsData {
   loading: boolean;
   items: ContestItem[];
   now: number;
@@ -25,7 +25,7 @@ export interface Contests {
 }
 
 /** Every contest the three sources know about. A source that fails leaves the others' contests. */
-export function useContests(): Contests {
+export function useContests(): ContestsData {
   const outcome = useLatestSnapshot();
   const results = useRecentResults();
   const replayList = useReplayList();

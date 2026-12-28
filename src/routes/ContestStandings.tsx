@@ -422,6 +422,7 @@ function ContestStandings() {
       </div>
       <ReplayLink
         contestId={contest.contestId}
+        search={listSearch(params)}
         className="h-11 justify-between rounded-md border px-3 text-sm hover:bg-card"
       />
       {mineEntry ? (

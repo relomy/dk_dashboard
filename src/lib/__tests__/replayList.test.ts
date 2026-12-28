@@ -27,13 +27,13 @@ describe("parseReplayList", () => {
       parseReplayList(golden).map((found) => [
         found.contestId,
         found.sport,
-        found.live,
+        found.endsFinal,
         found.margins,
       ]),
     ).toEqual([
       ["300", "nfl", true, []],
       ["200", "nba", true, [16.25, -8.5]],
-      ["100", "nflshowdown", false, [7]],
+      ["100", "nflshowdown", true, [7]],
     ]);
   });
 
@@ -45,19 +45,18 @@ describe("parseReplayList", () => {
         name: "NFL Double Up",
         startTime: "2026-12-20T18:00:00Z",
         endsFinal: true,
-        live: false,
         expiresAt: "2027-12-20T00:00:00Z",
         margins: [12.5, null],
       },
     ]);
   });
 
-  it("marks an item that points at the live file", () => {
+  it("reads a replay that stopped early and has no VIPs", () => {
     const [found] = parseReplayList(
-      list({ ...item, live: true, ends_final: false, vips: [] }),
+      list({ ...item, ends_final: false, vips: [] }),
     );
 
-    expect(found).toMatchObject({ live: true, endsFinal: false, margins: [] });
+    expect(found).toMatchObject({ endsFinal: false, margins: [] });
   });
 
   it("drops items it cannot identify or whose VIPs are missing", () => {

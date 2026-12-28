@@ -16,8 +16,6 @@ export interface ListedReplay {
   startTime: string | null;
   /** False when the replay stops before the contest ended, so its margins are not final. */
   endsFinal: boolean;
-  /** The item points at the file written while the contest ran. */
-  live: boolean;
   /** ISO timestamp after which the replay is gone; null when not said. */
   expiresAt: string | null;
   /** One per VIP, in the file's order: points from the cash line, null when unknown. */
@@ -54,7 +52,6 @@ function parseItem(value: unknown): ListedReplay | null {
     name,
     startTime: time(value.start_time),
     endsFinal: value.ends_final === true,
-    live: value.live === true,
     expiresAt: time(value.expires_at),
     margins: value.vips.map(margin),
   };

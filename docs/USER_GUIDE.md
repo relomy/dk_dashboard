@@ -18,7 +18,7 @@
 ## Main pages
 
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
-- `Contests`: running and finished contests of every sport, described [below](#contests).
+- `Contests`: running, upcoming and finished contests of every sport, described [below](#contests).
 - `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
 - `Shifts (/shifts/:sport)`: where each VIP stands against the cash line and what moved since you last looked, with a way into the contest's replay. Old `/shifts/:sport/timeline` addresses open this page.
 - `Health`: snapshot freshness and per-sport status diagnostics.

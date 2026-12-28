@@ -14,7 +14,7 @@ Returns `results/recent.json` unchanged: the primary contests finished in the la
 
 ## `GET /api/replays`
 
-Returns `results/replays.json` unchanged: every contest that has a replay. `404` (`replay_list_not_found`) means there is no list yet, and the Contests page shows what the other sources give; any other failure makes it say the replays could not be loaded. dk_results owns the format (version 1, relomy/dk_results#498). The dashboard reads it in `src/lib/replayList.ts`: `schema_version` (only `1`) and `replays[]` with `contest_id` (digits), `sport` (the snapshot's sport key), `contest_name`, `start_time`, `ends_final`, `live`, `expires_at` and `vips[].margin` (points from the cash line, or null). Items past `expires_at` are hidden.
+Returns `results/replays.json` unchanged: every contest that has a replay. `404` (`replay_list_not_found`) means there is no list yet, and the Contests page shows what the other sources give; any other failure makes it say the replays could not be loaded. dk_results owns the format (version 1, relomy/dk_results#498). The dashboard reads it in `src/lib/replayList.ts`: `schema_version` (only `1`) and `replays[]` with `contest_id` (digits), `sport` (the snapshot's sport key), `contest_name`, `start_time`, `ends_final`, `expires_at` and `vips[].margin` (points from the cash line, or null). Items past `expires_at` are hidden.
 
 ## `GET /api/replay?contest_id=...`
 

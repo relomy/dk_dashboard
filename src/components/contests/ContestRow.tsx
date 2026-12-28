@@ -6,6 +6,7 @@ import { LOOK_AGAIN_MS } from "../../hooks/useReplay";
 import { vipSummary, type ContestItem } from "../../lib/contestList";
 import { phoneSportLabel } from "../../lib/phoneSports";
 import Payout from "../Payout";
+import { LiveDot } from "../phone/GameLine";
 import PositionBar from "../PositionBar";
 import { ReplayLink } from "../replay/ReplayLink";
 import { MarginStrip } from "./MarginStrip";
@@ -17,13 +18,7 @@ function Icon({ item }: { item: ContestItem }) {
   if (item.kind === "running") {
     return (
       <span className="mt-0.5 grid size-7 place-items-center rounded-full bg-secondary">
-        <i
-          aria-hidden="true"
-          className={cn(
-            "size-2 rounded-full bg-status-fresh",
-            item.progress?.stale ? "opacity-40" : "motion-safe:animate-pulse",
-          )}
-        />
+        <LiveDot still={item.progress?.stale ?? false} className="mr-0" />
       </span>
     );
   }

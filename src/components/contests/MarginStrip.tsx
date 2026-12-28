@@ -1,10 +1,5 @@
 import { bestMargin } from "../../lib/contestList";
-import { formatPoints } from "../../lib/format";
-
-/** Signed with a true minus sign: "+12.98", "−3.70". */
-function signed(margin: number): string {
-  return `${margin < 0 ? "−" : "+"}${formatPoints(Math.abs(margin))}`;
-}
+import { signedMargin } from "../../lib/panel";
 
 /** The best VIP's margin over a line with a dot per VIP; the cash line is the middle mark. */
 export function MarginStrip({ margins }: { margins: (number | null)[] }) {
@@ -17,7 +12,7 @@ export function MarginStrip({ margins }: { margins: (number | null)[] }) {
       <span className="text-[15px] font-semibold">
         <span className="text-xs font-normal text-muted-foreground">best</span>{" "}
         <span className={best < 0 ? "text-non-cashing" : "text-cashing"}>
-          {signed(best)}
+          {signedMargin(best)}
         </span>
       </span>
       <svg
