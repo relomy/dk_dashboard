@@ -17,6 +17,7 @@ import {
 } from "./liveView";
 import { PhoneTabBar } from "./PhoneTabBar";
 import PlayersView from "./PlayersView";
+import { CrowdZoomProvider } from "./CrowdZoomProvider";
 import { NoTrains, TrainTabs, TrainView } from "./TrainView";
 import { NoVips, VipTabs, VipView } from "./VipView";
 
@@ -266,7 +267,9 @@ function CommandCenter({
             "md:p-0 md:pb-7",
           )}
         >
-          {main}
+          <CrowdZoomProvider contestKey={`${model.sport}:${model.contest.id}`}>
+            {main}
+          </CrowdZoomProvider>
         </div>
 
         {isPhone || view === "leverage" ? null : (

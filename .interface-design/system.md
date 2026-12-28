@@ -162,6 +162,14 @@ accessible label.
 - The crowd (VIPs and Trains panel): one dot per standings entry, coloured by which side of the cash line it is on
   (neutral with no line or before the start), lit for the selected pile, VIP avatar pins with stems above, three axis
   figures below. It is one image with a text description; the tabs and rail are the keyboard route between VIPs.
+- Crowd zoom (phones only): when a few high scores squash the rest, the crowd opens on a range that leaves out only
+  those, at most a tenth of the entries, if that widens the rest at least one and a half times. The cash line and the
+  selected VIP or Train stay in range. A quiet text button in its own `28px` row under the axis, at the right edge,
+  reads "N higher" with a chevron, or "Zoom in"; its `44px` touch area reaches down and sideways only. No button and no
+  row where zooming would not help, with no cash line, or before the start. The choice lasts until the sport or contest
+  changes. Dots, line and label glide together.
+- Phone tabs over a panel: a side of the strip with more to scroll to fades out; the fade stops short of the selected
+  tab.
 - The ownership panel (Players, from tablets up): one bar per player, grouped final, in play, not started, most owned
   first; width and height both show ownership, with ownership DraftKings has not revealed hatched at the end. A drag or a
   hover reads a bar; a filter or a search dims the rest. It is one image with a text description.

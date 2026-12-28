@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useIsPhone } from "../../hooks/useMediaQuery";
 import { squareCorners, type Mood, type Tone } from "../../lib/panel";
 import { PANEL_MOOD, TONE_TEXT } from "./presentation";
+import { useEdgeFade } from "./useEdgeFade";
 
 export interface FocusTab {
   key: string;
@@ -19,7 +21,7 @@ export interface FocusTab {
 
 /**
  * The phone's tabs over the panel. Up to three share the width; more scroll sideways, three and a
- * sliver showing, with the selected one centred.
+ * sliver showing, with the selected one centred and an edge with more beyond it faded.
  */
 export function FocusTabs({
   label,
@@ -57,6 +59,8 @@ export function FocusTabs({
     observer.observe(strip);
     return () => observer.disconnect();
   }, [activeKey]);
+  // After the centring, so it reads where the strip landed.
+  useEdgeFade(nav, useIsPhone());
 
   return (
     <nav
