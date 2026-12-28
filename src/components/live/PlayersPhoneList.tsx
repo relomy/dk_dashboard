@@ -13,13 +13,13 @@ import {
   leadFigure,
   smallFigures,
   sortsFor,
+  stripFilters,
 } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
 import NoPlayers from "./NoPlayers";
 import { LINEUP_COLUMN } from "./presentation";
 import { FilterBar, SortBar } from "./PlayersPhoneControls";
 import { PlayerRow, type RowContext } from "./PlayersPhoneRow";
-import { useGlide } from "./useGlide";
 
 interface PhoneListProps {
   model: LiveModel;
@@ -33,6 +33,9 @@ interface PhoneListProps {
   vipsOf: RowContext["vipsOf"];
   avatarHref: RowContext["avatarHref"];
   unrevealed: LiveGame | null;
+  /** The strip above holds the groups and counts, so the row under it keeps only "Still to play". */
+  stripped: boolean;
+  picked: string | null;
 }
 
 /** The phone's Players: filters, sorts and unboxed rows led by the number sorted by. */
@@ -48,12 +51,17 @@ function PhoneList({
   vipsOf,
   avatarHref,
   unrevealed,
+  stripped,
+  picked,
 }: PhoneListProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const { ref, remember } = useGlide(`${sort.key} ${sort.dir} ${filter}`);
   const { pool, liveGolf: golf, sport } = model;
   const { state } = model.contest;
   const lead = leadFigure(sort.key);
+  const offered = stripped ? stripFilters(pool) : filtersFor(pool, state);
+  // A filter that is on stays offered, so it can be turned off.
+  if (stripped && filter === "still-to-play" && !offered.includes(filter))
+    offered.push(filter);
   const context: RowContext = {
     sport,
     golf,
@@ -77,28 +85,25 @@ function PhoneList({
       : null;
 
   return (
-    <div ref={ref} className={LINEUP_COLUMN}>
+    <div className={LINEUP_COLUMN}>
       <FilterBar
-        filters={filtersFor(pool, state).map((key) => ({
+        filters={offered.map((key) => ({
           key,
           count: queryPool(pool, { search: "", filter: key, sort }).length,
         }))}
         filter={filter}
-        onFilter={(next) => {
-          remember();
-          onFilter(next);
-        }}
+        onFilter={(next) =>
+          onFilter(stripped && next === filter ? "all" : next)
+        }
         search={search}
         onSearch={onSearch}
         note={<BehindBadge minutes={behind} />}
+        listed={stripped ? rows.length : null}
       />
       <SortBar
         sorts={sortsFor(state)}
         sort={sort}
-        onSort={(key) => {
-          remember();
-          onSort(key);
-        }}
+        onSort={onSort}
         small={context.small}
       />
       {rows.length === 0 ? (
@@ -114,6 +119,12 @@ function PhoneList({
               context={context}
               dimmed={isDimmed(player, pool)}
               open={open.has(player.key)}
+              picked={player.key === picked}
+              unheld={
+                model.vips.length > 0 &&
+                state !== "upcoming" &&
+                player.vipIndexes.length === 0
+              }
               onToggle={() => toggle(player.key)}
             />
           ))}

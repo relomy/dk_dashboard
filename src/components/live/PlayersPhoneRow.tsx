@@ -228,12 +228,18 @@ export function PlayerRow({
   context,
   dimmed,
   open,
+  picked,
+  unheld,
   onToggle,
 }: {
   player: LivePoolPlayer;
   context: RowContext;
   dimmed: boolean;
   open: boolean;
+  /** Kept from the strip above. */
+  picked: boolean;
+  /** No VIP has the player, so the line under the row is grey. */
+  unheld: boolean;
   onToggle: () => void;
 }) {
   const detailId = useId();
@@ -246,7 +252,13 @@ export function PlayerRow({
     <li
       data-row-id={player.key}
       data-dimmed={dimmed || undefined}
-      className="relative bg-background tabular-nums"
+      data-picked={picked || undefined}
+      className={cn(
+        "relative tabular-nums",
+        picked
+          ? "bg-[color-mix(in_oklab,var(--foreground)_9%,var(--background))]"
+          : "bg-background",
+      )}
     >
       <button
         type="button"
@@ -323,9 +335,14 @@ export function PlayerRow({
         )}
         <span
           data-bar={lead}
+          data-unheld={unheld || undefined}
           className={cn(
             fill,
-            lead === "own" ? "bg-cash-line" : "bg-foreground",
+            unheld
+              ? "bg-[color-mix(in_oklab,var(--foreground)_62%,var(--background))]"
+              : lead === "own"
+                ? "bg-cash-line"
+                : "bg-foreground",
           )}
           style={{ width: `${bar.fill * 100}%` }}
         />

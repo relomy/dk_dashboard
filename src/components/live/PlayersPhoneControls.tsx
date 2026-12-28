@@ -74,6 +74,7 @@ export function FilterBar({
   search,
   onSearch,
   note,
+  listed,
 }: {
   filters: { key: PoolFilter; count: number }[];
   filter: PoolFilter;
@@ -82,7 +83,11 @@ export function FilterBar({
   onSearch: (search: string) => void;
   /** Sits before the search icon. */
   note: React.ReactNode;
+  /** How many players the list has, shown first; null where the filters carry the counts. */
+  listed: number | null;
 }) {
+  const count =
+    listed === null ? null : `${listed} ${listed === 1 ? "player" : "players"}`;
   const [opened, setOpened] = useState(false);
   const open = opened || search !== "";
   const trigger = useRef<HTMLButtonElement>(null);
@@ -99,9 +104,17 @@ export function FilterBar({
     setOpened(false);
   };
 
+  const announced =
+    count === null ? null : (
+      <p role="status" className={open ? "sr-only" : "shrink-0 text-[13px]"}>
+        {count}
+      </p>
+    );
+
   if (open) {
     return (
       <div className="flex h-[52px] items-center gap-1 pt-2 pr-1.5 pl-4">
+        {announced}
         <input
           ref={input}
           type="search"
@@ -128,7 +141,12 @@ export function FilterBar({
 
   return (
     <div className="flex h-[52px] items-center gap-2 pt-2 pr-1.5 pl-4">
-      <FilterButtons filters={filters} filter={filter} onFilter={onFilter} />
+      {announced}
+      {filters.length > 0 ? (
+        <FilterButtons filters={filters} filter={filter} onFilter={onFilter} />
+      ) : (
+        <span className="flex-1" />
+      )}
       {note}
       <button
         ref={trigger}

@@ -79,7 +79,7 @@ const tableRows = () =>
     .map((row) => row.textContent);
 const dimmedBars = () =>
   screen
-    .getAllByTestId("ownership-bar")
+    .getAllByTestId("strip-slice")
     .filter((bar) => bar.dataset.dimmed)
     .map((bar) => bar.dataset.player);
 
@@ -189,17 +189,24 @@ describe("Live game strip", () => {
   it("goes back to every player of a game when another is chosen", async () => {
     stubPhone();
     await renderLive(slate());
-    fireEvent.click(screen.getByRole("button", { name: /^On a VIP/ }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /on (your|every) VIP$|on some VIPs$/,
+      }),
+    );
 
     fireEvent.click(chip(/GB at TB/));
 
-    expect(screen.getByRole("button", { name: /^All/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: /on (your|every) VIP$/ }),
+    ).toHaveAttribute("aria-pressed", "false");
     expect(players()).toEqual([expect.stringContaining("Mayfield")]);
 
-    fireEvent.click(screen.getByRole("button", { name: /^On a VIP/ }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /on (your|every) VIP$|on some VIPs$/,
+      }),
+    );
     expect(screen.getByText("No players match.")).toBeInTheDocument();
   });
 

@@ -211,6 +211,7 @@ function CommandCenter({
         model={model}
         isPhone={isPhone}
         game={chosenGame}
+        onChooseGame={chooseGame}
         vipHref={(key) => searchFor("vips", { vip: key })}
       />
     );

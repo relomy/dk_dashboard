@@ -13,12 +13,15 @@ import {
   type PoolSortKey,
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
+import { holdingOf, playerStrip, type Holding } from "../../lib/playerStrip";
 import CutPanel from "./CutPanel";
 import NoPlayers from "./NoPlayers";
 import OwnershipPanel from "./OwnershipPanel";
+import PlayerStrip from "./PlayerStrip";
 import type { AvatarVip } from "./atoms";
 import PhoneList from "./PlayersPhoneList";
 import PlayersTable from "./PlayersTable";
+import { useGlide } from "./useGlide";
 
 /** From tablets up the panel hangs from the top bar. */
 const PANEL_EDGE = "md:rounded-t-none";
@@ -28,23 +31,55 @@ interface PlayersViewProps {
   isPhone: boolean;
   /** The chosen game, whose players alone are listed; null for all of them. */
   game: LiveGame | null;
+  /** Chooses a game; choosing the chosen one clears it. */
+  onChooseGame: (id: string) => void;
   /** The `search` of a link that opens a VIP. */
   vipHref: (vipKey: string) => string;
 }
 
 /** The player pool under its ownership panel: a list on phones, a table from tablets up. */
-function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
+function PlayersView({
+  model,
+  isPhone,
+  game,
+  onChooseGame,
+  vipHref,
+}: PlayersViewProps) {
   // Null until the user sorts, so the default can follow the contest.
   const [chosen, setChosen] = useState<PoolSort | null>(null);
   const [filter, setFilter] = useState<PoolFilter>("all");
   const [search, setSearch] = useState("");
-  // Choosing or clearing a game starts from every player.
+  const [group, setGroup] = useState<Holding | null>(null);
+  // The player kept from the strip; `leftGame` is the game that keeping them cleared.
+  const [pick, setPick] = useState<{ key: string; leftGame: string | null }>();
+  // Choosing or clearing a game, or another sport, starts from every player.
   const gameId = game?.id ?? null;
-  const [filteredFor, setFilteredFor] = useState(gameId);
-  if (gameId !== filteredFor) {
-    setFilteredFor(gameId);
-    setFilter("all");
+  const [shownFor, setShownFor] = useState({ sport: model.sport, gameId });
+  if (shownFor.sport !== model.sport || shownFor.gameId !== gameId) {
+    setShownFor({ sport: model.sport, gameId });
+    const keeping =
+      shownFor.sport === model.sport &&
+      gameId === null &&
+      pick?.leftGame === shownFor.gameId;
+    if (!keeping) {
+      setFilter("all");
+      setGroup(null);
+      setPick(undefined);
+    }
   }
+  const stripView = useMemo(
+    () => (isPhone ? playerStrip(model) : null),
+    [model, isPhone],
+  );
+  const kept = stripView
+    ? model.pool.find((player) => player.key === pick?.key)
+    : undefined;
+  // A player who leaves the pool is let go.
+  if (stripView && pick && !kept) setPick(undefined);
+  const picked = kept?.key ?? null;
+  const inGroup = stripView?.groups.some((each) => each.holding === group)
+    ? group
+    : null;
 
   // Sorts and filters that mean nothing are hidden; a hidden choice falls back to the default.
   const { state } = model.contest;
@@ -54,16 +89,42 @@ function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
     const key = sorts[0] ?? "own";
     return { key, dir: defaultSortDir(key) };
   }, [chosen, state]);
-  if (!filtersFor(model.pool, state).includes(filter)) {
-    setFilter("all");
-  }
+  // A filter the list no longer offers is dropped; beside the strip, one that is on stays.
+  const stale = stripView
+    ? filter === "on-a-vip" ||
+      (filter === "still-to-play" &&
+        !model.pool.some(
+          (player) =>
+            player.gameStatus === "pre-game" ||
+            player.gameStatus === "in-progress",
+        ))
+    : !filtersFor(model.pool, state).includes(filter);
+  if (stale && filter !== "all") setFilter("all");
 
-  const rows = useMemo(() => {
-    const queried = queryPool(model.pool, { search, filter, sort });
-    return game
-      ? queried.filter((player) => playsIn(player.team, game))
-      : queried;
-  }, [model.pool, search, filter, sort, game]);
+  // What the chosen game and "Still to play" leave, then the search and the group.
+  const inGame = useMemo(
+    () =>
+      queryPool(model.pool, { search: "", filter, sort }).filter(
+        (player) => !game || playsIn(player.team, game),
+      ),
+    [model.pool, filter, sort, game],
+  );
+  const matching = useMemo(() => {
+    const found = new Set(
+      queryPool(model.pool, { search, filter, sort }).map(
+        (player) => player.key,
+      ),
+    );
+    return inGame.filter(
+      (player) =>
+        found.has(player.key) &&
+        (!inGroup || holdingOf(player, stripView?.vipCount ?? 0) === inGroup),
+    );
+  }, [model.pool, search, filter, sort, inGame, inGroup, stripView]);
+  // The kept player leads the list, and a data refresh never takes their row away.
+  const rows = kept
+    ? [kept, ...matching.filter((player) => player.key !== kept.key)]
+    : matching;
   const unrevealed =
     game && !model.pool.some((player) => playsIn(player.team, game))
       ? game
@@ -76,14 +137,51 @@ function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
         : { key, dir: defaultSortDir(key) },
     );
 
-  // What the panel keeps bright; null when no game, filter or search is on.
-  const lit = useMemo(
-    () =>
-      !game && filter === "all" && !search.trim()
-        ? null
-        : new Set(rows.map((player) => player.key)),
-    [rows, game, filter, search],
+  // What the panel keeps bright; null when no game, filter, search or group is on.
+  const lit =
+    !game && filter === "all" && !search.trim() && !inGroup
+      ? null
+      : new Set(matching.map((player) => player.key));
+  const eligible =
+    !game && filter === "all"
+      ? null
+      : new Set(inGame.map((player) => player.key));
+
+  const { ref, remember } = useGlide(
+    `${sort.key} ${sort.dir} ${filter} ${inGroup} ${picked}`,
   );
+  // Changing what is listed lets go of the kept player; sorting and refreshes do not.
+  const change =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      remember();
+      setPick(undefined);
+      set(value);
+    };
+  const sortBy = (key: PoolSortKey) => {
+    remember();
+    toggleSort(key);
+  };
+
+  /** Keeps a player, first clearing whatever would leave their row out. */
+  const keep = (key: string | null) => {
+    remember();
+    const player = model.pool.find((each) => each.key === key);
+    if (!player) {
+      setPick(undefined);
+      return;
+    }
+    const vipCount = stripView?.vipCount ?? 0;
+    if (inGroup && holdingOf(player, vipCount) !== inGroup) setGroup(null);
+    const only = [player];
+    if (queryPool(only, { search: "", filter, sort }).length === 0)
+      setFilter("all");
+    if (queryPool(only, { search, filter: "all", sort }).length === 0)
+      setSearch("");
+    const leaves = game && !playsIn(player.team, game) ? game.id : null;
+    setPick({ key: player.key, leftGame: leaves });
+    if (leaves) onChooseGame(leaves);
+  };
 
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
     player.vipIndexes.map((index) => ({
@@ -97,19 +195,29 @@ function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
     model,
     rows,
     sort,
-    onSort: toggleSort,
+    onSort: sortBy,
     filter,
-    onFilter: setFilter,
+    onFilter: change(setFilter),
     search,
-    onSearch: setSearch,
+    onSearch: change(setSearch),
     vipsOf,
     avatarHref,
     unrevealed,
   };
 
   return (
-    <div>
-      {model.liveGolf?.projectedCut ? (
+    <div ref={ref}>
+      {stripView ? (
+        <PlayerStrip
+          view={stripView}
+          group={inGroup}
+          onGroup={change(setGroup)}
+          lit={lit}
+          eligible={eligible}
+          picked={picked}
+          onPick={keep}
+        />
+      ) : model.liveGolf?.projectedCut ? (
         <CutPanel
           cut={model.liveGolf.projectedCut}
           pool={model.pool}
@@ -118,7 +226,12 @@ function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
           className={PANEL_EDGE}
         />
       ) : (
-        <OwnershipPanel model={model} lit={lit} className={PANEL_EDGE} />
+        <OwnershipPanel
+          model={model}
+          lit={lit}
+          gameLine={!isPhone}
+          className={PANEL_EDGE}
+        />
       )}
       <h2 className="sr-only">Players</h2>
       {model.pool.length === 0 ? (
@@ -130,7 +243,11 @@ function PlayersView({ model, isPhone, game, vipHref }: PlayersViewProps) {
           )}
         </p>
       ) : isPhone ? (
-        <PhoneList {...listProps} />
+        <PhoneList
+          {...listProps}
+          stripped={stripView !== null}
+          picked={picked}
+        />
       ) : (
         <PlayersTable {...listProps} />
       )}

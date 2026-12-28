@@ -50,6 +50,13 @@
   On a phone it is a list: the number sorted by is large on each row (ownership for A–Z), and opening a row shows
   salary, projection and pace (golf: its chances) and a button for each VIP who has the player. "Still to play" hides
   without game status or once everything is final, and "On a VIP" before the start.
+- Phone Players strip (a contest under way or finished, with VIPs, outside golf's projected cut): one slice per owned
+  player, grouped by on every VIP, on some and on none. A slice's width is ownership and its fill is points; gold means a
+  VIP has the player. The headline names the most owned player no VIP has. Drag across the strip to read players; tap
+  one to keep it, which moves its row to the top, and tap again to let go. The three group buttons below filter the list,
+  replacing "All" and "On a VIP"; "Still to play" then shows only when it would narrow the list. While a VIP has a hidden
+  lineup spot the wording is "showing", since that VIP may have the player. With several games a bar splits ownership
+  into done, playing and to come.
 - Games (only when the snapshot carries two or more): a row under the top bar that swipes sideways on a phone, a "Games"
   list in the left rail from tablets up. Live games come first, then upcoming (start time, with the weekday on another
   day), unknown (matchup only) and final. A live game shows "11m left" when one of its players carries the minutes, else

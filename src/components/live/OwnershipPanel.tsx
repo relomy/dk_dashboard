@@ -194,13 +194,18 @@ function Chart({
 function OwnershipPanel({
   model,
   lit,
+  gameLine,
   className,
 }: {
   model: LiveModel;
+  gameLine: boolean;
   lit: ReadonlySet<string> | null;
   className?: string;
 }) {
-  const view = useMemo(() => ownershipPanel(model), [model]);
+  const view = useMemo(
+    () => ownershipPanel(model, { gameLine }),
+    [model, gameLine],
+  );
   return (
     <section aria-label="Ownership" className={cn(OWNERSHIP_PANEL, className)}>
       {view.status === null ? null : (

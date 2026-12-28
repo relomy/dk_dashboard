@@ -74,6 +74,16 @@ export function filtersFor(
   ];
 }
 
+/** Beside the strip, "Still to play" is the only filter, and only when it would narrow the list. */
+export function stripFilters(pool: LivePoolPlayer[]): PoolFilter[] {
+  const final = pool.some((player) => player.gameStatus === "final");
+  const left = pool.some(
+    (player) =>
+      player.gameStatus === "pre-game" || player.gameStatus === "in-progress",
+  );
+  return final && left ? ["still-to-play"] : [];
+}
+
 /** A player revealed but not started has no points or value yet; golf has no game to start. */
 const notStarted = (player: LivePoolPlayer) => player.gameStatus === "pre-game";
 

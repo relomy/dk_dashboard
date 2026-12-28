@@ -168,10 +168,9 @@ describe("phone Players filters and search", () => {
     stubPhone();
     await renderLive(golf(), PATH);
 
-    expect(filters()?.map((text) => text?.replace(/ \d+$/, ""))).toEqual([
-      "All",
-      "On a VIP",
-    ]);
+    expect(
+      screen.queryByRole("button", { name: /^Still to play/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("swaps the filters for a search field that matches names and teams", async () => {
