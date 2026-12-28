@@ -88,12 +88,12 @@ function open(path: string) {
   );
 }
 
+/** In local time, as the replay writes it. */
 const time = (at: string) =>
-  new Intl.DateTimeFormat("en-US", {
+  new Date(at).toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "America/New_York",
-  }).format(new Date(at));
+  });
 const marked = async () =>
   (await screen.findByText(/^You last looked at/)).textContent;
 
