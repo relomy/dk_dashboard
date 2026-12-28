@@ -495,6 +495,92 @@ function liveFiles(w: World): Record<string, ReplayFile> {
   };
 }
 
+/** The same play spread over four days of golf, 32 updates a day, with golfers for players. */
+function overFourDays(source: ReplayFile): ReplayFile {
+  const DAY_STEPS = 32;
+  // Play starts at 10 AM in New York, with an update every 15 minutes.
+  const moved = (step: number) =>
+    START -
+    3 * 3_600_000 +
+    Math.floor(step / DAY_STEPS) * 24 * 3_600_000 +
+    (step % DAY_STEPS) * 3 * STEP_MS;
+  const at = (step: number) =>
+    new Date(moved(step)).toISOString().replace(".000Z", "Z");
+  const golfer = (i: number) =>
+    `${FIRST[(i * 3) % FIRST.length]} ${LAST[(i * 5) % LAST.length]}`;
+  const names = new Map(
+    Object.keys(source.players).map((key, i) => [key, golfer(i)]),
+  );
+  return {
+    ...source,
+    sport: "golf",
+    start_time: at(0),
+    completed_at: at(source.steps.length - 1),
+    steps: source.steps.map((step, i) => ({ ...step, at: at(i) })),
+    players: Object.fromEntries(
+      Object.entries(source.players).map(([key, player]) => [
+        key,
+        {
+          ...player,
+          name: names.get(key) ?? player.name,
+          position: "G",
+          team: "",
+          game_start: at(0),
+        },
+      ]),
+    ),
+    vips: source.vips.map((vip) => ({
+      ...vip,
+      lineups: vip.lineups.map((item) => ({
+        ...item,
+        slots: item.slots.map((slot) => ({ ...slot, slot: "G" })),
+      })),
+      turning_points: vip.turning_points.map((point) => ({
+        ...point,
+        player: point.player && {
+          ...point.player,
+          name: names.get(point.player.player_key) ?? point.player.name,
+        },
+      })),
+    })),
+  };
+}
+
+/** A golf contest over several days, one with no VIPs, and one the feed picked up 25 minutes late. */
+function finishedExtras(w: World): Record<string, ReplayFile> {
+  const golf = file(w, cast(w, 3), {
+    id: "900000006",
+    name: "GOLF $20 Four Day Double Up",
+    vips: NAMES,
+    hides: false,
+  });
+  const empty = file(w, [], {
+    id: "900000007",
+    name: "NFL $10 Double Up",
+    vips: NAMES,
+    hides: false,
+  });
+  const late = file(w, cast(w, 3), {
+    id: "900000008",
+    name: "NFL Late Start Double Up",
+    vips: NAMES,
+    hides: true,
+  });
+  const picked = keep(
+    late,
+    Array.from({ length: STEPS - 5 }, (_, step) => step + 5),
+  );
+  // The producer has nothing to compare a file's first step with, so no turning point there.
+  for (const vip of picked.vips) {
+    vip.turning_points = vip.turning_points.filter((point) => point.step > 0);
+  }
+  return {
+    "900000006": overFourDays(golf),
+    "900000007": empty,
+    "900000008": picked,
+  };
+}
+
 export function replayFiles(): Record<string, ReplayFile> {
   const w = world(20261220);
   const three = file(w, cast(w, 3), {
@@ -535,5 +621,6 @@ export function replayFiles(): Record<string, ReplayFile> {
       ends_final: false,
       entry_count: null,
     },
+    ...finishedExtras(w),
   };
 }

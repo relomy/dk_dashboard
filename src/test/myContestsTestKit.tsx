@@ -67,13 +67,12 @@ export function stubApi(options: { results: unknown; saved?: string | null }) {
   );
 }
 
-export function renderAt(path: string) {
+export function renderAt(
+  path: string,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
@@ -128,6 +127,15 @@ export async function waitForResultsApplied(queryClient: QueryClient) {
       "success",
     ),
   );
+  // React Query notifies observers on a timer, so flush one macrotask for the render.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+/** Waits until no query is in flight and the result has rendered, so an absence means something. */
+export async function settled(client: QueryClient) {
+  await vi.waitFor(() => expect(client.isFetching()).toBe(0));
   // React Query notifies observers on a timer, so flush one macrotask for the render.
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));

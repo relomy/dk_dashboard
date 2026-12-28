@@ -2,6 +2,66 @@
   "schema_version": 1,
   "contests": [
     {
+      "contest_id": "900000001",
+      "sport": "NFL",
+      "name": "NFL Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": "2026-12-21T04:25:00Z",
+      "entry_fee_cents": 500,
+      "entry_count": 367,
+      "paid_places": 160,
+      "is_primary": false,
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 180.5, "payout_cents": 900 },
+        { "name": "Mock", "rank": 2, "points": 171.2, "payout_cents": 900 }
+      ]
+    },
+    {
+      "contest_id": "900000006",
+      "sport": "GOLF",
+      "name": "GOLF $20 Four Day Double Up",
+      "start_time": "2026-12-20T15:00:00Z",
+      "completed_at": "2026-12-23T22:15:00Z",
+      "entry_fee_cents": 500,
+      "entry_count": 367,
+      "paid_places": 160,
+      "is_primary": false,
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 180.5, "payout_cents": 900 },
+        { "name": "Mock", "rank": 2, "points": 171.2, "payout_cents": 900 }
+      ]
+    },
+    {
+      "contest_id": "900000007",
+      "sport": "NFL",
+      "name": "NFL $10 Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": "2026-12-21T04:25:00Z",
+      "entry_fee_cents": 500,
+      "entry_count": 367,
+      "paid_places": 160,
+      "is_primary": false,
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 180.5, "payout_cents": 900 },
+        { "name": "Mock", "rank": 2, "points": 171.2, "payout_cents": 900 }
+      ]
+    },
+    {
+      "contest_id": "900000008",
+      "sport": "NFL",
+      "name": "NFL Late Start Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": "2026-12-21T04:25:00Z",
+      "entry_fee_cents": 500,
+      "entry_count": 367,
+      "paid_places": 160,
+      "is_primary": false,
+      "entries": [
+        { "name": "topdog", "rank": 1, "points": 180.5, "payout_cents": 900 },
+        { "name": "Mock", "rank": 2, "points": 171.2, "payout_cents": 900 }
+      ]
+    },
+    {
       "contest_id": "mock-nfl-1",
       "sport": "NFL",
       "name": "NFL $50K Mock Sunday Million",

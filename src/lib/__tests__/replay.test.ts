@@ -79,9 +79,10 @@ describe("parseReplay", () => {
   });
 
   it.each(readdirSync(MOCKS))("reads the synthetic fixture %s", (name) => {
-    expect(
-      parseReplay(json(`${MOCKS}/${name}`)).vips.length,
-    ).toBeGreaterThanOrEqual(3);
+    const { length } = parseReplay(json(`${MOCKS}/${name}`)).vips;
+    // 900000007 is the contest with no VIPs; every other has at least three.
+    if (name === "900000007.json") expect(length).toBe(0);
+    else expect(length).toBeGreaterThanOrEqual(3);
   });
 
   // The producer's goldens arrive with `npm run contract:sync` once its schema is pinned.

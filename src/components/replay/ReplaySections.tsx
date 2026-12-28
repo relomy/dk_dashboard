@@ -10,6 +10,7 @@ import {
   replayCaption,
   stepTime,
   timeLabel,
+  timeParts,
   turningText,
 } from "../../lib/replayView";
 import { VipAvatar } from "../live/atoms";
@@ -225,12 +226,14 @@ export function TurningPoints({
         <p className="text-[13px] text-muted-foreground">
           {vip.turningPoints.length > 0
             ? "Tap one to go to that moment"
-            : "None: the margin moved only a little"}
+            : "None: no crossing that held and no sudden swing"}
         </p>
       </div>
       <ol className="md:mx-7 xl:mx-0">
         {points.map((point, index) => {
-          const { time, title, detail, margin } = turningText(replay, point);
+          const { title, detail, margin } = turningText(replay, point);
+          const iso = replay.steps[point.step]?.at ?? "";
+          const { day, clock } = timeParts(replay, iso);
           return (
             <Fragment key={replay.steps[point.step]?.at}>
               {index === divider ? mark : null}
@@ -242,10 +245,14 @@ export function TurningPoints({
                   className="grid w-full grid-cols-[62px_minmax(0,1fr)_auto] items-baseline gap-2.5 px-4 py-[11px] text-left [--focus-offset:-2px] aria-[current]:bg-foreground/10 md:px-0 xl:grid-cols-[58px_minmax(0,1fr)_auto] xl:gap-2 xl:px-0"
                 >
                   <time
-                    dateTime={replay.steps[point.step]?.at}
+                    dateTime={iso}
                     className="text-[13px] whitespace-nowrap text-muted-foreground"
                   >
-                    {time}
+                    {/* The weekday sits above: beside the time it overruns the column. */}
+                    {day === null ? null : (
+                      <span className="block">{day} </span>
+                    )}
+                    {clock}
                   </time>
                   <span>
                     <b className="block text-[15px] leading-5 font-semibold xl:text-sm">

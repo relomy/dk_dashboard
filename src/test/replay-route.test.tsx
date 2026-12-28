@@ -217,3 +217,76 @@ describe("playback", () => {
     expect(now()).toBe(14);
   });
 });
+
+describe("what a replay cannot show", () => {
+  const startedBefore = (minutes: number) => {
+    const file = fullReplay();
+    const first = Date.parse(file.steps[0]!.at);
+    file.start_time = new Date(first - minutes * 60_000).toISOString();
+    return file;
+  };
+  const late = () => screen.queryByText(/after the contest began/);
+  const cashingFor = () => screen.getByText("Cashing for").parentElement;
+
+  it("says when the file starts over 12 minutes after the contest", async () => {
+    stubReplay(() => json(startedBefore(26)));
+    renderReplay();
+    await ready();
+
+    expect(late()).toHaveTextContent(
+      /^This replay starts at \d{1,2}:\d{2} [AP]M, after the contest began\.$/,
+    );
+    expect(cashingFor()).toHaveTextContent("of the replay");
+    expect(cashingFor()).not.toHaveTextContent("of the slate");
+  });
+
+  it("says nothing when the file starts within 12 minutes", async () => {
+    stubReplay(() => json(startedBefore(12)));
+    renderReplay();
+    await ready();
+
+    expect(late()).not.toBeInTheDocument();
+    expect(cashingFor()).toHaveTextContent("of the slate");
+  });
+
+  it("claims only what is known when there are no turning points", async () => {
+    const file = fullReplay();
+    file.vips[0]!.turning_points = [];
+    stubReplay(() => json(file));
+    renderReplay();
+    await ready();
+
+    expect(
+      screen.getByRole("region", { name: "Turning points" }),
+    ).toHaveTextContent("None: no crossing that held and no sudden swing");
+  });
+
+  it.each([
+    ["", "Back to My contests", "/my-contests"],
+    ["?from=live", "Back to Live", "/"],
+  ])("leads back from a replay with no VIPs%s", async (query, name, href) => {
+    stubReplay(() => json({ ...fullReplay(), vips: [] }));
+    renderReplay(query);
+
+    expect(
+      await screen.findByText("No VIPs are tracked in this contest."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+  });
+
+  it("sets the weekday above the time when the replay runs over days", async () => {
+    const file = fullReplay();
+    file.steps.at(-1)!.at = "2026-12-23T18:00:00Z";
+    stubReplay(() => json(file));
+    renderReplay();
+    await ready();
+    const [first] = within(
+      screen.getByRole("region", { name: "Turning points" }),
+    ).getAllByRole("button");
+    const time = first!.querySelector("time")!;
+
+    expect(time).toHaveTextContent(/^Sun \d{1,2}:\d{2} [AP]M$/);
+    expect(time.querySelector("span")).toHaveTextContent(/^Sun$/);
+    expect(time.querySelector("span")).toHaveClass("block");
+  });
+});
