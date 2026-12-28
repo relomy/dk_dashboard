@@ -1,18 +1,13 @@
 import { useId } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useReplay } from "../../hooks/useReplay";
+import { LOOK_AGAIN_MS, useReplay } from "../../hooks/useReplay";
 import type { LiveModel, LiveVip } from "../../lib/liveModel";
 import { replayPhase, replaySpark } from "../../lib/replayRunning";
 import { LINEUP_COLUMN } from "./presentation";
 
 const WIDTH = 76;
 const HEIGHT = 28;
-/**
- * The live file appears a few updates into a contest, and can come back after a long gap, so Live
- * keeps asking for as long as the contest runs.
- */
-const LOOK_AGAIN_MS = 5 * 60_000;
 
 /** The way into the replay while the contest runs, on the focused VIP. No file, no row. */
 export function ContestSoFar({

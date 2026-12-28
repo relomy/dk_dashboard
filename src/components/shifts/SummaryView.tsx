@@ -5,7 +5,7 @@ import { formatPoints, formatRank } from "../../lib/format";
 import type { LiveModel } from "../../lib/liveModel";
 import { summaryVips, type ShiftsComparison } from "../../lib/shifts";
 import { VipAvatar } from "../live/atoms";
-import { contestStateText, vipName } from "./shiftText";
+import { vipName } from "./shiftText";
 import { RowDetail, SummaryPanel } from "./SummaryDetail";
 import { SummaryTracks, type NamedVip } from "./SummaryTracks";
 import { sinceText } from "./summaryText";
@@ -53,7 +53,7 @@ function FinalStandings({ vips }: { vips: NamedVip[] }) {
   return (
     <div className="space-y-2">
       <p className="text-[13px] text-muted-foreground">
-        {contestStateText("completed")}.
+        The contest is complete: the final standings are in.
       </p>
       <ul aria-label="Final standings" className="-mx-4 md:mx-0">
         {ordered.map((vip) => (

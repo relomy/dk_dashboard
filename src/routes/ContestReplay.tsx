@@ -1,5 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { FactsStrip, Panel } from "../components/live/Panel";
 import { LINEUP_COLUMN } from "../components/live/presentation";
@@ -27,7 +32,7 @@ import {
   startsLate,
   stepTime,
 } from "../lib/replayView";
-import { readSeenMark } from "../lib/shifts";
+import { passedSeenMark, readSeenMark } from "../lib/shifts";
 
 const weekday = (iso: string | null) =>
   iso === null || Number.isNaN(Date.parse(iso))
@@ -107,12 +112,14 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
   const phase = replayPhase(replay, now);
   const running = phase === "running";
   // Read once, so the line doesn't move while the page is open. The page never writes the mark.
-  const [mark] = useState(() =>
+  const [stored] = useState(() =>
     readSeenMark(replay.sport, {
       name: replay.contestName,
       startTime: replay.startTime,
     }),
   );
+  // A Shifts link passes the mark from before that visit; it wins over the stored one.
+  const mark = passedSeenMark(useLocation().state) ?? stored;
   const seenAt = isOpen(replay) && mark !== null ? Date.parse(mark) : null;
   const [params] = useSearchParams();
   const fromLive = params.get("from") === "live";

@@ -70,12 +70,8 @@ function summaryVip(
   const lineAt = (score: number | null, over: number | null) =>
     score === null || over === null ? null : score - over;
   const scored = difference(points.from, points.to);
-  const players = (
-    prior ? lineupDiff(prior.players, vip.players).slots : []
-  ).filter(
-    (slot) =>
-      !slot.locked.to &&
-      ((slot.pointsMove ?? 0) !== 0 || slot.locked.from || slot.stats),
+  const players = (prior ? lineupDiff(prior.players, vip.players) : []).filter(
+    (slot) => (slot.pointsMove ?? 0) !== 0 || slot.revealed || slot.stats,
   );
   const total = cents(
     players.reduce((sum, slot) => sum + (slot.pointsMove ?? 0), 0),

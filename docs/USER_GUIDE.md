@@ -20,8 +20,8 @@
 - `Latest`: current snapshot across sports. Use refresh, VIP filter, and drill into sport pages.
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
 - `Sport`: one sport view with contests grouped by state and player pool search/sort.
-- `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For what changed between snapshots, see the Shifts Timeline below.
-- `Shifts (/shifts/:sport)`: the Summary tab shows where each VIP stands against the cash line and what moved since you last looked; the Timeline tab is a log of the sport's primary contest (see below).
+- `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
+- `Shifts (/shifts/:sport)`: where each VIP stands against the cash line and what moved since you last looked, with a way into the contest's replay. Old `/shifts/:sport/timeline` addresses open this page.
 - `Health`: snapshot freshness and per-sport status diagnostics.
 - `Settings`: manage local profiles used for VIP lineup filtering.
 
@@ -88,12 +88,15 @@
 
 ## Shifts Summary
 
+- A link at the right end of the Shifts heading opens the contest's replay: `Contest so far` while the contest runs,
+  `Replay` once it is finished. It is left out when the contest has no replay or one with no VIPs; while the contest
+  runs, a replay that appears is picked up within 5 minutes.
 - One row per VIP on a shared points scale, with the cash line as a fixed amber mark. A ring is where the VIP was, a dot is where they are now; green means cashing and rose means not. Level with the line counts as cashing.
 - Each row shows the VIP's points to cash. A VIP who crossed the cash line says why: what they scored and what the line did over the same stretch (`Fell out. Scored 12.30, but the line rose 23.52`). Other rows show points scored and rank.
 - Crossings come first, then the biggest moves in points to cash. A VIP with nothing new comes last and reads `No change`.
 - The heading says when the comparison starts and how far the cash line has moved since.
 - Tap a row on a phone to see the players who scored, newly revealed players and the stats line. On a wider screen they sit in a panel beside the rows.
-- Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Switching to the Timeline and back keeps them; reloading counts as leaving. So does coming back to a Shifts page left in a hidden tab for 10 minutes or more: the rows, and the Timeline divider, restart from the last moment you could see the Summary. A shorter absence keeps them.
+- Opening the Summary marks everything as seen, which clears the banner and the count in the top bar. The rows keep comparing from where you were before you opened it, and keep updating, until you leave the Shifts page. Opening the replay and coming back counts as leaving, and so does reloading. So does coming back to a Shifts page left in a hidden tab for 10 minutes or more: the rows restart from the last moment you could see the Summary. A shorter absence keeps them.
 - Anything that arrives while the tab is hidden stays unread until you can see the Summary.
 - Coming back to the dashboard within 10 minutes clears only the shifts that have been on screen while the tab was visible, such as a crossing in the banner or the sentence in a VIP panel. The count in the top bar does not count. After a longer absence nothing is cleared by itself.
 - Once the contest completes, the page shows final standings.
@@ -101,9 +104,9 @@
 ## Contest replay
 
 `/my-contests/:contestId/replay` plays back how a contest went, and follows it while it is running. A finished contest
-has two ways in: the Replay row under its name on its page in My contests, and Replay at the right end of Live's Final
-row, whose back link returns to Live. Both are left out when the contest has no replay or one with no VIPs. The way in
-while it runs is described [below](#following-a-running-contest).
+has three ways in: the Replay row under its name on its page in My contests, Replay at the right end of Live's Final
+row, whose back link returns to Live, and Replay in the Shifts heading. All are left out when the contest has no replay
+or one with no VIPs. The ways in while it runs are described [below](#following-a-running-contest).
 
 - The chart draws every VIP's margin over the cash line across the slate, with the cash line at zero. The chosen VIP is
   bold, green above the line and rose below; the others are thin lines in their own colours. Circles mark the chosen
@@ -123,39 +126,20 @@ while it runs is described [below](#following-a-running-contest).
 
 ### Following a running contest
 
-- While a contest runs, the VIP panel on Live has a row, "The contest so far", with a small line of the chosen VIP's
-  margin. It opens the replay on that VIP, and the back link there returns to Live. The row appears only when the contest
-  has a replay file that is still being updated; if updates resume after a gap, the row returns within 5 minutes.
+- While a contest runs, the Shifts heading has a `Contest so far` link, and the VIP panel on Live has a row, "The
+  contest so far", with a small line of the chosen VIP's margin. It opens the replay on that VIP, and the back link
+  there returns to Live. The row appears only when the contest has a replay file that is still being updated; if updates
+  resume after a gap, the row returns within 5 minutes.
 - The page is tagged Live and looks for an update every minute. The chart ends at "now", the play button reads "Replay so
   far" with the time of the last update under it, and the share of time cashing is "so far".
 - At the end of the chart the page follows each update. If you are looking back it stays on the time you chose (or the
   nearest one, once older steps are thinned out), and "Back to live" returns to the end.
 - A dashed line marks when you last looked at Shifts for this contest, and turning points, newest first, are divided
-  there. Both are left out if Shifts has nothing for the contest or that time is off the chart. Opening the replay does not
-  change what Shifts counts as seen.
+  there. Both are left out if Shifts has nothing for the contest or that time is off the chart. Opening the replay does
+  not change what Shifts counts as seen. Opened from the Shifts heading, the line marks where you had last looked before
+  that visit to Shifts, though opening Shifts has since marked everything seen.
 - When the last update is 12 minutes old the Live tag goes and the page says when updates stopped; it does not call the
   contest final. It then looks every 5 minutes, and stops once the last update is an hour old. Reload to look again.
-
-## Shifts Timeline
-
-- Open the `Timeline` tab on the Shifts page; it has its own address, `/shifts/:sport/timeline`, so you can reload straight into it.
-- Nothing is loaded until you open the tab. Opening fetches the newest 5 snapshots of the day (today's History manifest, topped up from yesterday's when today is short) and shows the newest 4 Steps, newest first.
-- Each Step is a card on a vertical rail, timestamped with its snapshot time (shown in your local time). It has one row per VIP that shifted between that snapshot and the one before it: the rank, points and distance-to-cash moves, any cash crossing (with the cash line move that caused it, when the line's move alone explains the crossing) and a collapsed lineup diff you can expand (`Lineup · N of M changed`). A cash line move or a contest state change is listed in its own Step.
-- Rows start as your active Profile's VIPs (the VIP filter below). A Profile with no rules follows every VIP.
-- The filter bar above the rail is always visible, with no collapsed form. Its strips scroll sideways on a phone. Chips are toggles:
-  - VIP: any VIP can be turned on or off. It is left out when your Profile follows a single VIP. It never hides contest-level items (the cash line move, contest state changes and the final standings, which list every VIP with your Profile's VIPs first).
-  - Kind: Rank & points, Player events, Cash line, Crossings and Contest state. A kind that is off hides that part of a row.
-  - High priority only: shows only cash crossings and contest state changes.
-  - Where a row keeps some parts and hides others, a `+N hidden` chip counts the hidden parts and reveals them when tapped. Rows and Steps with nothing left to show disappear. If nothing matches you get "No entries match these filters"; skipped snapshots and their Retry stay on the rail either way.
-  - Reset appears in the filter bar only while a filter is off its default. It puts the VIPs back to your Profile, every kind on and High priority only off; Compact stays as it is.
-  - The `High` badge on a row shows only while its High part (a cash crossing) is shown.
-- Compact shows the same Steps as one short line per change under the Step time, with no per-VIP block or lineup expander. When the contest has completed it adds one line per VIP, such as `Final: You 3rd, cashing`.
-- The range meter at the top of the rail shows how many snapshots are loaded out of the cap (`5 of 60 snapshots`) and the progress of a Load more. `Load more` at the tail of the rail adds older Steps; the loaded history ends with a note: `From HH:MM` when the window (today and yesterday) ends, the contest start when an earlier snapshot belongs to another contest, or a note that it stopped at the cap.
-- While the Timeline is open, new snapshots join at the top about every five minutes and are announced to screen readers (`New Step at 14:05`). If a refresh fails, a notice says so and the rail stays as it was.
-- The tabs follow the usual keyboard pattern: the arrow keys switch between Summary and Timeline, and Space or Enter activates the focused tab.
-- Filters and Compact are kept while you switch between the Summary and Timeline tabs and start over when you reload. They are not saved in the address or in browser storage.
-- Loading shows progress; if the manifest or the latest snapshot cannot be fetched you get an error with Retry. A snapshot that fails to load or is not fresh is marked on the rail, and the Steps either side are compared across it. Retry on a failed snapshot says "Retry failed" if it still cannot be fetched, and moves focus to the new Step when it works. A sport with no primary contest shows "There is nothing to follow live for this sport." and a rail with nothing to show says "No VIP shifts yet".
-- The Timeline never changes your Seen mark; it has no unseen state. A divider reading `Last looked · HH:MM` (with the date when it is an earlier day) shows where your Seen mark falls, or where it was before you opened Shifts if you have opened the Summary; if it is older than the loaded range, a note at the tail says `You last looked at HH:MM, earlier than shown`.
 
 ## Profiles and VIP filtering
 

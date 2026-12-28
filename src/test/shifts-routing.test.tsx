@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { memoryStorage } from "../lib/__tests__/shiftsTestKit";
@@ -11,6 +11,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
   cleanup();
 });
+
+function Path() {
+  return <output data-testid="path">{useLocation().pathname}</output>;
+}
 
 function renderApp(
   role: "owner" | "friend",
@@ -61,6 +65,7 @@ function renderApp(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <App />
+        <Path />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -73,16 +78,12 @@ describe("/shifts/:sport", () => {
     expect(await screen.findByRole("heading", { name: "Shifts" })).toBeTruthy();
     expect(screen.getByText("DK/LIVE")).toBeTruthy();
     expect(await screen.findByText(/nothing has moved since/i)).toBeTruthy();
-    expect(
-      screen.getByRole("tab", { name: "Summary", selected: true }),
-    ).toBeTruthy();
+    expect(screen.queryByRole("tab")).toBeNull();
   });
 
   it("shows the Shifts page to a friend inside the app shell", async () => {
     renderApp("friend", "/shifts/nfl");
-    expect(
-      await screen.findByRole("tab", { name: "Summary", selected: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText(/nothing has moved since/i)).toBeTruthy();
   });
 
   it("keeps the Shifts page and the shell when a later Latest pointer refetch fails", async () => {
@@ -107,7 +108,7 @@ describe("/shifts/:sport", () => {
     ).toBeInTheDocument();
   });
 
-  it("follows the sport in the address when the Timeline is opened directly", async () => {
+  it("follows the sport in the address from an old Timeline address", async () => {
     vi.stubGlobal("localStorage", memoryStorage());
     writeLastViewedSport("golf");
     renderApp("friend", "/shifts/nfl/timeline");
@@ -115,10 +116,9 @@ describe("/shifts/:sport", () => {
     expect(entry.getAttribute("href")).toBe("/shifts/nfl");
   });
 
-  it("opens the Timeline tab for a friend at its own address", async () => {
+  it("opens the same sport's Summary from an old Timeline address", async () => {
     renderApp("friend", "/shifts/nfl/timeline");
-    expect(
-      await screen.findByRole("tab", { name: "Timeline", selected: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText(/nothing has moved since/i)).toBeTruthy();
+    expect(screen.getByTestId("path")).toHaveTextContent(/^\/shifts\/nfl$/);
   });
 });

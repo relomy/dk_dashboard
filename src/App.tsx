@@ -17,7 +17,7 @@ import Live from "./routes/Live";
 import Login from "./routes/Login";
 import MyContests from "./routes/MyContests";
 import Settings from "./routes/Settings";
-import Shifts, { ShiftsSummary, ShiftsTimeline } from "./routes/Shifts";
+import Shifts from "./routes/Shifts";
 import Sport from "./routes/Sport";
 
 function RequireAuthenticatedLayout() {
@@ -102,10 +102,12 @@ function App() {
             <Route path="/sport/:sport" element={<Sport />} />
             <Route path="/health" element={<Health />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="/shifts/:sport" element={<Shifts />}>
-              <Route index element={<ShiftsSummary />} />
-              <Route path="timeline" element={<ShiftsTimeline />} />
-            </Route>
+            <Route path="/shifts/:sport" element={<Shifts />} />
+            {/* Old Timeline addresses open the same sport's Summary. */}
+            <Route
+              path="/shifts/:sport/timeline"
+              element={<Navigate to=".." relative="path" replace />}
+            />
             <Route element={<RequireOwner />}>
               <Route path="/admin/users" element={<AdminUsers />} />
             </Route>

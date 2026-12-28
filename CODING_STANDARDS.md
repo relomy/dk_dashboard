@@ -23,7 +23,7 @@ Read during review. Each rule is a judgement call; lint, `tsc`, Oxfmt, the token
 
 ## Inject time, storage and IO
 
-- Logic that needs the clock, storage or a fetcher takes it as an option defaulting to the real one (`now`, `storage`, `TimelineSource`), as `createShiftsFeed` and `buildTimeline` do. Tests pass a fake.
+- Logic that needs the clock, storage or a fetcher takes it as an option defaulting to the real one, as `createShiftsFeed` does with `now` and `storage`. Tests pass a fake.
 - A collaborator with a provider or an option is replaced through it; `vi.mock` is for modules with no such seam (`src/lib/shifts` in the shifts-recording test).
 - Fake timers drive polling in hook and route tests.
 - Timestamps are UTC ISO strings in `lib/`; local time appears at the display edge.

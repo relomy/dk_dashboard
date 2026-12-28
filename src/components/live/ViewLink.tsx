@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const VARIANT = {
@@ -39,9 +39,12 @@ function ViewLink({
   children: ReactNode;
 }) {
   const style = VARIANT[variant];
+  // A view switch stays on the page, so it keeps what the page was opened with.
+  const state: unknown = useLocation().state;
   return (
     <Link
       to={{ search }}
+      state={state}
       aria-current={active ? "page" : undefined}
       className={cn(style.base, active ? style.active : style.idle, className)}
     >
