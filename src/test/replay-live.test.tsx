@@ -257,37 +257,35 @@ describe("when you last looked", () => {
   });
 
   it.each([
-    ["near the start", "2026-10-04T17:10:00Z"],
-    ["in the middle", AT],
-    ["near the end", "2026-10-04T21:35:00Z"],
-  ])("keeps the label off the time cursor, %s", async (_, seenAt) => {
+    ["near the left edge", "2026-10-04T17:10:00Z", "start"],
+    ["mid-chart", AT, "start"],
+    ["near the right edge", "2026-10-04T21:35:00Z", "end"],
+  ])("shows the label at rest, %s", async (_, seenAt, anchor) => {
     seenMark(liveReplay(), seenAt);
     await open([liveReplay()]);
     const label = screen.getByTestId("seen-label");
-    const lineX = Number(screen.getByTestId("seen-line").getAttribute("x1"));
-    const at = () => Number(label.getAttribute("x"));
-    // jsdom lays nothing out, so the chart is 320 wide and the label about 92.
-    const under = (from: number, to: number) => (x: number) =>
-      x > from && x < to;
-    // Where the label would sit if the cursor didn't matter.
-    const struck =
-      lineX > 220 ? under(lineX - 98, lineX - 6) : under(lineX + 6, lineX + 98);
+    // The cursor rests at "now", the right edge.
+    expect(label).toHaveAttribute("text-anchor", anchor);
+    expect(label).toHaveAttribute("opacity", "1");
+  });
+
+  it("moves or hides the label while the time cursor is over it", async () => {
+    seenMark(liveReplay(), "2026-10-04T17:10:00Z");
+    await open([liveReplay()]);
+    const label = screen.getByTestId("seen-label");
 
     fireEvent.keyDown(screen.getByRole("slider"), { key: "Home" });
-    let tried = false;
+    expect(label).toHaveAttribute("opacity", "1");
+    // Only one side fits this near the edge, so a cursor on it hides the label.
+    const seen: string[] = [];
     for (let step = 0; step < liveReplay().steps.length; step += 1) {
-      const cursor = Number(
-        document.querySelector("line[opacity='0.8']")!.getAttribute("x1"),
-      );
-      const from =
-        label.getAttribute("text-anchor") === "end" ? at() - 92 : at();
-      expect(under(from, from + 92)(cursor)).toBe(false);
-      expect(from).toBeGreaterThanOrEqual(0);
-      expect(from + 92).toBeLessThanOrEqual(320);
-      tried ||= struck(cursor);
+      seen.push(label.getAttribute("opacity")!);
       fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
     }
-    expect(tried).toBe(true);
+    expect(seen).toContain("0");
+    expect(seen.at(-1)).toBe("1");
+    expect(label).toHaveTextContent("you last looked");
+    expect(screen.getByTestId("seen-line")).toBeInTheDocument();
   });
 
   it.each([

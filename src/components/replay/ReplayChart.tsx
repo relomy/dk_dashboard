@@ -9,7 +9,13 @@ import {
 } from "react";
 import type { ReplayTime } from "../../hooks/useReplayTime";
 import type { Replay, ReplayVip } from "../../lib/replay";
-import { replayChart, type Chart } from "../../lib/replayChart";
+import {
+  replayChart,
+  seenLabelPreference,
+  seenLabelSide,
+  type Chart,
+  type SeenSide,
+} from "../../lib/replayChart";
 import { marginAt, stepTime } from "../../lib/replayView";
 import { marginWord } from "../../lib/panel";
 import { vipColorToken } from "../live/presentation";
@@ -109,6 +115,7 @@ function Cursor({
   return (
     <>
       <line
+        data-testid="cursor-line"
         x1={x}
         x2={x}
         y1={0}
@@ -222,30 +229,6 @@ function SeenLine({ x, height }: { x: number; height: number }) {
   );
 }
 
-/** About how wide "you last looked" draws. */
-const SEEN_LABEL = 92;
-
-/**
- * Where the label goes: after the rule, or before it where it would run off the chart or where the
- * time cursor would strike through it. Near an edge with no other side, it steps past the cursor.
- */
-function seenLabelAt(x: number, cursor: number, width: number) {
-  const sides = [
-    { x: x + 6, textAnchor: "start", from: x + 6 },
-    { x: x - 6, textAnchor: "end", from: x - 6 - SEEN_LABEL },
-  ] as const;
-  const fits = sides.filter(
-    ({ from }) => from >= 0 && from + SEEN_LABEL <= width,
-  );
-  const clear = fits.find(
-    ({ from }) => cursor < from - 4 || cursor > from + SEEN_LABEL + 4,
-  );
-  if (clear) return clear;
-  return fits[0]?.textAnchor === "end"
-    ? ({ x: cursor - 6, textAnchor: "end" } as const)
-    : ({ x: cursor + 6, textAnchor: "start" } as const);
-}
-
 /** The rule's label, drawn over the margins so they don't strike it through. */
 function SeenLabel({
   x,
@@ -258,14 +241,20 @@ function SeenLabel({
   width: number;
   height: number;
 }) {
-  const at = seenLabelAt(x, cursor, width);
+  const [side, setSide] = useState<SeenSide | null>(null);
+  const next = seenLabelSide(x, cursor, width, side);
+  // Kept from render to render, so the label only moves when the cursor reaches it.
+  if (next !== side) setSide(next);
+  const after = (next ?? seenLabelPreference(x, width)) === "after";
   return (
     <text
       data-testid="seen-label"
-      x={at.x}
+      x={after ? x + 6 : x - 6}
       // Clear of the time handle, which rides along the foot.
       y={height - 14}
-      textAnchor={at.textAnchor}
+      textAnchor={after ? "start" : "end"}
+      // Out of sight while the cursor leaves it no room; the rule stays.
+      opacity={next === null ? 0 : 1}
       className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
     >
       you last looked
