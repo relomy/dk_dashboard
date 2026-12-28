@@ -101,7 +101,7 @@ describe("the zoom through refreshes", () => {
     const input = field([160]);
 
     expect(zoomOf(input, 130).range).toBeNull();
-    expect(holdZoom(input, pick(130), held).out.size).toBe(1);
+    expect(holdZoom(input, pick(130), held)).toBe(held);
   });
 
   it("keeps a zoom a little over a tenth of the field out", () => {
