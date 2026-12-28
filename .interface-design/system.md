@@ -143,7 +143,7 @@ accessible label.
   VIPs cashing over the cash line; "All contests" at the foot.
 - Live dot: a `7px` in-progress dot with a slow ripple, only while a game is on. Stale or failed data stops and dims it,
   and the game line says which in words.
-- Slate progress: `3px` segments along the foot of the top bar, one per game, finished then live then to come. A live
+- Slate progress: `3px` segments along the foot of the top bar, one per game that is not postponed or cancelled: finished, live, unknown (empty), then to come. A live
   game with no clock is a dim breathing segment. It is decorative, and absent without live data.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.

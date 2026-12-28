@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useHistorySheet } from "../../hooks/useHistorySheet";
 import { liveModelFor } from "../../hooks/useLiveModel";
 import type { LiveSnapshot } from "../../lib/interpretedSnapshot";
 import {
@@ -118,12 +119,12 @@ export function SportSwitcher({
   now: number;
   current: string | null;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useHistorySheet();
   const [slide, setSlide] = useState<{ key: string; from: 1 | -1 } | null>(
     null,
   );
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [params] = useSearchParams();
 
   const sports = snapshot
@@ -156,8 +157,9 @@ export function SportSwitcher({
             type="button"
             {...handlers}
             onClick={(event) => {
-              // A swipe ends in a click, which must not open the sheet.
-              if (takeSwipe()) event.preventDefault();
+              // A swipe's own click must not open the sheet. A touch swipe may send none, so a later
+              // click from the keyboard or a screen reader, which counts no presses, still does.
+              if (takeSwipe() && event.detail > 0) event.preventDefault();
             }}
             className="group flex min-h-11 min-w-0 flex-1 touch-pan-y flex-col items-start justify-center text-left select-none"
           >
@@ -174,7 +176,12 @@ export function SportSwitcher({
           current={sport?.key ?? null}
           hrefFor={hrefFor}
           allContestsHref={allContests ? `/sport/${allContests}` : "/"}
-          onChoose={() => setOpen(false)}
+          onChoose={(href, event) => {
+            // The page on screen: take the sheet's step off rather than add the page again.
+            if (href !== `${pathname}${search}`) return;
+            event.preventDefault();
+            setOpen(false);
+          }}
         />
       </Sheet>
       {sport ? <SlateProgress segments={sport.progress} /> : null}

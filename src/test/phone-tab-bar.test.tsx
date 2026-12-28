@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { load, renderLive, stubPhone } from "./liveHarness";
 
 // The phone's floating tab bar through the Live route.
@@ -38,6 +38,36 @@ describe("phone tab bar", () => {
     scrollTo(400);
     fireEvent.click(within(bar()).getByRole("link", { name: "VIPs" }));
     expect(shrunk()).toBe(false);
+    scrollTo(0);
+  });
+
+  it("stays whole near the top of the page", async () => {
+    stubPhone();
+    await renderLive(load());
+    const shrunk = () => bar().hasAttribute("data-shrunk");
+
+    scrollTo(0);
+    scrollTo(50);
+    expect(shrunk()).toBe(false);
+    scrollTo(64);
+    expect(shrunk()).toBe(true);
+    // Back at the top by less than counts as a direction elsewhere.
+    scrollTo(60);
+    expect(shrunk()).toBe(false);
+    scrollTo(0);
+  });
+
+  it("ignores the rubber band past the bottom of the page", async () => {
+    stubPhone();
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
+      window.innerHeight + 1000,
+    );
+    await renderLive(load());
+
+    scrollTo(1000);
+    scrollTo(1080);
+    scrollTo(1000);
+    expect(bar()).toHaveAttribute("data-shrunk");
     scrollTo(0);
   });
 });

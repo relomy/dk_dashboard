@@ -17,6 +17,8 @@ export interface LiveGame {
   startTime: string;
   /** A live game's minutes left, where one of its players carries them; else null. */
   minutesLeft: number | null;
+  /** Its players say it was postponed or cancelled, and the producer does not say it is on or over. */
+  calledOff: boolean;
 }
 
 const STATUS_OF: Record<Game["state"], GameStatus | null> = {
@@ -44,12 +46,21 @@ export const playersOf = (game: Game, players: LiveSport["players"]) =>
     (player) => player.team === game.away || player.team === game.home,
   );
 
+const CALLED_OFF = /^(postponed|cancell?ed)$/i;
+
 /** What a player's game status says of their game; a game moved or called off says nothing. */
 function saidBy(raw: unknown): GameStatus | null {
-  if (typeof raw !== "string" || /^(postponed|cancell?ed)$/i.test(raw.trim()))
-    return null;
+  if (typeof raw !== "string" || CALLED_OFF.test(raw.trim())) return null;
   return classifyGameStatus(raw);
 }
+
+/** The game statuses its players carry. */
+const statusesOf = (game: Game, players: LiveSport["players"]) =>
+  playersOf(game, players).flatMap((player) =>
+    typeof player.game_status === "string" && player.game_status.trim()
+      ? [player.game_status.trim()]
+      : [],
+  );
 
 /**
  * The status the game's players agree on, for a game whose state is `unknown`: null when they disagree,
@@ -59,11 +70,7 @@ function statusFromPlayers(
   game: Game,
   players: LiveSport["players"],
 ): GameStatus | null {
-  const said = playersOf(game, players).flatMap((player) =>
-    typeof player.game_status === "string" && player.game_status.trim()
-      ? [saidBy(player.game_status)]
-      : [],
-  );
+  const said = statusesOf(game, players).map(saidBy);
   return said.every((status) => status === said[0]) ? (said[0] ?? null) : null;
 }
 
@@ -90,7 +97,13 @@ export function buildGames(sport: LiveSport): LiveGame[] {
       const status =
         STATUS_OF[game.state] ??
         (shared ? null : statusFromPlayers(game, sport.players));
+      const said = shared ? [] : statusesOf(game, sport.players);
       return {
+        calledOff:
+          status !== "in-progress" &&
+          status !== "final" &&
+          said.length > 0 &&
+          said.every((raw) => CALLED_OFF.test(raw)),
         id: String(game.competition_id),
         away: game.away,
         home: game.home,

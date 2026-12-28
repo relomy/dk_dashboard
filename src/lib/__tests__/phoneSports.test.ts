@@ -64,7 +64,39 @@ describe("slate progress", () => {
       "nba",
       sport({ games: slate, players: [playing("C", 12), playing("D", 12)] }),
     );
-    expect(played(built)).toEqual([1, 0.75, null, 0]);
+    expect(built.progress.map(({ id }) => id)).toEqual([
+      "3",
+      "2",
+      "4",
+      "5",
+      "1",
+    ]);
+    expect(played(built)).toEqual([1, 0.75, null, 0, 0]);
+  });
+
+  it.each(["Postponed", "Cancelled"])(
+    "gives a game its players call %s no segment",
+    (status) => {
+      const players = [{ name: "off", team: "I", game_status: status }];
+      const built = one("nba", sport({ games: slate, players }));
+      expect(built.progress.map(({ id }) => id)).toEqual(["3", "2", "4", "1"]);
+    },
+  );
+
+  it("treats a live game at 0 minutes as having no clock", () => {
+    const games = [game(1, "C", "D", "live"), game(2, "E", "F", "final")];
+    const players = [playing("C", 0)];
+    expect(played(one("nfl", sport({ games, players })))).toEqual([1, null]);
+    const single = one("nfl", sport({ games: [games[0]], players }));
+    expect(single.line).toBe("C at D, live");
+    expect(single.progress).toEqual([]);
+  });
+
+  it("gives a weekend slate its sport's regulation length, where it has one", () => {
+    const games = [game(1, "C", "D", "live")];
+    const payload = sport({ games, players: [playing("C", 15)] });
+    expect(played(one("nflweekend", payload))).toEqual([0.75]);
+    expect(played(one("mlbweekend", payload))).toEqual([]);
   });
 
   it.each([
@@ -73,7 +105,7 @@ describe("slate progress", () => {
     ["is missing", [playing("C")]],
   ])("claims no share where the clock %s", (_, players) => {
     const built = one("nba", sport({ games: slate, players }));
-    expect(played(built)).toEqual([1, null, null, 0]);
+    expect(played(built)).toEqual([1, null, null, 0, 0]);
   });
 
   it("gives a sport without a game clock segments from status alone", () => {
@@ -81,7 +113,7 @@ describe("slate progress", () => {
       "mlb",
       sport({ games: slate, players: [playing("C", 12)] }),
     );
-    expect(played(built)).toEqual([1, null, null, 0]);
+    expect(played(built)).toEqual([1, null, null, 0, 0]);
   });
 
   it("uses the variant's regulation length", () => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -72,7 +73,8 @@ export function stubApi(
   );
 }
 
-export function renderApp(path: string, now?: number) {
+/** `beside` renders inside the app's router, for a test to reach its history. */
+export function renderApp(path: string, now?: number, beside?: ReactNode) {
   if (now === undefined) {
     vi.spyOn(Date, "now").mockReturnValue(
       Date.parse("2026-10-03T20:48:31Z") + 60_000,
@@ -87,6 +89,7 @@ export function renderApp(path: string, now?: number) {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
         <App />
+        {beside}
       </MemoryRouter>
     </QueryClientProvider>,
   );

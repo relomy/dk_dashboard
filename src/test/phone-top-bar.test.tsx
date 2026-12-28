@@ -24,7 +24,7 @@ function swipe(across: number) {
   const name = switcher();
   fireEvent.pointerDown(name, { clientX: 200, clientY: 20 });
   fireEvent.pointerUp(name, { clientX: 200 + across, clientY: 20 });
-  fireEvent.click(name);
+  fireEvent.click(name, { detail: 1 });
 }
 
 const sheet = () => screen.queryByRole("dialog", { name: "Choose a sport" });
@@ -120,6 +120,42 @@ describe("phone top bar", () => {
 
     swipe(60);
     await waitFor(() => expect(at()).toContain("NFL Showdown"));
+  });
+
+  it.each([
+    ["mostly vertical drag", -60, 90],
+    ["drag under 36px", -30, 0],
+  ])("does not switch sport on a %s", async (_, across, down) => {
+    await open("/live/nflshowdown");
+    await waitFor(() => expect(at()).toContain("JAX at DAL"));
+
+    fireEvent.pointerDown(switcher(), { clientX: 200, clientY: 20 });
+    fireEvent.pointerUp(switcher(), {
+      clientX: 200 + across,
+      clientY: 20 + down,
+    });
+    expect(at()).toContain("NFL Showdown");
+  });
+
+  it("opens on a keyboard activation after a swipe that sent no click", async () => {
+    await open("/live/nflshowdown");
+    await waitFor(() => expect(at()).toContain("JAX at DAL"));
+
+    fireEvent.pointerDown(switcher(), { clientX: 200, clientY: 20 });
+    fireEvent.pointerUp(switcher(), { clientX: 140, clientY: 20 });
+    await waitFor(() => expect(at()).toContain("NBA"));
+    // A keyboard or screen reader click counts no presses.
+    fireEvent.click(switcher(), { detail: 0 });
+    expect(sheet()).toBeInTheDocument();
+  });
+
+  it("states a data error in words", async () => {
+    const snapshot = phoneSnapshot();
+    snapshot.sports.nflshowdown!.status = "error";
+    await open("/live/nflshowdown", snapshot);
+
+    await waitFor(() => expect(at()).toContain("JAX at DAL · Data error"));
+    expect(screen.queryByTestId("slate-progress")).not.toBeInTheDocument();
   });
 
   it("reads DK/LIVE on a page with no sport, with nothing selected in the sheet", async () => {

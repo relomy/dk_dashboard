@@ -20,7 +20,10 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content>) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none!" />
+      <SheetPrimitive.Overlay
+        data-slot="sheet-overlay"
+        className="fixed inset-0 z-50 bg-black/60 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none!"
+      />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         aria-describedby={undefined}
@@ -35,6 +38,10 @@ function SheetContent({
           className="mx-auto block h-1 w-9 rounded-full bg-foreground/20"
         />
         {children}
+        {/* A touch screen reader has no Escape and may not reach the backdrop. */}
+        <SheetPrimitive.Close className="sr-only focus-visible:not-sr-only focus-visible:block focus-visible:w-full focus-visible:py-3 focus-visible:text-center">
+          Close
+        </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   );

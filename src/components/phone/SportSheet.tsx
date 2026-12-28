@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SPORT_PHASES, type PhoneSport } from "../../lib/phoneSports";
@@ -26,7 +27,7 @@ export function SportSheet({
   current: string | null;
   hrefFor: (sport: string) => string;
   allContestsHref: string;
-  onChoose: () => void;
+  onChoose: (href: string, event: MouseEvent) => void;
 }) {
   return (
     <SheetContent>
@@ -43,7 +44,8 @@ export function SportSheet({
               <Link
                 key={sport.key}
                 to={hrefFor(sport.key)}
-                onClick={onChoose}
+                replace
+                onClick={(event) => onChoose(hrefFor(sport.key), event)}
                 aria-current={sport.key === current ? "page" : undefined}
                 className={`${ROW} aria-[current=page]:bg-foreground/[0.07]`}
               >
@@ -68,7 +70,8 @@ export function SportSheet({
       })}
       <Link
         to={allContestsHref}
-        onClick={onChoose}
+        replace
+        onClick={(event) => onChoose(allContestsHref, event)}
         className={`${ROW} mt-2 justify-between border-t text-base font-medium`}
       >
         All contests

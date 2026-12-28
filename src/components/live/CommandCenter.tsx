@@ -218,7 +218,10 @@ function CommandCenter({
   return (
     <div
       className={cn(
-        "min-h-[calc(100vh-37px)]",
+        // The phone's top bar is taller than the desktop's, so a short page is measured against it.
+        isPhone
+          ? "min-h-[calc(100vh-var(--app-header-height,57px))]"
+          : "min-h-[calc(100vh-37px)]",
         // Room for the floating tab bar.
         isPhone && "pb-[calc(5.5rem+env(safe-area-inset-bottom))]",
       )}

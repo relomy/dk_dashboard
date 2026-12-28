@@ -7,6 +7,7 @@ import { formatPoints } from "./format";
 import type { LiveSnapshot, LiveSport } from "./interpretedSnapshot";
 import { buildGames, playersOf, startText, type LiveGame } from "./liveGames";
 import { minutesLabel } from "./livePlayers";
+import type { GameStatus } from "./liveModelTypes";
 import { resolvePrimaryContest, type LiveModel } from "./liveModel";
 import { baseSport } from "./playerCard";
 import { numberOrNull } from "./playerPool";
@@ -82,17 +83,24 @@ function agreedMinutes(
   });
   const [first] = minutes;
   return first !== undefined &&
-    first >= 0 &&
+    // A live game at 0 minutes has not said how it stands: overtime, or a clock not yet cleared.
+    first > 0 &&
     first <= regulation &&
     minutes.every((left) => left === first)
     ? first
     : null;
 }
 
-const PLAYED_ORDER = { final: 0, "in-progress": 1, "pre-game": 2 } as const;
+/** Where a game sits on the progress line: finished, live, unknown, then to come. */
+const PLAYED_ORDER: Record<GameStatus | "unknown", number> = {
+  final: 0,
+  "in-progress": 1,
+  unknown: 2,
+  "pre-game": 3,
+};
 
 /**
- * One segment per game whose status is known, finished then live then to come. A slate of one game shows
+ * One segment per game not called off, empty unless it is finished or live. A slate of one game shows
  * only when its share is known. Nothing until a game is live or finished.
  */
 function progressOf(
@@ -101,16 +109,22 @@ function progressOf(
   games: LiveGame[],
 ): ProgressSegment[] {
   const regulation =
-    REGULATION_MINUTES[baseSport(key).replace(/afternoon$/, "")];
-  const known = games
-    .flatMap((game) =>
-      game.status === null ? [] : [{ game, status: game.status }],
-    )
-    .sort((a, b) => PLAYED_ORDER[a.status] - PLAYED_ORDER[b.status]);
-  if (!known.some(({ status }) => status !== "pre-game")) return [];
-  const segments = known.map(({ game, status }): ProgressSegment => {
-    if (status !== "in-progress") {
-      return { id: game.id, played: status === "final" ? 1 : 0 };
+    REGULATION_MINUTES[baseSport(key).replace(/(afternoon|weekend)$/, "")];
+  const slate = games
+    .filter((game) => !game.calledOff)
+    .sort(
+      (a, b) =>
+        PLAYED_ORDER[a.status ?? "unknown"] -
+        PLAYED_ORDER[b.status ?? "unknown"],
+    );
+  if (
+    !slate.some(({ status }) => status === "final" || status === "in-progress")
+  ) {
+    return [];
+  }
+  const segments = slate.map((game): ProgressSegment => {
+    if (game.status !== "in-progress") {
+      return { id: game.id, played: game.status === "final" ? 1 : 0 };
     }
     const left =
       regulation === undefined ? null : agreedMinutes(sport, game, regulation);
@@ -147,7 +161,7 @@ function runningLine(
   const matchup = `${first.away} at ${first.home}`;
   if (stale) return { line: matchup, live: true };
   const clock =
-    first.minutesLeft === null
+    first.minutesLeft === null || first.minutesLeft <= 0
       ? "live"
       : `${minutesLabel(first.minutesLeft)} left`;
   return { line: `${matchup}, ${clock}`, live: true };

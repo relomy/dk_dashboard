@@ -29,10 +29,10 @@ export function PhoneTabBar({
   const active = TABS.findIndex((tab) => tab.view === view);
   return (
     <>
-      {/* Fades the page out under the bar. */}
+      {/* Fades the page out under the bar, no further up than the page's bottom padding. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(110px+env(safe-area-inset-bottom))] bg-linear-to-b from-transparent to-background/92 to-75%"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(5.5rem+env(safe-area-inset-bottom))] bg-linear-to-b from-transparent to-background/92 to-75%"
       />
       <nav
         aria-label="Live tabs"
