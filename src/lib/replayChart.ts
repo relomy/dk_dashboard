@@ -46,37 +46,70 @@ function startMarks(
   });
 }
 
-/** Where "cash line" fits: the right end whose stretch behind it has the lines furthest above. */
-function labelX(lines: ChartLine[], xs: number[], width: number): number {
-  const LABEL = 64;
-  let best = width;
-  let room = -1;
-  xs.forEach((right) => {
-    if (right < LABEL) return;
-    const clear = Math.min(
+/** About how wide "cash line" draws. */
+const CASH_LABEL_WIDTH = 64;
+/** About how wide "you last looked" draws. */
+const SEEN_LABEL_WIDTH = 92;
+/** Room the cursor must leave a spot that is not showing its label, so it doesn't flicker. */
+const TAKE = 5;
+/** How close the cursor may come to the showing label before it moves or hides. */
+const KEEP = 1;
+
+/** Whether the cursor leaves this much room either side of a label. */
+const cursorClear = (
+  left: number,
+  labelWidth: number,
+  cursor: number,
+  room: number,
+) => cursor < left - room || cursor > left + labelWidth + room;
+
+/**
+ * Where "cash line" fits, as right ends: the one whose stretch behind it has the lines furthest
+ * above, and the best of those clear of it, for when the cursor is in the way. A narrow chart has
+ * no second one.
+ */
+function cashLineSpots(lines: ChartLine[], xs: number[], width: number) {
+  // Far enough apart that the cursor is never too close to both.
+  const apart = CASH_LABEL_WIDTH + TAKE * 2;
+  const room = (right: number) =>
+    Math.min(
       ...lines.flatMap(({ margins }) =>
         margins.map((margin, step) => {
           const x = xs[step] ?? 0;
           return margin !== null &&
             margin >= 0 &&
-            x > right - LABEL &&
+            x > right - CASH_LABEL_WIDTH &&
             x <= right
             ? margin
             : Number.MAX_SAFE_INTEGER;
         }),
       ),
     );
-    if (clear > room) [room, best] = [clear, right];
-  });
-  return best;
+  const spots = xs
+    .filter((right) => right >= CASH_LABEL_WIDTH)
+    .map((right) => ({ right, room: room(right) }));
+  // The first of equals wins.
+  const best = (from: typeof spots) =>
+    from.reduce<(typeof spots)[number] | undefined>(
+      (top, spot) => (!top || spot.room > top.room ? spot : top),
+      undefined,
+    )?.right;
+  const home = best(spots) ?? width;
+  return {
+    home,
+    away: best(spots.filter(({ right }) => Math.abs(right - home) >= apart)),
+  };
 }
 
-/** About how wide "you last looked" draws. */
-const SEEN_LABEL_WIDTH = 92;
-/** Room the cursor must leave a side that is not showing the label, so it doesn't flicker. */
-const TAKE = 5;
-/** How close the cursor may come to the showing label before it moves or hides. */
-const KEEP = 1;
+/** Whether "cash line" leaves its home for the second spot, given where it is now. */
+export function cashLineMoves(home: number, cursor: number, moved: boolean) {
+  return !cursorClear(
+    home - CASH_LABEL_WIDTH,
+    CASH_LABEL_WIDTH,
+    cursor,
+    moved ? TAKE : KEEP,
+  );
+}
 
 export type SeenSide = "after" | "before";
 
@@ -100,7 +133,7 @@ export function seenLabelSide(
     return (
       left >= 0 &&
       right <= width &&
-      (cursor < left - room || cursor > right + room)
+      cursorClear(left, SEEN_LABEL_WIDTH, cursor, room)
     );
   };
   if (current && clear(current, KEEP)) return current;
@@ -157,6 +190,8 @@ export function replayChart(
     };
   });
 
+  const cashLine = cashLineSpots(lines, xs, width);
+
   return {
     xs,
     y,
@@ -177,7 +212,9 @@ export function replayChart(
       x: xs[before] ?? 0,
       width: (xs[after] ?? 0) - (xs[before] ?? 0),
     })),
-    cashLineX: labelX(lines, xs, width),
+    cashLineX: cashLine.home,
+    /** The label's second spot, clear of the first; undefined when the chart is too narrow. */
+    cashLineAwayX: cashLine.away,
     /** The step whose time is nearest a point across the chart. */
     stepAt(x: number) {
       return xs.reduce(
