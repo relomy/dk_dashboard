@@ -10,6 +10,7 @@ import {
 import type { ReplayTime } from "../../hooks/useReplayTime";
 import type { Replay, ReplayVip } from "../../lib/replay";
 import {
+  cashLineMoves,
   replayChart,
   seenLabelPreference,
   seenLabelSide,
@@ -262,6 +263,37 @@ function SeenLabel({
   );
 }
 
+/** "cash line", which leaves its home while the cursor is in the way. */
+function CashLabel({
+  home,
+  away,
+  cursor,
+  y,
+}: {
+  home: number;
+  away: number | undefined;
+  /** Null at rest, where the label stays home. */
+  cursor: number | null;
+  y: number;
+}) {
+  const [moved, setMoved] = useState(false);
+  const next =
+    away !== undefined && cursor !== null && cashLineMoves(home, cursor, moved);
+  // Kept from render to render, like the side of "you last looked".
+  if (next !== moved) setMoved(next);
+  return (
+    <text
+      data-testid="cash-label"
+      x={next ? away : home}
+      y={y}
+      textAnchor="end"
+      className="fill-cash-line stroke-(--panel-bg) stroke-4 font-semibold [paint-order:stroke]"
+    >
+      cash line
+    </text>
+  );
+}
+
 /** The margin chart, which is also the time slider: drag it, or use the arrow keys. */
 export function ReplayChart({
   replay,
@@ -386,14 +418,12 @@ export function ReplayChart({
           stroke="var(--cash-line)"
           strokeWidth={1.5}
         />
-        <text
-          x={chart.cashLineX}
+        <CashLabel
+          home={chart.cashLineX}
+          away={chart.cashLineAwayX}
+          cursor={time.step === null ? null : cursor}
           y={chart.zero - 6}
-          textAnchor="end"
-          className="fill-cash-line stroke-(--panel-bg) stroke-4 font-semibold [paint-order:stroke]"
-        >
-          cash line
-        </text>
+        />
         {chart.seenX === null ? null : (
           <SeenLabel
             x={chart.seenX}
