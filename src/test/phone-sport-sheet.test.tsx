@@ -114,4 +114,16 @@ describe("phone sport sheet and history", () => {
     await waitFor(() => expect(address()).toBe("/live/nba"));
     expect(sheet()).not.toBeInTheDocument();
   });
+
+  it("goes back from Contests to the page it was opened from, not to an open sheet", async () => {
+    await openOnSecondPage();
+    fireEvent.click(switcher());
+    fireEvent.click(within(sheet()!).getByRole("link", { name: "Contests" }));
+    await closed();
+    expect(address()).toBe("/contests");
+
+    back();
+    await waitFor(() => expect(address()).toBe("/live/nba"));
+    expect(sheet()).not.toBeInTheDocument();
+  });
 });

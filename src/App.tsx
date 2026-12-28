@@ -1,4 +1,11 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router-dom";
 import AppShell from "./components/AppShell";
 import { AuthLoading } from "./components/AuthLayout";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -6,6 +13,7 @@ import { AuthProvider } from "./context/AuthProvider";
 import { ProfileProvider } from "./context/ProfileProvider";
 import { useAuth } from "./hooks/useAuth";
 import ContestReplay from "./routes/ContestReplay";
+import Contests from "./routes/Contests";
 import ContestStandings from "./routes/ContestStandings";
 import AdminUsers from "./routes/AdminUsers";
 import ChangePassword from "./routes/ChangePassword";
@@ -15,10 +23,8 @@ import History from "./routes/History";
 import Landing from "./routes/Landing";
 import Live from "./routes/Live";
 import Login from "./routes/Login";
-import MyContests from "./routes/MyContests";
 import Settings from "./routes/Settings";
 import Shifts from "./routes/Shifts";
-import Sport from "./routes/Sport";
 
 function RequireAuthenticatedLayout() {
   const location = useLocation();
@@ -52,6 +58,14 @@ function LiveRoute() {
     <ErrorBoundary key={location.pathname} label="Live">
       <Live />
     </ErrorBoundary>
+  );
+}
+
+/** An old per-sport "All contests" address opens Contests on that sport. */
+function SportRoute() {
+  const sport = useParams().sport?.toLowerCase() ?? "";
+  return (
+    <Navigate to={`/contests?${new URLSearchParams({ sport })}`} replace />
   );
 }
 
@@ -90,7 +104,12 @@ function App() {
             <Route path="/live/:sport" element={<LiveRoute />} />
             <Route path="/history" element={<History />} />
             <Route path="/history/:timestamp" element={<History />} />
-            <Route path="/my-contests" element={<MyContests />} />
+            <Route path="/contests" element={<Contests />} />
+            {/* The old My contests address opens Contests on the user's own. */}
+            <Route
+              path="/my-contests"
+              element={<Navigate to="/contests?mine=1" replace />}
+            />
             <Route
               path="/my-contests/:contestId"
               element={<ContestStandings />}
@@ -99,7 +118,7 @@ function App() {
               path="/my-contests/:contestId/replay"
               element={<ContestReplay />}
             />
-            <Route path="/sport/:sport" element={<Sport />} />
+            <Route path="/sport/:sport" element={<SportRoute />} />
             <Route path="/health" element={<Health />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/shifts/:sport" element={<Shifts />} />

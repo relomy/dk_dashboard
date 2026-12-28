@@ -13,11 +13,10 @@ import { SportSwitcher } from "./phone/SportSwitcher";
 import SportTabs, { type SportTab } from "./SportTabs";
 import UserMenu from "./UserMenu";
 
-/** The sport a /live/:sport, /sport/:sport or /shifts/:sport page is showing, if any. */
+/** The sport a /live/:sport or /shifts/:sport page is showing, if any. */
 function sportFromPath(pathname: string): string | null {
   const match =
     matchPath("/live/:sport", pathname) ??
-    matchPath("/sport/:sport", pathname) ??
     matchPath("/shifts/:sport/*", pathname);
   return match?.params.sport ?? null;
 }
@@ -65,7 +64,7 @@ function AppShell() {
   const actions = (
     <>
       <ShiftsEntry sport={shiftsSport} />
-      <UserMenu allContestsSport={currentSport ?? tabs[0]?.sport ?? null} />
+      <UserMenu />
     </>
   );
 

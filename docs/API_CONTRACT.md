@@ -4,13 +4,17 @@ This dashboard is a static SPA and reads data from HTTP endpoints only.
 
 ## Authentication
 
-- `/api/latest`, `/api/snapshot`, `/api/results` and `/api/replay` require an authenticated session cookie.
+- `/api/latest`, `/api/snapshot`, `/api/results`, `/api/replay` and `/api/replays` require an authenticated session cookie.
 - Session auth is established through `/api/auth/*` endpoints (`csrf`, `methods`, `login`, `access`, `me`, `logout`, `change-password`); `/api/account/draftkings-username` reads and sets the signed-in user's own DraftKings username.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## `GET /api/results`
 
 Returns `results/recent.json` unchanged: the primary contests finished in the last 30 days, with every entry. `404` (`results_not_found`) means no results have been published yet; the dashboard shows that as an empty state, not an error. dk_results owns the format (`docs/snapshot-schema/recent-results.md` in that repo). The dashboard reads `schema_version` (only `1`; any other is a load error) and `contests[]` with `contest_id`, `sport`, `name`, `start_time`, `paid_places` (integer or null) and `entries[]` of `name`, `rank`, `points` and `payout_cents`. A rank at or above `paid_places` is cashed; it is never worked out from payouts. A null `paid_places` hides the cash line, the tint, the distance and the paid places. It shows a null `start_time`, `points` or `payout_cents` as a dash, and drops a contest or entry missing any other field.
+
+## `GET /api/replays`
+
+Returns `results/replays.json` unchanged: every contest that has a replay. `404` (`replay_list_not_found`) means there is no list yet, and the Contests page shows what the other sources give; any other failure makes it say the replays could not be loaded. dk_results owns the format (version 1, relomy/dk_results#498). The dashboard reads it in `src/lib/replayList.ts`: `schema_version` (only `1`) and `replays[]` with `contest_id` (digits), `sport` (the snapshot's sport key), `contest_name`, `start_time`, `ends_final`, `expires_at` and `vips[].margin` (points from the cash line, or null). Items past `expires_at` are hidden.
 
 ## `GET /api/replay?contest_id=...`
 

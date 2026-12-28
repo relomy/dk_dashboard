@@ -9,7 +9,7 @@ import {
   stubApi,
 } from "./landingRouteTestKit";
 
-it("reaches the multi-contest Sport page from All contests", async () => {
+it("reaches the Contests page from the user menu", async () => {
   stubApi(load());
   renderApp("/");
   await screen.findByRole("heading", { name: /live: cfb/i }, APP_READY);
@@ -20,13 +20,14 @@ it("reaches the multi-contest Sport page from All contests", async () => {
   });
   fireEvent.click(
     within(screen.getByRole("menu")).getByRole("menuitem", {
-      name: /all contests/i,
+      name: "Contests",
     }),
   );
 
   expect(
-    await screen.findByRole("heading", { name: /sport: cfb/i }, APP_READY),
+    await screen.findByRole("heading", { name: "Contests" }, APP_READY),
   ).toBeInTheDocument();
+  expect(currentPath()).toBe("/contests");
 });
 
 it("does not open a live contest from a stale snapshot", async () => {

@@ -28,7 +28,7 @@ function open(path: string, reply: () => Response) {
   stubApi({ results });
   const others = globalThis.fetch;
   const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
-    String(input).includes("/api/replay") ? reply() : others(input),
+    String(input).includes("/api/replay?") ? reply() : others(input),
   );
   vi.stubGlobal("fetch", fetchMock);
   const client = new QueryClient({
@@ -39,7 +39,7 @@ function open(path: string, reply: () => Response) {
   return () =>
     fetchMock.mock.calls
       .map(([input]) => String(input))
-      .filter((url) => url.includes("/api/replay"));
+      .filter((url) => url.includes("/api/replay?"));
 }
 
 const file =

@@ -166,7 +166,7 @@ VIPs ranked below them. Do not refresh them with `fixture:refresh`.
 ## `results/recent.json`
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
-30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so My contests and
+30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so Contests and
 its final-standings page work without the real bucket. The mock user is named `mock`; the `mock-nfl-1` contest has two spellings
 of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.
 The NBA contest has a null `start_time` and a null `paid_places`, so the "Date unknown" group and a contest with no cash line show in mock mode.
@@ -195,7 +195,7 @@ it, for example with Playwright's clock); otherwise the page says updates stoppe
 also run with `VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd.json`. Mock mode reads
 `results/replay/` only; the fallback to `results/live-replay/` is in the Pages Function.
 
-`results/recent.json` lists `900000001` and `900000006` to `900000008`, so their pages under `/my-contests` show which
+`results/recent.json` lists `900000001` and `900000006` to `900000008`, so their pages under `/my-contests/<contest_id>` show which
 have a Replay link. Live's Final row has one with `snapshots/live-mock-nfl-completed.json` (contest `300400`).
 
 Do not refresh them with `fixture:refresh`.
@@ -207,3 +207,10 @@ the phone top bar, sport sheet and slate progress line (relomy/dk_dashboard#372)
 multi-game NBA slate with and without clocks, MLB, golf without games, a finished NFL and an upcoming CFB. The players
 and contests repeat across sports. Do not refresh it with `fixture:refresh`. Load it with
 `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-phone-sports.json npm run dev`.
+
+## `results/replays.json`
+
+Not a producer capture: the list of replays the Contests page reads in mock mode (`/api/replays`), in the format of
+relomy/dk_results#498, version 1. Each item's VIPs and margins are taken from the last step of the matching
+`results/replay/<contest_id>.json`. Some start times and names are changed, so the list has several days and two long
+names that differ only at the end.

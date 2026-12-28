@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import {
   useRecentResults,
 } from "../hooks/useRecentResults";
 import { formatPoints } from "../lib/format";
+import { listSearch } from "../lib/listSearch";
 import {
   buildStandings,
   formatContestDate,
@@ -366,6 +367,8 @@ function ContestStandings() {
   const { contestId } = useParams();
   const results = useRecentResults();
   const username = useEffectiveUsername();
+  const [params] = useSearchParams();
+  const back = `/contests${listSearch(params)}`;
 
   if (results.isError || username.isError) {
     return (
@@ -387,8 +390,8 @@ function ContestStandings() {
         {results.data.results === null
           ? "No results have been published yet."
           : "This contest is not in the results. Results are kept for 30 days."}{" "}
-        <Link to="/my-contests" className="underline">
-          Back to My contests
+        <Link to={back} className="underline">
+          Back to Contests
         </Link>
       </PageMessage>
     );
@@ -403,8 +406,8 @@ function ContestStandings() {
       className={`mx-auto grid w-full max-w-4xl gap-4 p-4 sm:p-6 ${mineEntry ? "pb-24 sm:pb-24" : ""}`}
     >
       <div className="grid gap-1">
-        <Link to="/my-contests" className="text-xs underline">
-          My contests
+        <Link to={back} className="text-xs underline">
+          Contests
         </Link>
         <h1 className="font-heading text-lg font-semibold tracking-tight">
           {contest.name}
@@ -419,6 +422,7 @@ function ContestStandings() {
       </div>
       <ReplayLink
         contestId={contest.contestId}
+        search={listSearch(params)}
         className="h-11 justify-between rounded-md border px-3 text-sm hover:bg-card"
       />
       {mineEntry ? (

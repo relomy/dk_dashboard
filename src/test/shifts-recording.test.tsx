@@ -136,7 +136,6 @@ function renderShell(path: string, element = <Live />) {
             <Routes>
               <Route element={<AppShell />}>
                 <Route path="/live/:sport" element={element} />
-                <Route path="/sport/:sport" element={<FeedProbe />} />
                 <Route path="/shifts/:sport" element={<FeedProbe />} />
                 <Route path="/settings" element={<FeedProbe />} />
               </Route>
@@ -243,14 +242,6 @@ describe("recording Live builds in the shell", () => {
     await screen.findByText(/no cfb data/i);
 
     expect(calls.records).toEqual([]);
-  });
-
-  it("records the sport page too, without a second build of the same model", async () => {
-    renderShell("/sport/nfl");
-    await recorded(1);
-
-    expect(calls.records[0]).toMatchObject({ sport: "nfl", visit: true });
-    expect(calls.builds).toEqual(["nfl"]);
   });
 });
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openUserMenu, renderApp, stubApi } from "./appShellTestKit";
 
 describe("user menu", () => {
-  it("holds the Profile switcher, All contests, History, Health, Settings and Sign out for a Friend", async () => {
+  it("holds the Profile switcher, Contests, History, Health, Settings and Sign out for a Friend", async () => {
     stubApi("friend");
     renderApp("/live/nba");
     await screen.findByRole("link", { name: /nba/i });
@@ -15,8 +15,8 @@ describe("user menu", () => {
       within(menu).getByRole("menuitemradio", { name: "Me" }),
     ).toBeChecked();
     expect(
-      within(menu).getByRole("menuitem", { name: /all contests/i }),
-    ).toHaveAttribute("href", "/sport/nba");
+      within(menu).getByRole("menuitem", { name: "Contests" }),
+    ).toHaveAttribute("href", "/contests");
     expect(
       within(menu).getByRole("menuitem", { name: /history/i }),
     ).toHaveAttribute("href", "/history");
@@ -44,30 +44,6 @@ describe("user menu", () => {
     expect(
       within(menu).getByRole("menuitem", { name: /admin/i }),
     ).toHaveAttribute("href", "/admin/users");
-  });
-
-  it("points All contests at the first available sport when no sport is being viewed", async () => {
-    stubApi("friend");
-    renderApp("/settings");
-    await screen.findByRole("link", { name: /nba/i });
-
-    const menu = openUserMenu();
-
-    expect(
-      within(menu).getByRole("menuitem", { name: /all contests/i }),
-    ).toHaveAttribute("href", "/sport/nba");
-  });
-
-  it("follows the sport being viewed for All contests", async () => {
-    stubApi("friend");
-    renderApp("/sport/mlb");
-    await screen.findByRole("link", { name: /mlb/i });
-
-    const menu = openUserMenu();
-
-    expect(
-      within(menu).getByRole("menuitem", { name: /all contests/i }),
-    ).toHaveAttribute("href", "/sport/mlb");
   });
 
   it("signs out from the menu", async () => {
