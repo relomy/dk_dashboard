@@ -161,8 +161,8 @@ the better one (relomy/dk_dashboard#310). Do not refresh it with `fixture:refres
 Not producer captures. `node --import tsx scripts/fixtures/make-crowd-fixture.ts` writes all three from
 `snapshots/live-mock-nfl-live-card.json` with invented names and a seeded generator, for the crowd at the cash line
 (relomy/dk_dashboard#326). The first has every row of a 500-entry contest; the second has the top 500 of 4,900, with two
-VIPs ranked below them. The third is the first's 500 entries with three scores far above the rest and six VIPs, one of
-them among the high scores, for the phone's crowd zoom and scrolling VIP tabs (relomy/dk_dashboard#372). Do not refresh them with `fixture:refresh`.
+VIPs ranked below them. The third is the first's 500 entries with three scores far above the rest, one of them a VIP's,
+and six more VIPs, one of them high but within the zoom, for the phone's crowd zoom and scrolling VIP tabs (relomy/dk_dashboard#372). Do not refresh them with `fixture:refresh`.
 
 ## `results/recent.json`
 

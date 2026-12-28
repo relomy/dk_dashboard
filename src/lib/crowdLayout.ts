@@ -31,6 +31,8 @@ export interface CrowdInput {
   zoom?: { low: number; high: number } | null;
   /** The least the drawing's height may be, so zooming in and out moves nothing below it. */
   minHeight?: number;
+  /** Set where the line can move by zooming, so everything has to keep pace with it. */
+  together?: boolean;
   maxPitch: number;
   maxHeight: number;
 }
@@ -65,7 +67,8 @@ export interface CrowdLayout {
   bandEnd: number;
   low: number;
   high: number;
-  zoomed: boolean;
+  /** A move to or from this layout takes every dot at once, keeping each on its side of the line. */
+  together: boolean;
 }
 
 const cents = (value: number) => Math.round(value * 100) / 100;
@@ -324,7 +327,7 @@ export function layoutCrowd(input: CrowdInput): CrowdLayout {
         : scale.offset + column(input.floor, scale) * pitch,
     low: scale.low,
     high: scale.high,
-    zoomed: !!input.zoom,
+    together: !!input.together,
   };
 }
 

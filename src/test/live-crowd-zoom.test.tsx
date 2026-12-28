@@ -18,7 +18,7 @@ import { position } from "./livePanelTestKit";
 
 const VIPS = "/live/nfl?view=vips";
 const copy = (): Json => structuredClone(outliers);
-const HIGHER = "Show 3 higher scores";
+const HIGHER = "Show 3 higher scores, including 1 VIP";
 const BACK = "Zoom in to the cash line";
 
 const button = (name: string | RegExp) =>
@@ -106,7 +106,7 @@ describe("the phone's crowd zoom", () => {
     stubPhone();
     await renderLive(copy(), VIPS);
 
-    expect(button(HIGHER)).toHaveTextContent("3 higher");
+    expect(button(HIGHER)).toHaveTextContent("3 higher · 1 VIP");
     expect(position()).toHaveTextContent(/below.*cash 128\.02.*above/);
     expect(rankAtRightEdge()).toBe("#4");
 
@@ -130,7 +130,54 @@ describe("the phone's crowd zoom", () => {
     });
 
     expect(
-      await screen.findByRole("button", { name: "Show 2 higher scores" }),
+      await screen.findByRole("button", {
+        name: "Show 2 higher scores, including 1 VIP",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("counts only the VIPs above the range", async () => {
+    stubPhone();
+    const snapshot = copy();
+    vipOf(snapshot, "koiPond22").points = 270;
+    await renderLive(snapshot, VIPS);
+
+    expect(
+      screen.getByRole("button", { name: /including 2 VIPs$/ }),
+    ).toHaveTextContent("· 2 VIPs");
+  });
+
+  it("names no VIP when none is above the range", async () => {
+    stubPhone();
+    const snapshot = copy();
+    vipOf(snapshot, "skylark9").points = 120;
+    await renderLive(snapshot, VIPS);
+
+    const zoom = screen.getByRole("button", { name: /higher scores$/ });
+    expect(zoom).not.toHaveTextContent("VIP");
+  });
+
+  it("keeps a looser zoom through a refresh without a cash line", async () => {
+    stubPhone();
+    const snapshot = copy();
+    const refresh = await renderFeed(snapshot);
+    const contest = contestOf(snapshot);
+    const metrics = structuredClone(contest.live_metrics);
+    const distance = structuredClone(contest.metrics.distance_to_cash);
+
+    await refresh(() => {
+      contest.live_metrics = {};
+      delete contest.metrics.distance_to_cash;
+    });
+    await screen.findByText(/^low/);
+    expect(zoomButton()).toBeNull();
+    await refresh(() => {
+      contest.live_metrics = metrics;
+      contest.metrics.distance_to_cash = distance;
+    });
+
+    expect(
+      await screen.findByRole("button", { name: HIGHER }),
     ).toBeInTheDocument();
   });
 

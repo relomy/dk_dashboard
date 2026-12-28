@@ -105,6 +105,8 @@ const scenarios: Scenario[] = [
       { name: "tallgrass", points: 196.4, pmr: 390 },
       { name: "dockside9", points: 119.6, pmr: 450 },
       { name: "nightjar", points: 98.2, pmr: 420 },
+      // Above the zoom, so the button has a hidden VIP to report.
+      { name: "skylark9", points: 251.2, pmr: 360 },
     ],
     trains: [
       { points: 141.3, pmr: 480, size: 24, vip: 0 },
@@ -114,7 +116,7 @@ const scenarios: Scenario[] = [
       cashing
         ? 128.02 + Math.abs(normal(random)) * 14 + 0.05
         : 128.02 - Math.abs(normal(random) * 17 + 14) - 0.05,
-    outliers: [281.4, 262.9, 251.2],
+    outliers: [281.4, 262.9],
   },
 ];
 

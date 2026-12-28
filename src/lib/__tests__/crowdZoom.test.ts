@@ -15,6 +15,7 @@ function field(high: number[], bulk = 60): ZoomInput {
       // A high score keeps its key when the others change, as an entry does.
       key: i < high.length ? `high-${i}` : `bulk-${i - high.length}`,
       score,
+      vip: null,
     })),
     cashLine: CASH,
     level: null,
@@ -93,7 +94,7 @@ describe("the zoom through refreshes", () => {
     const full = zoomOf(field([]), 130);
 
     expect(zoomOf(input, 130).range).not.toBeNull();
-    expect(holdZoom(input, pick(130), full)).toBe(full);
+    expect(holdZoom(input, pick(130), full).range).toBeNull();
   });
 
   it("keeps a zoom the gain alone would no longer open", () => {
@@ -126,6 +127,83 @@ describe("the zoom through refreshes", () => {
 
     const down = holdZoom(field([300, 280]), pick(90), up);
     expect(down.out.size).toBe(2);
+  });
+});
+
+describe("the zoom through a change of selection", () => {
+  // A line at the top of the rest leaves only the one high score to cut.
+  const lineAtTop = (high: number) => ({ ...field([high]), cashLine: 130 });
+  // 1.55 times wider: enough to open zoomed, not to return to after the full range.
+  const between = lineAtTop(171);
+  // 1.4 times wider: only enough to keep a zoom already on screen.
+  const kept = lineAtTop(160);
+
+  it("does not zoom a full crowd for another selection with no more reason to", () => {
+    const full = zoomOf(lineAtTop(130));
+    const refreshed = holdZoom(between, pick(90), full);
+    expect(refreshed.range).toBeNull();
+
+    const other = holdZoom(between, pick(91, "b"), refreshed);
+
+    expect(other.range).toBeNull();
+    expect(holdZoom(between, pick(90), other).range).toBeNull();
+  });
+
+  it("opens zoomed once the selection in the way is left", () => {
+    const up = zoomOf(between, 171);
+    expect(up.range).toBeNull();
+
+    expect(holdZoom(between, pick(90, "b"), up).range).not.toBeNull();
+  });
+
+  it("brings back a kept zoom that a high selection had dropped", () => {
+    const held = zoomOf(field([300]));
+    const looser = holdZoom(kept, pick(90), held);
+    expect(looser).toBe(held);
+
+    const up = holdZoom(kept, pick(160, "b"), looser);
+    expect(up.range).toBeNull();
+    const still = holdZoom(kept, pick(160, "b"), up);
+    expect(still).toBe(up);
+
+    expect(holdZoom(kept, pick(90), still).range).not.toBeNull();
+  });
+
+  it("keeps a zoom that only the looser limit holds, raised or not", () => {
+    // The selection at 131 sets the range's top, and the gain has fallen under the opening limit.
+    const raised = holdZoom(field([160]), pick(131), zoomOf(field([300]), 131));
+    expect(raised).toMatchObject({ raised: true });
+
+    const other = holdZoom(field([160]), pick(90, "b"), raised);
+
+    expect(other.range).not.toBeNull();
+  });
+
+  it("zooms closer after leaving a high selection", () => {
+    const input = field([385, 380, 260]);
+    const up = zoomOf(input, 260);
+    expect(up.raised).toBe(true);
+    expect(up.range?.high).toBeGreaterThanOrEqual(260);
+
+    const down = holdZoom(input, pick(90, "b"), up);
+
+    expect(down.range?.high).toBeLessThan(260);
+    expect(down.out.size).toBe(3);
+  });
+});
+
+describe("the zoom through a refresh with nothing to judge", () => {
+  it.each([
+    { name: "no cash line", blank: { cashLine: null } },
+    { name: "a return to before the start", blank: { level: {} } },
+  ])("keeps what it holds through $name", ({ blank }) => {
+    const input = field([160]);
+    const held = holdZoom(input, pick(90), zoomOf(field([300])));
+
+    const without = holdZoom({ ...input, ...blank }, pick(90), held);
+
+    expect(without).toBe(held);
+    expect(holdZoom(input, pick(90), without).range).not.toBeNull();
   });
 });
 

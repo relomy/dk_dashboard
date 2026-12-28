@@ -21,7 +21,7 @@ export interface ZoomRange {
 }
 
 export interface ZoomInput {
-  entries: Array<{ key: string; score: number | null }>;
+  entries: Array<{ key: string; score: number | null; vip?: number | null }>;
   cashLine: number | null;
   /** Before the start. */
   level: unknown;
@@ -53,6 +53,8 @@ export interface HeldZoom {
   selection: string;
   /** Whether the selection is what set the range, so another selection may zoom closer. */
   raised: boolean;
+  /** The limits the range was judged at: the ones a zoom the selection prevents comes back at. */
+  limits: Limits;
   /** Before the start or with no cash line, so there was nothing to judge. */
   unjudged: boolean;
 }
@@ -114,6 +116,7 @@ function fresh(
       out: new Set(),
       selection: id,
       raised: false,
+      limits,
       unjudged: true,
     };
   const least = Math.max(field.cashLine, score ?? field.cashLine);
@@ -128,8 +131,14 @@ function fresh(
     ),
     selection: id,
     raised: range?.high !== unselected?.high,
+    limits,
     unjudged: false,
   };
+}
+
+/** Whether there is a line to zoom to and the contest is under way. */
+export function judgeable(input: ZoomInput): boolean {
+  return fieldOf(input) !== null;
 }
 
 /** Whether nothing in the held range has left it, and the rule has not clearly flipped. */
@@ -168,13 +177,25 @@ export function holdZoom(
     const next = fresh(input, selection, OPENING);
     return held && next.unjudged ? held : next;
   }
+  // A refresh with no line to judge by leaves the zoom standing for the next one.
+  if (!judgeable(input)) return held;
   const switched = selection.id !== held.selection;
-  if (switched && (held.raised || !held.range))
-    return fresh(input, selection, OPENING);
+  // On the full range a switch zooms only as a flip back would, unless the old selection was in the way.
+  if (switched && !held.range)
+    return fresh(input, selection, held.raised ? held.limits : RETURNING);
+  // Leaving the selection that set the range may let the zoom come closer.
+  if (switched && held.raised) {
+    const closer = fresh(input, selection, KEEPING);
+    if (closer.range) return closer;
+  }
   if (stillHolds(input, selection.score, held))
     return switched ? { ...held, selection: selection.id } : held;
   // Something left the range or the rule flipped: fit again, still counting as zoomed.
   if (held.range) return fresh(input, selection, KEEPING);
   const next = fresh(input, selection, RETURNING);
-  return next.range ? next : held;
+  if (next.range) return next;
+  // Still on the full range. Note whether it is still the selection that keeps it there.
+  const prevented = held.raised ? fresh(input, selection, held.limits) : next;
+  const raised = !prevented.range && prevented.raised;
+  return raised === held.raised ? held : { ...held, raised, limits: RETURNING };
 }

@@ -5,13 +5,17 @@
 export function CrowdZoomButton({
   full,
   higher,
+  vips,
   toggle,
 }: {
   full: boolean;
   higher: number;
+  /** How many of the higher entries are VIPs, whose pins the zoom hides. */
+  vips: number;
   toggle: () => void;
 }) {
   const count = higher.toLocaleString("en-US");
+  const named = `${vips} ${vips === 1 ? "VIP" : "VIPs"}`;
   return (
     // The 2px keeps the touch area off what is tappable under the panel.
     <div className="mb-0.5 flex h-7 justify-end md:hidden">
@@ -21,12 +25,12 @@ export function CrowdZoomButton({
         aria-label={
           full
             ? "Zoom in to the cash line"
-            : `Show ${count} higher ${higher === 1 ? "score" : "scores"}`
+            : `Show ${count} higher ${higher === 1 ? "score" : "scores"}${vips ? `, including ${named}` : ""}`
         }
         // Drawn 28px high, but 44px to the touch: the rest reaches down and sideways, never up.
-        className="relative flex h-7 items-center gap-1.5 rounded-sm text-[13px] font-medium text-(--panel-dim) tabular-nums after:absolute after:-inset-x-3 after:top-0 after:-bottom-4"
+        className="relative flex h-7 items-center gap-1.5 rounded-sm text-[13px] font-medium text-(--panel-dim) tabular-nums whitespace-nowrap after:absolute after:-inset-x-3 after:top-0 after:-bottom-4"
       >
-        {full ? "Zoom in" : `${count} higher`}
+        {full ? "Zoom in" : `${count} higher${vips ? ` · ${named}` : ""}`}
         {full ? null : (
           <svg
             aria-hidden="true"

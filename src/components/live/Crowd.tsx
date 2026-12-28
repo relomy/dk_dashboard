@@ -145,6 +145,8 @@ function CrowdDrawing({
   const isPhone = useIsPhone();
   const [field, width] = useWidth();
   const { zoom, other, button } = useCrowdZoom(data, selection);
+  // While a zoom is held, in either view, a refresh may move the line under the dots.
+  const together = button !== null;
   const layout = useMemo(() => {
     const input = {
       entries: data.entries,
@@ -152,13 +154,14 @@ function CrowdDrawing({
       level: data.level !== null,
       floor: data.cut?.floor ?? null,
       width,
+      together,
       ...(isPhone ? PHONE : DESKTOP),
     };
     // Both views take the taller one's height, so the button stays under the finger.
     const minHeight =
       other === undefined ? 0 : layoutCrowd({ ...input, zoom: other }).height;
     return layoutCrowd({ ...input, zoom, minHeight });
-  }, [data, width, zoom, other, isPhone]);
+  }, [data, width, zoom, other, together, isPhone]);
   const { scrub, handlers } = useCrowdPointer({
     pins: layout.pins,
     width,

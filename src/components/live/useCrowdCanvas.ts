@@ -1,15 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CrowdLayout } from "../../lib/crowdLayout";
+import { between } from "../../lib/crowdMotion";
 import { drawCrowd, type CrowdPaint } from "./crowdCanvas";
 import { motionAllowed } from "./useRolling";
 
 const MOVE_MS = 750;
 /** The width to lay out for where the element cannot be measured (a test DOM). */
 const UNMEASURED_WIDTH = 328;
-
-const easeOut = (t: number) => 1 - (1 - t) ** 4;
-const mix = (from: number, to: number, share: number) =>
-  from + (to - from) * share;
 
 /** The element's width, kept current. */
 export function useWidth() {
@@ -26,58 +23,6 @@ export function useWidth() {
     return () => observer.disconnect();
   }, []);
   return [ref, width] as const;
-}
-
-/**
- * The layout between `from` and `to`, each dot setting off a little after the last, or all together when
- * either is zoomed.
- */
-function between(
-  from: CrowdLayout,
-  to: CrowdLayout,
-  done: number,
-): CrowdLayout {
-  const dots = new Map(from.dots.map((dot) => [dot.key, dot]));
-  const pins = new Map(from.pins.map((pin) => [pin.vip, pin]));
-  const share = easeOut(done);
-  // Zooming moves the line too, so every dot keeps pace with it and none crosses it on the way.
-  const together = from.zoomed || to.zoomed;
-  // The baseline stays put while the height changes.
-  const drop = to.height - from.height;
-  return {
-    ...to,
-    // A move that starts from this frame still has to keep pace with the line.
-    zoomed: together,
-    bandEnd: mix(from.bandEnd, to.bandEnd, share),
-    lineX:
-      to.lineX === null || from.lineX === null
-        ? to.lineX
-        : mix(from.lineX, to.lineX, share),
-    dots: to.dots.map((dot, index) => {
-      const old = dots.get(dot.key);
-      if (!old) return dot;
-      const late = together
-        ? share
-        : easeOut(
-            Math.min(1, Math.max(0, done * 1.35 - ((index % 40) / 40) * 0.35)),
-          );
-      return {
-        ...dot,
-        x: mix(old.x, dot.x, late),
-        y: mix(old.y + drop, dot.y, late),
-      };
-    }),
-    pins: to.pins.map((pin) => {
-      const old = pins.get(pin.vip);
-      if (!old) return pin;
-      return {
-        ...pin,
-        x: mix(old.x, pin.x, share),
-        dotX: mix(old.dotX, pin.dotX, share),
-        dotY: mix(old.dotY + drop, pin.dotY, share),
-      };
-    }),
-  };
 }
 
 /** Puts each pin, a sibling of the canvas, over its stem. */

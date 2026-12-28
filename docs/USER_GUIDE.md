@@ -88,7 +88,7 @@ ones by day. It shows the last week of finished contests; "Show older contests" 
   every entry as a dot on a score axis, the cash line between those cashing and the rest, your VIPs pinned above their
   entries and the entries tied with the selected one lit; drag or hover to read the rank at a score, tap a pin to switch
   VIP). On a phone, when a few very high scores would squash everyone else together, the crowd opens zoomed in around
-  the cash line: "3 higher" under it shows them, and "Zoom in" goes back. The choice stays until you change sport or
+  the cash line: "3 higher" under it shows them (with "· 1 VIP" when a VIP is among them), and "Zoom in" goes back. The choice stays until you change sport or
   contest. On a phone, a faded edge on the tabs over the panel means there is more to scroll to), a link to the Train they share most with, three facts (projection, PMR, average ownership; distance to first
   once final) and the grouped lineup. Golf shows distance to first and holes left. Before the start the panel counts down
   and the facts are the contest's entries, paid places and fee.
