@@ -48,8 +48,16 @@ export function holdingOf(player: LivePoolPlayer, vipCount: number): Holding {
   return player.vipIndexes.length >= vipCount ? "every" : "some";
 }
 
-function groupLabel(holding: Holding, vipCount: number, hidden: boolean) {
-  if (holding === "none") return hidden ? "not showing" : "on no VIP";
+function groupLabel(
+  holding: Holding,
+  vipCount: number,
+  hidden: boolean,
+  final: boolean,
+) {
+  if (holding === "none") {
+    if (!hidden) return "on no VIP";
+    return final ? "not shown" : "not showing";
+  }
   if (vipCount === 1) return "on your VIP";
   return holding === "every" ? "on every VIP" : "on some VIPs";
 }
@@ -134,7 +142,13 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
     ).length;
     return count === 0
       ? []
-      : [{ holding, count, label: groupLabel(holding, vipCount, hidden) }];
+      : [
+          {
+            holding,
+            count,
+            label: groupLabel(holding, vipCount, hidden, final),
+          },
+        ];
   });
 
   return {

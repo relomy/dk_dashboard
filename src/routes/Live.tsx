@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import CommandCenter from "../components/live/CommandCenter";
 import PageMessage from "../components/PageMessage";
@@ -5,6 +6,9 @@ import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useRememberSport } from "../hooks/useRememberSport";
 import { useLiveModel } from "../hooks/useLiveModel";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
+import { useSnapshotClock } from "../hooks/useSnapshotClock";
+import { withoutClocks } from "../lib/liveGames";
+import { describeFreshness } from "../lib/snapshotStatus";
 import type { LiveNotRenderableReason } from "../lib/liveModel";
 
 function AllContestsLink({
@@ -66,6 +70,14 @@ function Live() {
   const sportKey = sport?.toLowerCase();
   useRememberSport(sportKey);
   const result = useLiveModel(snapshot, sportKey);
+  const now = useSnapshotClock();
+  const stale =
+    !!snapshot &&
+    describeFreshness(snapshot, now).sports[sportKey ?? ""] !== "ok";
+  const model = useMemo(() => {
+    if (result?.kind !== "ready") return null;
+    return stale ? withoutClocks(result.model) : result.model;
+  }, [result, stale]);
 
   if (!sport || !sportKey) {
     return <PageMessage>No sport selected.</PageMessage>;
@@ -93,7 +105,7 @@ function Live() {
     );
   }
 
-  return <CommandCenter model={result.model} title={title} />;
+  return model && <CommandCenter model={model} title={title} />;
 }
 
 export default Live;

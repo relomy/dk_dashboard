@@ -257,6 +257,8 @@ export interface LivePoolPlayer extends PlayerPoolRow {
 export interface LiveModel {
   sport: string;
   snapshotAt: string;
+  /** Set on stale data, whose games show no clock. */
+  stale?: boolean;
   contest: LiveContestHeader;
   /** Entries in the field: `max_entries`; null when the feed gives neither. */
   fieldSize: number | null;

@@ -128,8 +128,14 @@ function opensText(sport: string): string {
     : `Ownership opens at ${first.replace("first", "the first")}`;
 }
 
+/** A clock at 0 says nothing: the period may be over, or overtime about to start. */
+const minutesAbove0 = ({ minutesLeft }: LivePoolPlayer) =>
+  minutesLeft === 0 ? null : minutesLeft;
+
 /** A Showdown's one game and its clock, "ATL at NO, 21m left"; null unless it is being played. */
-function showdownGame(pool: LivePoolPlayer[]): string | null {
+function showdownGame({ pool, games, stale }: LiveModel): string | null {
+  // One game: its clock is decided with the games list, and only without one by a player's.
+  const [listed] = games.length === 1 ? games : [];
   for (const player of pool) {
     if (player.gameStatus !== "in-progress") continue;
     const game = gameOf({
@@ -138,12 +144,15 @@ function showdownGame(pool: LivePoolPlayer[]): string | null {
       gameInfo: player.status,
     });
     if (!game) continue;
-    const clock = cardClockText(
-      clockOf({
-        game_status: player.status,
-        time_remaining_minutes: player.minutesLeft ?? undefined,
-      }),
-    );
+    const minutes = listed ? listed.minutesLeft : minutesAbove0(player);
+    const clock = stale
+      ? null
+      : cardClockText(
+          clockOf({
+            game_status: player.status,
+            time_remaining_minutes: minutes ?? undefined,
+          }),
+        );
     const title = game.replace("@", " at ");
     if (!clock) return title;
     return `${title}, ${clock}${/\dm$/.test(clock) ? " left" : ""}`;
@@ -308,7 +317,7 @@ export function ownershipPanel(
   );
   const showdown = gameLine && /showdown$/i.test(sport);
   return view({
-    status: (showdown ? showdownGame(pool) : null) ?? "Games under way",
+    status: (showdown ? showdownGame(model) : null) ?? "Games under way",
     // In play, not started and not revealed: what "Still to play" counts, not the unknown.
     headline: `${(figures[1] ?? 0) + (figures[2] ?? 0) + (figures[4] ?? 0)}%`,
     suffix: "to come",
