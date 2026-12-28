@@ -11,7 +11,11 @@ function field(high: number[], bulk = 60): ZoomInput {
     ...Array.from({ length: bulk }, (_, i) => 70 + (60 * i) / (bulk - 1)),
   ];
   return {
-    entries: scores.map((score, i) => ({ key: `e${i}`, score })),
+    entries: scores.map((score, i) => ({
+      // A high score keeps its key when the others change, as an entry does.
+      key: i < high.length ? `high-${i}` : `bulk-${i - high.length}`,
+      score,
+    })),
     cashLine: CASH,
     level: null,
     cut: null,
@@ -90,6 +94,30 @@ describe("the zoom through refreshes", () => {
 
     expect(zoomOf(input, 130).range).not.toBeNull();
     expect(holdZoom(input, pick(130), full)).toBe(full);
+  });
+
+  it("keeps a zoom the gain alone would no longer open", () => {
+    // 1.4 times wider: under the 1.5 that opens one, over the 1.35 that keeps it.
+    const input = field([160]);
+
+    expect(zoomOf(input, 130).range).toBeNull();
+    expect(holdZoom(input, pick(130), held).out.size).toBe(1);
+  });
+
+  it("keeps a zoom a little over a tenth of the field out", () => {
+    const high = Array.from({ length: 11 }, (_, i) => 300 - i);
+    const tenth = zoomOf(field(high.slice(0, 10), 90));
+
+    expect(zoomOf(field(high, 89)).range).toBeNull();
+    expect(holdZoom(field(high, 89), pick(90), tenth).out.size).toBe(11);
+  });
+
+  it("opens like a new crowd once there is a line to judge by", () => {
+    const input = field([170]);
+    const waiting = holdZoom({ ...input, level: {} }, pick(130), null);
+
+    expect(holdZoom({ ...input, level: {} }, pick(130), waiting)).toBe(waiting);
+    expect(holdZoom(input, pick(130), waiting).out.size).toBe(1);
   });
 
   it("drops the zoom for a selection too far up, and takes it back after", () => {

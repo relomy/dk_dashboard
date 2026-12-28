@@ -28,7 +28,10 @@ export function useWidth() {
   return [ref, width] as const;
 }
 
-/** The layout between `from` and `to`, each dot setting off a little after the last. */
+/**
+ * The layout between `from` and `to`, each dot setting off a little after the last, or all together when
+ * either is zoomed.
+ */
 function between(
   from: CrowdLayout,
   to: CrowdLayout,
@@ -43,6 +46,8 @@ function between(
   const drop = to.height - from.height;
   return {
     ...to,
+    // A move that starts from this frame still has to keep pace with the line.
+    zoomed: together,
     bandEnd: mix(from.bandEnd, to.bandEnd, share),
     lineX:
       to.lineX === null || from.lineX === null

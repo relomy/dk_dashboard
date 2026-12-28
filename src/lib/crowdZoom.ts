@@ -53,6 +53,8 @@ export interface HeldZoom {
   selection: string;
   /** Whether the selection is what set the range, so another selection may zoom closer. */
   raised: boolean;
+  /** Before the start or with no cash line, so there was nothing to judge. */
+  unjudged: boolean;
 }
 
 interface Field {
@@ -107,7 +109,13 @@ function fresh(
 ): HeldZoom {
   const field = fieldOf(input);
   if (!field)
-    return { range: null, out: new Set(), selection: id, raised: false };
+    return {
+      range: null,
+      out: new Set(),
+      selection: id,
+      raised: false,
+      unjudged: true,
+    };
   const least = Math.max(field.cashLine, score ?? field.cashLine);
   const range = cutAt(field, least, limits);
   const unselected = cutAt(field, field.cashLine, limits);
@@ -120,6 +128,7 @@ function fresh(
     ),
     selection: id,
     raised: range?.high !== unselected?.high,
+    unjudged: false,
   };
 }
 
@@ -154,7 +163,11 @@ export function holdZoom(
   selection: ZoomSelection,
   held: HeldZoom | null,
 ): HeldZoom {
-  if (!held) return fresh(input, selection, OPENING);
+  // A crowd that has only just got a line or started opens as a new one does.
+  if (!held || held.unjudged) {
+    const next = fresh(input, selection, OPENING);
+    return held && next.unjudged ? held : next;
+  }
   const switched = selection.id !== held.selection;
   if (switched && (held.raised || !held.range))
     return fresh(input, selection, OPENING);

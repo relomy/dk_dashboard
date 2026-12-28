@@ -1,4 +1,4 @@
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import outliers from "../../public/mock/snapshots/live-mock-crowd-outliers.json";
 import { renderLive, stubPhone } from "./liveHarness";
@@ -57,7 +57,9 @@ describe("the phone's tab strip", () => {
   it("does not fade from tablets up", async () => {
     layOut();
     await renderLive(structuredClone(outliers), "/live/nfl?view=leverage");
+    const strip = screen.getByRole("navigation", { name: /leverage|vips/i });
+    fireEvent.scroll(strip);
 
-    expect(document.querySelector<HTMLElement>("nav[style*=mask]")).toBeNull();
+    expect(strip.style.maskImage).toBe("");
   });
 });

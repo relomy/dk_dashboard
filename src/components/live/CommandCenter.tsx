@@ -17,7 +17,7 @@ import {
 } from "./liveView";
 import { PhoneTabBar } from "./PhoneTabBar";
 import PlayersView from "./PlayersView";
-import { CrowdZoomProvider } from "./crowdZoomState";
+import { CrowdZoomProvider } from "./CrowdZoomProvider";
 import { NoTrains, TrainTabs, TrainView } from "./TrainView";
 import { NoVips, VipTabs, VipView } from "./VipView";
 

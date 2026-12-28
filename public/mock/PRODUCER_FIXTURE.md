@@ -158,7 +158,7 @@ the better one (relomy/dk_dashboard#310). Do not refresh it with `fixture:refres
 
 ## `snapshots/live-mock-crowd.json`, `live-mock-crowd-top500.json` and `live-mock-crowd-outliers.json`
 
-Not producer captures. `node --import tsx scripts/fixtures/make-crowd-fixture.ts` writes both from
+Not producer captures. `node --import tsx scripts/fixtures/make-crowd-fixture.ts` writes all three from
 `snapshots/live-mock-nfl-live-card.json` with invented names and a seeded generator, for the crowd at the cash line
 (relomy/dk_dashboard#326). The first has every row of a 500-entry contest; the second has the top 500 of 4,900, with two
 VIPs ranked below them. The third is the first's 500 entries with three scores far above the rest and six VIPs, one of

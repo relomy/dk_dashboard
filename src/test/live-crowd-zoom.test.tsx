@@ -120,6 +120,31 @@ describe("the phone's crowd zoom", () => {
     expect(button(HIGHER)).toBeInTheDocument();
   });
 
+  it("counts the entries above the range as they are after a refresh", async () => {
+    stubPhone();
+    const snapshot = copy();
+    const refresh = await renderFeed(snapshot);
+
+    await refresh(() => {
+      contestOf(snapshot).standings[0].points = 150;
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "Show 2 higher scores" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the drawing's height, so nothing below it moves", async () => {
+    stubPhone();
+    await renderLive(copy(), VIPS);
+    const height = () => screen.getByRole("img").style.height;
+    const zoomed = height();
+
+    press(HIGHER);
+
+    expect(height()).toBe(zoomed);
+  });
+
   it("opens on the full range with no button where zooming would not help", async () => {
     stubPhone();
     await renderLive(structuredClone(full), VIPS);
@@ -199,6 +224,9 @@ describe("the phone's crowd zoom", () => {
     fireEvent.click(screen.getByRole("link", { name: "Trains" }));
 
     expect(button(BACK)).toBeInTheDocument();
+    expect(rankAtRightEdge()).toBe("#1");
+    press(BACK);
+    expect(rankAtRightEdge()).toBe("#4");
   });
 
   it("goes back to zoomed for another contest", async () => {
@@ -232,18 +260,35 @@ describe("the phone's crowd zoom", () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    { motion: "reduced motion", allowed: false },
-    { motion: "motion", allowed: true },
-  ])("moves the pins with $motion", async ({ allowed }) => {
+  /** Where the pins come to rest after switching to the full range. */
+  async function fullRangePins(allowed: boolean) {
     stubMotion(allowed);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frames.push(frame),
+    );
+    vi.stubGlobal("cancelAnimationFrame", () => {});
     await renderLive(copy(), VIPS);
     const zoomed = pinPlaces();
-
     press(HIGHER);
+    const first = pinPlaces();
+    act(() => {
+      for (const frame of frames.splice(0)) frame(performance.now() + 10_000);
+    });
+    return { zoomed, first, rest: pinPlaces() };
+  }
 
-    // Allowed to move, they are still where they set out from in the first frame.
-    if (allowed) expect(pinPlaces()).toEqual(zoomed);
-    else expect(pinPlaces()).not.toEqual(zoomed);
+  it("jumps the pins with reduced motion", async () => {
+    const { zoomed, first, rest } = await fullRangePins(false);
+
+    expect(first).not.toEqual(zoomed);
+    expect(first).toEqual(rest);
+  });
+
+  it("glides the pins with motion", async () => {
+    const { zoomed, first, rest } = await fullRangePins(true);
+
+    expect(first).toEqual(zoomed);
+    expect(rest).not.toEqual(zoomed);
   });
 });

@@ -43,7 +43,7 @@ function CashLabel({ x, cashLine }: { x: number; cashLine: number }) {
     <span
       ref={ref}
       // Glides with the line it names.
-      className="absolute font-semibold text-cash-line motion-safe:transition-[left] motion-safe:duration-750 motion-safe:ease-[cubic-bezier(0.25,1,0.5,1)]"
+      className="absolute font-semibold text-cash-line max-md:motion-safe:transition-[left] max-md:motion-safe:duration-750 max-md:motion-safe:ease-[cubic-bezier(0.25,1,0.5,1)]"
     >
       {`cash ${cashLine.toFixed(2)}`}
     </span>
