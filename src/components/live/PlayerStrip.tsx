@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 import {
   holdLine,
@@ -8,6 +8,7 @@ import {
   sliceShare,
   sliceSpans,
   sliceTitle,
+  solidGroups,
   type GameState,
   type Holding,
   type PlayerStripView,
@@ -17,13 +18,16 @@ import {
 import { OWNERSHIP_PANEL } from "./presentation";
 import { useWidth } from "./useCrowdCanvas";
 
-/** A pointer that moved less than this between down and up is a tap. */
+/** A pointer that never moved this far from where it went down is a tap. */
 const TAP_PX = 6;
+
+/** A read or kept slice is never drawn narrower than this. */
+const MARKED_PX = 3;
 
 /** Gold while a VIP has the player, grey when none does. */
 const HOLDING_INK: Record<Holding, string> = {
-  every: "var(--own-bar)",
-  some: "color-mix(in oklab, var(--own-bar) 58%, var(--panel-bg))",
+  every: "var(--strip-every)",
+  some: "var(--strip-some)",
   none: "color-mix(in oklab, var(--foreground) 62%, var(--panel-bg))",
 };
 
@@ -31,6 +35,8 @@ const GAME_INK: Record<GameState, string> = {
   done: "color-mix(in oklab, var(--foreground) 55%, var(--panel-bg))",
   playing: "var(--own-bar)",
   "to come": "color-mix(in oklab, var(--own-bar) 35%, var(--panel-bg))",
+  // Left as empty track.
+  "no status": "color-mix(in oklab, var(--foreground) 10%, var(--panel-bg))",
 };
 
 /** The fill rises with points; before anyone scores, the slice is solid. */
@@ -44,19 +50,32 @@ function sliceFill(slice: Slice, ink: string, track: number): string {
 function Slices({
   slices,
   spans,
+  width: room,
   lit,
   marked,
 }: {
   slices: Slice[];
   spans: Span[];
+  width: number;
   lit: ReadonlySet<string> | null;
   marked: string | null;
 }) {
+  const solid = solidGroups(slices, spans);
   return slices.map((slice, index) => {
-    const { left, width } = spans[index] ?? { left: 0, width: 0 };
+    const span = spans[index] ?? { left: 0, width: 0 };
     const off = lit !== null && !lit.has(slice.key);
     const at = slice.key === marked;
     const ink = at ? "var(--foreground)" : HOLDING_INK[slice.holding];
+    // A thin slice, or one in a group of thin slices, has no line to its neighbour.
+    const flat = solid.has(slice.holding);
+    const line = span.width > 4 && !flat ? 2 : 0;
+    // In one even shape, whole-pixel edges: fractions leave a stray seam between two slices.
+    const start = flat ? Math.round(span.left) : span.left;
+    const drawn = flat
+      ? Math.round(span.left + span.width) - start
+      : span.width - line;
+    const width = at ? Math.max(MARKED_PX, drawn) : drawn;
+    const left = at ? Math.min(start, room - width) : start;
     return (
       <i
         key={slice.key}
@@ -68,12 +87,12 @@ function Slices({
         data-dimmed={(off && !at) || undefined}
         className={cn(
           "absolute inset-y-0 motion-safe:transition-opacity motion-safe:duration-300",
+          at && "z-10",
           off && !at && "opacity-[.22]",
         )}
         style={{
           left,
-          // A thin slice has no room for the line between neighbours.
-          width: width > 4 ? width - 2 : width,
+          width,
           background: sliceFill(slice, ink, at ? 55 : 26),
         }}
       />
@@ -137,42 +156,48 @@ function PlayerStrip({
   const [field, width] = useWidth();
   // The slice under a finger or a pointer, or the one the slider has stepped to.
   const [read, setRead] = useState<string | null>(null);
-  const [down, setDown] = useState<number | null>(null);
+  // Where the pointer went down, and the farthest it has been from there.
+  const press = useRef<{ x: number; far: number } | null>(null);
   const spans = sliceSpans(view.slices, width);
   const find = (key: string | null) =>
     view.slices.find((slice) => slice.key === key);
   const kept = find(picked);
   const named = find(read) ?? kept;
   const shown = named ?? restingSlice(view, group, eligible);
-  if (!shown) return null;
-  const index = view.slices.indexOf(shown);
-  const line = named ? holdLine(view, shown) : restLine(view, shown);
+  // Null when the filters leave nobody to name.
+  const headline = shown
+    ? {
+        share: `${sliceShare(shown)}%`,
+        title: sliceTitle(shown),
+        line: named ? holdLine(view, shown) : restLine(view, shown),
+        spoken: `${sliceTitle(shown)}, ${sliceShare(shown)}% owned, ${holdLine(view, shown)}`,
+      }
+    : {
+        share: "–",
+        title: "No players match",
+        line: "Clear a filter to see more",
+        spoken: "No players match",
+      };
   const toggle = (key: string) => onPick(key === picked ? null : key);
+  const toggleShown = () => {
+    if (shown) toggle(shown.key);
+  };
 
   const under = (event: PointerEvent<HTMLDivElement>) => {
     const x = event.clientX - event.currentTarget.getBoundingClientRect().left;
     return view.slices[sliceAt(spans, x)]?.key ?? null;
   };
+  const travelled = (event: PointerEvent) => {
+    const from = press.current;
+    if (from) from.far = Math.max(from.far, Math.abs(event.clientX - from.x));
+  };
   const release = () => {
-    setDown(null);
+    press.current = null;
     setRead(null);
   };
-  const step = (to: number) => {
-    const at = Math.min(view.slices.length - 1, Math.max(0, to));
-    setRead(view.slices[at]?.key ?? null);
-  };
+  // The arrows, Home and End are the range input's own.
   const onKeyDown = (event: KeyboardEvent) => {
-    const moves: Record<string, number> = {
-      ArrowRight: index + 1,
-      ArrowUp: index + 1,
-      ArrowLeft: index - 1,
-      ArrowDown: index - 1,
-      Home: 0,
-      End: view.slices.length - 1,
-    };
-    const to = moves[event.key];
-    if (to !== undefined) step(to);
-    else if (event.key === "Enter" || event.key === " ") toggle(shown.key);
+    if (event.key === "Enter" || event.key === " ") toggleShown();
     else if (event.key === "Escape") {
       setRead(null);
       onPick(null);
@@ -184,68 +209,85 @@ function PlayerStrip({
     <section aria-label="Ownership" className={cn(OWNERSHIP_PANEL, className)}>
       <button
         type="button"
-        aria-pressed={shown.key === picked}
+        aria-pressed={shown !== null && shown.key === picked}
+        disabled={!shown}
         onClick={() => {
           setRead(null);
-          toggle(shown.key);
+          toggleShown();
         }}
         className="flex w-full items-center gap-3 text-left"
       >
         <span className="min-w-[92px] text-[42px] leading-[48px] font-bold tracking-[-0.045em] whitespace-nowrap">
-          {sliceShare(shown)}
-          <small className="text-[22px] font-semibold">%</small>
-          <span className="sr-only"> owned</span>
+          {headline.share.replace("%", "")}
+          {shown ? (
+            <>
+              <small className="text-[22px] font-semibold">%</small>
+              <span className="sr-only"> owned</span>
+            </>
+          ) : null}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base leading-[22px] font-semibold">
-            {sliceTitle(shown)}
+            {headline.title}
           </span>
           <span className="block text-[13px] leading-[18px] text-(--panel-dim)">
-            {line}
+            {headline.line}
           </span>
         </span>
       </button>
-      <div
-        ref={field}
-        role="slider"
-        tabIndex={0}
-        aria-label="Players by ownership"
-        aria-valuemin={1}
-        aria-valuemax={view.slices.length}
-        aria-valuenow={index + 1}
-        aria-valuetext={`${sliceTitle(shown)}, ${sliceShare(shown)}% owned, ${holdLine(view, shown)}`}
-        data-testid="player-strip"
-        className="relative mt-2.5 h-[52px] touch-pan-y select-none"
-        onKeyDown={onKeyDown}
-        onBlur={() => setRead(null)}
-        // A screen reader's activation is a click no pointer made.
-        onClick={(event) => {
-          if (event.detail === 0) toggle(shown.key);
-        }}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture?.(event.pointerId);
-          setDown(event.clientX);
-          setRead(under(event));
-        }}
-        onPointerMove={(event) => {
-          if (down !== null || event.pointerType === "mouse")
-            setRead(under(event));
-        }}
-        onPointerUp={(event) => {
-          const key = under(event);
-          if (down !== null && Math.abs(event.clientX - down) < TAP_PX && key)
-            toggle(key);
-          release();
-        }}
-        onPointerCancel={release}
-        onPointerLeave={release}
-      >
-        <Slices
-          slices={view.slices}
-          spans={spans}
-          lit={lit}
-          marked={named?.key ?? null}
+      <div className="relative mt-2.5">
+        {/* The keyboard's and a screen reader's way through the strip. */}
+        <input
+          type="range"
+          aria-label="Players by ownership"
+          aria-valuetext={headline.spoken}
+          min={shown ? 1 : 0}
+          max={view.slices.length}
+          step={1}
+          value={shown ? view.slices.indexOf(shown) + 1 : 0}
+          onChange={(event) =>
+            setRead(view.slices[Number(event.target.value) - 1]?.key ?? null)
+          }
+          onKeyDown={onKeyDown}
+          onBlur={() => setRead(null)}
+          // A screen reader's activation is a click no pointer made.
+          onClick={(event) => {
+            if (event.detail === 0) toggleShown();
+          }}
+          className="peer pointer-events-none absolute inset-0 m-0 size-full opacity-0"
         />
+        <div
+          ref={field}
+          aria-hidden="true"
+          data-testid="player-strip"
+          className="relative h-[52px] touch-pan-y rounded-[2px] outline-offset-4 select-none peer-focus-visible:outline-2 peer-focus-visible:outline-ring"
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+            press.current = { x: event.clientX, far: 0 };
+            setRead(under(event));
+          }}
+          onPointerMove={(event) => {
+            travelled(event);
+            if (press.current || event.pointerType === "mouse")
+              setRead(under(event));
+          }}
+          onPointerUp={(event) => {
+            travelled(event);
+            const key = under(event);
+            if (press.current && press.current.far < TAP_PX && key) toggle(key);
+            release();
+          }}
+          onPointerCancel={release}
+          onPointerLeave={release}
+        >
+          <Slices
+            slices={view.slices}
+            spans={spans}
+            width={width}
+            lit={lit}
+            marked={named?.key ?? null}
+          />
+        </div>
       </div>
       <div
         role="group"

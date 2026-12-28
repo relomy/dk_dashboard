@@ -1,7 +1,7 @@
 import { formatPointsShort } from "./format";
 import { isGolfSport } from "./liveGolf";
 import type { LiveModel, LivePoolPlayer } from "./liveModelTypes";
-import { wholeShares } from "./ownershipPanel";
+import { notRevealed, wholeShares } from "./ownershipPanel";
 
 // The phone's Players panel: one slice per owned player, grouped by how many VIPs have them.
 
@@ -32,15 +32,16 @@ export interface PlayerStripView {
   slices: Slice[];
   /** The groups that have a player. */
   groups: GroupCount[];
+  /** VIPs the feed sends a lineup for, the only ones counted. */
   vipCount: number;
-  /** A VIP has a lineup spot DraftKings has not revealed. */
+  /** A VIP has a lineup, or a spot in one, that we cannot see. */
   hidden: boolean;
   final: boolean;
   /** How the slate's ownership splits across games; empty with a single game. */
   games: Array<{ state: GameState; figure: number }>;
 }
 
-export type GameState = "done" | "playing" | "to come";
+export type GameState = "done" | "playing" | "to come" | "no status";
 
 export function holdingOf(player: LivePoolPlayer, vipCount: number): Holding {
   if (player.vipIndexes.length === 0) return "none";
@@ -53,37 +54,31 @@ function groupLabel(holding: Holding, vipCount: number, hidden: boolean) {
   return holding === "every" ? "on every VIP" : "on some VIPs";
 }
 
-/** Slots × 100 less what the pool holds: the ownership DraftKings has not revealed. */
-function unrevealedOwnership(model: LiveModel, owned: number): number {
-  const slots = Math.max(0, ...model.vips.map((vip) => vip.players.length));
-  return Math.max(0, slots * 100 - owned);
-}
-
 /**
  * The slate's ownership by game state. An unrevealed player's game has not started, so hidden
- * ownership is still to come. Empty with one game, or with everything in one state.
+ * ownership is still to come; a known player without a usable status is in none of the three. Empty
+ * with one game, or with everything in one state.
  */
-function gameShares(
-  model: LiveModel,
-  hidden: boolean,
-): PlayerStripView["games"] {
+function gameShares(model: LiveModel): PlayerStripView["games"] {
   if (model.games.length < 2) return [];
   if (model.pool.every((player) => player.gameStatus === null)) return [];
   const own = (status: LivePoolPlayer["gameStatus"]) =>
     model.pool
       .filter((player) => player.gameStatus === status)
       .reduce((sum, player) => sum + (player.ownershipPct ?? 0), 0);
-  const [done, playing, toCome] = [
+  const [done, playing, toCome, unknown] = [
     own("final"),
     own("in-progress"),
     own("pre-game"),
+    own(null),
   ];
   const figures = wholeShares([
     done,
     playing,
-    toCome + (hidden ? unrevealedOwnership(model, done + playing + toCome) : 0),
+    toCome + notRevealed(model, done + playing + toCome + unknown),
+    unknown,
   ]);
-  const states: GameState[] = ["done", "playing", "to come"];
+  const states: GameState[] = ["done", "playing", "to come", "no status"];
   const shares = figures.flatMap((figure, index) => {
     const state = states[index];
     return figure === 0 || !state ? [] : [{ state, figure }];
@@ -92,20 +87,21 @@ function gameShares(
 }
 
 /**
- * Null where the panel keeps its earlier form: no VIPs, before the start, golf with a projected cut,
- * and a pool with nothing owned.
+ * Null where the panel keeps its earlier form: no VIP lineups, before the start, golf with a projected
+ * cut, and a pool with nothing owned.
  */
 export function playerStrip(model: LiveModel): PlayerStripView | null {
   const { pool, vips, contest, sport } = model;
-  const vipCount = vips.length;
+  const vipCount = vips.filter((vip) => vip.players.length > 0).length;
   if (vipCount === 0 || contest.state === "upcoming") return null;
   if (model.liveGolf?.projectedCut) return null;
 
   const final = contest.state === "completed";
-  const hidden =
+  const locked =
     !final &&
     !isGolfSport(sport) &&
     vips.some((vip) => vip.players.some((player) => player.locked));
+  const hidden = locked || vipCount < vips.length;
   const top = Math.max(0, ...pool.map((player) => player.points ?? 0));
   const slices = pool
     .flatMap((player): Slice[] => {
@@ -146,14 +142,14 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
     vipCount,
     hidden,
     final,
-    games: gameShares(model, hidden),
+    games: gameShares(model),
   };
 }
 
 /**
  * The player the headline rests on: the most owned that no VIP has, then some, then every, within the
- * group and `eligible` (the chosen game and "Still to play"; null for everyone). With nobody left, it
- * is the whole pool's.
+ * group and `eligible` (the chosen game and "Still to play"; null for everyone). Null when those leave
+ * nobody.
  */
 export function restingSlice(
   view: PlayerStripView,
@@ -163,16 +159,13 @@ export function restingSlice(
   const wanted: readonly Holding[] = group
     ? [group]
     : ["none", "some", "every"];
-  const firstOf = (holdings: readonly Holding[], only: typeof eligible) => {
-    for (const holding of holdings) {
-      const slice = view.slices.find(
-        (each) => each.holding === holding && (only?.has(each.key) ?? true),
-      );
-      if (slice) return slice;
-    }
-    return null;
-  };
-  return firstOf(wanted, eligible) ?? firstOf(["none", "some", "every"], null);
+  for (const holding of wanted) {
+    const slice = view.slices.find(
+      (each) => each.holding === holding && (eligible?.has(each.key) ?? true),
+    );
+    if (slice) return slice;
+  }
+  return null;
 }
 
 /** "38%"; a trace is "<1%", never zero. */
@@ -184,13 +177,11 @@ export const sliceTitle = (slice: Slice) =>
     ? slice.name
     : `${slice.name}, ${formatPointsShort(slice.points)} pts`;
 
-/** The line under the name while the headline rests. */
+/** The line under the name while the headline rests, worded as the group buttons are. */
 export function restLine(view: PlayerStripView, slice: Slice): string {
-  const lead = "Most popular player";
-  if (slice.holding === "none") {
-    if (view.hidden) return `${lead} no VIP is showing`;
-    return `${lead} no VIP ${view.final ? "had" : "has"}`;
-  }
+  const lead = "Most popular";
+  if (slice.holding === "none")
+    return view.hidden ? `${lead} not showing` : `${lead} on no VIP`;
   if (view.vipCount === 1) return `${lead} on your VIP`;
   return `${lead} on ${slice.holding === "every" ? "every VIP" : "some VIPs"}`;
 }
@@ -265,4 +256,21 @@ export function sliceAt(spans: Span[], x: number): number {
     }
   });
   return best;
+}
+
+/** A group whose typical slice is this narrow has no room for the lines between them. */
+const SOLID_PX = 3.5;
+
+/** The groups drawn as one even shape, without lines between their slices. */
+export function solidGroups(slices: Slice[], spans: Span[]): Set<Holding> {
+  return new Set(
+    HOLDINGS.filter((holding) => {
+      const widths = spans
+        .filter((_, index) => slices[index]?.holding === holding)
+        .map((span) => span.width)
+        .sort((a, b) => a - b);
+      const median = widths[Math.floor(widths.length / 2)];
+      return median !== undefined && median <= SOLID_PX;
+    }),
+  );
 }

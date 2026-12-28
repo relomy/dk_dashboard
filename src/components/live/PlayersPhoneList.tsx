@@ -13,7 +13,6 @@ import {
   leadFigure,
   smallFigures,
   sortsFor,
-  stripFilters,
 } from "../../lib/playerList";
 import BehindBadge from "./BehindBadge";
 import NoPlayers from "./NoPlayers";
@@ -35,6 +34,8 @@ interface PhoneListProps {
   unrevealed: LiveGame | null;
   /** The strip above holds the groups and counts, so the row under it keeps only "Still to play". */
   stripped: boolean;
+  /** "Still to play" and its number beside the strip; null when it is not offered. */
+  stillToPlay: number | null;
   picked: string | null;
 }
 
@@ -52,16 +53,20 @@ function PhoneList({
   avatarHref,
   unrevealed,
   stripped,
+  stillToPlay,
   picked,
 }: PhoneListProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const { pool, liveGolf: golf, sport } = model;
   const { state } = model.contest;
   const lead = leadFigure(sort.key);
-  const offered = stripped ? stripFilters(pool) : filtersFor(pool, state);
-  // A filter that is on stays offered, so it can be turned off.
-  if (stripped && filter === "still-to-play" && !offered.includes(filter))
-    offered.push(filter);
+  const countOf = (key: PoolFilter) =>
+    queryPool(pool, { search: "", filter: key, sort }).length;
+  const filters = stripped
+    ? stillToPlay === null
+      ? []
+      : [{ key: "still-to-play" as const, count: stillToPlay }]
+    : filtersFor(pool, state).map((key) => ({ key, count: countOf(key) }));
   const context: RowContext = {
     sport,
     golf,
@@ -87,10 +92,7 @@ function PhoneList({
   return (
     <div className={LINEUP_COLUMN}>
       <FilterBar
-        filters={offered.map((key) => ({
-          key,
-          count: queryPool(pool, { search: "", filter: key, sort }).length,
-        }))}
+        filters={filters}
         filter={filter}
         onFilter={(next) =>
           onFilter(stripped && next === filter ? "all" : next)
@@ -121,7 +123,7 @@ function PhoneList({
               open={open.has(player.key)}
               picked={player.key === picked}
               unheld={
-                model.vips.length > 0 &&
+                model.vips.some((vip) => vip.players.length > 0) &&
                 state !== "upcoming" &&
                 player.vipIndexes.length === 0
               }

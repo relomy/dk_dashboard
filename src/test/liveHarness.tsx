@@ -236,6 +236,8 @@ export async function renderLive(snapshot: unknown, path = `/live/${SPORT}`) {
   await waitFor(() =>
     expect(screen.queryByText(/loading snapshot/i)).not.toBeInTheDocument(),
   );
+  // For a test that refreshes the data under the page.
+  return queryClient;
 }
 
 /** The path and search the app is at now. */

@@ -203,6 +203,9 @@
      * alpha from the ownership value instead of picking a step.
      */
     --own-bar: oklch(0.68 0.135 80); /* the ownership bars under their cash-line cap */
+    /* The phone's player strip: gold for on every VIP, a dimmer gold for on some. */
+    --strip-every: oklch(0.78 0.155 84);
+    --strip-some: oklch(0.6 0.12 84);
     --own-1: oklch(0.828 0.189 84.429 / 12%);
     --own-2: oklch(0.828 0.189 84.429 / 24%);
     --own-3: oklch(0.828 0.189 84.429 / 36%);
@@ -339,6 +342,8 @@
 
     /* Ownership intensity: translucent yellow. */
     --own-bar: #b8946a;
+    --strip-every: oklch(0.91 0.11 90);
+    --strip-some: oklch(0.73 0.125 86);
     --own-1: rgb(249 226 175 / 12%);
     --own-2: rgb(249 226 175 / 24%);
     --own-3: rgb(249 226 175 / 36%);

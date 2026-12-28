@@ -168,6 +168,9 @@ describe("phone Players filters and search", () => {
     stubPhone();
     await renderLive(golf(), PATH);
 
+    // The row is there, with its count and search, and no "Still to play" in it.
+    expect(screen.getByText(/^\d+ players$/)).toHaveAttribute("role", "status");
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /^Still to play/ }),
     ).not.toBeInTheDocument();

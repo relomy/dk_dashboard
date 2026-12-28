@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sliceAt, sliceSpans, type Slice } from "../playerStrip";
+import { sliceAt, sliceSpans, solidGroups, type Slice } from "../playerStrip";
 
 const slice = (own: number, holding: Slice["holding"] = "none"): Slice => ({
   key: `${own}-${Math.random()}`,
@@ -51,5 +51,17 @@ describe("strip layout", () => {
     expect(sliceAt(spans, 79)).toBe(1);
     expect(sliceAt(spans, -10)).toBe(0);
     expect(sliceAt(spans, 500)).toBe(1);
+  });
+
+  it("draws a group of thin slices as one shape, and leaves the others lined", () => {
+    const slices = [
+      slice(60, "some"),
+      slice(40, "some"),
+      ...Array.from({ length: 90 }, () => slice(0.5)),
+    ];
+
+    expect(solidGroups(slices, sliceSpans(slices, 328))).toEqual(
+      new Set(["none"]),
+    );
   });
 });

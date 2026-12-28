@@ -162,7 +162,7 @@ accessible label.
   first; width and height both show ownership, with ownership DraftKings has not revealed hatched at the end. A drag or a
   hover reads a bar; a filter or a search dims the rest. It is one image with a text description.
 - The player strip (phones, in its place): one slice per owned player, grouped by on every VIP, on some, on none, with a
-  5px gap between groups. Width is ownership, never under what a finger can reach; fill is points against the pool's
+  5px gap between groups. Width is ownership, with a minimum so every slice stays visible (under 2px in a large pool), and a group of thin slices drops the lines between them; fill is points against the pool's
   highest. Gold means a VIP has the player (dimmer for only some), grey means none; the group buttons and the headline
   say so in words. A tap keeps a player. It is one slider for the keyboard and a screen reader. With no VIPs, before the
   start and under the cut panel, phones keep the earlier panel, without the game line the top bar already shows.

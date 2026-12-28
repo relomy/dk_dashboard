@@ -1,4 +1,10 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   load,
@@ -25,6 +31,7 @@ type Status = "Final" | "In-Progress" | typeof PRE_GAME;
 interface Options {
   statuses?: Status[];
   vips?: Array<{ name: string; players: string[]; locked?: boolean }>;
+  delta?: string;
 }
 
 const VIPS = [
@@ -33,13 +40,17 @@ const VIPS = [
 ];
 
 /** Alpha is on both VIPs, Bravo on one; Charlie and Delta on neither. */
-function slate({ statuses, vips = VIPS }: Options = {}): Editable {
+function slate({
+  statuses,
+  vips = VIPS,
+  delta = "MIZZ",
+}: Options = {}): Editable {
   const snapshot = load() as Editable;
   setPlayers(
     snapshot,
     ["Alpha", "Bravo", "Charlie", "Delta"].map((name, index) => ({
       name,
-      team: name === "Delta" ? "MIZZ" : "FSU",
+      team: name === "Delta" ? delta : "FSU",
       ownership_pct: [90, 70, 40, 20][index],
       fantasy_points: [10, 5, 4, 0][index],
       game_status: statuses?.[index] ?? "In-Progress",
@@ -68,6 +79,8 @@ const panel = () => screen.getByRole("region", { name: "Ownership" });
 const headline = () => within(panel()).getAllByRole("button")[0] as HTMLElement;
 const slider = () =>
   within(panel()).getByRole("slider", { name: "Players by ownership" });
+/** Where the pointer gestures are. */
+const strip = () => screen.getByTestId("player-strip");
 const slices = () => within(panel()).getAllByTestId("strip-slice");
 const marked = () =>
   slices()
@@ -101,8 +114,8 @@ const stillToPlay = () =>
 /** Taps the strip a share of the way across. */
 function tap(share: number) {
   const at = { pointerType: "touch", pointerId: 1, clientX: share * WIDTH };
-  fireEvent.pointerDown(slider(), at);
-  fireEvent.pointerUp(slider(), at);
+  fireEvent.pointerDown(strip(), at);
+  fireEvent.pointerUp(strip(), at);
 }
 
 // Ownership is 90, 70, 40 and 20 of 220, so these land on each in turn.
@@ -118,7 +131,7 @@ describe("phone Players strip", () => {
     await renderLive(slate());
 
     expect(headline()).toHaveTextContent(
-      "40% ownedCharlie, 4.0 ptsMost popular player no VIP has",
+      "40% ownedCharlie, 4.0 ptsMost popular on no VIP",
     );
     expect(slices().map((slice) => slice.dataset.holding)).toEqual([
       "every",
@@ -145,13 +158,13 @@ describe("phone Players strip", () => {
     await renderLive(slate());
     const at = { pointerType: "touch", pointerId: 1 };
 
-    fireEvent.pointerDown(slider(), { ...at, clientX: 0 });
+    fireEvent.pointerDown(strip(), { ...at, clientX: 0 });
     expect(headline()).toHaveTextContent("Every VIP has this player");
-    fireEvent.pointerMove(slider(), { ...at, clientX: BRAVO * WIDTH });
+    fireEvent.pointerMove(strip(), { ...at, clientX: BRAVO * WIDTH });
     expect(headline()).toHaveTextContent(
       "Bravo, 5.0 pts1 of 2 VIPs has this player",
     );
-    fireEvent.pointerUp(slider(), { ...at, clientX: BRAVO * WIDTH });
+    fireEvent.pointerUp(strip(), { ...at, clientX: BRAVO * WIDTH });
 
     expect(headline()).toHaveTextContent("Charlie");
     expect(headline()).toHaveAttribute("aria-pressed", "false");
@@ -200,7 +213,7 @@ describe("phone Players strip", () => {
     expect(names()).toEqual(["Bravo"]);
     expect(count()).toBe("1 player");
     expect(headline()).toHaveTextContent(
-      "Bravo, 5.0 ptsMost popular player on some VIPs",
+      "Bravo, 5.0 ptsMost popular on some VIPs",
     );
     expect(headline()).toHaveAttribute("aria-pressed", "false");
     expect(dimmed()).toEqual(["Alpha", "Charlie", "Delta"]);
@@ -264,9 +277,9 @@ describe("phone Players strip", () => {
       "Charlie, 4.0 pts, 40% owned, No VIP has this player",
     );
 
-    fireEvent.keyDown(slider(), { key: "Home" });
-    fireEvent.keyDown(slider(), { key: "ArrowRight" });
-    expect(slider()).toHaveAttribute("aria-valuenow", "2");
+    // The arrows are the range input's own; jsdom only takes the value they would set.
+    fireEvent.change(slider(), { target: { value: "2" } });
+    expect(slider()).toHaveValue("2");
     fireEvent.keyDown(slider(), { key: "Enter" });
     expect(names()[0]).toBe("Bravo");
     expect(headline()).toHaveAttribute("aria-pressed", "true");
@@ -295,9 +308,7 @@ describe("phone Players strip", () => {
       }),
     );
 
-    expect(headline()).toHaveTextContent(
-      "Most popular player no VIP is showing",
-    );
+    expect(headline()).toHaveTextContent("Most popular not showing");
     expect(
       within(panel()).getByRole("button", {
         name: "2 not showing on any VIP",
@@ -326,7 +337,7 @@ describe("phone Players strip", () => {
 
     expect(groups()).toHaveLength(1);
     expect(headline()).toHaveTextContent(
-      "Alpha, 10.0 ptsMost popular player on your VIP",
+      "Alpha, 10.0 ptsMost popular on your VIP",
     );
   });
 
@@ -335,7 +346,7 @@ describe("phone Players strip", () => {
     snapshot.sports.nfl.contests[0]!.state = "completed";
     await renderLive(snapshot);
 
-    expect(headline()).toHaveTextContent("Most popular player no VIP had");
+    expect(headline()).toHaveTextContent("Most popular on no VIP");
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Every VIP had this player");
   });
@@ -401,5 +412,157 @@ describe("phone Players strip", () => {
 
     expect(within(panel()).queryByRole("slider")).toBeNull();
     expect(screen.getByRole("button", { name: /^All/ })).toBeInTheDocument();
+  });
+
+  const GAMES = [
+    { competition_id: 1, away: "FSU", home: "MIZZ", state: "live" },
+    { competition_id: 2, away: "GB", home: "TB", state: "upcoming" },
+  ];
+  const gameChip = (name: RegExp) =>
+    within(screen.getByRole("group", { name: "Games" })).getByRole("button", {
+      name,
+    });
+  const expectNobody = () => {
+    expect(headline()).toHaveTextContent(
+      "–No players matchClear a filter to see more",
+    );
+    expect(headline()).toBeDisabled();
+    expect(slices()).toHaveLength(4);
+    expect(groups().length).toBeGreaterThan(0);
+  };
+
+  it("names nobody when Still to play and a group leave nobody", async () => {
+    await renderLive(
+      slate({ statuses: ["Final", "In-Progress", "In-Progress", "Final"] }),
+    );
+
+    fireEvent.click(group("on every VIP"));
+    fireEvent.click(stillToPlay() as HTMLElement);
+
+    expectNobody();
+    expect(stillToPlay()).toHaveTextContent("Still to play 0");
+    fireEvent.click(stillToPlay() as HTMLElement);
+    expect(headline()).toHaveTextContent("Alpha");
+  });
+
+  it("names nobody for a game with no one in the pool", async () => {
+    const snapshot = slate();
+    snapshot.sports.nfl.games = GAMES;
+    await renderLive(snapshot);
+
+    fireEvent.click(gameChip(/GB at TB/));
+
+    expectNobody();
+    expect(dimmed()).toHaveLength(4);
+  });
+
+  it("counts only the VIPs with a lineup, and calls the rest not showing", async () => {
+    await renderLive(
+      slate({ vips: [...VIPS, { name: "sample_c", players: [] }] }),
+    );
+
+    expect(groups().map((button) => button.textContent)).toEqual([
+      "1on every VIP",
+      "1on some VIPs",
+      "2not showing",
+    ]);
+    expect(headline()).toHaveTextContent("Most popular not showing");
+    tap(BRAVO);
+    expect(headline()).toHaveTextContent("1 of 2 VIPs is showing this player");
+  });
+
+  it("keeps the earlier panel when no VIP has a lineup", async () => {
+    await renderLive(slate({ vips: [{ name: "sample_a", players: [] }] }));
+
+    expect(within(panel()).queryByRole("slider")).toBeNull();
+  });
+
+  it("follows the group with Still to play and its number", async () => {
+    await renderLive(
+      slate({ statuses: ["Final", "In-Progress", "In-Progress", "Final"] }),
+    );
+    expect(stillToPlay()).toHaveTextContent("Still to play 2");
+
+    fireEvent.click(group("on no VIP"));
+    expect(stillToPlay()).toHaveTextContent("Still to play 1");
+
+    fireEvent.click(group("on some VIPs"));
+    expect(stillToPlay()).toBeNull();
+  });
+
+  it("keeps the pick when an empty search is closed", async () => {
+    await renderLive(slate());
+    tap(DELTA);
+
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close search" }));
+
+    expect(headline()).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it.each(["pointerUp", "pointerCancel"] as const)(
+    "keeps nothing from a drag that ends where it began (%s)",
+    async (end) => {
+      await renderLive(slate());
+      const at = { pointerType: "touch", pointerId: 1 };
+
+      fireEvent.pointerDown(strip(), {
+        ...at,
+        clientX: ALPHA * WIDTH,
+      });
+      fireEvent.pointerMove(strip(), { ...at, clientX: DELTA * WIDTH });
+      fireEvent.pointerMove(strip(), { ...at, clientX: ALPHA * WIDTH });
+      fireEvent[end](strip(), { ...at, clientX: ALPHA * WIDTH });
+
+      expect(headline()).toHaveAttribute("aria-pressed", "false");
+      expect(headline()).toHaveTextContent("Charlie");
+      expect(marked()).toEqual([]);
+    },
+  );
+
+  it("clears the chosen game to show a tapped player, and keeps them", async () => {
+    const snapshot = slate({ delta: "GB" });
+    snapshot.sports.nfl.games = GAMES;
+    await renderLive(snapshot);
+    fireEvent.click(gameChip(/FSU at MIZZ/));
+
+    tap(DELTA);
+
+    expect(gameChip(/FSU at MIZZ/)).toHaveAttribute("aria-pressed", "false");
+    expect(names()[0]).toBe("Delta");
+    expect(headline()).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the pick through a refresh, and lets a player who left go", async () => {
+    const snapshot = slate() as Editable & {
+      sports: { nfl: { players: Array<Record<string, unknown>> } };
+    };
+    const client = await renderLive(snapshot);
+    tap(DELTA);
+
+    const delta = snapshot.sports.nfl.players.at(-1)!;
+    delta.ownership_pct = 25;
+    await act(() => client.refetchQueries());
+    await waitFor(() => expect(headline()).toHaveTextContent("25% owned"));
+    expect(headline()).toHaveAttribute("aria-pressed", "true");
+    expect(names()[0]).toBe("Delta");
+
+    snapshot.sports.nfl.players.pop();
+    await act(() => client.refetchQueries());
+    await waitFor(() => expect(names()).not.toContain("Delta"));
+    expect(headline()).toHaveAttribute("aria-pressed", "false");
+    expect(headline()).toHaveTextContent("Charlie");
+  });
+
+  it("leaves a player without a status out of the three, and says so", async () => {
+    const snapshot = slate({
+      statuses: ["Final", "In-Progress", PRE_GAME, "" as Status],
+    });
+    snapshot.sports.nfl.games = GAMES;
+    await renderLive(snapshot);
+
+    expect(within(panel()).getByTestId("strip-games")).toHaveTextContent(
+      "41% done32% playing18% to come9% no status",
+    );
   });
 });

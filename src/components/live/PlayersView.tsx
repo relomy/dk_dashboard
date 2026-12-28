@@ -14,6 +14,7 @@ import {
 } from "../../lib/livePlayersQuery";
 import { filtersFor, sortsFor } from "../../lib/playerList";
 import { holdingOf, playerStrip, type Holding } from "../../lib/playerStrip";
+import { anyStillToPlay, playerListing } from "../../lib/playerStripList";
 import CutPanel from "./CutPanel";
 import NoPlayers from "./NoPlayers";
 import OwnershipPanel from "./OwnershipPanel";
@@ -92,35 +93,23 @@ function PlayersView({
   // A filter the list no longer offers is dropped; beside the strip, one that is on stays.
   const stale = stripView
     ? filter === "on-a-vip" ||
-      (filter === "still-to-play" &&
-        !model.pool.some(
-          (player) =>
-            player.gameStatus === "pre-game" ||
-            player.gameStatus === "in-progress",
-        ))
+      (filter === "still-to-play" && !anyStillToPlay(model.pool))
     : !filtersFor(model.pool, state).includes(filter);
   if (stale && filter !== "all") setFilter("all");
 
-  // What the chosen game and "Still to play" leave, then the search and the group.
-  const inGame = useMemo(
+  const vipCount = stripView?.vipCount ?? 0;
+  const { inGame, matching, stillToPlay } = useMemo(
     () =>
-      queryPool(model.pool, { search: "", filter, sort }).filter(
-        (player) => !game || playsIn(player.team, game),
-      ),
-    [model.pool, filter, sort, game],
+      playerListing(model.pool, {
+        search,
+        filter,
+        sort,
+        game,
+        group: inGroup,
+        vipCount,
+      }),
+    [model.pool, search, filter, sort, game, inGroup, vipCount],
   );
-  const matching = useMemo(() => {
-    const found = new Set(
-      queryPool(model.pool, { search, filter, sort }).map(
-        (player) => player.key,
-      ),
-    );
-    return inGame.filter(
-      (player) =>
-        found.has(player.key) &&
-        (!inGroup || holdingOf(player, stripView?.vipCount ?? 0) === inGroup),
-    );
-  }, [model.pool, search, filter, sort, inGame, inGroup, stripView]);
   // The kept player leads the list, and a data refresh never takes their row away.
   const rows = kept
     ? [kept, ...matching.filter((player) => player.key !== kept.key)]
@@ -171,7 +160,6 @@ function PlayersView({
       setPick(undefined);
       return;
     }
-    const vipCount = stripView?.vipCount ?? 0;
     if (inGroup && holdingOf(player, vipCount) !== inGroup) setGroup(null);
     const only = [player];
     if (queryPool(only, { search: "", filter, sort }).length === 0)
@@ -191,6 +179,15 @@ function PlayersView({
     }));
   const avatarHref = (vip: AvatarVip) => vipHref(vip.key);
 
+  // Only a change of the term itself lets go: closing an empty search does not.
+  const searchFor = (value: string) => {
+    if (value.trim() !== search.trim()) {
+      remember();
+      setPick(undefined);
+    }
+    setSearch(value);
+  };
+
   const listProps = {
     model,
     rows,
@@ -199,7 +196,7 @@ function PlayersView({
     filter,
     onFilter: change(setFilter),
     search,
-    onSearch: change(setSearch),
+    onSearch: searchFor,
     vipsOf,
     avatarHref,
     unrevealed,
@@ -246,6 +243,7 @@ function PlayersView({
         <PhoneList
           {...listProps}
           stripped={stripView !== null}
+          stillToPlay={stillToPlay}
           picked={picked}
         />
       ) : (
