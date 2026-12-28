@@ -40,10 +40,20 @@ export function FocusTabs({
 
   useLayoutEffect(() => {
     const strip = nav.current;
-    const tab = strip?.querySelector<HTMLElement>("[aria-current]");
-    if (strip && tab)
-      strip.scrollLeft =
-        tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    if (!strip) return;
+    let width = -1;
+    const centre = () => {
+      // Only a new width, as on rotating, so a strip scrolled by hand is left alone.
+      if (strip.clientWidth === width) return;
+      width = strip.clientWidth;
+      const tab = strip.querySelector<HTMLElement>("[aria-current]");
+      if (tab)
+        strip.scrollLeft = tab.offsetLeft - (width - tab.offsetWidth) / 2;
+    };
+    centre();
+    const observer = new ResizeObserver(centre);
+    observer.observe(strip);
+    return () => observer.disconnect();
   }, [activeKey]);
 
   return (
@@ -52,7 +62,9 @@ export function FocusTabs({
       aria-label={label}
       className={cn(
         "relative -mx-3 -mt-3 px-2",
-        scrolls ? "flex overflow-x-auto" : "grid grid-cols-3",
+        scrolls
+          ? "flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          : "grid grid-cols-3",
         square.left && "pl-0",
         square.right && "pr-0",
       )}

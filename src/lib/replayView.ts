@@ -240,7 +240,7 @@ export function replayCaption(
   }
   const latest = vip.turningPoints.filter((point) => point.step <= step).at(-1);
   if (!latest) {
-    return { title: "Just started", detail: "No turning points yet" };
+    return { title: "No turning points yet", detail: "" };
   }
   const { title, detail, time } = turningText(replay, latest);
   return { title, detail: detail ? `${time}, ${detail}` : time };

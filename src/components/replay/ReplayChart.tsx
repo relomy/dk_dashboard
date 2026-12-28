@@ -222,25 +222,50 @@ function SeenLine({ x, height }: { x: number; height: number }) {
   );
 }
 
+/** About how wide "you last looked" draws. */
+const SEEN_LABEL = 92;
+
+/**
+ * Where the label goes: after the rule, or before it where it would run off the chart or where the
+ * time cursor would strike through it. Near an edge with no other side, it steps past the cursor.
+ */
+function seenLabelAt(x: number, cursor: number, width: number) {
+  const sides = [
+    { x: x + 6, textAnchor: "start", from: x + 6 },
+    { x: x - 6, textAnchor: "end", from: x - 6 - SEEN_LABEL },
+  ] as const;
+  const fits = sides.filter(
+    ({ from }) => from >= 0 && from + SEEN_LABEL <= width,
+  );
+  const clear = fits.find(
+    ({ from }) => cursor < from - 4 || cursor > from + SEEN_LABEL + 4,
+  );
+  if (clear) return clear;
+  return fits[0]?.textAnchor === "end"
+    ? ({ x: cursor - 6, textAnchor: "end" } as const)
+    : ({ x: cursor + 6, textAnchor: "start" } as const);
+}
+
 /** The rule's label, drawn over the margins so they don't strike it through. */
 function SeenLabel({
   x,
+  cursor,
   width,
   height,
 }: {
   x: number;
+  cursor: number;
   width: number;
   height: number;
 }) {
-  // It sits after the rule, or before it where it would run off the chart.
-  const before = x > width - 100;
+  const at = seenLabelAt(x, cursor, width);
   return (
     <text
       data-testid="seen-label"
-      x={before ? x - 6 : x + 6}
+      x={at.x}
       // Clear of the time handle, which rides along the foot.
       y={height - 14}
-      textAnchor={before ? "end" : "start"}
+      textAnchor={at.textAnchor}
       className="stroke-(--panel-bg) stroke-4 [paint-order:stroke]"
     >
       you last looked
@@ -381,7 +406,12 @@ export function ReplayChart({
           cash line
         </text>
         {chart.seenX === null ? null : (
-          <SeenLabel x={chart.seenX} width={width} height={height} />
+          <SeenLabel
+            x={chart.seenX}
+            cursor={cursor}
+            width={width}
+            height={height}
+          />
         )}
         {vip.turningPoints.map((point) => (
           <circle
