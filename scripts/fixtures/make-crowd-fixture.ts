@@ -1,4 +1,4 @@
-// Writes the two synthetic crowd fixtures in public/mock/snapshots (see PRODUCER_FIXTURE.md). They are
+// Writes the three synthetic crowd fixtures in public/mock/snapshots (see PRODUCER_FIXTURE.md). They are
 // not producer captures: every name is invented and every score comes from a seeded generator.
 //
 //   node --import tsx scripts/fixtures/make-crowd-fixture.ts
@@ -28,6 +28,8 @@ interface Scenario {
   trains: Array<{ points: number; pmr: number; size: number; vip: number }>;
   /** A score for one of the rest, at or above the line or below it. */
   draw: (random: () => number, cashing: boolean) => number;
+  /** A few scores far above the rest, which the phone's crowd zooms past. */
+  outliers?: number[];
 }
 
 /** mulberry32. */
@@ -91,7 +93,35 @@ const scenarios: Scenario[] = [
     trains: [{ points: 158.6, pmr: 420, size: 31, vip: 0 }],
     draw: (random) => 147 + Math.abs(normal(random)) * 11,
   },
+  {
+    file: "live-mock-crowd-outliers.json",
+    field: ROWS,
+    cashRank: 100,
+    cashPoints: 128.02,
+    vips: [
+      { name: VIP_NAMES[0], points: 141.3, pmr: 480 },
+      { name: VIP_NAMES[1], points: 128.02, pmr: 510 },
+      { name: VIP_NAMES[2], points: 127.1, pmr: 540 },
+      { name: "tallgrass", points: 196.4, pmr: 390 },
+      { name: "dockside9", points: 119.6, pmr: 450 },
+      { name: "nightjar", points: 98.2, pmr: 420 },
+      // Above the zoom, so the button has a hidden VIP to report.
+      { name: "skylark9", points: 251.2, pmr: 360 },
+    ],
+    trains: [
+      { points: 141.3, pmr: 480, size: 24, vip: 0 },
+      { points: 116.4, pmr: 540, size: 18, vip: 2 },
+    ],
+    draw: (random, cashing) =>
+      cashing
+        ? 128.02 + Math.abs(normal(random)) * 14 + 0.05
+        : 128.02 - Math.abs(normal(random) * 17 + 14) - 0.05,
+    outliers: [281.4, 262.9],
+  },
 ];
+
+type Row = Record<string, unknown>;
+const merged = (row: Row, over: Row): Row => ({ ...row, ...over });
 
 /** The standings rows, best first, and the train each entry rides. */
 function standings(scenario: Scenario, random: () => number) {
@@ -108,6 +138,7 @@ function standings(scenario: Scenario, random: () => number) {
     for (let i = riding; i < train.size; i++)
       entries.push({ points: train.points, train: index });
   });
+  for (const points of scenario.outliers ?? []) entries.push({ points });
   // Exactly `cashRank` entries at or above the line, when the rows reach below it.
   let paid = entries.filter((e) => e.points >= cashPoints).length;
   while (entries.length < ROWS) {
@@ -165,7 +196,7 @@ function build(scenario: Scenario) {
   });
   contest.vip_lineups = vips.map((vip, index) => ({
     ...identity(vip),
-    players_live: lineups[index].players_live,
+    players_live: lineups[index % lineups.length].players_live,
     pmr: vip.pmr,
     points: vip.points,
     rank: vip.rank,
@@ -210,7 +241,9 @@ function build(scenario: Scenario) {
     section.splice(
       0,
       section.length,
-      ...vips.map((vip, index) => Object.assign(section[index], identity(vip))),
+      ...vips.map((vip, index) =>
+        merged(section[index % section.length], identity(vip)),
+      ),
     );
   metrics.non_cashing.users_not_cashing = scenario.field - cashRank;
   contest.ownership_watchlist.entries = contest.standings

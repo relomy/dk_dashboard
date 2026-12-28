@@ -209,6 +209,8 @@ export function readout(data: CrowdData, score: number): Readout {
 
 /** The crowd's selection: whose pile is lit. */
 export interface CrowdSelection {
+  /** The VIP's or Train's own id, to tell a switch from a refresh. */
+  id: string;
   /** The index into `LiveModel.vips`; null on a Train. */
   vip: number | null;
   /** The score whose pile is lit; null lights nothing. */
@@ -219,6 +221,7 @@ export interface CrowdSelection {
 
 export function vipSelection(model: LiveModel, vip: LiveVip): CrowdSelection {
   return {
+    id: vip.key,
     vip: model.vips.indexOf(vip),
     score: vipScore(model, vip),
     name: vip.name,
@@ -232,6 +235,7 @@ export function trainSelection(
 ): CrowdSelection {
   const position = trainStanding(model, train);
   return {
+    id: train.id,
     vip: null,
     score: position.kind === "not-started" ? null : train.points,
     name: `The ×${train.entries} train`,
