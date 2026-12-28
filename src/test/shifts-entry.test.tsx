@@ -18,7 +18,6 @@ function item(id: string, crossed: boolean): CashLineShiftItem | VipShiftItem {
     priority: crossed ? ("high" as const) : ("normal" as const),
     detectedAt: 0,
     snapshotAt: "2026-10-04T18:00:00Z",
-    parts: [],
   };
   const move = { from: 1, to: 2 };
   if (!crossed)

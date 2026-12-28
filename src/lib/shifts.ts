@@ -38,31 +38,15 @@ export type { ReasonFigures } from "./shiftsReason";
 export { summaryVips } from "./shiftsSummary";
 export type { ShiftsComparison, SummaryVip } from "./shiftsSummary";
 export { digestOf } from "./shiftsDigest";
-export { diffDigests } from "./shiftsDiff";
-export { buildTimeline, isGapMarker } from "./shiftsTimeline";
-export type {
-  GapReason,
-  RangeNote,
-  Timeline,
-  TimelineEntry,
-  TimelineGapEntry,
-  TimelineGapMarker,
-  TimelineInput,
-  TimelineOptions,
-  TimelineReach,
-  TimelineStep,
-} from "./shiftsTimeline";
 export type {
   CashLineMove,
   CashLineShiftItem,
   ContestShiftItem,
   CrossingPath,
-  FinalStanding,
   ItemCrossing,
   LineupSlotDiff,
   Move,
   ShiftItem,
-  ShiftPart,
   ShiftPriority,
   VipShiftItem,
 } from "./shiftsTypes";

@@ -12,7 +12,7 @@ import {
   type ShiftsFeed,
   type VipShiftItem,
 } from "../lib/shifts";
-import Shifts, { ShiftsSummary, ShiftsTimeline } from "../routes/Shifts";
+import Shifts from "../routes/Shifts";
 import { load } from "./liveHarness";
 
 // Sample feed outputs over the NFL fixture's VIPs (provenance in public/mock/PRODUCER_FIXTURE.md).
@@ -37,7 +37,6 @@ export function vipItem(
     priority: "normal",
     detectedAt: 0,
     snapshotAt: "2026-10-04T18:00:00Z",
-    parts: ["rank-points"],
     vipKey: VIP[key],
     rank: { from: 600, to: 580 },
     points: { from: 30, to: 34.5 },
@@ -79,11 +78,20 @@ export function recordedFeedAt(now: () => number, ...builds: LiveModel[]) {
   return feed;
 }
 
-function stubApi(snapshotStatus = 200) {
+function stubApi(snapshotStatus: number, { snapshot, replay }: Served) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes("/api/replay"))
+        return replay
+          ? new Response(JSON.stringify(replay()), { status: 200 })
+          : new Response(
+              JSON.stringify({
+                error: { code: "not_found", message: "Not found" },
+              }),
+              { status: 404 },
+            );
       if (url.includes("/api/latest")) {
         return new Response(
           JSON.stringify({
@@ -106,9 +114,15 @@ function stubApi(snapshotStatus = 200) {
           },
         );
       }
-      return new Response(JSON.stringify(load()), { status: 200 });
+      return new Response(JSON.stringify(snapshot ?? load()), { status: 200 });
     }),
   );
+}
+
+/** What the API serves besides the pointer: the snapshot, and the contest's replay file if it has one. */
+interface Served {
+  snapshot?: unknown;
+  replay?: () => unknown;
 }
 
 export async function renderShifts(
@@ -116,8 +130,9 @@ export async function renderShifts(
   username?: string,
   snapshotStatus = 200,
   path = "/shifts/nfl",
+  served: Served = {},
 ) {
-  stubApi(snapshotStatus);
+  stubApi(snapshotStatus, served);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -138,10 +153,7 @@ export async function renderShifts(
         >
           <ShiftsContext.Provider value={feed}>
             <Routes>
-              <Route path="/shifts/:sport" element={<Shifts />}>
-                <Route index element={<ShiftsSummary />} />
-                <Route path="timeline" element={<ShiftsTimeline />} />
-              </Route>
+              <Route path="/shifts/:sport" element={<Shifts />} />
             </Routes>
           </ShiftsContext.Provider>
         </ProfileContext.Provider>
@@ -151,7 +163,10 @@ export async function renderShifts(
   if (snapshotStatus === 200 && feed) {
     await waitFor(() =>
       expect(
-        screen.queryByRole("tablist") ??
+        screen.queryByText("Loading shifts...") ??
+          screen.queryByRole("list", { name: "VIPs" }) ??
+          screen.queryByRole("list", { name: "Final standings" }) ??
+          screen.queryByText(/no VIPs are tracked/i) ??
           screen.queryByText(/nothing to follow/i),
       ).toBeTruthy(),
     );

@@ -76,16 +76,6 @@ describe("cash crossings", () => {
     expect(feed.feed().length).toBe(1);
   });
 
-  it("carries the full lineup on a crossing item even when nothing in it changed", () => {
-    const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: { distancePoints: 0.1 } }), {
-      visit: false,
-    });
-    expect(vipItems(feed)[0].lineup).toHaveLength(
-      nflModel().vips[0].players.length,
-    );
-  });
-
   it("reports out then in across several polls on one item", () => {
     const storage = memoryStorage();
     let clock = T0;
@@ -387,7 +377,7 @@ describe("completed contest", () => {
     expect(contestItems(second)[0].surfaced).toBe(true);
   });
 
-  it("compares only final rank, points and cashing, with no lineup and no player-level detail", () => {
+  it("compares only final rank, points and cashing, with no distance to cash", () => {
     const { feed } = seededFeed();
     feed.record(
       nflModel(
@@ -417,12 +407,12 @@ describe("completed contest", () => {
       crossing: { path: "in" },
       rank: { from: 511, to: 480 },
       points: { from: 30.939999, to: 33.5 },
-      finishedCashing: true,
+      distanceToCashPoints: { from: null, to: null },
+      distanceToCashRank: { from: null, to: null },
     });
-    expect(item.lineup).toBeUndefined();
   });
 
-  it("reports a VIP whose final standing moved by any amount, with whether each finished cashing", () => {
+  it("reports a VIP whose final standing moved by any amount, one item each", () => {
     const { feed } = seededFeed();
     feed.record(
       nflModel(
@@ -433,14 +423,9 @@ describe("completed contest", () => {
     );
     expect(
       vipItems(feed)
-        .map((item) => [item.vipKey, item.finishedCashing])
+        .map((item) => item.vipKey)
         .sort(),
-    ).toEqual(
-      [
-        [KEY.empire, false],
-        [KEY.cubbies, false],
-      ].sort(),
-    );
+    ).toEqual([KEY.empire, KEY.cubbies].sort());
   });
 
   it("reports a VIP whose only final change is finishing in the money", () => {
@@ -451,7 +436,6 @@ describe("completed contest", () => {
     );
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0]).toMatchObject({
-      finishedCashing: true,
       rank: { from: 511, to: 511 },
     });
   });
@@ -474,7 +458,6 @@ describe("completed contest", () => {
     expect(vipItems(feed)[0]).toMatchObject({
       priority: "high",
       crossing: { path: "in" },
-      finishedCashing: true,
     });
     // From the next poll on only the final standing is compared, so these flips add no crossing.
     feed.record(nflModel({ EmpireMaker2: OUTSIDE }, completed), {
@@ -493,7 +476,7 @@ describe("completed contest", () => {
     ]);
   });
 
-  it("keeps a crossing made before completion as a High final item without a lineup", () => {
+  it("keeps a crossing made before completion as a High final item", () => {
     const { feed } = seededFeed();
     feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
     feed.record(nflModel({ EmpireMaker2: INSIDE }, completed), {
@@ -506,9 +489,7 @@ describe("completed contest", () => {
     expect(vipItems(feed)[0]).toMatchObject({
       priority: "high",
       crossing: { path: "in" },
-      finishedCashing: true,
     });
-    expect(vipItems(feed)[0].lineup).toBeUndefined();
     expect(feed.unsurfaced()).toHaveLength(2);
   });
 

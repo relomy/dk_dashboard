@@ -159,24 +159,6 @@ export function detectCompletion(
   ];
 }
 
-/** The contest going live between consecutive snapshots; an already-live first snapshot has no observed start. */
-export function detectGoingLive(
-  last: Digest,
-  current: Digest,
-): NewContestState[] {
-  if (last.contestState !== "upcoming" || current.contestState !== "live")
-    return [];
-  return [
-    {
-      kind: "contest-state",
-      at: current.at,
-      surfaced: false,
-      from: last.contestState,
-      to: current.contestState,
-    },
-  ];
-}
-
 export function appendEntries(
   log: LogEntry[],
   newEntries: (NewCrossing | NewContestState)[],
@@ -205,7 +187,6 @@ export function contestStateItems(
             priority: "high",
             detectedAt: entry.at,
             snapshotAt,
-            parts: ["contest-state"],
             surfaced: entry.surfaced,
             state: moveOf(entry.from, entry.to),
           },

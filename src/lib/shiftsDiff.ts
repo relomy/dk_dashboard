@@ -8,12 +8,6 @@ import type { Digest, PlayerDigest, VipDigest } from "./shiftsDigest";
 import { vipsByKey } from "./shiftsDigest";
 import type { CrossingEntry, LogEntry } from "./shiftsLog";
 import {
-  contestStateItems,
-  detectCompletion,
-  detectCrossings,
-  detectGoingLive,
-} from "./shiftsLog";
-import {
   cashLineMoved,
   cashLineMoveOf,
   itemId,
@@ -38,20 +32,20 @@ function playerIdOf(player: PlayerDigest): string {
 }
 
 /**
- * The lineup diff: one entry per slot of the current lineup. A locked slot now unlocked is a reveal, decided by
- * slot position: no points before, the first points as its move. Every other move is the player's own points,
- * matched by `playerKey`; a player who appears (a late swap) is not compared.
+ * The lineup diff: one entry per slot of the current lineup, by absolute points move, with still-hidden slots last.
+ * A locked slot now unlocked is a reveal, decided by slot position: no points before, the first points as its move.
+ * Every other move is the player's own points, matched by `playerKey`; a player who appears (a late swap) is not
+ * compared.
  */
 export function lineupDiff(
   before: PlayerDigest[],
   after: PlayerDigest[],
-): { slots: LineupSlotDiff[]; changedCount: number } {
+): LineupSlotDiff[] {
   const prior = new Map<string, PlayerDigest>();
   for (const player of before)
     if (!player.locked && !prior.has(playerIdOf(player)))
       prior.set(playerIdOf(player), player);
-  const changed: LineupSlotDiff[] = [];
-  const unchanged: LineupSlotDiff[] = [];
+  const shown: LineupSlotDiff[] = [];
   const hidden: LineupSlotDiff[] = [];
   after.forEach((player, index) => {
     const wasLocked = before[index]?.locked ?? false;
@@ -65,7 +59,6 @@ export function lineupDiff(
         points: moveOf(null, null),
         pointsMove: null,
         locked,
-        gameStatus: moveOf(null, null),
       });
       return;
     }
@@ -75,7 +68,6 @@ export function lineupDiff(
     const pointsMove = reveal
       ? player.points
       : pointsMoveOf(points.from, points.to);
-    const gameStatus = moveOf(match?.gameStatus ?? null, player.gameStatus);
     const slot: LineupSlotDiff = {
       key: player.key,
       slot: player.slot,
@@ -84,25 +76,16 @@ export function lineupDiff(
       points,
       pointsMove,
       locked,
-      gameStatus,
     };
     const stats = moveOf(match?.stats ?? null, player.stats);
     if ((match || reveal) && stats.to !== null && !sameValue(stats))
       slot.stats = stats;
-    const slotChanged =
-      (pointsMove ?? 0) !== 0 ||
-      reveal ||
-      (match !== undefined && !sameValue(gameStatus)) ||
-      slot.stats !== undefined;
-    (slotChanged ? changed : unchanged).push(slot);
+    shown.push(slot);
   });
-  changed.sort(
+  shown.sort(
     (a, b) => Math.abs(b.pointsMove ?? 0) - Math.abs(a.pointsMove ?? 0),
   );
-  return {
-    slots: [...changed, ...unchanged, ...hidden],
-    changedCount: changed.length,
-  };
+  return [...shown, ...hidden];
 }
 
 /**
@@ -128,13 +111,13 @@ export function netVipShifts(
       ? !sameValue(item.rank) ||
         !sameValue(item.points) ||
         prior.cashing !== vip.cashing
-      : item.parts?.includes("rank-points");
+      : passedThresholds(item);
     if (shifted) items.push(item);
   }
   return items;
 }
 
-/** A VIP's item from the Seen mark to now: live moves and lineup, or final standings only once completed. */
+/** A VIP's item from the Seen mark to now: live moves, or final standings only once completed. */
 function vipItemOf(
   prior: VipDigest,
   vip: VipDigest,
@@ -142,13 +125,12 @@ function vipItemOf(
   idAnchor: string | number,
   final: boolean,
 ): VipShiftItem {
-  const item: VipShiftItem = {
+  return {
     kind: "vip",
     id: itemId("vip", vip.key, idAnchor),
     priority: "normal",
     detectedAt: current.at,
     snapshotAt: current.snapshotAt,
-    parts: [],
     vipKey: vip.key,
     rank: moveOf(prior.rank, vip.rank),
     points: moveOf(prior.points, vip.points),
@@ -159,23 +141,16 @@ function vipItemOf(
       ? moveOf(null, null)
       : moveOf(prior.distanceToCash.rank, vip.distanceToCash.rank),
   };
-  if (final) {
-    item.finishedCashing = vip.cashing;
-    item.parts = ["contest-state"];
-    return item;
-  }
-  const lineup = lineupDiff(prior.players, vip.players);
-  item.lineup = lineup.slots;
-  const rankAndPoints =
+}
+
+/** Whether a live VIP's rank, points or distance to cash moved by at least its threshold. */
+function passedThresholds(item: VipShiftItem): boolean {
+  return (
     movedBy(item.rank, VIP_RANK_THRESHOLD) ||
     movedBy(item.points, VIP_POINTS_THRESHOLD) ||
     movedBy(item.distanceToCashPoints, DISTANCE_TO_CASH_POINTS_THRESHOLD) ||
-    movedBy(item.distanceToCashRank, DISTANCE_TO_CASH_RANK_THRESHOLD);
-  item.parts = [
-    ...(rankAndPoints ? ["rank-points" as const] : []),
-    ...(lineup.changedCount > 0 ? ["player-events" as const] : []),
-  ];
-  return item;
+    movedBy(item.distanceToCashRank, DISTANCE_TO_CASH_RANK_THRESHOLD)
+  );
 }
 
 /** The net cash line move since the Seen mark, or none below its threshold. */
@@ -193,7 +168,6 @@ export function cashLineShift(
       priority: "normal",
       detectedAt: current.at,
       snapshotAt: current.snapshotAt,
-      parts: ["cash-line"],
       ...move,
     },
   ];
@@ -241,7 +215,6 @@ export function withCrossings(
     result.set(vip.key, {
       ...baseItem,
       priority: "high",
-      parts: [...(baseItem.parts ?? []), "crossings"],
       surfaced: crossings.every((entry) => entry.surfaced),
       crossing: { path, cause: latestCrossing.cause },
     });
@@ -261,43 +234,4 @@ export function orderFeed(items: ShiftItem[]): ShiftItem[] {
   return [...items].sort(
     (a, b) => weight(b) - weight(a) || rankMagnitude(b) - rankMagnitude(a),
   );
-}
-
-/**
- * One step of change: the items for `after` compared with the digest `before` it, not netted against anything
- * earlier, so a crossing in and then out is two items in two steps. Thresholds are the feed's. Items carry the later
- * snapshot's time, ids that depend only on the two digests' snapshots (the same pair always gives the same ids), and
- * no surfaced state. Nothing is reported once `before` is completed.
- */
-export function diffDigests(before: Digest, after: Digest): ShiftItem[] {
-  if (before.contestState === "completed") return [];
-  const anchor = after.snapshotAt;
-  const log = [
-    ...detectGoingLive(before, after),
-    ...detectCompletion(before, after),
-    ...detectCrossings(before, after),
-  ].map((entry): LogEntry => ({
-    ...entry,
-    seq: 0,
-    id:
-      entry.kind === "crossing"
-        ? itemId("crossing", entry.vipKey, anchor)
-        : itemId("contest-state", anchor),
-  }));
-  const items = orderFeed([
-    ...contestStateItems(log, anchor),
-    ...withCrossings(
-      netVipShifts(before, after, anchor),
-      before,
-      after,
-      log,
-      anchor,
-    ),
-    ...cashLineShift(before, after, anchor),
-  ]);
-  return items.map((item) => {
-    const copy = { ...item };
-    delete copy.surfaced;
-    return copy;
-  });
 }
