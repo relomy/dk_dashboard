@@ -2,10 +2,10 @@
   "generated_at": "Snapshot age, shown by the app shell and Health, not the Live view",
   "presence_warnings": "Producer diagnostics: presence rules the snapshot broke. The prod check reports them; the Live view does not show them",
   "producer_commit": "Provenance: which producer commit built the snapshot. The prod check shows and checks it; the Live view does not",
-  "sports.*.contests[].contest_type": "Contest metadata the Sport view's contest card shows; the Live view does not",
+  "sports.*.contests[].contest_type": "Contest metadata the History page's contest card shows; the Live view does not",
   "sports.*.contests[].live_metrics.avg_salary_per_player_remaining": "No Live panel shows average salary remaining yet (#37 out of scope)",
   "sports.*.contests[].live_metrics.cash_line.cutoff_type": "The cash line shows its points and rank cutoffs, not how the cutoff was chosen",
-  "sports.*.contests[].max_entries_per_user": "Contest metadata the Sport view's contest card shows; the Live view does not",
+  "sports.*.contests[].max_entries_per_user": "Contest metadata the History page's contest card shows; the Live view does not",
   "sports.*.contests[].metrics.distance_to_cash.cutoff_points": "The cash line's points cutoff comes from live_metrics.cash_line; this duplicate is not shown",
   "sports.*.contests[].metrics.distance_to_cash.per_vip[].display_name": "Per-VIP rows match VIPs by entry key; the VIP card's name comes from vip_lineups",
   "sports.*.contests[].metrics.distance_to_cash.per_vip[].entry_key": "Fallback match key, read only when vip_entry_key is blank",
@@ -45,5 +45,5 @@
   "sports.*.primary_contest.selection_reason.selected_from_candidate_count": "Producer bookkeeping on how the primary contest was picked; nothing to show",
   "sports.*.primary_contest.selection_reason.tie_breakers[]": "Producer bookkeeping on how the primary contest was picked; nothing to show",
   "sports.*.status": "Data freshness (Status), shown by the app shell's sport tabs, not the Live model",
-  "sports.*.updated_at": "Data freshness, shown by Health and the Sport view, not the Live model"
+  "sports.*.updated_at": "Data freshness, shown by Health and History, not the Live model"
 }

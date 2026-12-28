@@ -22,6 +22,7 @@ import { useIsPhone, useMediaQuery } from "../hooks/useMediaQuery";
 import { useReplay } from "../hooks/useReplay";
 import { useReplayTime } from "../hooks/useReplayTime";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
+import { listSearch } from "../lib/listSearch";
 import { squareCorners } from "../lib/panel";
 import { isOpen, type Replay, type ReplayVip } from "../lib/replay";
 import { replayPhase, type ReplayPhase } from "../lib/replayRunning";
@@ -128,9 +129,10 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
         to: `/live/${replay.sport}?${new URLSearchParams({ view: "vips", vip: vip.key }).toString()}`,
         label: "Live",
       }
-    : { to: "/my-contests", label: "My contests" };
+    : { to: `/contests${listSearch(params)}`, label: "Contests" };
   const hrefFor = (item: ReplayVip) => {
-    const search = new URLSearchParams({ vip: item.key });
+    const search = new URLSearchParams(listSearch(params));
+    search.set("vip", item.key);
     if (fromLive) search.set("from", "live");
     if (time.param !== null) search.set("t", time.param);
     return `?${search.toString()}`;
@@ -160,7 +162,7 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
             <span className="max-w-md truncate">{contestLine(replay)}</span>
           ) : (
             <Link
-              to={`/my-contests/${replay.contestId}`}
+              to={`/my-contests/${replay.contestId}${listSearch(params)}`}
               className="max-w-md truncate"
             >
               {contestLine(replay)}
@@ -260,8 +262,8 @@ function ContestReplay() {
         Back to Live
       </Link>
     ) : (
-      <Link to="/my-contests" className="block underline">
-        Back to My contests
+      <Link to={`/contests${listSearch(params)}`} className="block underline">
+        Back to Contests
       </Link>
     );
 

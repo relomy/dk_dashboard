@@ -80,7 +80,7 @@ describe("phone top bar", () => {
         "/live/nfl",
         expect.stringMatching(/^NFLFinished .*1 of 2 cashedcash 100\.00$/),
       ],
-      ["/sport/nflshowdown", "All contests"],
+      ["/contests", "Contests"],
     ]);
     expect(
       within(dialog).getByRole("link", { name: /NFL Showdown/ }),

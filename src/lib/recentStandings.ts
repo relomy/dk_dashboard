@@ -1,6 +1,6 @@
 /**
- * What the My contests list and the final standings show about finished contests: cashed, cash line,
- * distance to it, tie sizes, day groups and the folded rows. The pages only render these values.
+ * What the final standings show about finished contests: cashed, cash line,
+ * distance to it, tie sizes and the folded rows. The pages only render these values.
  */
 import { formatPoints } from "./format";
 import type {
@@ -130,52 +130,6 @@ export function positionOf(
     distance,
     label: `Rank ${rankLabel} of ${fieldSize}, ${paid}${distance ? `, ${distance.label}` : ""}`,
   };
-}
-
-export interface ContestRow {
-  contest: FinishedContest;
-  entry: ResultEntry;
-  position: PositionView;
-}
-
-export interface DayGroup {
-  heading: string;
-  rows: ContestRow[];
-}
-
-function dayKey(startTime: string): string {
-  const date = new Date(startTime);
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-/** One row per contest led by the best entry, grouped by the local day the contest started. Input is newest first. */
-export function groupContestsByDay(contests: UserContest[]): DayGroup[] {
-  const groups: DayGroup[] = [];
-  let lastKey: string | null = null;
-  for (const { contest, best } of contests) {
-    const key =
-      contest.startTime === null ? "unknown" : dayKey(contest.startTime);
-    if (key !== lastKey) {
-      groups.push({
-        heading:
-          contest.startTime === null
-            ? "Date unknown"
-            : new Date(contest.startTime).toLocaleDateString("en-US", {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
-              }),
-        rows: [],
-      });
-      lastKey = key;
-    }
-    groups[groups.length - 1]?.rows.push({
-      contest,
-      entry: best,
-      position: positionOf(contest, best),
-    });
-  }
-  return groups;
 }
 
 /** "cashed 20 of 34", counting only contests whose paid places are known; null when none are. */

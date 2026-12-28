@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import snapshot from "../../public/mock/snapshots/live-2026-10-04T18-41-34Z.json";
 import Landing from "../routes/Landing";
 import Live from "../routes/Live";
-import Sport from "../routes/Sport";
+import Contests from "../routes/Contests";
 
 vi.mock("../context/ProfileContext", () => ({
   useProfiles: () => ({
@@ -148,29 +148,23 @@ it("does not refetch a loaded snapshot when the tab regains focus", async () => 
   client.clear();
 });
 
-it("shows Sport the snapshot Live has polled to, not an older one still in the cache", async () => {
+it("shows Contests the snapshot Live has polled to, not an older one still in the cache", async () => {
   const current = structuredClone(snapshot);
-  current.sports.nfl.players.find(
-    (player) => player.name === "Trevor Lawrence",
-  )!.fantasy_points = 99;
+  current.sports.nfl.contests[0].name = "Renamed by the next snapshot";
   served["snapshots/second.json"] = current;
   const client = await pollLiveToSecondSnapshot();
 
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/sport/nfl"]}>
-        <Routes>
-          <Route path="/sport/:sport" element={<Sport />} />
-        </Routes>
+      <MemoryRouter initialEntries={["/contests"]}>
+        <Contests />
       </MemoryRouter>
     </QueryClientProvider>,
   );
 
-  await waitFor(() =>
-    expect(
-      playerRows("Trevor Lawrence").some((row) => /99\.00/.test(row)),
-    ).toBe(true),
-  );
+  expect(
+    await screen.findByText("Renamed by the next snapshot"),
+  ).toBeInTheDocument();
   client.clear();
 });
 
@@ -203,50 +197,23 @@ it("lands on a sport from the snapshot Live has polled to, not an older one stil
   client.clear();
 });
 
-it.each([
-  {
-    route: "Live",
-    path: "/live/nfl",
-    pattern: "/live/:sport",
-    element: <Live />,
-  },
-  {
-    route: "Sport",
-    path: "/sport/nfl",
-    pattern: "/sport/:sport",
-    element: <Sport />,
-  },
-])(
-  "$route keeps showing the previous snapshot while the next one downloads",
-  async ({ path, pattern, element }) => {
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path={pattern} element={element} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
-    await waitFor(() =>
-      expect(playerRows("Trevor Lawrence").length).toBeGreaterThan(0),
-    );
+it("Live keeps showing the previous snapshot while the next one downloads", async () => {
+  const client = renderLive();
+  await waitFor(() =>
+    expect(playerRows("Trevor Lawrence").length).toBeGreaterThan(0),
+  );
 
-    let release!: () => void;
-    held["snapshots/second.json"] = new Promise<void>(
-      (resolve) => (release = resolve),
-    );
-    await producerCycle("snapshots/second.json");
+  let release!: () => void;
+  held["snapshots/second.json"] = new Promise<void>(
+    (resolve) => (release = resolve),
+  );
+  await producerCycle("snapshots/second.json");
 
-    expect(screen.queryByText(/loading snapshot/i)).toBeNull();
-    expect(playerRows("Trevor Lawrence").length).toBeGreaterThan(0);
-    release();
-    client.clear();
-  },
-);
+  expect(screen.queryByText(/loading snapshot/i)).toBeNull();
+  expect(playerRows("Trevor Lawrence").length).toBeGreaterThan(0);
+  release();
+  client.clear();
+});
 
 function LandedOn() {
   return <p>Landed on {useParams().sport}</p>;

@@ -6,7 +6,7 @@ Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 
 - `/`: landing view; opens the VIPs view on your own lineup in a live primary contest (matched on your DraftKings username; the last-viewed sport first, then tab order, the best-ranked lineup). Otherwise it opens Live for the first sport with a live primary contest, then the sport whose primary contest completed last, then the last-viewed sport, then the first available sport. `/latest` redirects here.
 - `/live/:sport`: single-sport, primary-contest sweat page (VIP board, ownership remaining, train finder, secondary standings).
-- `/sport/:sport`: broader per-sport drilldown across contests ("All contests" in the user menu).
+- `/contests`: running and finished contests across sports ("Contests" in the user menu), filtered by `?sport=`. `/sport/:sport` and `/my-contests` redirect here.
 - `/history` and `/history/:timestamp`: manifest-driven history list and snapshot deep links.
 - `/health`: freshness and error diagnostics.
 - `/settings`: account info + local profile management.
@@ -84,7 +84,7 @@ If an owner already exists and you need recovery:
 npm run auth:reset-owner-password -- --username <owner_username> --confirm --remote
 ```
 
-## API contract (`/api/latest`, `/api/snapshot`, `/api/results`, `/api/replay`)
+## API contract (`/api/latest`, `/api/snapshot`, `/api/results`, `/api/replay`, `/api/replays`)
 
 The app expects same-origin endpoints in production.
 
@@ -114,6 +114,10 @@ Returns `results/recent.json` unchanged: the primary contests finished in the la
 ### `GET /api/replay?contest_id=...`
 
 Returns `results/replay/<contest_id>.json` unchanged, or else the running contest's `results/live-replay/<contest_id>.json`, or `404` (`replay_not_found`) when the contest has neither.
+
+### `GET /api/replays`
+
+Returns `results/replays.json` unchanged: every contest with a replay. `404` (`replay_list_not_found`) means none has been published yet.
 
 Error responses for these endpoints use:
 
@@ -146,7 +150,7 @@ The dashboard expects `path` values from `/api/latest` and manifest entries to r
 
 Auth:
 
-- `/api/latest`, `/api/snapshot`, `/api/results` and `/api/replay` require an authenticated session cookie.
+- `/api/latest`, `/api/snapshot`, `/api/results`, `/api/replay` and `/api/replays` require an authenticated session cookie.
 - `401`/`403` should be treated as unauthenticated/expired session.
 
 ## Cloudflare Pages deploy notes

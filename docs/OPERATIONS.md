@@ -3,7 +3,7 @@
 ## Runtime model
 
 - Static SPA hosted on Cloudflare Pages.
-- Pages Functions serve same-origin `/api/latest`, `/api/snapshot`, `/api/results` and `/api/replay`.
+- Pages Functions serve same-origin `/api/latest`, `/api/snapshot`, `/api/results`, `/api/replay` and `/api/replays`.
 - Production API target is same-origin `/api/*`.
 
 ## Deploy (Cloudflare Pages)
@@ -87,7 +87,8 @@ This wipes local auth tables and reseeds one owner with a temporary password.
 - `GET /api/results` returns `results/recent.json` unchanged, or `404` (`results_not_found`) when none is published yet.
 - `GET /api/replay?contest_id=...` returns `results/replay/<contest_id>.json` unchanged, or else
   `results/live-replay/<contest_id>.json`, or `404` (`replay_not_found`) when the contest has neither.
-- All four endpoints require an authenticated session cookie.
+- `GET /api/replays` returns `results/replays.json` unchanged, or `404` (`replay_list_not_found`) when none is published yet.
+- All five endpoints require an authenticated session cookie.
 - Error format for `400/401/404/500`:
 
 ```json
@@ -132,6 +133,7 @@ For dev mock mode, this same shape lives under `public/mock`:
 - `public/mock/snapshots/*.json`
 - `public/mock/results/recent.json` (served for `/api/results`)
 - `public/mock/results/replay/<contest_id>.json` (served for `/api/replay`)
+- `public/mock/results/replays.json` (served for `/api/replays`)
 
 ## R2 data publish (remote)
 
@@ -205,7 +207,7 @@ Release gate:
 1. `GET /api/latest` returns a `latest_snapshot_path` under `snapshots/`
 2. `GET /api/snapshot?path=<latest_snapshot_path>` returns a valid v3 envelope
 3. manifest entry path(s) resolve through `/api/snapshot?path=...`
-4. `/`, `/live/:sport`, `/sport/:sport`, `/history`, and `/health` all load against the published artifact set
+4. `/`, `/live/:sport`, `/contests`, `/history`, and `/health` all load against the published artifact set
 
 ## Rollback triggers
 

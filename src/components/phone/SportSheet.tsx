@@ -15,18 +15,16 @@ const HEADINGS: Record<(typeof SPORT_PHASES)[number], string> = {
 const ROW =
   "flex min-h-[58px] items-center gap-3 px-4 py-1.5 [--focus-offset:-2px]";
 
-/** Every sport, live first, with "All contests" at the bottom: the way to another sport or home. */
+/** Every sport, live first, with "Contests" at the bottom: the way to another sport or home. */
 export function SportSheet({
   sports,
   current,
   hrefFor,
-  allContestsHref,
   onChoose,
 }: {
   sports: PhoneSport[];
   current: string | null;
   hrefFor: (sport: string) => string;
-  allContestsHref: string;
   onChoose: (href: string, event: MouseEvent) => void;
 }) {
   return (
@@ -69,12 +67,12 @@ export function SportSheet({
         );
       })}
       <Link
-        to={allContestsHref}
+        to="/contests"
         replace
-        onClick={(event) => onChoose(allContestsHref, event)}
+        onClick={(event) => onChoose("/contests", event)}
         className={`${ROW} mt-2 justify-between border-t text-base font-medium`}
       >
-        All contests
+        Contests
         <ChevronRight
           aria-hidden="true"
           className="size-4.5 text-muted-foreground"

@@ -7,7 +7,7 @@ import { useLiveModel } from "../hooks/useLiveModel";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import type { LiveNotRenderableReason } from "../lib/liveModel";
 
-function AllContestsLink({
+function ContestsLink({
   sportKey,
   sportLabel,
 }: {
@@ -17,7 +17,7 @@ function AllContestsLink({
   return (
     <p>
       <Link
-        to={`/sport/${sportKey}`}
+        to={`/contests?sport=${sportKey}`}
         className="text-foreground underline underline-offset-2"
       >
         See all {sportLabel} contests
@@ -45,14 +45,14 @@ function NotRenderable({
             No primary contest is set for {sportLabel}, so there is nothing to
             follow live.
           </p>
-          <AllContestsLink sportKey={sportKey} sportLabel={sportLabel} />
+          <ContestsLink sportKey={sportKey} sportLabel={sportLabel} />
         </>
       );
     case "primary-contest-missing":
       return (
         <>
           <p>The primary contest for {sportLabel} is not in this snapshot.</p>
-          <AllContestsLink sportKey={sportKey} sportLabel={sportLabel} />
+          <ContestsLink sportKey={sportKey} sportLabel={sportLabel} />
         </>
       );
   }

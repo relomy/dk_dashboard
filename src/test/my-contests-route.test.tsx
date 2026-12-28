@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   contest,
@@ -46,11 +46,17 @@ const results = {
 };
 
 beforeEach(() => {
+  // Day headings are relative to today.
+  vi.useFakeTimers({
+    shouldAdvanceTime: true,
+    now: new Date(2026, 11, 27, 12),
+  });
   stubApi({ results });
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -68,7 +74,7 @@ it("groups contests by start day, newest first, with unknown dates last", async 
   await screen.findByText("Showdown A");
   expect(
     screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-  ).toEqual(["Sun, Dec 20", "Sat, Dec 19", "Date unknown"]);
+  ).toEqual(["Sunday, Dec 20", "Saturday, Dec 19", "Date unknown"]);
   expect(
     within(screen.getByRole("main"))
       .getAllByRole("link")
@@ -90,7 +96,7 @@ it("shows sport, rank and distance above the cash line, with a payout in green",
   expect(row).toHaveTextContent("NFL Showdown · 2 of 10");
   expect(row).toHaveTextContent("3.00 above cash line");
   expect(within(row).getByText("$10")).toHaveClass("text-cashing");
-  expect(row).toHaveAttribute("href", "/my-contests/c-late");
+  expect(row).toHaveAttribute("href", "/my-contests/c-late?mine=1");
   expect(within(row).getByRole("img")).toHaveAccessibleName(
     "Rank 2 of 10, 5 paid places, 3.00 above cash line",
   );
@@ -113,7 +119,7 @@ it("marks tied ranks with T, says missed by, and shows No payout for zero", asyn
 
   await screen.findByText("Open C");
   const row = linkFor("Open C");
-  expect(row).toHaveTextContent("GOLF · T8 of 11");
+  expect(row).toHaveTextContent("Golf · T8 of 11");
   expect(row).toHaveTextContent("Missed by 3.00");
   expect(row).toHaveTextContent("No payout");
 });
@@ -158,25 +164,15 @@ it("says no results have been published when the file does not exist", async () 
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-it("says results could not be loaded when the file has an unknown format, not that nothing matched", async () => {
+it("says final results could not be loaded when the file has an unknown format, not that nothing matched", async () => {
   vi.unstubAllGlobals();
   stubApi({ results: { ...results, schema_version: 2 } });
   renderAt("/my-contests");
 
   expect(
-    await screen.findByText(/Could not load your contests\./),
+    await screen.findByText(
+      /Part of the list could not be loaded: final results\./,
+    ),
   ).toBeInTheDocument();
   expect(screen.queryByText(/No entries found/)).not.toBeInTheDocument();
-});
-
-it("lists My contests in the user menu", async () => {
-  renderAt("/my-contests");
-  await screen.findByText("Showdown A");
-  fireEvent.pointerDown(screen.getByRole("button", { name: "User menu" }), {
-    button: 0,
-    ctrlKey: false,
-  });
-  expect(
-    await screen.findByRole("menuitem", { name: "My contests" }),
-  ).toHaveAttribute("href", "/my-contests");
 });
