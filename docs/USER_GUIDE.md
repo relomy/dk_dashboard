@@ -56,7 +56,7 @@
   nobody. Drag across the strip to read players; tap one to keep it, which moves its row to the top, and tap again to let
   go. The three group buttons below filter the list, replacing "All" and "On a VIP"; "Still to play" and its number
   follow the chosen group, game and search. While a VIP has a hidden lineup spot or no lineup, the wording is
-  "showing", since that VIP may have the player. With several games a bar splits ownership into done, playing and to
+  "showing", since that VIP may have the player, and with a lineup missing no player is called on every VIP. With several games a bar splits ownership into done, playing and to
   come, naming any share with no game status.
 - Games (only when the snapshot carries two or more): a row under the top bar that swipes sideways on a phone, a "Games"
   list in the left rail from tablets up. Live games come first, then upcoming (start time, with the weekday on another

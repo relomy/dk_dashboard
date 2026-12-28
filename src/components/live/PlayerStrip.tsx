@@ -157,7 +157,7 @@ function PlayerStrip({
   // The slice under a finger or a pointer, or the one the slider has stepped to.
   const [read, setRead] = useState<string | null>(null);
   // Where the pointer went down, and the farthest it has been from there.
-  const press = useRef<{ x: number; far: number } | null>(null);
+  const press = useRef<{ x: number; y: number; far: number } | null>(null);
   const spans = sliceSpans(view.slices, width);
   const find = (key: string | null) =>
     view.slices.find((slice) => slice.key === key);
@@ -177,7 +177,9 @@ function PlayerStrip({
   };
   const travelled = (event: PointerEvent) => {
     const from = press.current;
-    if (from) from.far = Math.max(from.far, Math.abs(event.clientX - from.x));
+    if (!from) return;
+    const away = Math.hypot(event.clientX - from.x, event.clientY - from.y);
+    from.far = Math.max(from.far, away);
   };
   const release = () => {
     press.current = null;
@@ -215,9 +217,14 @@ function PlayerStrip({
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex text-base leading-[22px] font-semibold whitespace-pre">
+          <span className="flex gap-1 text-base leading-[22px] font-semibold whitespace-pre">
             <span className="truncate">{said.name}</span>
-            <span className="shrink-0">{said.points}</span>
+            {said.points ? (
+              <>
+                <span className="sr-only">, </span>
+                <span className="shrink-0">{said.points}</span>
+              </>
+            ) : null}
           </span>
           <span className="block truncate text-[13px] leading-[18px] text-(--panel-dim)">
             {said.line}
@@ -249,10 +256,10 @@ function PlayerStrip({
           ref={field}
           aria-hidden="true"
           data-testid="player-strip"
-          className="relative h-[52px] touch-pan-y rounded-[2px] outline-offset-4 select-none peer-focus-visible:outline-2 peer-focus-visible:outline-ring"
+          className="relative h-[52px] touch-pan-y rounded-[2px] outline-offset-4 select-none peer-focus-visible:outline-2 peer-focus-visible:outline-focus"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture?.(event.pointerId);
-            press.current = { x: event.clientX, far: 0 };
+            press.current = { x: event.clientX, y: event.clientY, far: 0 };
             setRead(under(event));
           }}
           onPointerMove={(event) => {

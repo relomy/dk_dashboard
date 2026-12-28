@@ -32,7 +32,7 @@ export interface PlayerStripView {
   slices: Slice[];
   /** The groups that have a player. */
   groups: GroupCount[];
-  /** VIPs the feed sends a lineup for, the only ones counted. */
+  /** Every VIP in the contest, with a lineup or not: "every" means all of them. */
   vipCount: number;
   /** A VIP has a lineup, or a spot in one, that we cannot see. */
   hidden: boolean;
@@ -92,8 +92,9 @@ function gameShares(model: LiveModel): PlayerStripView["games"] {
  */
 export function playerStrip(model: LiveModel): PlayerStripView | null {
   const { pool, vips, contest, sport } = model;
-  const vipCount = vips.filter((vip) => vip.players.length > 0).length;
-  if (vipCount === 0 || contest.state === "upcoming") return null;
+  const vipCount = vips.length;
+  const lineups = vips.filter((vip) => vip.players.length > 0).length;
+  if (lineups === 0 || contest.state === "upcoming") return null;
   if (model.liveGolf?.projectedCut) return null;
 
   const final = contest.state === "completed";
@@ -101,7 +102,7 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
     !final &&
     !isGolfSport(sport) &&
     vips.some((vip) => vip.players.some((player) => player.locked));
-  const hidden = locked || vipCount < vips.length;
+  const hidden = locked || lineups < vipCount;
   const top = Math.max(0, ...pool.map((player) => player.points ?? 0));
   const slices = pool
     .flatMap((player): Slice[] => {
@@ -173,13 +174,15 @@ const sliceShare = (slice: Slice) =>
   slice.own < 1 ? "<1" : String(Math.round(slice.own));
 
 const slicePoints = (slice: Slice) =>
-  slice.points === null ? "" : `, ${formatPointsShort(slice.points)} pts`;
+  slice.points === null ? "" : `${formatPointsShort(slice.points)} pts`;
 
 /** The line under the name while the headline rests, worded as the group buttons are. */
 function restLine(view: PlayerStripView, slice: Slice): string {
   const lead = "Most popular";
-  if (slice.holding === "none")
-    return view.hidden ? `${lead} not showing` : `${lead} on no VIP`;
+  if (slice.holding === "none") {
+    if (!view.hidden) return `${lead} on no VIP`;
+    return `${lead} not ${view.final ? "shown" : "showing"}`;
+  }
   if (view.vipCount === 1) return `${lead} on your VIP`;
   return `${lead} on ${slice.holding === "every" ? "every VIP" : "some VIPs"}`;
 }
@@ -187,22 +190,22 @@ function restLine(view: PlayerStripView, slice: Slice): string {
 /** The line under a player being read or kept. */
 function holdLine(view: PlayerStripView, slice: Slice): string {
   const has = view.final ? "had" : "has";
-  if (view.hidden) {
-    if (slice.holding === "none") return "No VIP is showing this player";
-  }
+  if (view.hidden && slice.holding === "none")
+    return `No VIP ${view.final ? "showed" : "is showing"} this player`;
   if (slice.holding === "none") return `No VIP ${has} this player`;
   if (view.vipCount === 1) return `Your VIP ${has} this player`;
   if (slice.holding === "every") return `Every VIP ${has} this player`;
   // A count is kept short, so the line never wraps on a narrow phone.
   const on = `${slice.vips} of ${view.vipCount} VIPs`;
-  return view.hidden ? `Showing on ${on}` : `On ${on}`;
+  if (!view.hidden) return `On ${on}`;
+  return `${view.final ? "Showed" : "Showing"} on ${on}`;
 }
 
 export interface Headline {
   /** "38%", or a dash with nothing to measure. */
   share: string;
   name: string;
-  /** ", 12.2 pts", kept apart so that a long name gives way to it; empty without points. */
+  /** "12.2 pts", kept apart so that a long name gives way to it; empty without points. */
   points: string;
   line: string;
   /** The slider's value, read out. */
@@ -236,7 +239,9 @@ export function headline(
       name: slice.name,
       points,
       line: named ? holdLine(view, slice) : restLine(view, slice),
-      spoken: `${slice.name}${points}, ${share} owned, ${holdLine(view, slice)}`,
+      spoken: [slice.name, points, `${share} owned`, holdLine(view, slice)]
+        .filter(Boolean)
+        .join(", "),
     };
   }
   if (listed.length === 0)
