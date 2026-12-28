@@ -159,7 +159,8 @@ describe("facts, swing players and leaders", () => {
   it("replaces the Non-cashing summary with three facts and no player list", async () => {
     await renderLive(load(), "/live/nfl?view=leverage");
 
-    expect(fact("Below cash")).toBe("Below cash824entries");
+    // No top bar shows the cash line on phones, so it sits beside the count.
+    expect(fact("Below cash")).toBe("Below cash824entries, cash 31.24");
     expect(fact("Their PMR")).toBe("Their PMR369.4average");
     expect(fact("cglenn91")).toMatch(/PMR$/);
     expect(text()).not.toContain("Non-cashing");

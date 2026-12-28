@@ -1,6 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Radar, Star, Table2, TrainFront, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "../../hooks/useMediaQuery";
 import { formatAge, formatPoints } from "../../lib/format";
@@ -16,8 +14,8 @@ import {
   resolveFocusedTrain,
   resolveFocusedVip,
   useLiveView,
-  type LiveView,
 } from "./liveView";
+import { PhoneTabBar } from "./PhoneTabBar";
 import PlayersView from "./PlayersView";
 import { NoTrains, TrainTabs, TrainView } from "./TrainView";
 import { NoVips, VipTabs, VipView } from "./VipView";
@@ -81,7 +79,7 @@ function FinalMarker({
   );
 }
 
-/** The cash line and snapshot time, rendered into the app shell's top bar. */
+/** The cash line and snapshot time, rendered into the app shell's top bar. Phones' top bar has no room for it. */
 function TopBarReadout({ model }: { model: LiveModel }) {
   return (
     <>
@@ -93,8 +91,7 @@ function TopBarReadout({ model }: { model: LiveModel }) {
         <span className="text-cash-line">
           {formatPoints(model.cashLine.points)}
         </span>
-        {/* Phones show the cash line only: the snapshot time does not fit beside the sport tabs at 375px. */}
-        <span className="hidden sm:inline">
+        <span>
           {model.cashLine.rank === null ? null : (
             <> · TOP {model.cashLine.rank}</>
           )}
@@ -108,52 +105,6 @@ function TopBarReadout({ model }: { model: LiveModel }) {
         </span>
       </span>
     </>
-  );
-}
-
-const TABS: Array<{ view: LiveView; label: string; icon: LucideIcon }> = [
-  { view: "players", label: "Players", icon: Table2 },
-  { view: "vips", label: "VIPs", icon: Star },
-  { view: "trains", label: "Trains", icon: TrainFront },
-  { view: "leverage", label: "Leverage", icon: Radar },
-];
-
-function PhoneTabBar({
-  view,
-  searchFor,
-}: {
-  view: LiveView;
-  searchFor: (view: LiveView) => string;
-}) {
-  return (
-    <nav
-      aria-label="Live tabs"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
-    >
-      {TABS.map(({ view: tab, label, icon: Icon }) => (
-        <Link
-          key={tab}
-          to={{ search: searchFor(tab) }}
-          aria-current={view === tab ? "page" : undefined}
-          className={cn(
-            // The bar sits on the screen's bottom edge, so the focus ring is drawn inside.
-            "flex flex-col items-center gap-0.5 py-2 text-[11px] [--focus-offset:-2px]",
-            view === tab
-              ? "font-semibold text-foreground"
-              : "text-muted-foreground",
-          )}
-        >
-          <Icon
-            className={cn(
-              "size-5",
-              view === tab && tab === "vips" && "fill-current",
-            )}
-            aria-hidden="true"
-          />
-          {label}
-        </Link>
-      ))}
-    </nav>
   );
 }
 
@@ -266,7 +217,11 @@ function CommandCenter({
 
   return (
     <div
-      className={cn("min-h-[calc(100vh-37px)]", isPhone && "pb-20")}
+      className={cn(
+        "min-h-[calc(100vh-37px)]",
+        // Room for the floating tab bar.
+        isPhone && "pb-[calc(5.5rem+env(safe-area-inset-bottom))]",
+      )}
       style={
         {
           "--final-marker-height":

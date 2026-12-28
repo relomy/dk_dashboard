@@ -25,6 +25,15 @@
 - `Health`: snapshot freshness and per-sport status diagnostics.
 - `Settings`: manage local profiles used for VIP lineup filtering.
 
+## On a phone
+
+- The top bar names the sport you are looking at, with its game line. `+N` counts the other sports: tap the name for a
+  list of them all, or swipe across it to move to the next one. "All contests" is at the foot of the list.
+- A dot means a game is on. Stale or failed data is said in words beside the game line.
+- The thin line under the bar shows the slate: one segment per game.
+- The tabs float at the bottom. They shrink to icons as you scroll down and return as you scroll up.
+- The cash line is on the Leverage tab, beside the number of entries below it.
+
 ## Live page behavior
 
 - Resolves one contest per sport using `is_primary` first, then `primary_contest` key/id fallback.

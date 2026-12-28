@@ -62,6 +62,7 @@ accessible label.
 - Shadow:
   - Default panels: subtle single-layer shadow.
   - Elevated/focus states: slightly stronger shadow plus clear ring.
+  - The floating phone tab bar is the exception: one flat colour, no shadow and no outline.
 
 ## Component Sizing
 
@@ -98,9 +99,11 @@ accessible label.
 - Status semantics:
   - Never rely on color alone; always include a textual state.
 - Touch/mobile:
-  - Interactive targets should be comfortably tappable (>= `36px` high).
+  - Interactive targets should be comfortably tappable (>= `36px` high; >= `44px` in the phone's top bar and tab bar).
 - Motion:
-  - Keep motion minimal; no required animations for comprehension.
+  - Keep motion minimal; no required animations for comprehension. It marks what is live or what just changed: the
+    live dot's slow ripple, a breathing progress segment with no clock, the tab highlight sliding, the sheet opening.
+    All of it stops under reduced motion.
 
 ## Loading, Empty, Error States
 
@@ -133,6 +136,17 @@ accessible label.
 
 ## Reusable UI Patterns In This App
 
+- Phone top bar (below `768px`): the selected sport by name over its game line, then the bell and avatar. No logo and no
+  cash figure. `+N` counts the other sports; the name opens the sport sheet, and a swipe across it changes sport. A page
+  with no sport of its own reads `DK/LIVE`.
+- Sport sheet: a bottom sheet with one row per sport, grouped Live, Upcoming, Finished, Other: name and game line, then
+  VIPs cashing over the cash line; "All contests" at the foot.
+- Live dot: a `7px` in-progress dot with a slow ripple, only while a game is on. Stale or failed data stops and dims it,
+  and the game line says which in words.
+- Slate progress: `3px` segments along the foot of the top bar, one per game, finished then live then to come. A live
+  game with no clock is a dim breathing segment. It is decorative, and absent without live data.
+- Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
+  is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
 - `page` wrapper with consistent heading + meta/action row.
 - `panel` surface for grouped content.
 - `action-row` for grouped controls (refresh, change key, filters).

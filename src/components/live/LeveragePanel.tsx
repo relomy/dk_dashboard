@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useIsPhone } from "../../hooks/useMediaQuery";
 import { useSnapshotClock } from "../../hooks/useSnapshotClock";
 import { leverageRows, type LeverageRow } from "../../lib/leverage";
 import {
@@ -172,6 +173,7 @@ function Compared({
   vipHref: (vip: LiveVip) => string;
 }) {
   const { rows, max } = leverageRows(model);
+  const isPhone = useIsPhone();
   const selected = vip ? model.vips.indexOf(vip) : -1;
   const { threat } = model;
   return (
@@ -217,7 +219,7 @@ function Compared({
           <Note>{NO_VIPS_NOTE}</Note>
         </div>
       )}
-      <FactsStrip facts={leverageFacts(model, vip)} />
+      <FactsStrip facts={leverageFacts(model, vip, isPhone)} />
       <div className={cn(LINEUP_COLUMN, "border-t")}>
         {threat.availability === "available" ? (
           <LeverageSwing

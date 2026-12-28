@@ -21,6 +21,8 @@ export interface Fact {
   label: string;
   value: string | null;
   sub: string | null;
+  /** Set when `sub` is the cash line instead of the value's unit; the unit stays in the accessible name. */
+  cashLineFor?: string;
 }
 
 const count = (value: number) => value.toLocaleString("en-US");

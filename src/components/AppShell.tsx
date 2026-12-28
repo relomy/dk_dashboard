@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link, matchPath, Outlet, useLocation } from "react-router-dom";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { TopBarSlotContext } from "../context/TopBarSlotContext";
+import { useIsPhone } from "../hooks/useMediaQuery";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { readLastViewedSport } from "../lib/landing";
 import { describeFreshness } from "../lib/snapshotStatus";
 import ShiftsBanner from "./shifts/ShiftsBanner";
 import ShiftsEntry from "./shifts/ShiftsEntry";
+import { SportSwitcher } from "./phone/SportSwitcher";
 import SportTabs, { type SportTab } from "./SportTabs";
 import UserMenu from "./UserMenu";
 
@@ -30,6 +32,7 @@ function AppShell() {
   const { pathname } = useLocation();
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
+  const isPhone = useIsPhone();
 
   const tabs: SportTab[] =
     outcome.kind === "ready"
@@ -59,6 +62,13 @@ function AppShell() {
     return () => observer.disconnect();
   }, []);
 
+  const actions = (
+    <>
+      <ShiftsEntry sport={shiftsSport} />
+      <UserMenu allContestsSport={currentSport ?? tabs[0]?.sport ?? null} />
+    </>
+  );
+
   return (
     <ShiftsProvider sport={shiftsSport}>
       <div ref={shell} className="flex min-h-screen flex-col">
@@ -66,25 +76,35 @@ function AppShell() {
           ref={header}
           className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur"
         >
-          <div className="flex items-center gap-3 px-4 py-2 text-xs">
-            <Link
-              to="/"
-              className="shrink-0 font-bold tracking-tight text-foreground"
-            >
-              DK/LIVE
-            </Link>
-            <SportTabs tabs={tabs} currentSport={currentSport} />
-            <div className="ml-auto flex shrink-0 items-center gap-3">
-              <div
-                ref={setSlot}
-                className="flex items-center gap-3 empty:hidden"
+          {isPhone ? (
+            <div className="flex h-14 items-center pr-1.5 pl-4">
+              <SportSwitcher
+                snapshot={
+                  outcome.kind === "ready" ? outcome.snapshot : undefined
+                }
+                now={now}
+                current={currentSport}
               />
-              <ShiftsEntry sport={shiftsSport} />
-              <UserMenu
-                allContestsSport={currentSport ?? tabs[0]?.sport ?? null}
-              />
+              {actions}
             </div>
-          </div>
+          ) : (
+            <div className="flex items-center gap-3 px-4 py-2 text-xs">
+              <Link
+                to="/"
+                className="shrink-0 font-bold tracking-tight text-foreground"
+              >
+                DK/LIVE
+              </Link>
+              <SportTabs tabs={tabs} currentSport={currentSport} />
+              <div className="ml-auto flex shrink-0 items-center gap-3">
+                <div
+                  ref={setSlot}
+                  className="flex items-center gap-3 empty:hidden"
+                />
+                {actions}
+              </div>
+            </div>
+          )}
         </header>
         {matchPath("/shifts/:sport/*", pathname) ? null : (
           <ShiftsBanner sport={shiftsSport} />

@@ -26,9 +26,9 @@ function ShiftsEntryLink({ feed, sport }: { feed: ShiftsFeed; sport: string }) {
     <Link
       to={`/shifts/${sport}`}
       aria-label={`Shifts, ${counted}`}
-      className="flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground hover:text-foreground"
+      className="flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground hover:text-foreground max-md:h-11 max-md:min-w-11 max-md:justify-center max-md:gap-0.5 max-md:px-0"
     >
-      <Bell aria-hidden="true" className="size-4" />
+      <Bell aria-hidden="true" className="size-4 max-md:size-5" />
       <span aria-hidden="true" className="hidden uppercase sm:inline">
         Shifts
       </span>

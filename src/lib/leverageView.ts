@@ -1,3 +1,4 @@
+import { formatPoints } from "./format";
 import { leverageRows, type LeverageRow } from "./leverage";
 import type {
   LiveLineupPlayer,
@@ -120,7 +121,12 @@ export function opensText(sport: string): string {
     : "Leverage opens when games start and lineups are revealed.";
 }
 
-export function leverageFacts(model: LiveModel, vip: LiveVip | null): Fact[] {
+export function leverageFacts(
+  model: LiveModel,
+  vip: LiveVip | null,
+  /** Put the cash line beside the below-cash count, where no top bar shows it. */
+  withCashLine = false,
+): Fact[] {
   const summary =
     model.nonCashing.availability === "available"
       ? model.nonCashing.data
@@ -130,12 +136,20 @@ export function leverageFacts(model: LiveModel, vip: LiveVip | null): Fact[] {
     value,
     sub: value === null ? "not in feed" : sub,
   });
+  const below = fact(
+    "Below cash",
+    summary?.entriesNotCashing.toLocaleString("en-US") ?? null,
+    "entries",
+  );
+  const { points } = model.cashLine;
   return [
-    fact(
-      "Below cash",
-      summary?.entriesNotCashing.toLocaleString("en-US") ?? null,
-      "entries",
-    ),
+    withCashLine && below.value !== null && points !== null
+      ? {
+          ...below,
+          sub: `cash ${formatPoints(points)}`,
+          cashLineFor: "entries",
+        }
+      : below,
     fact(
       "Their PMR",
       summary ? formatFigure(summary.avgPmrRemaining) : null,

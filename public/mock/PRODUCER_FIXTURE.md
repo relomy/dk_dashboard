@@ -199,3 +199,11 @@ also run with `VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/li
 have a Replay link. Live's Final row has one with `snapshots/live-mock-nfl-completed.json` (contest `300400`).
 
 Do not refresh them with `fixture:refresh`.
+
+## `snapshots/live-mock-phone-sports.json`
+
+Not a producer capture. Six sports built from `snapshots/live-mock-nfl-games.json` with invented games and clocks, for
+the phone top bar, sport sheet and slate progress line (relomy/dk_dashboard#372): a one-game Showdown with a clock, a
+multi-game NBA slate with and without clocks, MLB, golf without games, a finished NFL and an upcoming CFB. The players
+and contests repeat across sports. Do not refresh it with `fixture:refresh`. Load it with
+`VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-phone-sports.json npm run dev`.

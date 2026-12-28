@@ -133,7 +133,7 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
         "grid grid-cols-[1.12fr_.9fr_1.1fr] p-4 md:px-7 md:py-[18px]",
       )}
     >
-      {facts.map(({ label, value, sub }) => (
+      {facts.map(({ label, value, sub, cashLineFor }) => (
         <div
           key={label}
           role="group"
@@ -152,7 +152,17 @@ export function FactsStrip({ facts }: { facts: Fact[] }) {
             {value ?? DASH}
           </dd>
           {sub === null ? null : (
-            <dd className="text-xs leading-4 text-muted-foreground">{sub}</dd>
+            <dd
+              className={cn(
+                "text-xs leading-4",
+                cashLineFor ? "text-cash-line" : "text-muted-foreground",
+              )}
+            >
+              {cashLineFor ? (
+                <span className="sr-only">{cashLineFor}, </span>
+              ) : null}
+              {sub}
+            </dd>
           )}
         </div>
       ))}
