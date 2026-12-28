@@ -21,11 +21,12 @@ relomy/dk_results#493). The dashboard reads it in `src/lib/replay.ts`: a `schema
 array whose length differs from `steps`, is a load error. It hatches only the stretches marked `steps[].gap_before`, and
 calls nothing final unless `ends_final` is true.
 
-The live file (relomy/dk_results#495, not published yet) is version 1 with `live: true`, which a finished file never has;
-the field is not in the published schema. A contest is running while `live` is true, `ends_final` is false and the last
-step is under 12 minutes old. The dashboard refetches every minute while running, every 5 minutes after that, and stops
-once the last step is over an hour old. While the contest is live, Live and Shifts go on asking every 5 minutes,
-whether there is no file yet or its last step is that old, so their way into the replay returns after an outage. A finished file is not refetched.
+The live file (relomy/dk_results#495) is version 1 with `live: true`, which a finished file never has; the field is not
+in the published schema. A contest is running while `live` is true, `ends_final` is false and the last step is under 12
+minutes old. The dashboard refetches every minute while running, every 5 minutes after that, and stops once the last
+step is over an hour old. While the contest is live, Live and Shifts go on asking every 5 minutes, whether there is no
+file yet or its last step is that old, so their way into the replay returns after an outage. A finished file is not
+refetched.
 
 ## `GET /api/latest`
 

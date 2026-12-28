@@ -105,8 +105,8 @@
 
 `/my-contests/:contestId/replay` plays back how a contest went, and follows it while it is running. A finished contest
 has three ways in: the Replay row under its name on its page in My contests, Replay at the right end of Live's Final
-row, whose back link returns to Live, and Replay in the Shifts heading. All are left out when the contest has no replay or one with no VIPs. The ways in
-while it runs are described [below](#following-a-running-contest).
+row, whose back link returns to Live, and Replay in the Shifts heading. All are left out when the contest has no replay
+or one with no VIPs. The ways in while it runs are described [below](#following-a-running-contest).
 
 - The chart draws every VIP's margin over the cash line across the slate, with the cash line at zero. The chosen VIP is
   bold, green above the line and rose below; the others are thin lines in their own colours. Circles mark the chosen
@@ -126,17 +126,18 @@ while it runs are described [below](#following-a-running-contest).
 
 ### Following a running contest
 
-- While a contest runs, the Shifts heading has a `Contest so far` link, and the VIP panel on Live has a row, "The contest so far", with a small line of the chosen VIP's
-  margin. It opens the replay on that VIP, and the back link there returns to Live. The row appears only when the contest
-  has a replay file that is still being updated; if updates resume after a gap, the row returns within 5 minutes.
+- While a contest runs, the Shifts heading has a `Contest so far` link, and the VIP panel on Live has a row, "The
+  contest so far", with a small line of the chosen VIP's margin. It opens the replay on that VIP, and the back link
+  there returns to Live. The row appears only when the contest has a replay file that is still being updated; if updates
+  resume after a gap, the row returns within 5 minutes.
 - The page is tagged Live and looks for an update every minute. The chart ends at "now", the play button reads "Replay so
   far" with the time of the last update under it, and the share of time cashing is "so far".
 - At the end of the chart the page follows each update. If you are looking back it stays on the time you chose (or the
   nearest one, once older steps are thinned out), and "Back to live" returns to the end.
 - A dashed line marks when you last looked at Shifts for this contest, and turning points, newest first, are divided
-  there. Both are left out if Shifts has nothing for the contest or that time is off the chart. Opening the replay does not
-  change what Shifts counts as seen. Opened from the Shifts heading, the line marks where you had last looked before that visit to Shifts, though opening
-  Shifts has since marked everything seen.
+  there. Both are left out if Shifts has nothing for the contest or that time is off the chart. Opening the replay does
+  not change what Shifts counts as seen. Opened from the Shifts heading, the line marks where you had last looked before
+  that visit to Shifts, though opening Shifts has since marked everything seen.
 - When the last update is 12 minutes old the Live tag goes and the page says when updates stopped; it does not call the
   contest final. It then looks every 5 minutes, and stops once the last update is an hour old. Reload to look again.
 
