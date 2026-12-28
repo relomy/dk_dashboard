@@ -4,6 +4,7 @@ import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import full from "../../public/mock/snapshots/live-mock-crowd.json";
 import outliers from "../../public/mock/snapshots/live-mock-crowd-outliers.json";
+import { drawCrowd } from "../components/live/crowdCanvas";
 import Live from "../routes/Live";
 import {
   contestOf,
@@ -16,14 +17,17 @@ import { position } from "./livePanelTestKit";
 
 /* oxlint-disable typescript/no-unsafe-assignment, typescript/no-unsafe-member-access, typescript/no-unsafe-call -- Fixtures are reshaped as raw JSON. */
 
+// The dots are drawn on a canvas, so the frames are read from what it is asked to draw.
+vi.mock("../components/live/crowdCanvas", () => ({ drawCrowd: vi.fn() }));
+
 const VIPS = "/live/nfl?view=vips";
 const copy = (): Json => structuredClone(outliers);
-const HIGHER = "Show 3 higher scores, including 1 VIP";
+const HIGHER = "3 higher · 1 VIP, show the full range";
 const BACK = "Zoom in to the cash line";
 
 const button = (name: string | RegExp) =>
   screen.queryByRole("button", { name });
-const zoomButton = () => button(/higher scores|cash line/);
+const zoomButton = () => button(/full range|cash line/);
 const press = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 const tab = (name: RegExp) =>
@@ -131,7 +135,7 @@ describe("the phone's crowd zoom", () => {
 
     expect(
       await screen.findByRole("button", {
-        name: "Show 2 higher scores, including 1 VIP",
+        name: "2 higher · 1 VIP, show the full range",
       }),
     ).toBeInTheDocument();
   });
@@ -143,7 +147,7 @@ describe("the phone's crowd zoom", () => {
     await renderLive(snapshot, VIPS);
 
     expect(
-      screen.getByRole("button", { name: /including 2 VIPs$/ }),
+      screen.getByRole("button", { name: /· 2 VIPs, show/ }),
     ).toHaveTextContent("· 2 VIPs");
   });
 
@@ -153,7 +157,9 @@ describe("the phone's crowd zoom", () => {
     vipOf(snapshot, "skylark9").points = 120;
     await renderLive(snapshot, VIPS);
 
-    const zoom = screen.getByRole("button", { name: /higher scores$/ });
+    const zoom = screen.getByRole("button", {
+      name: "2 higher, show the full range",
+    });
     expect(zoom).not.toHaveTextContent("VIP");
   });
 
@@ -243,7 +249,7 @@ describe("the phone's crowd zoom", () => {
 
     tab(/maple_run/);
 
-    expect(button(/higher scores/)).toBeInTheDocument();
+    expect(button(/higher/)).toBeInTheDocument();
   });
 
   it("keeps the full range through a refresh and a VIP switch", async () => {
@@ -305,6 +311,41 @@ describe("the phone's crowd zoom", () => {
     expect(
       await screen.findByRole("button", { name: HIGHER }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps dots on their side of a line a refresh moves on the full range", async () => {
+    stubMotion(true);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) =>
+      frames.push(frame),
+    );
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    const run = (after: number) =>
+      act(() => {
+        const time = performance.now() + after;
+        for (const frame of frames.splice(0)) frame(time);
+      });
+    const snapshot = copy();
+    const refresh = await renderFeed(snapshot);
+    press(HIGHER);
+    run(10_000);
+    const drawn = () => vi.mocked(drawCrowd).mock.lastCall![1].layout;
+    const { lineX } = drawn();
+
+    await refresh(() => {
+      contestOf(snapshot).standings[0].points = 420;
+    });
+    await vi.waitFor(() => expect(frames).not.toHaveLength(0));
+
+    for (const after of [50, 150, 300]) {
+      run(after);
+      const layout = drawn();
+      expect(layout.lineX).not.toBe(lineX);
+      const crossed = layout.dots.filter(
+        (dot) => dot.x > layout.lineX! !== (dot.score ?? 0) >= 128.02,
+      );
+      expect(crossed).toEqual([]);
+    }
   });
 
   /** Where the pins come to rest after switching to the full range. */

@@ -179,6 +179,20 @@ describe("the zoom through a change of selection", () => {
     expect(other.range).not.toBeNull();
   });
 
+  it("notes on a refresh whether the selection still keeps the range full", () => {
+    const up = holdZoom(kept, pick(160, "b"), zoomOf(field([300])));
+    expect(up).toMatchObject({ range: null, raised: true });
+
+    // Nothing left to gain whoever is selected.
+    const flat = holdZoom(lineAtTop(140), pick(140, "b"), up);
+    expect(flat).toMatchObject({ range: null, raised: false });
+    // So leaving it now is judged as a flip back, not by the limit the zoom was held at.
+    expect(holdZoom(kept, pick(90), flat).range).toBeNull();
+
+    const again = holdZoom(lineAtTop(200), pick(200, "b"), flat);
+    expect(again).toMatchObject({ range: null, raised: true });
+  });
+
   it("zooms closer after leaving a high selection", () => {
     const input = field([385, 380, 260]);
     const up = zoomOf(input, 260);

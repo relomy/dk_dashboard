@@ -16,21 +16,21 @@ export function CrowdZoomButton({
 }) {
   const count = higher.toLocaleString("en-US");
   const named = `${vips} ${vips === 1 ? "VIP" : "VIPs"}`;
+  const text = full ? "Zoom in" : `${count} higher${vips ? ` · ${named}` : ""}`;
   return (
     // The 2px keeps the touch area off what is tappable under the panel.
     <div className="mb-0.5 flex h-7 justify-end md:hidden">
       <button
         type="button"
         onClick={toggle}
+        // Starts with the visible words, so voice control can match them.
         aria-label={
-          full
-            ? "Zoom in to the cash line"
-            : `Show ${count} higher ${higher === 1 ? "score" : "scores"}${vips ? `, including ${named}` : ""}`
+          full ? "Zoom in to the cash line" : `${text}, show the full range`
         }
         // Drawn 28px high, but 44px to the touch: the rest reaches down and sideways, never up.
         className="relative flex h-7 items-center gap-1.5 rounded-sm text-[13px] font-medium text-(--panel-dim) tabular-nums whitespace-nowrap after:absolute after:-inset-x-3 after:top-0 after:-bottom-4"
       >
-        {full ? "Zoom in" : `${count} higher${vips ? ` · ${named}` : ""}`}
+        {text}
         {full ? null : (
           <svg
             aria-hidden="true"
