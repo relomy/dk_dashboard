@@ -42,8 +42,8 @@ describe("replay states", () => {
       await screen.findByText("There is no replay for this contest."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Back to My contests" }),
-    ).toHaveAttribute("href", "/my-contests");
+      screen.getByRole("link", { name: "Back to Contests" }),
+    ).toHaveAttribute("href", "/contests");
   });
 
   it("offers to try again after a failure", async () => {
@@ -262,7 +262,7 @@ describe("what a replay cannot show", () => {
   });
 
   it.each([
-    ["", "Back to My contests", "/my-contests"],
+    ["", "Back to Contests", "/contests"],
     ["?from=live", "Back to Live", "/"],
   ])("leads back from a replay with no VIPs%s", async (query, name, href) => {
     stubReplay(() => json({ ...fullReplay(), vips: [] }));

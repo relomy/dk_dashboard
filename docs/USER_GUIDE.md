@@ -17,18 +17,29 @@
 
 ## Main pages
 
-- `Latest`: current snapshot across sports. Use refresh, VIP filter, and drill into sport pages.
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
-- `Sport`: one sport view with contests grouped by state and player pool search/sort.
+- `Contests`: running, upcoming and finished contests of every sport, described [below](#contests).
 - `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
 - `Shifts (/shifts/:sport)`: where each VIP stands against the cash line and what moved since you last looked, with a way into the contest's replay. Old `/shifts/:sport/timeline` addresses open this page.
 - `Health`: snapshot freshness and per-sport status diagnostics.
 - `Settings`: manage local profiles used for VIP lineup filtering.
 
+## Contests
+
+`/contests`, "Contests" in the user menu, lists the contests of every sport: the running ones first, then the finished
+ones by day. It shows the last week of finished contests; "Show older contests" adds more.
+
+- Each row has the sport and how many VIPs cashed, with the best VIP's margin over the cash line and a dot per VIP.
+- A row with a play triangle opens the replay. A running contest opens in Live, with "Replay so far" under it. Other
+  finished contests open their final standings.
+- Contests without VIPs are folded away for each day.
+- The sport list filters the page. "Mine", shown if you have entries, keeps only your contests and shows your rank, the
+  distance to the cash line and your payout, with a link to the final standings. Your results cover the last 30 days.
+
 ## On a phone
 
 - The top bar names the sport you are looking at, with its game line. `+N` counts the other sports: tap the name for a
-  list of them all, or swipe across it to move to the next one. "All contests" is at the foot of the list.
+  list of them all, or swipe across it to move to the next one. "Contests" is at the foot of the list.
 - A dot means a game is on. Stale or failed data is said in words beside the game line.
 - The thin line under the bar shows the slate: one segment per game.
 - The tabs float at the bottom. They shrink to icons as you scroll down and return as you scroll up.
@@ -123,7 +134,7 @@
 ## Contest replay
 
 `/my-contests/:contestId/replay` plays back how a contest went, and follows it while it is running. A finished contest
-has three ways in: the Replay row under its name on its page in My contests, Replay at the right end of Live's Final
+has three ways in: the Replay row under its name on its page, opened from Contests, Replay at the right end of Live's Final
 row, whose back link returns to Live, and Replay in the Shifts heading. All are left out when the contest has no replay
 or one with no VIPs. The ways in while it runs are described [below](#following-a-running-contest).
 
@@ -168,7 +179,7 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
   - `exact`
   - `username`
 - Matching is OR-based: any configured rule match includes the lineup.
-- In Latest/Sport pages, switch between:
+- In History snapshots, switch between:
   - `All VIPs`
   - `Active profile only`
 

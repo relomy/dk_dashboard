@@ -57,6 +57,18 @@ export function stubApi(options: { results: unknown; saved?: string | null }) {
           effective_username: saved ?? "friend",
         });
       }
+      // A snapshot with no sports: nothing running, and nothing that failed to load.
+      if (url.includes("/api/latest")) {
+        return json({ latest_snapshot_path: "snapshots/empty.json" });
+      }
+      if (url.includes("/api/snapshot")) {
+        return json({
+          schema_version: 3,
+          snapshot_at: "2026-12-27T12:00:00Z",
+          generated_at: "2026-12-27T12:00:00Z",
+          sports: {},
+        });
+      }
       if (url.includes("/api/results")) {
         return options.results === null
           ? json({ error: { code: "results_not_found", message: "none" } }, 404)
@@ -115,7 +127,7 @@ export function tie(rank: number, names: string[], points: number): Row[] {
   }));
 }
 
-/** The My contests row link whose name matches. */
+/** The contest row link whose name matches. */
 export function linkFor(name: string) {
   return screen.getByRole("link", { name: new RegExp(name) });
 }

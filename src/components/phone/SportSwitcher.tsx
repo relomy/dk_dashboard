@@ -148,7 +148,6 @@ export function SportSwitcher({
     void navigate(hrefFor(next.key));
   });
 
-  const allContests = sport?.key ?? sports[0]?.key;
   return (
     <>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -175,7 +174,6 @@ export function SportSwitcher({
           sports={sports}
           current={sport?.key ?? null}
           hrefFor={hrefFor}
-          allContestsHref={allContests ? `/sport/${allContests}` : "/"}
           onChoose={(href, event) => {
             // The page on screen: take the sheet's step off rather than add the page again.
             if (href !== `${pathname}${search}`) return;

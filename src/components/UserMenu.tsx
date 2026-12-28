@@ -14,8 +14,7 @@ import { useAuth } from "../hooks/useAuth";
 
 const roleLabel = { owner: "Owner", friend: "Friend" } as const;
 
-/** `allContestsSport` is the sport "All contests" opens; null when the snapshot has no sports. */
-function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
+function UserMenu() {
   const { profiles, activeProfileId, setActiveProfileId } = useProfiles();
   const { user, logout } = useAuth();
   const initials = (user?.username ?? "?").slice(0, 2).toUpperCase();
@@ -57,15 +56,8 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        {allContestsSport ? (
-          <DropdownMenuItem asChild>
-            <Link to={`/sport/${allContestsSport}`}>All contests</Link>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem disabled>All contests</DropdownMenuItem>
-        )}
         <DropdownMenuItem asChild>
-          <Link to="/my-contests">My contests</Link>
+          <Link to="/contests">Contests</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/history">History</Link>

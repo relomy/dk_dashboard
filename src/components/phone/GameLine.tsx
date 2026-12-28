@@ -2,7 +2,13 @@ import { cn } from "@/lib/utils";
 import type { PhoneSport } from "../../lib/phoneSports";
 
 /** The pulsing dot of a game that is on. Stale or failed data stops it and dims it. */
-function LiveDot({ still }: { still: boolean }) {
+export function LiveDot({
+  still,
+  className,
+}: {
+  still: boolean;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -11,6 +17,7 @@ function LiveDot({ still }: { still: boolean }) {
       className={cn(
         "relative mr-[7px] size-[7px] shrink-0 rounded-full bg-game-in-progress",
         still && "opacity-45",
+        className,
       )}
     >
       {still ? null : (

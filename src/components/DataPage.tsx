@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Root of a report page (History, Health, All contests). When `title` is given it
+ * Root of a report page (History, Health). When `title` is given it
  * renders the page <h1> with optional `actions` aligned to the right.
  */
 function DataPage({

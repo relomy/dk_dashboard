@@ -140,7 +140,11 @@ accessible label.
   cash figure. `+N` counts the other sports; the name opens the sport sheet, and a swipe across it changes sport. A page
   with no sport of its own reads `DK/LIVE`.
 - Sport sheet: a bottom sheet with one row per sport, grouped Live, Upcoming, Finished, Other: name and game line, then
-  VIPs cashing over the cash line; "All contests" at the foot.
+  VIPs cashing over the cash line; "Contests" at the foot.
+- Contests list (`/contests`): one column of unboxed rows divided by rules, under small day headings. A row is a
+  `28px` icon (a live dot while running, a play triangle when it opens a replay), the name with the sport and result
+  under it, and at the right the best margin over a small line with a dot per VIP and the cash line marked.
+  The list's own sizes are a `22px` title, `15px` names and `13px` detail.
 - Live dot: a `7px` in-progress dot with a slow ripple, only while a game is on. Stale or failed data stops and dims it,
   and the game line says which in words.
 - Slate progress: `3px` segments along the foot of the top bar, one per game that is not postponed or cancelled: finished, live, unknown (empty), then to come. A live

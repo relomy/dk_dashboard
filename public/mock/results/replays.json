@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "replays": [
+    {
+      "contest_id": "300400",
+      "sport": "nfl",
+      "contest_name": "NFL $50 Double Up [Single Entry]",
+      "start_time": "2026-12-26T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "c23",
+          "name": "maple_run",
+          "margin": 48.9,
+          "rank": 8
+        },
+        {
+          "entry_key": "c95",
+          "name": "koiPond22",
+          "margin": 38.26,
+          "rank": 19
+        },
+        {
+          "entry_key": "c111",
+          "name": "brassline",
+          "margin": -20.02,
+          "rank": 284
+        }
+      ],
+      "live": true
+    },
+    {
+      "contest_id": "900000005",
+      "sport": "nfl",
+      "contest_name": "NFL $25 Double Up",
+      "start_time": "2026-12-26T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000005-2",
+          "name": "koiPond22",
+          "margin": 20.66,
+          "rank": 29
+        },
+        {
+          "entry_key": "900000005-1",
+          "name": "maple_run",
+          "margin": 3.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000005-3",
+          "name": "brassline",
+          "margin": -11.74,
+          "rank": 251
+        }
+      ],
+      "live": true
+    },
+    {
+      "contest_id": "900000002",
+      "sport": "nfl",
+      "contest_name": "NFL $5 Double Up [Single Entry Only] (Sun 1:00PM)",
+      "start_time": "2026-12-25T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000002-2",
+          "name": "koiPond22",
+          "margin": 20.66,
+          "rank": 29
+        },
+        {
+          "entry_key": "900000002-1",
+          "name": "maple_run",
+          "margin": 3.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000002-4",
+          "name": "otter_dusk",
+          "margin": 1.91,
+          "rank": 138
+        },
+        {
+          "entry_key": "900000002-10",
+          "name": "moss_index",
+          "margin": 1.85,
+          "rank": 138
+        },
+        {
+          "entry_key": "900000002-8",
+          "name": "cobalt_jay",
+          "margin": -4.85,
+          "rank": 201
+        },
+        {
+          "entry_key": "900000002-9",
+          "name": "tin_lantern",
+          "margin": -10.15,
+          "rank": 237
+        },
+        {
+          "entry_key": "900000002-3",
+          "name": "brassline",
+          "margin": -11.74,
+          "rank": 251
+        },
+        {
+          "entry_key": "900000002-7",
+          "name": "fernwick",
+          "margin": -21.55,
+          "rank": 310
+        },
+        {
+          "entry_key": "900000002-6",
+          "name": "quietharbor",
+          "margin": -21.84,
+          "rank": 316
+        },
+        {
+          "entry_key": "900000002-5",
+          "name": "vellum9",
+          "margin": -24.25,
+          "rank": 322
+        }
+      ]
+    },
+    {
+      "contest_id": "900000004",
+      "sport": "nfl",
+      "contest_name": "NFL $5 Double Up [Single Entry Only] (Sun 4:05PM)",
+      "start_time": "2026-12-25T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000004-2",
+          "name": "koiPond22",
+          "margin": 48.9,
+          "rank": 8
+        },
+        {
+          "entry_key": "900000004-1",
+          "name": "maple_run",
+          "margin": 38.26,
+          "rank": 19
+        },
+        {
+          "entry_key": "900000004-4",
+          "name": "otter_dusk",
+          "margin": 36.83,
+          "rank": 22
+        },
+        {
+          "entry_key": "900000004-10",
+          "name": "moss_index",
+          "margin": 15.86,
+          "rank": 71
+        },
+        {
+          "entry_key": "900000004-5",
+          "name": "vellum9",
+          "margin": 4.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000004-7",
+          "name": "fernwick",
+          "margin": -3.2,
+          "rank": 177
+        },
+        {
+          "entry_key": "900000004-6",
+          "name": "quietharbor",
+          "margin": -5.82,
+          "rank": 194
+        },
+        {
+          "entry_key": "900000004-3",
+          "name": "brassline",
+          "margin": -20.02,
+          "rank": 284
+        },
+        {
+          "entry_key": "900000004-8",
+          "name": "cobalt_jay",
+          "margin": -36.78,
+          "rank": 349
+        },
+        {
+          "entry_key": "900000004-9",
+          "name": "tin_lantern",
+          "margin": -46.54,
+          "rank": 363
+        }
+      ],
+      "live": true
+    },
+    {
+      "contest_id": "900000003",
+      "sport": "nfl",
+      "contest_name": "NFL Late Feed Double Up",
+      "start_time": "2026-12-23T18:00:00Z",
+      "completed_at": null,
+      "ends_final": false,
+      "paid_places": 160,
+      "entry_count": null,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000003-2",
+          "name": "koiPond22",
+          "margin": 47.17,
+          "rank": 2
+        },
+        {
+          "entry_key": "900000003-1",
+          "name": "maple_run",
+          "margin": 0.0,
+          "rank": 160
+        },
+        {
+          "entry_key": "900000003-3",
+          "name": "brassline",
+          "margin": -13.97,
+          "rank": 268
+        }
+      ]
+    },
+    {
+      "contest_id": "900000001",
+      "sport": "nfl",
+      "contest_name": "NFL Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000001-2",
+          "name": "koiPond22",
+          "margin": 20.66,
+          "rank": 29
+        },
+        {
+          "entry_key": "900000001-1",
+          "name": "maple_run",
+          "margin": 3.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000001-3",
+          "name": "brassline",
+          "margin": -11.74,
+          "rank": 251
+        }
+      ]
+    },
+    {
+      "contest_id": "900000007",
+      "sport": "nfl",
+      "contest_name": "NFL $10 Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": []
+    },
+    {
+      "contest_id": "900000008",
+      "sport": "nfl",
+      "contest_name": "NFL Late Start Double Up",
+      "start_time": "2026-12-20T18:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000008-2",
+          "name": "koiPond22",
+          "margin": 20.66,
+          "rank": 29
+        },
+        {
+          "entry_key": "900000008-1",
+          "name": "maple_run",
+          "margin": 3.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000008-3",
+          "name": "brassline",
+          "margin": -11.74,
+          "rank": 251
+        }
+      ]
+    },
+    {
+      "contest_id": "900000006",
+      "sport": "golf",
+      "contest_name": "GOLF $20 Four Day Double Up",
+      "start_time": "2026-12-20T15:00:00Z",
+      "completed_at": null,
+      "ends_final": true,
+      "paid_places": 160,
+      "entry_count": 367,
+      "expires_at": "2027-12-20T00:00:00Z",
+      "vips": [
+        {
+          "entry_key": "900000006-2",
+          "name": "koiPond22",
+          "margin": 20.66,
+          "rank": 29
+        },
+        {
+          "entry_key": "900000006-1",
+          "name": "maple_run",
+          "margin": 3.34,
+          "rank": 125
+        },
+        {
+          "entry_key": "900000006-3",
+          "name": "brassline",
+          "margin": -11.74,
+          "rank": 251
+        }
+      ]
+    }
+  ]
+}

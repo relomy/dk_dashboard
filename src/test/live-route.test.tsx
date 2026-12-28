@@ -30,7 +30,7 @@ describe("nothing to render", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /all NFL contests/i }),
-    ).toHaveAttribute("href", "/sport/nfl");
+    ).toHaveAttribute("href", "/contests?sport=nfl");
     expectNoDeveloperDetails();
   });
 
@@ -46,7 +46,7 @@ describe("nothing to render", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /all NFL contests/i }),
-    ).toHaveAttribute("href", "/sport/nfl");
+    ).toHaveAttribute("href", "/contests?sport=nfl");
     expect(document.body).not.toHaveTextContent("777");
     expectNoDeveloperDetails();
   });
