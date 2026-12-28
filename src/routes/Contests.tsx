@@ -234,7 +234,7 @@ function Contests() {
             Mine
           </Button>
         ) : null}
-        <div className="w-36 shrink-0">
+        <div className="w-36 min-w-0">
           <NativeSelect
             aria-label="Sport"
             className={CONTROL}
