@@ -1,4 +1,4 @@
-import type { GameStatus, LiveModel } from "./liveModel";
+import type { LiveModel } from "./liveModel";
 import type { ContestState } from "./types";
 
 export interface PlayerDigest {
@@ -7,7 +7,6 @@ export interface PlayerDigest {
   name: string;
   slot: string;
   points: number | null;
-  gameStatus: GameStatus | null;
   locked: boolean;
   stats: string | null;
 }
@@ -21,7 +20,7 @@ export interface VipDigest {
   players: PlayerDigest[];
 }
 
-/** One snapshot reduced to what the diff compares; the feed stores it and `diffDigests` compares two of them. */
+/** One snapshot reduced to what the diff compares; the feed stores it and compares a later one with it. */
 export interface Digest {
   at: number;
   snapshotAt: string;
@@ -58,7 +57,6 @@ export function digestOf(model: LiveModel, at: number): Digest {
         name: player.name,
         slot: player.slot,
         points: player.points,
-        gameStatus: player.gameStatus,
         locked: player.locked,
         stats: player.stats,
       })),

@@ -117,17 +117,6 @@ describe("the Summary", () => {
     expect(rows()[0]).toHaveTextContent("Moved in, then back out.");
   });
 
-  it("keeps the comparison through a look at the Timeline", async () => {
-    const feed = crossed();
-    await renderShifts(feed);
-    const seenAt = feed.seenSnapshotAt();
-    fireEvent.click(screen.getByRole("tab", { name: "Timeline" }));
-    expect(screen.queryByRole("list", { name: "VIPs" })).toBeNull();
-    expect(feed.seenSnapshotAt()).toBe(seenAt);
-    fireEvent.click(screen.getByRole("tab", { name: "Summary" }));
-    expect(rows()[0]).toHaveTextContent("Moved in.");
-  });
-
   it.each([
     { minutes: 9, kept: true },
     { minutes: 10, kept: false },

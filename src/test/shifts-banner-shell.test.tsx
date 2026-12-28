@@ -192,22 +192,19 @@ describe("the Shifts banner in the app shell", () => {
     expect(await row()).toHaveTextContent("EmpireMaker2 in");
   });
 
-  it.each(["/shifts/nfl", "/shifts/nfl/timeline"])(
-    "is not on %s",
-    async (path) => {
-      const first = renderShell("/live/nfl");
-      await seeded();
-      first.unmount();
-      served["snapshots/first.json"] = cashedIn("EmpireMaker2");
-      vi.setSystemTime(T0 + MINUTE * 20);
-      renderShell(path);
-      await screen.findByText("shifts page");
-      await screen.findByRole("link", {
-        name: "Shifts, 1 unread cash crossing",
-      });
-      expect(banner()).toBeNull();
-    },
-  );
+  it("is not on the Shifts page", async () => {
+    const first = renderShell("/live/nfl");
+    await seeded();
+    first.unmount();
+    served["snapshots/first.json"] = cashedIn("EmpireMaker2");
+    vi.setSystemTime(T0 + MINUTE * 20);
+    renderShell("/shifts/nfl");
+    await screen.findByText("shifts page");
+    await screen.findByRole("link", {
+      name: "Shifts, 1 unread cash crossing",
+    });
+    expect(banner()).toBeNull();
+  });
 
   it("does not bring a dismissed banner back after a reload, and brings back one that was never dismissed", async () => {
     const first = renderShell("/live/nfl");

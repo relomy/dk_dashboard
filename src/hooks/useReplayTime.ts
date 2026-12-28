@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { motionAllowed } from "../components/live/useRolling";
 import { isOpen, type Replay } from "../lib/replay";
 import {
@@ -43,6 +43,7 @@ function stepFor(replay: Replay, param: string | null): number | null {
  */
 export function useReplayTime(replay: Replay, holds: number[]) {
   const [params, setParams] = useSearchParams();
+  const state: unknown = useLocation().state;
   const param = params.get("t");
   const last = replay.steps.length - 1;
   const [seen, setSeen] = useState(param);
@@ -76,11 +77,11 @@ export function useReplayTime(replay: Replay, holds: number[]) {
           else next.set("t", time);
           return next;
         },
-        { replace: true },
+        { replace: true, state },
       );
     }, COMMIT_MS);
     return () => clearTimeout(commit);
-  }, [moving, playing, dragging, setParams, urlTime]);
+  }, [moving, playing, dragging, setParams, urlTime, state]);
 
   const held = step !== null && holds.includes(step);
   useEffect(() => {

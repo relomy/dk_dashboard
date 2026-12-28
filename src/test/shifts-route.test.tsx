@@ -1,30 +1,16 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderShifts, stubFeed, vipItem } from "./shiftsRouteTestKit";
 
-describe("the Shifts tab shell", () => {
-  it("shows Summary selected, with Timeline beside it, and a panel that holds the Summary", async () => {
+describe("the Shifts page shell", () => {
+  it("has no tabs: the Summary sits under the heading", async () => {
     await renderShifts(stubFeed([vipItem("empire")]));
-    const tabs = within(screen.getByRole("tablist")).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Summary", "Timeline"]);
-    expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual([
-      "true",
-      "false",
-    ]);
-    const panel = screen.getByRole("tabpanel");
-    expect(panel.getAttribute("aria-labelledby")).toBe(tabs[0].id);
-    expect(panel.textContent).toContain("Loading shifts...");
+    expect(screen.getByRole("heading", { name: "Shifts" })).toBeTruthy();
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.getByText("Loading shifts...")).toBeTruthy();
   });
 
-  it("keeps the tab focusable by keyboard and shows a visible focus ring on it", async () => {
-    await renderShifts(stubFeed([]));
-    const tab = await screen.findByRole("tab", { name: "Summary" });
-    tab.focus();
-    expect(document.activeElement).toBe(tab);
-    expect(tab.className).toContain("focus-visible:ring");
-  });
-
-  it("shows the not-renderable message without a tab strip for a sport with nothing to follow", async () => {
+  it("shows the not-renderable message for a sport with nothing to follow", async () => {
     await renderShifts(stubFeed([]), undefined, 200, "/shifts/mlb");
     expect(
       await screen.findByText(

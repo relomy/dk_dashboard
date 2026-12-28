@@ -1,8 +1,7 @@
 import type { LatestResponse, ManifestSnapshotSummary } from "./types";
 
 /**
- * The manifest range History and the Timeline share: today's manifest plus yesterday's (UTC), as `/api/latest`
- * names them. Keeping the range here means both read the same window.
+ * The manifest range History reads: today's manifest plus yesterday's (UTC), as `/api/latest` names them.
  */
 export function manifestWindowPaths(
   latest: Pick<

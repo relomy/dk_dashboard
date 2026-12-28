@@ -28,3 +28,19 @@ export function readSeenMark(
     return null;
   }
 }
+
+/**
+ * The router state a Shifts link hands the replay: the Seen mark as Shifts held it. Opening the Summary moves the
+ * stored mark to now, so the replay opened from there would otherwise mark the present.
+ */
+export function seenMarkState(seenAt: string) {
+  return { shiftsSeenAt: seenAt };
+}
+
+/** The mark a `seenMarkState` carries; null for any other state. */
+export function passedSeenMark(state: unknown): string | null {
+  const seenAt = (state as { shiftsSeenAt?: unknown } | null)?.shiftsSeenAt;
+  return typeof seenAt === "string" && !Number.isNaN(Date.parse(seenAt))
+    ? seenAt
+    : null;
+}

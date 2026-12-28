@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { squareCorners, type Mood, type Tone } from "../../lib/panel";
 import { PANEL_MOOD, TONE_TEXT } from "./presentation";
@@ -34,6 +34,8 @@ export function FocusTabs({
   roomy?: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
+  // A tab switch stays on the page, so it keeps what the page was opened with.
+  const state: unknown = useLocation().state;
   const scrolls = tabs.length > 3;
   const active = tabs.findIndex((tab) => tab.key === activeKey);
   const square = squareCorners(active, tabs.length);
@@ -75,6 +77,7 @@ export function FocusTabs({
           <Link
             key={tab.key}
             to={{ search: tab.search }}
+            state={state}
             aria-current={selected ? "page" : undefined}
             className={cn(
               "flex h-14 min-w-0 items-center gap-2 rounded-t-xl px-[9px] max-[379px]:gap-1.5 max-[379px]:px-1.5",

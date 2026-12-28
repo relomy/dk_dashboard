@@ -3,6 +3,12 @@ import { ApiError, fetchJson } from "../lib/api";
 import { isOpen, parseReplay, type Replay } from "../lib/replay";
 import { replayRefreshMs } from "../lib/replayRunning";
 
+/**
+ * The live file appears a few updates into a contest, and can come back after a long gap, so a way
+ * into a running contest's replay keeps asking this often for as long as the contest runs.
+ */
+export const LOOK_AGAIN_MS = 5 * 60_000;
+
 /** `replay` is null when the contest has none, which is not an error. */
 async function loadReplay(
   contestId: string,
@@ -53,8 +59,11 @@ export function useReplay(
   });
 }
 
-/** Whether there is a replay worth linking to: a file that reads and has VIPs. */
-export function useHasReplay(contestId: string): boolean {
-  const { data } = useReplay(contestId);
-  return (data?.replay?.vips.length ?? 0) > 0;
+/** The replay worth linking to, or null: it takes a file that reads and has VIPs. */
+export function useLinkableReplay(
+  contestId: string,
+  keepAskingMs: number | false = false,
+): Replay | null {
+  const replay = useReplay(contestId, { keepAskingMs }).data?.replay;
+  return replay && replay.vips.length > 0 ? replay : null;
 }

@@ -12,7 +12,7 @@ import {
   INSIDE,
   MINUTE,
 } from "./shiftsTestKit";
-import { createShiftsFeed } from "../shifts";
+import { createShiftsFeed, passedSeenMark, seenMarkState } from "../shifts";
 
 /** A feed seeded at T0 whose VIP then moved at T0 + 1 min (a poll), leaving one unseen item. */
 function feedWithUnseen() {
@@ -280,5 +280,24 @@ describe("the Seen mark's snapshot time", () => {
     feed.subscribe(() => notified++);
     feed.openSummary("nfl");
     expect(notified).toBe(1);
+  });
+});
+
+describe("the mark a Shifts link passes on", () => {
+  it("comes back out of the router state it went into", () => {
+    expect(passedSeenMark(seenMarkState("2026-10-04T18:00:00Z"))).toBe(
+      "2026-10-04T18:00:00Z",
+    );
+  });
+
+  it.each([
+    null,
+    undefined,
+    "text",
+    {},
+    { shiftsSeenAt: 5 },
+    { shiftsSeenAt: "soon" },
+  ])("is ignored when the state is %j", (state) => {
+    expect(passedSeenMark(state)).toBeNull();
   });
 });
