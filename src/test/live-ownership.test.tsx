@@ -1,15 +1,9 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { golf, PATH } from "./liveGolfTestKit";
-import {
-  load,
-  renderLive,
-  setPlayers,
-  setVips,
-  stubPhone,
-} from "./liveHarness";
+import { load, renderLive, setPlayers, setVips } from "./liveHarness";
 
-// The ownership panel leading Players, in each state of the live snapshot.
+// The ownership panel leading Players from tablets up, in each state of the live snapshot.
 
 /** The width `useWidth` assumes in jsdom, which lays nothing out. */
 const WIDTH = 328;
@@ -70,8 +64,7 @@ function pointAt(share: number, pointerType: "mouse" | "touch" = "mouse") {
 }
 
 describe("ownership panel", () => {
-  it("leads with what is still to come, at every width", async () => {
-    stubPhone();
+  it("leads with what is still to come", async () => {
     await renderLive(live());
 
     expect(panel()).toHaveTextContent("Games under way");
@@ -82,7 +75,7 @@ describe("ownership panel", () => {
     expect(chart()).toHaveAccessibleName(
       "Ownership of 3 players, one bar each: 34% final, 20% in play, 13% not started, 33% not revealed. Most owned: Alpha, 100.0%.",
     );
-    expect(screen.getByRole("list", { name: /players/i })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: /players/i })).toBeInTheDocument();
   });
 
   it("claims nothing unrevealed when no slot is locked", async () => {

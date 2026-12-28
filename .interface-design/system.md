@@ -158,9 +158,15 @@ accessible label.
 - The crowd (VIPs and Trains panel): one dot per standings entry, coloured by which side of the cash line it is on
   (neutral with no line or before the start), lit for the selected pile, VIP avatar pins with stems above, three axis
   figures below. It is one image with a text description; the tabs and rail are the keyboard route between VIPs.
-- The ownership panel (Players): one bar per player, grouped final, in play, not started, most owned first; width and
-  height both show ownership, with ownership DraftKings has not revealed hatched at the end. A drag or a hover reads a
-  bar; a filter or a search dims the rest. It is one image with a text description.
+- The ownership panel (Players, from tablets up): one bar per player, grouped final, in play, not started, most owned
+  first; width and height both show ownership, with ownership DraftKings has not revealed hatched at the end. A drag or a
+  hover reads a bar; a filter or a search dims the rest. It is one image with a text description.
+- The player strip (phones, in its place): one slice per owned player, grouped by on every VIP, on some, on none, with a
+  5px gap between groups. Width is ownership, with a minimum so every slice stays visible (under 2px in a large pool), and a group of thin slices drops the lines between them; fill is points against the pool's
+  highest. Gold means a VIP has the player (dimmer for only some), grey means none; the group buttons and the headline
+  say so in words. A tap keeps a player. It is one slider for the keyboard and a screen reader. With no VIPs, before the
+  start and under the cut panel, phones keep the earlier panel, without the game line the top bar already shows.
+- On phones the line under a player row is grey when no VIP has the player, and the kept player's row is tinted.
 - The cut panel (golf Players, while a cut is projected) takes the ownership panel's place: one column per score to
   par, shaded by its chance of being the cut, with a dot per owned golfer piled on their score, brighter when more owned.
   Inside or outside the cut is never green or rose. It is one image with a text description.

@@ -281,7 +281,11 @@ function mostOwned(model: LiveModel, final: boolean): OwnershipView {
   });
 }
 
-export function ownershipPanel(model: LiveModel): OwnershipView {
+/** `gameLine` is off where the top bar already names a Showdown's game and clock, as on phones. */
+export function ownershipPanel(
+  model: LiveModel,
+  { gameLine = true }: { gameLine?: boolean } = {},
+): OwnershipView {
   const { pool, contest, sport } = model;
   if (contest.state === "upcoming") return beforeStart(model);
   if (contest.state === "completed") return mostOwned(model, true);
@@ -302,7 +306,7 @@ export function ownershipPanel(model: LiveModel): OwnershipView {
   const axis = figures.flatMap((figure, index) =>
     figure === 0 ? [] : [{ figure, label: labels[index] ?? "" }],
   );
-  const showdown = /showdown$/i.test(sport);
+  const showdown = gameLine && /showdown$/i.test(sport);
   return view({
     status: (showdown ? showdownGame(pool) : null) ?? "Games under way",
     // In play, not started and not revealed: what "Still to play" counts, not the unknown.
