@@ -12,11 +12,13 @@ export interface LiveGame {
   id: string;
   away: string;
   home: string;
-  /** Null when the producer says `unknown`. */
+  /** The producer's state; for its `unknown`, what the game's players agree on, else null. */
   status: GameStatus | null;
   startTime: string;
   /** A live game's minutes left, where one of its players carries them; else null. */
   minutesLeft: number | null;
+  /** Its players say it was postponed or cancelled, and the producer does not say it is on or over. */
+  calledOff: boolean;
 }
 
 const STATUS_OF: Record<Game["state"], GameStatus | null> = {
@@ -39,9 +41,41 @@ export const playsIn = (team: string, game: LiveGame) =>
 
 const pairOf = (game: Game) => [game.away, game.home].sort().join(" ");
 
+export const playersOf = (game: Game, players: LiveSport["players"]) =>
+  players.filter(
+    (player) => player.team === game.away || player.team === game.home,
+  );
+
+const CALLED_OFF = /^(postponed|cancell?ed)$/i;
+
+/** What a player's game status says of their game; a game moved or called off says nothing. */
+function saidBy(raw: unknown): GameStatus | null {
+  if (typeof raw !== "string" || CALLED_OFF.test(raw.trim())) return null;
+  return classifyGameStatus(raw);
+}
+
+/** The game statuses its players carry. */
+const statusesOf = (game: Game, players: LiveSport["players"]) =>
+  playersOf(game, players).flatMap((player) =>
+    typeof player.game_status === "string" && player.game_status.trim()
+      ? [player.game_status.trim()]
+      : [],
+  );
+
+/**
+ * The status the game's players agree on, for a game whose state is `unknown`: null when they disagree,
+ * when any says nothing usable, or when none carries a status.
+ */
+function statusFromPlayers(
+  game: Game,
+  players: LiveSport["players"],
+): GameStatus | null {
+  const said = statusesOf(game, players).map(saidBy);
+  return said.every((status) => status === said[0]) ? (said[0] ?? null) : null;
+}
+
 function minutesLeftIn(game: Game, players: LiveSport["players"]) {
-  const minutes = players.flatMap((player) => {
-    if (player.team !== game.away && player.team !== game.home) return [];
+  const minutes = playersOf(game, players).flatMap((player) => {
     if (classifyGameStatus(player.game_status) === "final") return [];
     const left = numberOrNull(player.time_remaining_minutes);
     return left === null ? [] : [left];
@@ -59,14 +93,24 @@ export function buildGames(sport: LiveSport): LiveGame[] {
   return games
     .map((game, index) => {
       const shared = pairs.filter((pair) => pair === pairs[index]).length > 1;
+      // A known state always wins. Between two games of the same teams, a player could be in either.
+      const status =
+        STATUS_OF[game.state] ??
+        (shared ? null : statusFromPlayers(game, sport.players));
+      const said = shared ? [] : statusesOf(game, sport.players);
       return {
+        calledOff:
+          status !== "in-progress" &&
+          status !== "final" &&
+          said.length > 0 &&
+          said.every((raw) => CALLED_OFF.test(raw)),
         id: String(game.competition_id),
         away: game.away,
         home: game.home,
-        status: STATUS_OF[game.state],
+        status,
         startTime: game.start_time,
         minutesLeft:
-          game.state === "live" && !shared
+          status === "in-progress" && !shared
             ? minutesLeftIn(game, sport.players)
             : null,
       };
@@ -75,7 +119,10 @@ export function buildGames(sport: LiveSport): LiveGame[] {
 }
 
 /** "8:15 PM" on the snapshot's local day, else "Mon 8:15 PM". */
-function startText(startTime: string, snapshotAt: string): string | null {
+export function startText(
+  startTime: string,
+  snapshotAt: string,
+): string | null {
   const start = new Date(startTime);
   if (Number.isNaN(start.getTime())) return null;
   const sameDay = start.toDateString() === new Date(snapshotAt).toDateString();

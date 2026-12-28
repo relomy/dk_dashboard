@@ -26,9 +26,12 @@ function UserMenu({ allContestsSport }: { allContestsSport: string | null }) {
         <button
           type="button"
           aria-label="User menu"
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground ring-1 ring-border hover:ring-ring"
+          // The disc stays small; on phones the button around it is a 44px target.
+          className="group grid shrink-0 place-items-center rounded-full max-md:size-11"
         >
-          {initials}
+          <span className="grid size-7 place-items-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground ring-1 ring-border group-hover:ring-ring max-md:size-[30px] max-md:text-[11px]">
+            {initials}
+          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

@@ -108,6 +108,35 @@ describe("Live game strip", () => {
     ).toEqual(["in-progress", "in-progress", "pre-game", "pre-game"]);
   });
 
+  it.each([
+    ["are all Final", ["Final", "Final"], "SEA at SF, Final"],
+    ["are all playing", ["In-Progress", "In-Progress"], "SEA at SF, Live"],
+    ["disagree", ["Final", "In-Progress"], "SEA at SF"],
+    ["were called off", ["Postponed", "Postponed"], "SEA at SF"],
+  ])(
+    "reads an unknown game from its players when they %s",
+    async (_, statuses, name) => {
+      stubPhone();
+      const snapshot = slate();
+      setPlayers(snapshot, [
+        { name: "Geno", team: "SEA", game_status: statuses[0] },
+        { name: "Purdy", team: "SF", game_status: statuses[1] },
+      ]);
+      await renderLive(snapshot);
+
+      expect(names()).toContain(name);
+    },
+  );
+
+  it("keeps a known game state whatever its players say", async () => {
+    stubPhone();
+    const snapshot = slate();
+    setPlayers(snapshot, [{ name: "Kelce", team: "KC", game_status: "Final" }]);
+    await renderLive(snapshot);
+
+    expect(names()).toContain("LAC at KC, 8:15 PM");
+  });
+
   it("lists the games in the rail from tablets up", async () => {
     await renderLive(slate());
 
