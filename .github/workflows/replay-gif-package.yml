@@ -1,0 +1,53 @@
+name: Replay GIF Package
+
+# Tests, builds and tries the Pi's package on its architecture and Node version. CI and the release share it.
+# Its token is read-only: it runs npm code.
+on:
+  workflow_call:
+    inputs:
+      upload:
+        description: Keep the archive and its checksum as the `replay-gif` artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: npm run replay-gif:package
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: scripts/replay-gif/.nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the command
+        run: npx vitest run scripts/replay-gif
+
+      - name: Package
+        run: npm run replay-gif:package
+
+      - name: Make a GIF with the package
+        run: sh scripts/replay-gif/smoke.sh
+
+      - name: Upload the package
+        if: ${{ inputs.upload }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-gif
+          path: |
+            replay-gif-dist/replay-gif-linux-arm64.tar.gz
+            replay-gif-dist/replay-gif-linux-arm64.tar.gz.sha256
+          if-no-files-found: error

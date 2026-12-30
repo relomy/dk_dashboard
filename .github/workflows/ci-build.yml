@@ -73,6 +73,11 @@ jobs:
       - name: Test
         run: npm test
 
+  # The Pi's package, on its architecture and Node version: a renderer change that breaks the command fails here.
+  replay-gif:
+    name: Replay GIF
+    uses: ./.github/workflows/replay-gif-package.yml
+
   pure-move:
     name: npm run check:pure-move
     # A token-budget split (#142) must be a pure move; those PRs say "under token budget" in their title.
@@ -105,7 +110,7 @@ jobs:
   # never check out or run anything from the PR. Deleting it turns auto-merge off.
   merge-pin-bump:
     name: Merge a pin-only producer bump
-    needs: [build, lint-test]
+    needs: [build, lint-test, replay-gif]
     if: >-
       github.event_name == 'pull_request' &&
       github.head_ref == 'bump/producer-contract' &&
@@ -138,6 +143,7 @@ jobs:
           EXPECTED: |
             npm ci + npm run check:functions + npm run build
             npm ci + npm run lint + npm test
+            Replay GIF / npm run replay-gif:package
             Cloudflare Pages
         run: |
           files=$(gh api "repos/$GH_REPO/compare/main...$HEAD_SHA" --jq '.files[] | [.status, .filename] | @tsv')

@@ -1,0 +1,12 @@
+The replay GIF package's canvas binary (node_modules/@napi-rs/canvas-linux-arm64-gnu) has Skia and
+the libraries below compiled into it. Their licences are the other files in this folder: brotli,
+expat, freetype, harfbuzz, highway, icu (in two parts), libaom (with its PATENTS), libavif (in two
+parts), libjpeg-turbo, libjxl, libpng, libwebp, libyuv, skia, wuffs and zlib.
+
+Portions of this software are copyright (c) The FreeType Project (https://freetype.org).
+All rights reserved.
+
+This software is based in part on the work of the Independent JPEG Group.
+
+The binary also holds Rust crates. The sbom.cdx.json beside it lists each one with its version and
+licence; their source, including that of the MPL-2.0 ones, is on https://crates.io at those versions.
