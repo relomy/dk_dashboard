@@ -153,6 +153,16 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
 - Switching VIP keeps the time. The VIP and the time are in the address, so a link opens at the same moment.
 - A hatched stretch is one with no snapshots: nothing is drawn there. A finished replay is tagged Final. One that stops
   before the contest ended says so and calls nothing final.
+- **Save GIF**, under the chart of a finished replay that saw the contest end, makes a 13-second animated GIF to post
+  elsewhere. It starts on an empty chart and never draws ahead of the time shown, so the ending stays hidden. It is made
+  in your browser, always in the Dark theme, with times in your zone. A computer downloads it; a phone that can share
+  files offers Share GIF instead. VIPs whose lineups hold the same players share one line and row.
+  - **Everyone** shows the VIPs together against the cash line. A count such as "3 of 4 in the cash" updates once the
+    scores part, and the list is split at the cash line; a VIP exactly on the line is in the cash, as on the page. It
+    pauses up to four times, first where nobody is in the cash after someone was above the line, or everybody is after
+    someone was below it, then on the crossings that count most,
+    saying who crossed or drew level and, where one player moved all of them, who that was. It ends on how many cashed. With no cash line it is a plain ranked list.
+  - **Feature** follows the chosen VIP with the others behind, pausing on up to four of their turning points.
 
 ### Following a running contest
 

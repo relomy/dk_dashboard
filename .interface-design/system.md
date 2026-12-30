@@ -196,5 +196,18 @@ accessible label.
   drawn faint, and a stretch with no snapshots is hatched. The play button is a `44px` circle. While the contest runs
   the header carries a Live tag with a pulsing dot (a finished one a Final badge, stopped updates neither), the chart ends
   at "now", a dashed line reads "you last looked", and "Back to live" sits beside Play when looking back. Live's VIP panel
-  links in with a `52px` row under it: a `76×28` margin line, "The contest so far" and a chevron.
+  links in with a `52px` row under it: a `76×28` margin line, "The contest so far" and a chevron. A finished replay that
+  saw the contest end has an outline "Save GIF" button under the chart panel. It becomes, in place: the choice
+  ("Everyone", "Feature {VIP}", Cancel); a progress bar with the percentage and Cancel; the GIF at up to `240px` wide with
+  Share GIF (touch screens that can share files), Download and Close, and a line pointing to Download if sharing fails; or
+  an error with "Try again". The GIF itself is always the Dark theme, with its own line colours. It opens on an empty chart holding the
+  time range, draws nothing past the time shown, and scales the chart to the widest margin so far, the cash line held in
+  the middle. "Everyone" puts the VIPs
+  together against the line: a score box (neutral, tinted `cashing` for all in and `non-cashing` for none) holding
+  "{N} VIPs vs the cash line" until the scores part, then "{n} of {N} in the cash", then "{n} of {N} cashed" (a dash for
+  the count while any VIP is unscored); captions in
+  `non-cashing` for dropping out, `cash-line` for drawing level and `cashing` for climbing in, with a muted line under them naming the one player behind the whole pause ("Missed …" if
+  they didn't roster them); and rows split by a
+  `cash-line` divider labelled "cash line", drawn once there has been a line. In both styles rows take their new places
+  at once, so no name passes behind another, and one that has just crossed flashes in the tone of its new side.
 - `list-panel` and `item-card` for timeline/profile lists.

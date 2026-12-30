@@ -36,13 +36,16 @@ function startMarks(
   width: number,
   /** Room kept clear at the right end, where a running contest says "now". */
   clear: number,
+  timeZone: string | undefined,
 ) {
   let marked = -LABEL_GAP;
   return starts(replay).flatMap((time) => {
     const x = xAt(time);
     if (x - marked < LABEL_GAP || x > width - clear) return [];
     marked = x;
-    return [{ x, label: timeLabel(replay, new Date(time).toISOString()) }];
+    return [
+      { x, label: timeLabel(replay, new Date(time).toISOString(), timeZone) },
+    ];
   });
 }
 
@@ -149,7 +152,13 @@ export function replayChart(
   {
     running = false,
     seenAt = null,
-  }: { running?: boolean; seenAt?: number | null } = {},
+    timeZone,
+  }: {
+    running?: boolean;
+    seenAt?: number | null;
+    /** For the start times; the viewer's own zone when left out. */
+    timeZone?: string;
+  } = {},
 ) {
   const times = replay.steps.map(({ at }) => Date.parse(at));
   const first = times[0] ?? 0;
@@ -202,6 +211,7 @@ export function replayChart(
       xAt,
       width,
       running ? LABEL_GAP + PAD * 2 : LABEL_GAP / 2,
+      timeZone,
     ),
     /** Where the user last looked; null when that is unknown or outside the chart. */
     seenX:

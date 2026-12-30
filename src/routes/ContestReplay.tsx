@@ -17,6 +17,7 @@ import {
   Transport,
   TurningPoints,
 } from "../components/replay/ReplaySections";
+import { SaveGif } from "../components/replay/SaveGif";
 import TopBarSlot from "../components/TopBarSlot";
 import { useIsPhone, useMediaQuery } from "../hooks/useMediaQuery";
 import { useReplay } from "../hooks/useReplay";
@@ -216,6 +217,7 @@ function ReplayPage({ replay, vip }: { replay: Replay; vip: ReplayVip }) {
               onLive={() => time.seek(replay.steps.length - 1)}
             />
           </Panel>
+          {phase === "final" ? <SaveGif replay={replay} vip={vip} /> : null}
           <Notes replay={replay} phase={phase} />
           <FactsStrip facts={replayFacts(replay, vip)} />
           {wide ? null : <div className={LINEUP_COLUMN}>{turningPoints}</div>}
