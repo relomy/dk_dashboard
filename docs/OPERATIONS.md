@@ -1,5 +1,7 @@
 # Operations
 
+The Raspberry Pi's replay GIF command, its package and its releases are in [REPLAY_GIF.md](REPLAY_GIF.md).
+
 ## Runtime model
 
 - Static SPA hosted on Cloudflare Pages.

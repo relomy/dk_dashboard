@@ -1,0 +1,48 @@
+name: Replay GIF Release
+
+# Publishes the Raspberry Pi's package of the replay GIF command (docs/REPLAY_GIF.md). Run by hand, on main.
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Publish the replay GIF package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: scripts/replay-gif/.nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npx vitest run scripts/replay-gif
+
+      - name: Package
+        run: npm run replay-gif:package
+
+      - name: Make a GIF with the package
+        run: sh scripts/replay-gif/smoke.sh
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "replay-gif-${GITHUB_SHA:0:12}" \
+            replay-gif-dist/replay-gif-linux-arm64.tar.gz \
+            replay-gif-dist/replay-gif-linux-arm64.tar.gz.sha256 \
+            --target "$GITHUB_SHA" \
+            --latest=false \
+            --title "Replay GIF ${GITHUB_SHA:0:12}" \
+            --notes "Built from $GITHUB_SHA. Install: docs/REPLAY_GIF.md."

@@ -73,6 +73,34 @@ jobs:
       - name: Test
         run: npm test
 
+  # The Pi's package, on its architecture and Node version: a renderer change that breaks the command fails here.
+  replay-gif:
+    name: npm run replay-gif:package
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: scripts/replay-gif/.nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the command
+        run: npx vitest run scripts/replay-gif
+
+      - name: Package
+        run: npm run replay-gif:package
+
+      - name: Make a GIF with the package
+        run: sh scripts/replay-gif/smoke.sh
+
   pure-move:
     name: npm run check:pure-move
     # A token-budget split (#142) must be a pure move; those PRs say "under token budget" in their title.
@@ -105,7 +133,7 @@ jobs:
   # never check out or run anything from the PR. Deleting it turns auto-merge off.
   merge-pin-bump:
     name: Merge a pin-only producer bump
-    needs: [build, lint-test]
+    needs: [build, lint-test, replay-gif]
     if: >-
       github.event_name == 'pull_request' &&
       github.head_ref == 'bump/producer-contract' &&
@@ -138,6 +166,7 @@ jobs:
           EXPECTED: |
             npm ci + npm run check:functions + npm run build
             npm ci + npm run lint + npm test
+            npm run replay-gif:package
             Cloudflare Pages
         run: |
           files=$(gh api "repos/$GH_REPO/compare/main...$HEAD_SHA" --jq '.files[] | [.status, .filename] | @tsv')

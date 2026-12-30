@@ -11,6 +11,7 @@ node_modules
 .npm-cache/
 dist
 dist-ssr
+replay-gif-dist/
 *.local
 .env*
 .dev.vars
