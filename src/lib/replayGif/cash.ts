@@ -1,5 +1,5 @@
 import type { Replay } from "../replay";
-import { marginAt } from "../replayView";
+import { marginAt, playWords } from "../replayView";
 
 // The VIPs against the cash line: who is in the cash, who crossed, and the words for it.
 
@@ -67,6 +67,37 @@ export interface Crossing {
   out: number[];
   /** Set where the pause is for the group reaching none or all in the cash. */
   whole?: "none" | "all";
+  /** The one player behind the whole pause; unset where no one player is. */
+  play?: string;
+}
+
+interface Moved {
+  vip: number;
+  step: number;
+  into: boolean;
+}
+
+/**
+ * The player every one of these VIPs crossed on, the same way, as the featured GIF would give the
+ * reason for each. Undefined unless they all agree.
+ */
+function playBehind(replay: Replay, moved: Moved[]): string | undefined {
+  const reasons = moved.map(({ vip, step, into }) => {
+    const kind = into ? "into_cash" : "out_of_cash";
+    return replay.vips[vip]?.turningPoints.find(
+      (point) => point.step === step && point.kind === kind,
+    )?.player;
+  });
+  const [first] = reasons;
+  if (!first) return undefined;
+  const agreed = reasons.every(
+    (player, index) =>
+      moved[index]?.into === moved[0]?.into &&
+      (player?.playerKey ?? player?.name) === (first.playerKey ?? first.name) &&
+      player?.gained === first.gained &&
+      player?.rostered === first.rostered,
+  );
+  return agreed ? playWords(first) : undefined;
 }
 
 /** Where a value changes and then holds, from the one it starts at. */
@@ -89,10 +120,7 @@ const known = <T>(replay: Replay, read: (step: number) => T | undefined) =>
     return value === undefined ? [] : [{ step, value }];
   });
 
-interface Move {
-  vip: number;
-  step: number;
-  into: boolean;
+interface Move extends Moved {
   /** Steps until this VIP crosses back, or to the end. */
   stands: number;
   lasts: boolean;
@@ -138,14 +166,24 @@ function wholeMoments(replay: Replay): Crossing[] {
             inCash(replay, vip, step) === into;
           return moved ? [vip] : [];
         });
+      const moment: Crossing = {
+        step,
+        into: movers(true),
+        out: movers(false),
+        whole: value,
+      };
+      const moved = [
+        ...moment.into.map((vip) => ({ vip, step, into: true })),
+        ...moment.out.map((vip) => ({ vip, step, into: false })),
+      ];
+      // "Nobody" and "all" speak of every VIP, so one play must have moved every VIP.
+      if (moved.length === replay.vips.length) {
+        const play = playBehind(replay, moved);
+        if (play) moment.play = play;
+      }
       return [
         {
-          moment: {
-            step,
-            into: movers(true),
-            out: movers(false),
-            whole: value,
-          },
+          moment,
           lasts: Number(next === undefined),
           stands: (next ?? last) - step,
         },
@@ -184,11 +222,14 @@ export function crossings(replay: Replay, gap: number): Crossing[] {
     .map((found) => {
       const side = (into: boolean) =>
         found.filter((move) => move.into === into).map((move) => move.vip);
-      return {
+      const crossing: Crossing = {
         step: found.at(-1)?.step ?? 0,
         into: side(true),
         out: side(false),
       };
+      const play = playBehind(replay, found);
+      if (play) crossing.play = play;
+      return crossing;
     });
   return [...wholeMoments(replay), ...crossed];
 }

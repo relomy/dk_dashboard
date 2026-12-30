@@ -160,7 +160,7 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
   - **Everyone** shows the VIPs together against the cash line. A count such as "3 of 4 in the cash" updates once the
     scores part, and the list is split at the cash line; a VIP exactly on the line is in the cash, as on the page. It
     pauses up to four times, first where nobody or everybody is in the cash, then on the crossings that count most,
-    saying who crossed or drew level. It ends on how many cashed. With no cash line it is a plain ranked list.
+    saying who crossed or drew level and, where one player moved all of them, who that was. It ends on how many cashed. With no cash line it is a plain ranked list.
   - **Feature** follows the chosen VIP with the others behind, pausing on up to four of their turning points.
 
 ### Following a running contest

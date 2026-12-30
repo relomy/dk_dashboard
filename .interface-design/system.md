@@ -205,7 +205,8 @@ accessible label.
   the middle. "Everyone" puts the VIPs
   together against the line: a score box (neutral, tinted `cashing` for all in and `non-cashing` for none) holding
   "{N} VIPs vs the cash line" until the scores part, then "{n} of {N} in the cash", then "{n} of {N} cashed"; captions in
-  `non-cashing` for dropping out, `cash-line` for drawing level and `cashing` for climbing in; and rows split by a
+  `non-cashing` for dropping out, `cash-line` for drawing level and `cashing` for climbing in, with a muted line under them naming the one player behind the whole pause ("Missed …" if
+  they didn't roster them); and rows split by a
   `cash-line` divider labelled "cash line". Rows take their new places at once, so no name passes behind another, and
   one that has just crossed flashes in the tone of its new side.
 - `list-panel` and `item-card` for timeline/profile lists.

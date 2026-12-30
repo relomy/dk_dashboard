@@ -133,7 +133,8 @@ function retells(moves: Crossing[], step: number, chosen: number[]): boolean {
   if (mine?.whole) return false;
   const before = at(Math.max(...chosen.filter((other) => other < step)));
   const after = at(Math.min(...chosen.filter((other) => other > step)));
-  return [before, after].some(
+  // A none or all pause names nobody, so it repeats nothing that came before it.
+  return [before, after?.whole ? undefined : after].some(
     (other) =>
       mine &&
       other &&

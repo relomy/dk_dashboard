@@ -197,6 +197,15 @@ const TITLES: Record<TurningPoint["kind"], string> = {
   loss: "Dropped back",
 };
 
+type Gainer = NonNullable<TurningPoint["player"]>;
+
+const gainWords = ({ name, gained }: Gainer) =>
+  `${name} ${signedMargin(gained)}`;
+
+/** Who was behind a move, saying so where the VIP didn't have them. */
+export const playWords = (player: Gainer) =>
+  player.rostered ? gainWords(player) : `Missed ${gainWords(player)}`;
+
 /** What a turning point says. It names who gained, never a play: snapshots only show points changing. */
 export function turningText(replay: Replay, point: TurningPoint): TurningText {
   const { step, kind, margin, player } = point;
@@ -208,7 +217,7 @@ export function turningText(replay: Replay, point: TurningPoint): TurningText {
       detail: cashLineMove(replay, step),
     };
   }
-  const gain = `${player.name} ${signedMargin(player.gained)}`;
+  const gain = gainWords(player);
   const share =
     player.rostered || player.ownershipPct === null
       ? null
@@ -221,7 +230,7 @@ export function turningText(replay: Replay, point: TurningPoint): TurningText {
     };
   }
   if (!player.rostered) {
-    return { ...base, title: `Missed ${gain}`, detail: share };
+    return { ...base, title: playWords(player), detail: share };
   }
   const soFar =
     player.playerKey === null

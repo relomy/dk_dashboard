@@ -357,6 +357,92 @@ it("never prints one row over another while VIPs trade places", async () => {
   }
 });
 
+/** One VIP's turning point at a step, naming a player. */
+const reason = (
+  step: number,
+  name: string,
+  over: { into?: boolean; rostered?: boolean } = {},
+) => ({
+  step,
+  kind: over.into ? ("into_cash" as const) : ("out_of_cash" as const),
+  margin: 0,
+  player: {
+    playerKey: name,
+    name,
+    gained: 2.3,
+    rostered: over.rostered ?? true,
+    ownershipPct: 40,
+  },
+});
+
+/** Two VIPs who drop together at step 10, beside one who stays in, each with their own reason. */
+function dropped(...names: [string, string]): Replay {
+  const drop = (step: number) => (step < 10 ? 110 : 90);
+  const found = against([drop, drop, () => 120]);
+  names.forEach((name, index) => {
+    const mover = found.vips[index];
+    if (mover) mover.turningPoints = [reason(10, name)];
+  });
+  return found;
+}
+
+it("names the player behind a pause every one of them moved on", async () => {
+  const found = dropped("Ari Alder", "Ari Alder");
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("vip_1 & vip_2 drop out of the cash");
+  expect(said).toContain("Ari Alder +2.30");
+});
+
+it("says a player was missed where the VIPs didn't have them", async () => {
+  const found = dropped("Ari Alder", "Ari Alder");
+  for (const mover of found.vips.slice(0, 2))
+    mover.turningPoints = [reason(10, "Bo Brook", { rostered: false })];
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("Missed Bo Brook +2.30");
+});
+
+it.each([
+  ["their players differ", dropped("Ari Alder", "Bo Brook")],
+  ["one has no reason", dropped("Ari Alder", "")],
+])("names no player where %s", async (_, found) => {
+  const last = found.vips[1];
+  if (last?.turningPoints[0]?.player?.name === "") last.turningPoints = [];
+  expect(gifPlan(found, null).crossings).toEqual([
+    { step: 10, into: [], out: [0, 1] },
+  ]);
+  const { said } = await render(null, "UTC", found);
+  expect(said.join(" ")).not.toContain("+2.30");
+});
+
+it("names no player where one climbed and another dropped on them", () => {
+  const found = against([
+    (step) => (step < 10 ? 110 : 90),
+    (step) => (step < 10 ? 90 : 110),
+    () => 120,
+  ]);
+  found.vips.slice(0, 2).forEach((mover, index) => {
+    mover.turningPoints = [reason(10, "Ari Alder", { into: index === 1 })];
+  });
+  expect(gifPlan(found, null).crossings[0]).not.toHaveProperty("play");
+});
+
+it.each([
+  ["every VIP", 2, "Ari Alder +2.30"],
+  ["only the last of them", 3, undefined],
+])(
+  "under 'nobody in the cash' names a player who moved %s",
+  (_, vips, play) => {
+    const drop = (step: number) => (step < 10 ? 110 : 90);
+    const found = against(
+      [drop, drop, (step: number) => (step < 4 ? 110 : 90)].slice(0, vips),
+    );
+    for (const mover of found.vips.slice(0, 2))
+      mover.turningPoints = [reason(10, "Ari Alder")];
+    const whole = gifPlan(found, null).crossings.find((move) => move.whole);
+    expect(whole?.play).toBe(play);
+  },
+);
+
 it("counts every VIP in a shared lineup", async () => {
   const { said } = await render(null);
   expect(said).toContain("2 of 2");

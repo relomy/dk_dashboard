@@ -29,6 +29,7 @@ import {
 const DIVIDER = 18;
 
 const CAPTION = { size: 14, weight: 700 } as const;
+const PLAY = { size: 12.5, weight: 400 } as const;
 
 /** Before the scores part, there is nothing to count. */
 function drawTitle({ replay, pen }: Scene, left: number) {
@@ -144,8 +145,10 @@ function said({ replay, pen }: Lined, found: Crossing) {
 export const captionLines = (scene: Lined) =>
   Math.max(
     1,
-    ...scene.plan.crossings.map((found) =>
-      said(scene, found).reduce((sum, part) => sum + part.lines.length, 0),
+    ...scene.plan.crossings.map(
+      (found) =>
+        said(scene, found).reduce((sum, part) => sum + part.lines.length, 0) +
+        (found.play ? 1 : 0),
     ),
   );
 
@@ -161,8 +164,9 @@ export function crossed(scene: Scene, shot: GifShot) {
     below: theme.miss,
   };
   let y = size.rowsTop - 28 - (size.belowChart - BELOW_CHART);
-  for (const { to, lines, holds } of said(scene, found)) {
-    if (!holds(shot.step)) continue;
+  const parts = said(scene, found);
+  const still = parts.filter(({ holds }) => holds(shot.step));
+  for (const { to, lines } of still) {
     for (const line of lines) {
       pen.text(line, PAD, y, {
         ...CAPTION,
@@ -172,6 +176,13 @@ export function crossed(scene: Scene, shot: GifShot) {
       y += CAPTION_LINE;
     }
   }
+  // Only while the whole caption still stands.
+  if (found.play && still.length === parts.length)
+    pen.text(found.play, PAD, y, {
+      ...PLAY,
+      color: theme.muted,
+      max: CARD_WIDTH - PAD * 2,
+    });
 }
 
 type Listed = Pick<Scene, "replay" | "plan" | "size">;
