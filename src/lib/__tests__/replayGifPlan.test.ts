@@ -58,9 +58,9 @@ it.each([
   },
 );
 
-it("opens on one whole-replay frame and ends on the last step", () => {
+it("holds one opening frame and ends on the last step", () => {
   const plan = gifPlan(long(127, 4), null);
-  expect(plan.shots[0]?.opening).toBe(true);
+  expect(plan.shots[0]).toMatchObject({ opening: true, delayMs: 1_500 });
   expect(plan.shots.filter((shot) => shot.opening)).toHaveLength(1);
   expect(plan.shots.at(-1)).toMatchObject({ step: 126, final: true });
 });

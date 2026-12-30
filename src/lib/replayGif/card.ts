@@ -33,6 +33,11 @@ const RANK_RIGHT = 262;
 const LABEL_GUTTER = 34;
 const CAPTION_LINE = 16;
 const DETAIL = { size: 12.5, weight: 400 };
+/** The margin the chart reaches at least, so early noise doesn't fill it. */
+const MIN_REACH = 8;
+/** Room left above the widest margin so far, for the scale to ease into. */
+const HEADROOM = 1.1;
+const EDGE = 8;
 
 const toneColor = (theme: Theme, tone: Tone) =>
   ({
@@ -216,24 +221,46 @@ function chartFor(scene: Scene) {
     chart,
     width,
     height,
-    runs: replay.vips.map((_, vip) =>
-      lineRuns(replay, plan, vip).map((run) =>
-        run.map((step): Point => {
-          const margin = chart.lines[vip]?.margins[step] ?? 0;
-          return [chart.xs[step] ?? 0, chart.y(margin)];
-        }),
-      ),
-    ),
+    runs: replay.vips.map((_, vip) => lineRuns(replay, plan, vip)),
+    /** The widest margin, either side of the line, up to each step. */
+    reach: replay.steps.reduce<number[]>((found, _, step) => {
+      const here = chart.lines.map(({ margins }) =>
+        Math.abs(margins[step] ?? 0),
+      );
+      found.push(Math.max(found.at(-1) ?? MIN_REACH, ...here));
+      return found;
+    }, []),
     mine: plan.featured === null ? undefined : chart.lines[plan.featured],
   };
 }
 
 type Drawing = ReturnType<typeof chartFor>;
 
-/** Every line, whole and faint or solid up to the time. */
-function lines(scene: Scene, drawing: Drawing, faint: boolean) {
+/** The chart's height for a margin, the cash line held in the middle. */
+function scaleFor(height: number, reach: number) {
+  const zero = height / 2;
+  return {
+    zero,
+    y: (margin: number) => zero - (margin / reach) * (zero - EDGE),
+  };
+}
+
+type Scale = ReturnType<typeof scaleFor>;
+
+/** Every line as far as `step`; nothing after it is drawn. */
+function lines(scene: Scene, drawing: Drawing, scale: Scale, step: number) {
   const { plan, pen, theme, color: colorOf } = scene;
-  const { chart, width, height, runs } = drawing;
+  const { chart, width, height } = drawing;
+  const runs = drawing.runs.map((found, vip) =>
+    found.map((run) =>
+      run
+        .filter((at) => at <= step)
+        .map((at): Point => {
+          const margin = chart.lines[vip]?.margins[at] ?? 0;
+          return [chart.xs[at] ?? 0, scale.y(margin)];
+        }),
+    ),
+  );
   const featured = plan.featured;
   runs.forEach((line, vip) => {
     if (vip === featured) return;
@@ -241,23 +268,39 @@ function lines(scene: Scene, drawing: Drawing, faint: boolean) {
       line,
       colorOf(vip),
       featured === null ? 2.5 : 2,
-      faint ? 0.2 : featured === null ? 1 : 0.85,
+      featured === null ? 1 : 0.85,
     );
   });
   if (featured === null) return;
-  const own = runs[featured] ?? [];
+  const own = (runs[featured] ?? []).filter((run) => run.length > 0);
   for (const [top, tall, color] of [
-    [-8, chart.zero + 8, theme.cashing],
-    [chart.zero, height - chart.zero + 8, theme.miss],
+    [-8, scale.zero + 8, theme.cashing],
+    [scale.zero, height - scale.zero + 8, theme.miss],
   ] as const) {
     pen.clip(-4, top, width + 8, tall, () => {
-      if (!faint) pen.area(own, chart.zero, color, 0.2);
-      pen.line(own, color, 3.5, faint ? 0.25 : 1);
+      pen.area(own, scale.zero, color, 0.2);
+      pen.line(own, color, 3.5);
     });
   }
 }
 
-function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
+/** Before anything has happened: only what was known at the start. */
+function empty(scene: Scene, width: number, scale: Scale) {
+  const { replay, pen, theme, timeZone } = scene;
+  const range = `${stepTime(replay, 0, timeZone)} to ${stepTime(replay, replay.steps.length - 1, timeZone)}`;
+  const style = { size: 17, weight: 700 } as const;
+  const wide = pen.width(range, style) + 24;
+  const middle = scale.zero / 2;
+  // A backing, so the start times' rules stop short of the words.
+  pen.box((width - wide) / 2, middle - 14, wide, 30, 6, theme.background);
+  pen.text(range, width / 2, middle + 7, {
+    ...style,
+    color: theme.muted,
+    align: "center",
+  });
+}
+
+function plot(scene: Scene, drawing: Drawing, shot: GifShot, scale: Scale) {
   const { replay, plan, pen, theme, size } = scene;
   const { chart, width, height, mine } = drawing;
   pen.at(PAD, size.chartTop, () => {
@@ -269,24 +312,23 @@ function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
       });
     }
     const edge = width + LABEL_GUTTER;
-    pen.rule(0, chart.zero, edge, chart.zero, theme.cashLine, 1.5);
+    pen.rule(0, scale.zero, edge, scale.zero, theme.cashLine, 1.5);
     const cursor = chart.xs[shot.step] ?? 0;
-    lines(scene, drawing, true);
-    if (!shot.opening) {
-      pen.clip(-4, -8, cursor + 4, height + 16, () =>
-        lines(scene, drawing, false),
-      );
-    }
+    if (!shot.opening) lines(scene, drawing, scale, shot.step);
     for (const [word, below] of [
       ["cash", -5],
       ["line", 13],
     ] as const) {
-      pen.text(word, edge, chart.zero + below, {
+      pen.text(word, edge, scale.zero + below, {
         size: 11.5,
         weight: 600,
         color: theme.cashLine,
         align: "right",
       });
+    }
+    if (shot.opening) {
+      empty(scene, width, scale);
+      return;
     }
     if (mine) {
       for (const hold of plan.holds) {
@@ -294,7 +336,7 @@ function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
         if (!shot.opening && hold <= shot.step && margin != null)
           pen.dot(
             chart.xs[hold] ?? 0,
-            chart.y(margin),
+            scale.y(margin),
             4,
             theme.background,
             theme.foreground,
@@ -311,7 +353,7 @@ function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
       if (vip === plan.featured)
         pen.dot(
           cursor,
-          chart.y(margin),
+          scale.y(margin),
           6,
           toneColor(theme, marginTone(margin)),
           theme.foreground,
@@ -319,7 +361,7 @@ function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
       else
         pen.dot(
           cursor,
-          chart.y(margin),
+          scale.y(margin),
           4.5,
           scene.color(vip),
           theme.background,
@@ -330,7 +372,7 @@ function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
 
 /** What is happening now, under the chart. */
 function caption(scene: Scene, shot: GifShot) {
-  const { replay, plan, pen, theme, size, timeZone } = scene;
+  const { replay, plan, pen, theme, size } = scene;
   const y = size.rowsTop - 28 - (size.belowChart - BELOW_CHART);
   const max = CARD_WIDTH - PAD * 2;
   const say = (text: string, style: Partial<TextStyle> = {}, line = 0) =>
@@ -340,13 +382,7 @@ function caption(scene: Scene, shot: GifShot) {
       max,
       ...style,
     });
-  if (shot.opening) {
-    say(
-      `${stepTime(replay, 0, timeZone)} to ${stepTime(replay, replay.steps.length - 1, timeZone)}`,
-      { color: theme.muted, weight: 600 },
-    );
-    return;
-  }
+  if (shot.opening) return;
   if (plan.featured === null) {
     if (shot.caption === null && !shot.final) return;
     const step = shot.caption ?? shot.step;
@@ -497,13 +533,18 @@ export function replayCard(
       };
       const drawing = chartFor(scene);
       const shown: number[] = [];
+      let reach = 0;
       /** `settle` puts the rank rows straight where they belong. */
       return (shot: GifShot, settle = false) => {
         pen.box(0, 0, CARD_WIDTH, size.height, 0, THEME.background);
         header(scene);
         if (plan.featured === null) raceHeading(scene, shot);
         else panel(scene, shot, plan.featured);
-        plot(scene, drawing, shot);
+        const need = drawing.reach[shot.step] ?? MIN_REACH;
+        const aim = need * HEADROOM;
+        // Eases out as margins grow, and never so slowly that a point leaves the chart.
+        reach = settle || aim < reach ? aim : Math.max(need, (reach + aim) / 2);
+        plot(scene, drawing, shot, scaleFor(drawing.height, reach));
         caption(scene, shot);
         ranks(scene, shot, shown, settle);
       };

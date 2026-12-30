@@ -200,5 +200,7 @@ accessible label.
   saw the contest end has an outline "Save GIF" button under the chart panel. It becomes, in place: the choice
   ("Everyone", "Feature {VIP}", Cancel); a progress bar with the percentage and Cancel; the GIF at up to `240px` wide with
   Share GIF (touch screens that can share files), Download and Close, and a line pointing to Download if sharing fails; or
-  an error with "Try again". The GIF itself is always the Dark theme, with its own line colours.
+  an error with "Try again". The GIF itself is always the Dark theme, with its own line colours. It opens on an empty chart holding the
+  time range, draws nothing past the time shown, and scales the chart to the widest margin so far, the cash line held in
+  the middle.
 - `list-panel` and `item-card` for timeline/profile lists.

@@ -5,7 +5,7 @@ import { crossesCash, marginAt } from "../replayView";
 
 /** The whole GIF, whatever the contest. */
 export const GIF_MS = 13_000;
-export const OPEN_MS = 1_000;
+export const OPEN_MS = 1_500;
 export const FINAL_MS = 3_000;
 const MAX_HOLDS = 4;
 const HOLD_MS = 800;
@@ -170,7 +170,7 @@ export interface GifShot {
   step: number;
   /** The turning point being spoken about, if any. */
   caption: number | null;
-  /** The opening frame, with the whole replay drawn faint and nothing said yet. */
+  /** The opening frame: an empty chart, with nothing said yet. */
   opening: boolean;
   /** At rest on the last step. */
   final: boolean;

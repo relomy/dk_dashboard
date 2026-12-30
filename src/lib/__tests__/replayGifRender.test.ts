@@ -217,3 +217,27 @@ it("keeps the card's colours those of the app's Dark theme", async () => {
     new Set([...lines, colors.cashing, colors.miss, colors.cashLine]).size,
   ).toBe(9);
 });
+
+it("draws no line on the opening, where nothing has happened yet", async () => {
+  const frames: string[][] = [[]];
+  const context = recording([]);
+  context.stroke = () => frames.at(-1)?.push(String(context.strokeStyle));
+  await renderReplayGif(
+    overtaken(),
+    { featuredKey: null, timeZone: "UTC" },
+    {
+      createCanvas: () => ({ getContext: () => context }),
+      fontFamily: "Test",
+      encoder: {
+        palette: () => void frames.splice(0, frames.length, []),
+        frame: () => void frames.push([]),
+        end: () => new Uint8Array(),
+      },
+    },
+  );
+  const lineColours = [THEME.line(0), THEME.line(1)];
+  const drawn = (frame: string[]) =>
+    frame.filter((colour) => lineColours.includes(colour));
+  expect(drawn(frames[0] ?? [])).toEqual([]);
+  expect(drawn(frames.at(-2) ?? [])).not.toEqual([]);
+});

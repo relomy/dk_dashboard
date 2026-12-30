@@ -155,7 +155,8 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
   before the contest ended says so and calls nothing final.
 - **Save GIF**, under the chart of a finished replay that saw the contest end, makes a 13-second animated GIF to post
   elsewhere: **Everyone** races all the VIPs as equals, **Feature** follows the chosen VIP with the others behind. VIPs
-  whose lineups hold the same players share one line and row. It pauses on up to four lead changes or turning points and
+  whose lineups hold the same players share one line and row. It starts on an empty chart and never
+  draws ahead of the time shown, so the ending stays hidden. It pauses on up to four lead changes or turning points and
   ends on the result. It is made in your browser, always in the Dark theme, with times in your zone. A computer downloads
   it; a phone that can share files offers Share GIF instead.
 
