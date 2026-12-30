@@ -28,7 +28,6 @@ export type CardContext = Pick<
   | "scale"
   | "stroke"
   | "strokeStyle"
-  | "strokeText"
   | "textAlign"
   | "textBaseline"
   | "translate"
@@ -43,8 +42,6 @@ export interface TextStyle {
   align?: CanvasTextAlign;
   /** Longer text ends in an ellipsis. */
   max?: number;
-  /** A colour to outline it in, so it reads over lines. */
-  halo?: string;
 }
 
 export function canvasPen(context: CardContext, fontFamily: string) {
@@ -79,11 +76,6 @@ export function canvasPen(context: CardContext, fontFamily: string) {
         font(style);
         context.textAlign = style.align ?? "left";
         context.textBaseline = "alphabetic";
-        if (style.halo) {
-          context.lineWidth = 4;
-          context.strokeStyle = style.halo;
-          context.strokeText(shown, x, y);
-        }
         context.fillStyle = style.color ?? foreground;
         context.fillText(shown, x, y);
       });
