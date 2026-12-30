@@ -21,7 +21,7 @@ Any exit but 0 leaves no file at `<out.gif>` (one from an earlier run is removed
 
 ## Package
 
-`npm run replay-gif:package` writes `replay-gif-dist/replay-gif-linux-arm64.tar.gz` (about 13 MB, 29 MB unpacked) and its `.sha256`. The same commit packed with the same Node version gives the same bytes, on macOS or Linux; another Node version compresses differently. It holds:
+`npm run replay-gif:package` writes `replay-gif-dist/replay-gif-linux-arm64.tar.gz` (about 14 MB, 30 MB unpacked) and its `.sha256`. The same commit packed with the same Node version gives the same bytes, on macOS or Linux; another Node version compresses differently. It holds:
 
 - `replay-gif.mjs`, the bundle
 - `fonts/` (Geist's Latin, Cyrillic and Vietnamese subsets) and `licenses/`, with those of Skia and the libraries compiled into the canvas binary
