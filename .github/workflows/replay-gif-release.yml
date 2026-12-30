@@ -4,44 +4,51 @@ name: Replay GIF Release
 on:
   workflow_dispatch:
 
+# The job that runs code has a read-only token; the job with the write token runs none from the checkout or npm.
+permissions:
+  contents: read
+
 jobs:
-  release:
-    name: Publish the replay GIF package
+  build:
+    name: Replay GIF
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
+    uses: ./.github/workflows/replay-gif-package.yml
+    with:
+      upload: true
+
+  publish:
+    name: Publish the replay GIF package
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      # npm code wrote the artifact: it lands in an empty folder of its own.
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version-file: scripts/replay-gif/.nvmrc
-          cache: npm
+          name: replay-gif
+          path: ${{ runner.temp }}/replay-gif
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Test
-        run: npx vitest run scripts/replay-gif
-
-      - name: Package
-        run: npm run replay-gif:package
-
-      - name: Make a GIF with the package
-        run: sh scripts/replay-gif/smoke.sh
-
+      # `gh release create` would reuse an existing tag, whatever `--target` says.
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "replay-gif-${GITHUB_SHA:0:12}" \
-            replay-gif-dist/replay-gif-linux-arm64.tar.gz \
-            replay-gif-dist/replay-gif-linux-arm64.tar.gz.sha256 \
+          tag="replay-gif-${GITHUB_SHA:0:12}"
+          found=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq length)
+          if [ "$found" != 0 ]; then
+            echo "::error::The tag $tag already exists."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/replay-gif"
+          sha256sum -c replay-gif-linux-arm64.tar.gz.sha256
+          gh release create "$tag" \
+            replay-gif-linux-arm64.tar.gz \
+            replay-gif-linux-arm64.tar.gz.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --latest=false \
             --title "Replay GIF ${GITHUB_SHA:0:12}" \

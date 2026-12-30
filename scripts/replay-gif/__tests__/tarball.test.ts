@@ -28,6 +28,8 @@ it("packs the same files to the same bytes, which tar unpacks", async () => {
   expect(readFileSync(join(root, "one.tar.gz.sha256"), "utf8")).toBe(
     `${first.sha256}  one.tar.gz\n`,
   );
+  // The system that wrote it, which gzip would otherwise record, reads as Unix.
+  expect(readFileSync(join(root, "one.tar.gz"))[9]).toBe(3);
   const out = join(root, "out");
   mkdirSync(out);
   execFileSync("tar", ["-xzf", join(root, "one.tar.gz"), "-C", out]);

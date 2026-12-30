@@ -2,6 +2,7 @@ import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { FONT_FILES } from "./fonts";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -28,11 +29,14 @@ export async function buildCommand(out: string) {
   const copy = (from: string, to: string) =>
     cp(join(ROOT, from), join(out, to));
   await Promise.all([
-    ...["latin", "latin-ext"].map((part) => {
-      const font = `geist-${part}-wght-normal.woff2`;
-      return copy(`${GEIST}/files/${font}`, `fonts/${font}`);
-    }),
+    ...FONT_FILES.map((font) =>
+      copy(`${GEIST}/files/${font}`, `fonts/${font}`),
+    ),
     copy(`${GEIST}/LICENSE`, "licenses/geist-LICENSE"),
     copy("node_modules/gifenc/LICENSE.md", "licenses/gifenc-LICENSE.md"),
+    // What is compiled into the canvas library.
+    cp(join(ROOT, "scripts/replay-gif/licenses"), join(out, "licenses"), {
+      recursive: true,
+    }),
   ]);
 }
