@@ -9,6 +9,7 @@ import {
 import { gifPlan } from "../replayGif/plan";
 import { THEME } from "../replayGif/theme";
 import type { Replay } from "../replay";
+import { against, dropped, reason } from "./replayGifKit";
 import { replay, vip } from "./replayTestKit";
 
 /** A 2D context that writes down the text drawn on it. Every character is 7 wide. */
@@ -141,34 +142,6 @@ function overtaken(): Replay {
         lineups: holding("b"),
       }),
     ],
-  });
-}
-
-/** Four VIPs, one lineup each, on the line at 100; `points` says where each stands. */
-function against(points: ((step: number) => number)[]): Replay {
-  const steps = 30;
-  const each = <T>(value: (step: number) => T) =>
-    Array.from({ length: steps }, (_, step) => value(step));
-  return replay({
-    steps: each((step) => ({
-      at: new Date(Date.UTC(2026, 11, 20, 18, step * 5)).toISOString(),
-      cashPoints: 100,
-      gapBefore: false,
-    })),
-    vips: points.map((at, index) =>
-      vip({
-        key: `v${index + 1}`,
-        name: `vip_${index + 1}`,
-        points: each(at),
-        rank: each(() => index + 1),
-        lineups: [
-          {
-            fromStep: 0,
-            slots: [{ slot: "FLEX", playerKey: `p${index}`, multiplier: 1 }],
-          },
-        ],
-      }),
-    ),
   });
 }
 
@@ -328,17 +301,22 @@ it.each([
   expect(said).toContain(nobody);
 });
 
-it("never prints one row over another while VIPs trade places", async () => {
+it.each([
+  ["everyone", null],
+  ["a featured VIP", "v1"],
+])("never prints one row of %s over another as VIPs trade", async (_, key) => {
   const found = against([
     (step) => (step < 10 ? 110 : 90),
     (step) => (step < 10 ? 90 : 110),
   ]);
   const frames: [string, number][][] = [[]];
   const context = recording([]);
-  context.fillText = (text, _x, y) => void frames.at(-1)?.push([text, y]);
+  context.fillText = (text, x, y) => {
+    if (x === 30) frames.at(-1)?.push([text, y]);
+  };
   await renderReplayGif(
     found,
-    { featuredKey: null, timeZone: "UTC" },
+    { featuredKey: key, timeZone: "UTC" },
     {
       createCanvas: () => ({ getContext: () => context }),
       fontFamily: "Test",
@@ -356,35 +334,6 @@ it("never prints one row over another while VIPs trade places", async () => {
     expect(Math.abs((one ?? 0) - (two ?? 0))).toBeGreaterThan(20);
   }
 });
-
-/** One VIP's turning point at a step, naming a player. */
-const reason = (
-  step: number,
-  name: string,
-  over: { into?: boolean; rostered?: boolean } = {},
-) => ({
-  step,
-  kind: over.into ? ("into_cash" as const) : ("out_of_cash" as const),
-  margin: 0,
-  player: {
-    playerKey: name,
-    name,
-    gained: 2.3,
-    rostered: over.rostered ?? true,
-    ownershipPct: 40,
-  },
-});
-
-/** Two VIPs who drop together at step 10, beside one who stays in, each with their own reason. */
-function dropped(...names: [string, string]): Replay {
-  const drop = (step: number) => (step < 10 ? 110 : 90);
-  const found = against([drop, drop, () => 120]);
-  names.forEach((name, index) => {
-    const mover = found.vips[index];
-    if (mover) mover.turningPoints = [reason(10, name)];
-  });
-  return found;
-}
 
 it("names the player behind a pause every one of them moved on", async () => {
   const found = dropped("Ari Alder", "Ari Alder");

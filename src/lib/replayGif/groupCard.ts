@@ -6,6 +6,7 @@ import {
   finalWords,
   hasCashLine,
   inCash,
+  noneOrAll,
   separatedAt,
   standing,
   wholeGroup,
@@ -15,6 +16,7 @@ import {
 import { rankedGroups, type GifShot } from "./plan";
 import {
   BELOW_CHART,
+  flasher,
   CAPTION_LINE,
   CARD_WIDTH,
   LINE_HEIGHT,
@@ -47,24 +49,18 @@ function drawTitle({ replay, pen }: Scene, left: number) {
 export function drawScore(scene: Scene, shot: GifShot) {
   const { replay, pen, theme, timeZone } = scene;
   const of = replay.vips.length;
-  const known = replay.steps[shot.step]?.cashPoints != null;
+  const lineHere = replay.steps[shot.step]?.cashPoints != null;
+  // Unknown with no cash line, or with any VIP unscored.
+  const known = noneOrAll(replay, shot.step) !== undefined;
   const count = cashCount(replay, shot.step);
   // At the end the figures speak for themselves; before it, level at the start is not "all in".
   const whole = shot.final
-    ? count === of
-      ? "all"
-      : count === 0
-        ? "none"
-        : null
+    ? noneOrAll(replay, shot.step)
     : wholeGroup(replay, shot.step);
   const counting =
     shot.final || (!shot.opening && shot.step >= separatedAt(replay));
   const tone =
-    !known || !counting || whole === null
-      ? null
-      : whole === "all"
-        ? theme.cashing
-        : theme.miss;
+    !counting || !whole ? null : whole === "all" ? theme.cashing : theme.miss;
   pen.box(
     8,
     54,
@@ -99,7 +95,11 @@ export function drawScore(scene: Scene, shot: GifShot) {
   }
   const big = { size: 30, weight: 700, color: tone ?? theme.foreground };
   if (shot.final) {
-    const words = known ? finalWords(count, of) : "No cash line at the finish";
+    const words = !lineHere
+      ? "No cash line at the finish"
+      : known
+        ? finalWords(count, of)
+        : `– of ${of} cashed`;
     pen.text(words, left, 93, { ...big, size: 26, max: 205 });
     return;
   }
@@ -153,7 +153,7 @@ export const captionLines = (scene: Lined) =>
   );
 
 /** Who crossed the cash line, while it is still so. */
-export function crossed(scene: Scene, shot: GifShot) {
+export function drawCaption(scene: Scene, shot: GifShot) {
   const { plan, pen, theme, size } = scene;
   if (shot.opening || shot.final) return;
   const found = plan.crossings.find(({ step }) => step === shot.caption);
@@ -193,12 +193,13 @@ function sides(scene: Listed, step: number) {
   // Without a cash line the rows stay as they last were; a VIP with no score is not in, as counted.
   let at = step;
   while (at > 0 && replay.steps[at]?.cashPoints === null) at -= 1;
-  const sideOf = (vip: number) => inCash(replay, vip, at) === true;
   const rows = rankedGroups(replay, plan.groups[step] ?? [], step, null).map(
     (group) => {
       const names = size.names(group);
       const height = names.length * LINE_HEIGHT + size.pad * 2;
-      return { group, names, height, in: sideOf(group[0] ?? 0), target: 0 };
+      // A shared lineup is in if any of its VIPs is scored there.
+      const isIn = group.some((vip) => inCash(replay, vip, at) === true);
+      return { group, names, height, in: isIn, target: 0 };
     },
   );
   return [rows.filter((found) => found.in), rows.filter((found) => !found.in)];
@@ -207,7 +208,10 @@ function sides(scene: Listed, step: number) {
 /** Where each row, the divider and a side's "nobody" sit at a step. */
 function placed(scene: Listed, step: number, top: number) {
   const empty = LINE_HEIGHT + scene.size.pad * 2;
-  const split = hasCashLine(scene.replay);
+  // No divider until there has been a cash line to divide by.
+  const split = scene.replay.steps
+    .slice(0, step + 1)
+    .some(({ cashPoints }) => cashPoints !== null);
   const [above = [], below = []] = sides(scene, step);
   let y = top;
   const place = (found: typeof above) =>
@@ -237,17 +241,12 @@ function placed(scene: Listed, step: number, top: number) {
 export const listHeight = (scene: Listed) =>
   Math.max(...scene.replay.steps.map((_, step) => placed(scene, step, 0).y));
 
-/** How strong the flash behind a row that has just crossed, and how it fades. */
-const FLASH = 0.32;
-const FADE = 0.7;
-
 /**
  * Draws the list. Rows take their new places at once, so no name is ever behind another, and a
  * row that has just crossed the line flashes.
  */
 export function splitList(scene: Scene) {
-  const was = new Map<number, boolean>();
-  const flash = new Map<number, number>();
+  const flash = flasher(scene);
   return (shot: GifShot) => {
     const { pen, theme, size } = scene;
     const top = size.rowsTop;
@@ -274,29 +273,11 @@ export function splitList(scene: Scene) {
         1.5,
       );
     }
-    for (const item of rows) {
-      const vip = item.group[0] ?? 0;
-      const crossedNow = (was.get(vip) ?? item.in) !== item.in;
-      const strength = crossedNow ? FLASH : (flash.get(vip) ?? 0) * FADE;
-      for (const member of item.group) {
-        was.set(member, item.in);
-        flash.set(member, strength);
-      }
-      if (strength > 0.04 && !shot.final)
-        pen.box(
-          8,
-          item.target + 1,
-          CARD_WIDTH - 16,
-          item.height - 2,
-          6,
-          item.in ? theme.cashing : theme.miss,
-          strength,
-        );
-      row(scene, shot.step, {
-        group: item.group,
-        names: item.names,
-        at: item.target,
-      });
+    for (const { group, names, height, target, in: isIn } of rows) {
+      // With no divider there are no sides to cross between.
+      const side = divider === null ? null : isIn;
+      flash(shot, { group, names, height, at: target }, side);
+      row(scene, shot.step, { group, names, at: target });
     }
   };
 }

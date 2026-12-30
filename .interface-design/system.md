@@ -204,9 +204,10 @@ accessible label.
   time range, draws nothing past the time shown, and scales the chart to the widest margin so far, the cash line held in
   the middle. "Everyone" puts the VIPs
   together against the line: a score box (neutral, tinted `cashing` for all in and `non-cashing` for none) holding
-  "{N} VIPs vs the cash line" until the scores part, then "{n} of {N} in the cash", then "{n} of {N} cashed"; captions in
+  "{N} VIPs vs the cash line" until the scores part, then "{n} of {N} in the cash", then "{n} of {N} cashed" (a dash for
+  the count while any VIP is unscored); captions in
   `non-cashing` for dropping out, `cash-line` for drawing level and `cashing` for climbing in, with a muted line under them naming the one player behind the whole pause ("Missed …" if
   they didn't roster them); and rows split by a
-  `cash-line` divider labelled "cash line". Rows take their new places at once, so no name passes behind another, and
-  one that has just crossed flashes in the tone of its new side.
+  `cash-line` divider labelled "cash line", drawn once there has been a line. In both styles rows take their new places
+  at once, so no name passes behind another, and one that has just crossed flashes in the tone of its new side.
 - `list-panel` and `item-card` for timeline/profile lists.

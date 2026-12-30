@@ -2,8 +2,9 @@ import { toneOf, marginWord, type Tone } from "../panel";
 import { DASH } from "../format";
 import type { Replay } from "../replay";
 import { marginAt } from "../replayView";
+import { standing } from "./cash";
 import type { Pen } from "./pen";
-import { groupHead, type GifPlan } from "./plan";
+import { groupHead, type GifPlan, type GifShot } from "./plan";
 import type { Theme } from "./theme";
 
 // What every part of a GIF frame draws with, and the rank row both styles share.
@@ -62,7 +63,11 @@ export function row(
   { group, names, at }: { group: number[]; names: string[]; at: number },
 ) {
   const { replay, plan, pen, theme, size } = scene;
-  const vip = groupHead(group, plan.featured);
+  const head = groupHead(group, plan.featured);
+  // A shared lineup's figures come from one of its VIPs who is scored there.
+  const vip =
+    [head, ...group].find((one) => standing(replay, one, step) !== null) ??
+    head;
   const mine = plan.featured !== null && group.includes(plan.featured);
   const margin = replay.vips[vip]
     ? marginAt(replay, replay.vips[vip], step)
@@ -74,7 +79,7 @@ export function row(
     PAD + 5,
     at + size.pad + 8,
     5,
-    mine ? toneColor(theme, marginTone(margin)) : scene.color(vip),
+    mine ? toneColor(theme, marginTone(margin)) : scene.color(head),
   );
   names.forEach((line, index) =>
     pen.text(line, PAD + 16, base + index * LINE_HEIGHT, {
@@ -100,4 +105,46 @@ export function row(
       align: "right",
     },
   );
+}
+
+/** How strong the flash behind a row that has just crossed, and how it fades. */
+const FLASH = 0.32;
+const FADE = 0.7;
+
+/**
+ * Flashes the row of a lineup that has just changed sides of the cash line. Call once a frame for
+ * each row, before drawing it; a null side is one not known, which changes nothing.
+ */
+export function flasher({ pen, theme }: Pick<Scene, "pen" | "theme">) {
+  const was = new Map<number, boolean>();
+  const flash = new Map<number, number>();
+  return (
+    shot: GifShot,
+    {
+      group,
+      height,
+      at,
+    }: { group: number[]; names: string[]; height: number; at: number },
+    side: boolean | null,
+  ) => {
+    const vip = group[0] ?? 0;
+    const before = was.get(vip);
+    const crossed = side !== null && before !== undefined && before !== side;
+    const strength = crossed ? FLASH : (flash.get(vip) ?? 0) * FADE;
+    const now = side ?? before;
+    for (const member of group) {
+      if (now !== undefined) was.set(member, now);
+      flash.set(member, strength);
+    }
+    if (strength > 0.04 && !shot.final)
+      pen.box(
+        8,
+        at + 1,
+        CARD_WIDTH - 16,
+        height - 2,
+        6,
+        now ? theme.cashing : theme.miss,
+        strength,
+      );
+  };
 }

@@ -2,9 +2,10 @@ import { DASH, formatPoints } from "../format";
 import type { Replay } from "../replay";
 import { replayChart } from "../replayChart";
 import { marginAt, replayPanel, stepTime, turningText } from "../replayView";
+import { inCash } from "./cash";
 import {
   captionLines,
-  crossed,
+  drawCaption,
   drawScore,
   listHeight,
   splitList,
@@ -21,6 +22,7 @@ import {
   BELOW_CHART,
   CAPTION_LINE,
   CARD_WIDTH,
+  flasher,
   LINE_HEIGHT,
   marginTone,
   NAME_SIZE,
@@ -385,44 +387,27 @@ function caption(scene: Scene, shot: GifShot) {
   else pen.text(words.detail, PAD + used + 8, y, style);
 }
 
-/** The featured GIF's ranks, one row for each distinct lineup, sliding as they change places. */
-function ranks(scene: Scene, shot: GifShot, shown: number[], settle: boolean) {
+/** The featured GIF's ranks, one row for each distinct lineup, in rank order. */
+function ranks(scene: Scene, shot: GifShot, flash: ReturnType<typeof flasher>) {
   const { replay, plan, pen, theme, size } = scene;
-  const top = size.rowsTop;
-  rowHeads(scene, top);
+  rowHeads(scene, size.rowsTop);
 
-  let y = top;
-  const rows = rankedGroups(
+  let at = size.rowsTop;
+  for (const group of rankedGroups(
     replay,
     plan.groups[shot.step] ?? [],
     shot.step,
     plan.featured,
-  ).map((group) => {
+  )) {
     const names = size.names(group);
     const height = names.length * LINE_HEIGHT + size.pad * 2;
-    const found = { group, names, height, target: y };
-    y += height;
-    return found;
-  });
-  for (const found of rows) {
-    for (const vip of found.group) {
-      const from = shown[vip] ?? found.target;
-      shown[vip] =
-        settle || Math.abs(found.target - from) < 2
-          ? found.target
-          : (from + found.target) / 2;
-    }
-  }
-  const featured = (group: number[]) =>
-    plan.featured !== null && group.includes(plan.featured);
-  // The featured row last, so it stays on top while rows cross.
-  for (const { group, names, height } of [...rows].sort(
-    (a, b) => Number(featured(a.group)) - Number(featured(b.group)),
-  )) {
-    const at = shown[groupHead(group, plan.featured)] ?? top;
-    if (featured(group))
+    if (plan.featured !== null && group.includes(plan.featured))
       pen.box(8, at + 1, CARD_WIDTH - 16, height - 2, 6, theme.raised);
+    const found = group.map((vip) => inCash(replay, vip, shot.step));
+    const side = found.every((is) => is === null) ? null : found.includes(true);
+    flash(shot, { group, names, height, at }, side);
     row(scene, shot.step, { group, names, at });
+    at += height;
   }
 }
 
@@ -462,7 +447,7 @@ export function replayCard(
         timeZone,
       };
       const drawing = chartFor(scene);
-      const shown: number[] = [];
+      const flash = flasher(scene);
       const split = splitList(scene);
       let reach = 0;
       /** `settle` puts the rank rows straight where they belong. */
@@ -477,12 +462,12 @@ export function replayCard(
         reach = settle || aim < reach ? aim : Math.max(need, (reach + aim) / 2);
         plot(scene, drawing, shot, scaleFor(drawing.height, reach));
         if (plan.featured === null) {
-          crossed(scene, shot);
+          drawCaption(scene, shot);
           split(shot);
           return;
         }
         caption(scene, shot);
-        ranks(scene, shot, shown, settle);
+        ranks(scene, shot, flash);
       };
     },
   };

@@ -46,18 +46,23 @@ function offLine(replay: Replay, vip: number): number {
 export const separatedAt = (replay: Replay) =>
   Math.min(...replay.vips.map((_, vip) => offLine(replay, vip)));
 
-/** Whether nobody or everybody is in the cash. Level since the start is not yet "everybody". */
-export function wholeGroup(
+/** Nobody or everybody, by the standings alone; undefined while any VIP's standing is unknown. */
+export function noneOrAll(
   replay: Replay,
   step: number,
-): "none" | "all" | null {
+): "none" | "all" | null | undefined {
+  const found = replay.vips.map((_, vip) => inCash(replay, vip, step));
+  if (found.includes(null)) return undefined;
+  if (found.every((is) => is === false)) return "none";
+  return found.every((is) => is === true) ? "all" : null;
+}
+
+/** `noneOrAll` once the scores have parted. Level since the start is not yet "everybody". */
+export function wholeGroup(replay: Replay, step: number) {
   if (step < separatedAt(replay)) return null;
-  const count = cashCount(replay, step);
-  if (count === 0) return "none";
-  const all =
-    count === replay.vips.length &&
-    replay.vips.every((_, vip) => offLine(replay, vip) <= step);
-  return all ? "all" : null;
+  const whole = noneOrAll(replay, step);
+  const off = () => replay.vips.every((_, vip) => offLine(replay, vip) <= step);
+  return whole === "all" && !off() ? null : whole;
 }
 
 /** The VIPs, as indexes, who moved into and out of the cash around one step. */
@@ -144,6 +149,14 @@ function movesOf(replay: Replay, vip: number): Move[] {
   }));
 }
 
+/** Whether any VIP stood on that side of the line at an earlier step. */
+const stoodBefore = (replay: Replay, side: Standing, step: number) =>
+  replay.vips.some((_, vip) =>
+    replay.steps
+      .slice(0, step)
+      .some((_step, earlier) => standing(replay, vip, earlier) === side),
+  );
+
 /** The pauses for the group reaching none or all in the cash, the longest standing first. */
 function wholeMoments(replay: Replay): Crossing[] {
   // With one VIP, their own crossing says it.
@@ -154,6 +167,9 @@ function wholeMoments(replay: Replay): Crossing[] {
   return found
     .flatMap(({ step, value }, index) => {
       if (value === null) return [];
+      // Nobody is news only after somebody was above the line, and all only after somebody was below.
+      const from = value === "none" ? "above" : "below";
+      if (!stoodBefore(replay, from, step)) return [];
       const next = found[index + 1]?.step;
       const movers = (into: boolean) =>
         replay.vips.flatMap((_, vip) => {
