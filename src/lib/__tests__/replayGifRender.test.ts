@@ -144,16 +144,232 @@ function overtaken(): Replay {
   });
 }
 
-it("pauses on a change of leader and says who leads", async () => {
-  expect(gifPlan(overtaken(), null).holds).toEqual([10]);
-  const { said } = await render(null, "UTC", overtaken());
-  expect(said).toContain("juniper_fox leads the VIPs");
-  expect(said).toContain("juniper_fox finishes top of the VIPs");
+/** Four VIPs, one lineup each, on the line at 100; `points` says where each stands. */
+function against(points: ((step: number) => number)[]): Replay {
+  const steps = 30;
+  const each = <T>(value: (step: number) => T) =>
+    Array.from({ length: steps }, (_, step) => value(step));
+  return replay({
+    steps: each((step) => ({
+      at: new Date(Date.UTC(2026, 11, 20, 18, step * 5)).toISOString(),
+      cashPoints: 100,
+      gapBefore: false,
+    })),
+    vips: points.map((at, index) =>
+      vip({
+        key: `v${index + 1}`,
+        name: `vip_${index + 1}`,
+        points: each(at),
+        rank: each(() => index + 1),
+        lineups: [
+          {
+            fromStep: 0,
+            slots: [{ slot: "FLEX", playerKey: `p${index}`, multiplier: 1 }],
+          },
+        ],
+      }),
+    ),
+  });
+}
+
+it("pauses on crossings of the cash line and says who crossed", async () => {
+  const found = against([
+    (step) => (step < 10 ? 110 : 90),
+    (step) => (step < 20 ? 90 : 110),
+    () => 120,
+  ]);
+  expect(gifPlan(found, null).crossings).toEqual([
+    { step: 10, into: [], out: [0] },
+    { step: 20, into: [1], out: [] },
+  ]);
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("vip_1 drops out of the cash");
+  expect(said).toContain("vip_2 climbs into the cash");
+  expect(said).toContain("2 of 3");
+  expect(said).toContain("in the cash");
+  expect(said).toContain("2 of 3 cashed");
 });
 
-it("calls nobody the leader when there is one lineup", async () => {
+it("says a VIP who only gets level is level, and counts them in", async () => {
+  const found = against([
+    (step) => (step < 10 ? 90 : 100),
+    () => 120,
+    () => 80,
+  ]);
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("vip_1 is level with the line");
+  expect(said.join(" ")).not.toContain("climb");
+  expect(said).toContain("2 of 3 cashed");
+});
+
+it("counts nothing until the scores part", async () => {
+  const found = against([
+    (step) => (step < 6 ? 100 : 110),
+    (step) => (step < 12 ? 100 : 90),
+  ]);
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("2 VIPs vs the cash line");
+  expect(said.indexOf("2 VIPs vs the cash line")).toBeLessThan(
+    said.indexOf("2 of 2"),
+  );
+  // One level from the start is in the cash, but that is not yet both of them.
+  expect(said).not.toContain("Both in the cash");
+  expect(
+    gifPlan(found, null).crossings.map(({ whole }) => whole),
+  ).not.toContain("all");
+});
+
+it("names the one VIP before there is a count", async () => {
+  const found = against([(step) => (step < 6 ? 100 : 110)]);
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("vip_1 vs the cash line");
+});
+
+it.each([
+  ["none", 90, "Nobody in the cash"],
+  ["all", 110, "All 3 in the cash"],
+])("pauses when the group reaches %s", async (whole, score, words) => {
+  const other = score === 90 ? 110 : 90;
+  const found = against(
+    [0, 1, 2].map(
+      (nth) => (step: number) => (step < 8 + nth * 6 ? other : score),
+    ),
+  );
+  const last = gifPlan(found, null).crossings.at(-1);
+  expect(last).toMatchObject({ step: 20, whole });
+  expect((await render(null, "UTC", found)).said).toContain(words);
+});
+
+it("pauses on nobody left even after the same VIP was told as dropping", () => {
+  const flicker = (step: number) =>
+    step >= 5 && step < 25 && !(step >= 12 && step < 17) ? 90 : 110;
+  const found = against([
+    flicker,
+    (step) => (step >= 17 ? 90 : 110),
+    (step) => (step >= 5 ? 90 : 110),
+  ]);
+  expect(gifPlan(found, null).crossings).toContainEqual(
+    expect.objectContaining({ step: 17, whole: "none" }),
+  );
+});
+
+it("lets a brief flicker around the line pass", () => {
+  const found = against([(step) => (step >= 10 && step < 13 ? 90 : 110)]);
+  expect(gifPlan(found, null).holds).toEqual([]);
+});
+
+it("names together the VIPs who cross together, each way", async () => {
+  const found = against([
+    (step) => (step < 10 ? 90 : 110),
+    (step) => (step < 11 ? 90 : 110),
+    (step) => (step < 10 ? 110 : 90),
+    () => 90,
+  ]);
+  expect(gifPlan(found, null).crossings).toEqual([
+    { step: 11, into: [0, 1], out: [2] },
+  ]);
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain("vip_1 & vip_2 climb into the cash");
+  expect(said).toContain("vip_3 drops out of the cash");
+});
+
+it("takes leaving the line at the start for no crossing", () => {
+  const found = against([
+    (step) => (step < 6 ? 100 : 90),
+    (step) => (step < 6 ? 100 : step < 20 ? 90 : 110),
+    () => 120,
+  ]);
+  expect(gifPlan(found, null).crossings).toEqual([
+    { step: 20, into: [1], out: [] },
+  ]);
+});
+
+it("tells no VIP's move the same way twice running", () => {
+  // Out, briefly back, out again, with the way back too crowded by the others to be chosen.
+  const found = against([
+    (step) => (step >= 5 && step < 25 && !(step >= 12 && step < 17) ? 90 : 110),
+    (step) => (step >= 12 ? 90 : 110),
+    (step) => (step >= 13 ? 90 : 110),
+    () => 120,
+  ]);
+  const { crossings } = gifPlan(found, null);
+  const twice = crossings.slice(1).flatMap((move, index) => {
+    const before = crossings[index];
+    return move.out
+      .filter((mover) => before?.out.includes(mover))
+      .concat(move.into.filter((mover) => before?.into.includes(mover)));
+  });
+  expect(crossings.length).toBeGreaterThan(1);
+  expect(twice).toEqual([]);
+});
+
+it("keeps the four crossings that still stand or move the most", () => {
+  const flips = (from: number, to: number) => (step: number) =>
+    step >= from && step < to ? 90 : 110;
+  const found = against([
+    flips(4, 9),
+    flips(14, 19),
+    flips(24, 99),
+    flips(9, 14),
+  ]);
+  const holds = gifPlan(found, null).holds;
+  expect(holds).toHaveLength(4);
+  expect(holds).toContain(24);
+});
+
+it.each([
+  [[110, 110, 110, 110], "All 4 cashed", "Nobody below the line"],
+  [[90, 90, 90, 90], "None of 4 cashed", "Nobody above the line"],
+  [[110, 110], "Both cashed", "Nobody below the line"],
+])("ends on how the group did: %j", async (scores, words, nobody) => {
+  const found = against(scores.map((score) => () => score));
+  const { said } = await render(null, "UTC", found);
+  expect(said).toContain(words);
+  expect(said).toContain(nobody);
+});
+
+it("never prints one row over another while VIPs trade places", async () => {
+  const found = against([
+    (step) => (step < 10 ? 110 : 90),
+    (step) => (step < 10 ? 90 : 110),
+  ]);
+  const frames: [string, number][][] = [[]];
+  const context = recording([]);
+  context.fillText = (text, _x, y) => void frames.at(-1)?.push([text, y]);
+  await renderReplayGif(
+    found,
+    { featuredKey: null, timeZone: "UTC" },
+    {
+      createCanvas: () => ({ getContext: () => context }),
+      fontFamily: "Test",
+      encoder: {
+        palette: () => void frames.splice(0, frames.length, []),
+        frame: () => void frames.push([]),
+        end: () => new Uint8Array(),
+      },
+    },
+  );
+  for (const frame of frames.slice(0, -1)) {
+    const [one, two] = ["vip_1", "vip_2"].map(
+      (name) => frame.find(([text]) => text === name)?.[1] ?? 0,
+    );
+    expect(Math.abs((one ?? 0) - (two ?? 0))).toBeGreaterThan(20);
+  }
+});
+
+it("counts every VIP in a shared lineup", async () => {
   const { said } = await render(null);
-  expect(said.filter((text) => text.includes("of the VIPs"))).toEqual([]);
+  expect(said).toContain("2 of 2");
+  expect(said).toContain("Both cashed");
+});
+
+it("lists the VIPs by rank, with no count, where there is never a cash line", async () => {
+  const lineless = replay();
+  for (const step of lineless.steps) step.cashPoints = null;
+  const { said } = await render(null, "UTC", lineless);
+  expect(said).toContain("No cash line");
+  expect(said).not.toContain("cash line");
+  expect(said).toContain("maple_run");
 });
 
 it("says the score where the feed has no cash line", async () => {

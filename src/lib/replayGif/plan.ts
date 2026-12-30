@@ -1,5 +1,6 @@
 import type { Replay, ReplayVip } from "../replay";
 import { crossesCash, marginAt } from "../replayView";
+import { crossings, type Crossing } from "./cash";
 
 // What the replay GIF shows and when: who shares a line, where it pauses and how long each frame stays.
 
@@ -18,8 +19,6 @@ const FRAME_MS = 60;
 const CAPTION_MS = 900;
 /** Pauses closer than this many steps would read as one. */
 const HOLD_GAP = 4;
-/** A new leader counts once it has led this many steps more. */
-const LEAD_STAYS = 4;
 
 /**
  * A VIP's players at a step, in no order, the Captain kept apart. A player still hidden then is
@@ -68,18 +67,6 @@ export function rankedGroups(
   );
 }
 
-/** The one group ahead of the others at a step; null with no rank, or with two level. */
-export function soleLeader(
-  replay: Replay,
-  groups: number[][],
-  step: number,
-): number[] | null {
-  const [first, second] = rankedGroups(replay, groups, step, null);
-  const rank = (group: number[]) => replay.vips[group[0] ?? 0]?.rank[step];
-  if (!first || rank(first) == null) return null;
-  return second && rank(first) === rank(second) ? null : first;
-}
-
 /**
  * The steps of a VIP's line, over the stretches where it stands for its lineup, so a shared one
  * draws once. A line that parts from a shared one starts on it, and one that joins ends on it.
@@ -118,36 +105,41 @@ function firstStep(replay: Replay): number {
 }
 
 /** Up to `MAX_HOLDS` of the candidates, most important first, none crowding another. */
-function choose(candidates: number[], from: number, last: number): number[] {
+function choose(
+  candidates: number[],
+  from: number,
+  last: number,
+  allowed: (step: number, chosen: number[]) => boolean = () => true,
+): number[] {
   const chosen: number[] = [];
   for (const step of candidates) {
     if (chosen.length === MAX_HOLDS) break;
     if (step <= from || step >= last) continue;
-    if (chosen.every((other) => Math.abs(other - step) >= HOLD_GAP))
+    if (
+      chosen.every((other) => Math.abs(other - step) >= HOLD_GAP) &&
+      allowed(step, chosen)
+    )
       chosen.push(step);
   }
   return chosen.sort((a, b) => a - b);
 }
 
-/** Where a new lineup takes the lead among the VIPs and keeps it, the latest first. */
-function leadChanges(replay: Replay, groups: number[][][]): number[] {
-  const last = replay.steps.length - 1;
-  /** The one VIP standing for the leading lineup; null while two lineups are level. */
-  const leaders = groups.map(
-    (found, step) => soleLeader(replay, found, step)?.[0] ?? null,
+/** Whether a pause would tell of a VIP moving the same way as at the pause before or after it. */
+function retells(moves: Crossing[], step: number, chosen: number[]): boolean {
+  const at = (found: number | undefined) =>
+    moves.find((move) => move.step === found);
+  const mine = at(step);
+  // The group reaching none or all is told whatever came before, and counts as telling its movers.
+  if (mine?.whole) return false;
+  const before = at(Math.max(...chosen.filter((other) => other < step)));
+  const after = at(Math.min(...chosen.filter((other) => other > step)));
+  return [before, after].some(
+    (other) =>
+      mine &&
+      other &&
+      (mine.into.some((vip) => other.into.includes(vip)) ||
+        mine.out.some((vip) => other.out.includes(vip))),
   );
-  const changes: number[] = [];
-  let leader: number | null = null;
-  leaders.forEach((found, step) => {
-    if (found === null || found === leader) return;
-    const stays = leaders
-      .slice(step + 1, step + 1 + LEAD_STAYS)
-      .every((later) => later === found);
-    if (!stays) return;
-    if (leader !== null && step < last) changes.push(step);
-    leader = found;
-  });
-  return changes.reverse();
 }
 
 /** A featured VIP's turning points: crossings of the cash line first, then the biggest swings. */
@@ -183,6 +175,8 @@ export interface GifPlan {
   groups: number[][][];
   /** The steps the GIF pauses on. */
   holds: number[];
+  /** With nobody featured, who crossed the cash line at each pause. */
+  crossings: Crossing[];
   shots: GifShot[];
 }
 
@@ -217,10 +211,12 @@ export function gifPlan(replay: Replay, featured: number | null): GifPlan {
   const from = firstStep(replay);
   const groups = replay.steps.map((_, step) => lineupGroups(replay, step));
   const vip = featured === null ? undefined : replay.vips[featured];
+  const moves = vip ? [] : crossings(replay, HOLD_GAP);
   const holds = choose(
-    vip ? swings(replay, vip) : leadChanges(replay, groups),
+    vip ? swings(replay, vip) : moves.map(({ step }) => step),
     from,
     last,
+    (step, chosen) => !retells(moves, step, chosen),
   );
   const budget = GIF_MS - OPEN_MS - FINAL_MS - holds.length * HOLD_MS;
   const steps = motionSteps(from, last, holds, budget);
@@ -261,5 +257,18 @@ export function gifPlan(replay: Replay, featured: number | null): GifPlan {
   const rest = paused(last, FINAL_MS, null);
   for (const item of rest) item.final = true;
   shots.push(...rest);
-  return { featured, groups, holds, shots };
+  return {
+    featured,
+    groups,
+    holds,
+    // The first told of a step is the one chosen for it.
+    crossings: moves
+      .filter(
+        ({ step }, index) =>
+          holds.includes(step) &&
+          moves.findIndex((move) => move.step === step) === index,
+      )
+      .sort((a, b) => a.step - b.step),
+    shots,
+  };
 }

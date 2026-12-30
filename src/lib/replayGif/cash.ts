@@ -1,0 +1,240 @@
+import type { Replay } from "../replay";
+import { marginAt } from "../replayView";
+
+// The VIPs against the cash line: who is in the cash, who crossed, and the words for it.
+
+/** A change counts once it has held this many steps more, or to the end. */
+const CASH_STAYS = 4;
+
+/** Where a VIP stands against the line. Level is in the cash, as the page has it. */
+export type Standing = "above" | "level" | "below";
+
+/** Null where the score or the line is unknown. */
+export function standing(
+  replay: Replay,
+  vip: number,
+  step: number,
+): Standing | null {
+  const found = replay.vips[vip];
+  const margin = found ? marginAt(replay, found, step) : null;
+  if (margin === null) return null;
+  if (margin === 0) return "level";
+  return margin > 0 ? "above" : "below";
+}
+
+export function inCash(replay: Replay, vip: number, step: number) {
+  const found = standing(replay, vip, step);
+  return found === null ? null : found !== "below";
+}
+
+export const cashCount = (replay: Replay, step: number) =>
+  replay.vips.filter((_, vip) => inCash(replay, vip, step) === true).length;
+
+export const hasCashLine = ({ steps }: Replay) =>
+  steps.some(({ cashPoints }) => cashPoints !== null);
+
+/** The first step a VIP is off the line; before it they are only level from the start. */
+function offLine(replay: Replay, vip: number): number {
+  const found = replay.steps.findIndex((_, step) => {
+    const here = standing(replay, vip, step);
+    return here !== null && here !== "level";
+  });
+  return found < 0 ? Infinity : found;
+}
+
+/** The step the VIPs' scores first part from a shared place on the line. */
+export const separatedAt = (replay: Replay) =>
+  Math.min(...replay.vips.map((_, vip) => offLine(replay, vip)));
+
+/** Whether nobody or everybody is in the cash. Level since the start is not yet "everybody". */
+export function wholeGroup(
+  replay: Replay,
+  step: number,
+): "none" | "all" | null {
+  if (step < separatedAt(replay)) return null;
+  const count = cashCount(replay, step);
+  if (count === 0) return "none";
+  const all =
+    count === replay.vips.length &&
+    replay.vips.every((_, vip) => offLine(replay, vip) <= step);
+  return all ? "all" : null;
+}
+
+/** The VIPs, as indexes, who moved into and out of the cash around one step. */
+export interface Crossing {
+  step: number;
+  into: number[];
+  out: number[];
+  /** Set where the pause is for the group reaching none or all in the cash. */
+  whole?: "none" | "all";
+}
+
+/** Where a value changes and then holds, from the one it starts at. */
+function changes<T>(found: { step: number; value: T }[], from: T | undefined) {
+  let current = from;
+  return found.filter(({ value }, index) => {
+    if (value === current) return false;
+    const held = found
+      .slice(index + 1, index + 1 + CASH_STAYS)
+      .every((later) => later.value === value);
+    if (held) current = value;
+    return held;
+  });
+}
+
+/** The steps with a cash line, each with what `read` finds there. */
+const known = <T>(replay: Replay, read: (step: number) => T | undefined) =>
+  replay.steps.flatMap(({ cashPoints }, step) => {
+    const value = cashPoints === null ? undefined : read(step);
+    return value === undefined ? [] : [{ step, value }];
+  });
+
+interface Move {
+  vip: number;
+  step: number;
+  into: boolean;
+  /** Steps until this VIP crosses back, or to the end. */
+  stands: number;
+  lasts: boolean;
+}
+
+/** One VIP's crossings, leaving out brief flickers around the line. */
+function movesOf(replay: Replay, vip: number): Move[] {
+  // Everyone starts level with the line, so a VIP has no side until first off it.
+  const off = offLine(replay, vip);
+  const sides = known(replay, (step) =>
+    step < off ? undefined : (inCash(replay, vip, step) ?? undefined),
+  );
+  const found = changes(sides, sides[0]?.value);
+  const last = replay.steps.length - 1;
+  return found.map(({ step, value }, index) => ({
+    vip,
+    step,
+    into: value,
+    stands: (found[index + 1]?.step ?? last) - step,
+    lasts: index === found.length - 1,
+  }));
+}
+
+/** The pauses for the group reaching none or all in the cash, the longest standing first. */
+function wholeMoments(replay: Replay): Crossing[] {
+  // With one VIP, their own crossing says it.
+  if (replay.vips.length < 2) return [];
+  const states = known(replay, (step) => wholeGroup(replay, step));
+  const found = changes(states, null);
+  const last = replay.steps.length - 1;
+  return found
+    .flatMap(({ step, value }, index) => {
+      if (value === null) return [];
+      const next = found[index + 1]?.step;
+      const movers = (into: boolean) =>
+        replay.vips.flatMap((_, vip) => {
+          const before = states
+            .filter((other) => other.step < step)
+            .at(-1)?.step;
+          const moved =
+            before !== undefined &&
+            inCash(replay, vip, before) === !into &&
+            inCash(replay, vip, step) === into;
+          return moved ? [vip] : [];
+        });
+      return [
+        {
+          moment: {
+            step,
+            into: movers(true),
+            out: movers(false),
+            whole: value,
+          },
+          lasts: Number(next === undefined),
+          stands: (next ?? last) - step,
+        },
+      ];
+    })
+    .sort((a, b) => b.lasts - a.lasts || b.stands - a.stands)
+    .map(({ moment }) => moment);
+}
+
+/**
+ * Every pause worth making, the most telling first. The group reaching none or all comes before
+ * any crossing; then crossings that still stand at the finish, then those moving the most VIPs,
+ * then those that stood longest. Moves fewer than `gap` steps apart are one.
+ */
+export function crossings(replay: Replay, gap: number): Crossing[] {
+  const moves = replay.vips
+    .flatMap((_, vip) => movesOf(replay, vip))
+    .sort((a, b) => a.step - b.step || a.vip - b.vip);
+  const together: Move[][] = [];
+  for (const move of moves) {
+    const open = together.at(-1);
+    if (open && move.step - (open[0]?.step ?? 0) < gap) open.push(move);
+    else together.push([move]);
+  }
+  const weight = (found: Move[]) =>
+    [
+      Number(found.some((move) => move.lasts)),
+      found.length,
+      Math.max(...found.map((move) => move.stands)),
+    ] as const;
+  const crossed = together
+    .sort((a, b) => {
+      const [one, two] = [weight(a), weight(b)];
+      return two[0] - one[0] || two[1] - one[1] || two[2] - one[2];
+    })
+    .map((found) => {
+      const side = (into: boolean) =>
+        found.filter((move) => move.into === into).map((move) => move.vip);
+      return {
+        step: found.at(-1)?.step ?? 0,
+        into: side(true),
+        out: side(false),
+      };
+    });
+  return [...wholeMoments(replay), ...crossed];
+}
+
+/** How the VIPs finished, as a group. */
+export function finalWords(cashed: number, of: number): string {
+  if (cashed === 0) {
+    if (of === 1) return "Missed the cash";
+    return of === 2 ? "Neither cashed" : `None of ${of} cashed`;
+  }
+  if (cashed < of) return `${cashed} of ${of} cashed`;
+  if (of === 1) return "Cashed";
+  return of === 2 ? "Both cashed" : `All ${of} cashed`;
+}
+
+export function wholeWords(whole: "none" | "all", of: number): string {
+  if (whole === "none") return "Nobody in the cash";
+  return of === 2 ? "Both in the cash" : `All ${of} in the cash`;
+}
+
+const VERBS: Record<Standing, readonly [one: string, more: string]> = {
+  above: ["climbs into the cash", "climb into the cash"],
+  level: ["is level with the line", "are level with the line"],
+  below: ["drops out of the cash", "drop out of the cash"],
+};
+
+/**
+ * "X climbs into the cash", on two lines at most; past that the names give way to a count.
+ */
+export function crossingWords(
+  names: string[],
+  to: Standing,
+  fits: (text: string) => boolean,
+): string[] {
+  const [one, more] = VERBS[to];
+  const who =
+    names.length === 1
+      ? `${names[0]}`
+      : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`;
+  const lines: string[] = [];
+  for (const word of `${who} ${names.length === 1 ? one : more}`.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && fits(`${last} ${word}`))
+      lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  if (lines.length <= 2 || names.length === 1) return lines;
+  return [`${names.length} VIPs ${more}`];
+}

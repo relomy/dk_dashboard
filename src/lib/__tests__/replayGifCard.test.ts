@@ -65,18 +65,22 @@ function frame(found: Replay, featured: number | null) {
 }
 
 it.each([
-  ["everyone", null],
-  ["a featured VIP", 0],
-])("draws no line, ring or fill past the cursor for %s", (_, featured) => {
-  const found = swinging(1);
-  const cursor = replayChart(found, WIDTH, 100).xs[NOW] ?? 0;
-  const past = frame(found, featured)
-    .filter(([name]) => ["moveTo", "lineTo", "arc"].includes(name))
-    .map(([, x]) => Number(x))
-    .filter((x) => x > cursor + 0.01);
-  // Only the cash line runs on, out to its name.
-  expect(past).toEqual([WIDTH + 34]);
-});
+  // The list's divider, under the chart, is the other rule that runs this far.
+  ["everyone", null, [WIDTH + 34, 275]],
+  ["a featured VIP", 0, [WIDTH + 34]],
+])(
+  "draws no line, ring or fill past the cursor for %s",
+  (_, featured, rules) => {
+    const found = swinging(1);
+    const cursor = replayChart(found, WIDTH, 100).xs[NOW] ?? 0;
+    const past = frame(found, featured)
+      .filter(([name]) => ["moveTo", "lineTo", "arc"].includes(name))
+      .map(([, x]) => Number(x))
+      .filter((x) => x > cursor + 0.01);
+    // Only the cash line runs on, out to its name.
+    expect(past).toEqual(rules);
+  },
+);
 
 it.each([
   ["everyone", null],

@@ -202,5 +202,10 @@ accessible label.
   Share GIF (touch screens that can share files), Download and Close, and a line pointing to Download if sharing fails; or
   an error with "Try again". The GIF itself is always the Dark theme, with its own line colours. It opens on an empty chart holding the
   time range, draws nothing past the time shown, and scales the chart to the widest margin so far, the cash line held in
-  the middle.
+  the middle. "Everyone" puts the VIPs
+  together against the line: a score box (neutral, tinted `cashing` for all in and `non-cashing` for none) holding
+  "{N} VIPs vs the cash line" until the scores part, then "{n} of {N} in the cash", then "{n} of {N} cashed"; captions in
+  `non-cashing` for dropping out, `cash-line` for drawing level and `cashing` for climbing in; and rows split by a
+  `cash-line` divider labelled "cash line". Rows take their new places at once, so no name passes behind another, and
+  one that has just crossed flashes in the tone of its new side.
 - `list-panel` and `item-card` for timeline/profile lists.
