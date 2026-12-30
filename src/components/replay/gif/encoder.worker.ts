@@ -1,4 +1,4 @@
-import { createEncoder } from "../../../lib/replayGif/encoder";
+import { createEncoder } from "../../../lib/replayGif";
 import type { EncoderReply, EncoderRequest } from "./encoderProtocol";
 
 // The GIF encoder off the main thread. Every request gets one reply.

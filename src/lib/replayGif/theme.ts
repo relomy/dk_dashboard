@@ -1,12 +1,14 @@
 // The app's Dark theme (`src/tailwind.css`), written out: a GIF is drawn where there may be no page.
 
-const VIPS = [
-  "oklch(0.618 0.25 292.717)",
-  "oklch(0.715 0.143 215.221)",
-  "oklch(0.667 0.295 322.15)",
-  "oklch(0.609 0.233 277.117)",
-  "oklch(0.704 0.14 182.503)",
-  "oklch(0.714 0.203 305.504)",
+// The GIF's own line colours, far enough apart to tell at phone size. None is the green, rose or
+// amber that mean cashing, missing and the cash line.
+const LINES = [
+  "oklch(0.76 0.13 215)", // cyan
+  "oklch(0.73 0.17 52)", // orange
+  "oklch(0.65 0.23 295)", // violet
+  "oklch(0.91 0.01 260)", // white
+  "oklch(0.7 0.26 340)", // magenta
+  "oklch(0.58 0.2 258)", // blue
 ];
 
 export const THEME = {
@@ -18,8 +20,8 @@ export const THEME = {
   cashing: "oklch(0.845 0.148 130)",
   miss: "oklch(0.755 0.135 14)",
   cashLine: "oklch(0.879 0.169 91.605)",
-  /** By the VIP's place in the file, as the page colours them. */
-  vip: (index: number) => VIPS[index % VIPS.length] ?? "",
+  /** By the order the lines are first drawn. */
+  line: (index: number) => LINES[index % LINES.length] ?? "",
 };
 
 export type Theme = typeof THEME;

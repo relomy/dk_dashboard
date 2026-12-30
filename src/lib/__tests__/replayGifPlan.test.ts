@@ -3,6 +3,7 @@ import {
   FINAL_MS,
   GIF_MS,
   gifPlan,
+  lineRuns,
   lineupGroups,
   type GifShot,
 } from "../replayGif/plan";
@@ -118,4 +119,21 @@ it("reads a hidden player from when the slot shows, and assumes nothing of one t
   expect(lineupGroups(holding(later, later), 0)).toEqual([[0, 1]]);
   const never = [lineup(["a", null])];
   expect(lineupGroups(holding(never, never), 0)).toEqual([[0], [1]]);
+});
+
+it("starts a parting line on the shared one, and ends a joining line on it", () => {
+  const found = holding(
+    [lineup(["a", "b"])],
+    [lineup(["a", "b"]), lineup(["a", "d"], 3)],
+  );
+  const groups = found.steps.map((_, step) => lineupGroups(found, step));
+  expect(lineRuns(found, { groups, featured: null }, 1)).toEqual([[2, 3, 4]]);
+  const joined = holding(
+    [lineup(["a", "b"])],
+    [lineup(["a", "d"]), lineup(["a", "b"], 3)],
+  );
+  const merged = joined.steps.map((_, step) => lineupGroups(joined, step));
+  expect(lineRuns(joined, { groups: merged, featured: null }, 1)).toEqual([
+    [0, 1, 2, 3],
+  ]);
 });

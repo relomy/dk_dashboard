@@ -187,6 +187,9 @@ function cashLineMove(replay: Replay, step: number): string | null {
   return `The cash line ${now > before ? "rose" : "fell"}`;
 }
 
+export const crossesCash = (kind: TurningPoint["kind"]) =>
+  kind === "into_cash" || kind === "out_of_cash";
+
 const TITLES: Record<TurningPoint["kind"], string> = {
   into_cash: "Into the cash",
   out_of_cash: "Out of the cash",
@@ -210,7 +213,7 @@ export function turningText(replay: Replay, point: TurningPoint): TurningText {
     player.rostered || player.ownershipPct === null
       ? null
       : `on ${Math.round(player.ownershipPct)}% of entries`;
-  if (kind === "into_cash" || kind === "out_of_cash") {
+  if (crossesCash(kind)) {
     return {
       ...base,
       title: TITLES[kind],

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SaveGif } from "../components/replay/SaveGif";
 import { parseReplay } from "../lib/replay";
@@ -92,4 +92,50 @@ it("shows progress, then says when it fails", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Could not make the GIF",
   );
+});
+
+it("downloads with a mouse even where the browser could share", async () => {
+  vi.stubGlobal("navigator", { canShare: () => true });
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  open(async () => new Blob(["GIF"]));
+  fireEvent.click(screen.getByRole("button", { name: "Everyone" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("GIF saved");
+  expect(screen.queryByRole("button", { name: "Share GIF" })).toBeNull();
+  expect(click).toHaveBeenCalledOnce();
+});
+
+it.each([
+  ["AbortError", false],
+  ["NotAllowedError", true],
+])("after a share ends in %s, says it failed: %s", async (name, said) => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  const share = vi.fn(() => Promise.reject(new DOMException("no", name)));
+  vi.stubGlobal("navigator", { canShare: () => true, share });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  open(async () => new Blob(["GIF"]));
+  fireEvent.click(screen.getByRole("button", { name: "Everyone" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Share GIF" }));
+  await act(async () => {});
+  expect(screen.queryByRole("alert") !== null).toBe(said);
+});
+
+it("cancels a GIF being made, and saves nothing", async () => {
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click");
+  let finish = () => {};
+  let signal: AbortSignal | undefined;
+  open((_, options) => {
+    signal = options.signal;
+    return new Promise((resolve) => {
+      finish = () => resolve(new Blob(["GIF"]));
+    });
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Everyone" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(signal?.aborted).toBe(true);
+  await act(async () => finish());
+  expect(click).not.toHaveBeenCalled();
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("button", { name: "Save GIF" })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import type { Replay, ReplayVip } from "../replay";
-import { marginAt } from "../replayView";
+import { crossesCash, marginAt } from "../replayView";
 
 // What the replay GIF shows and when: who shares a line, where it pauses and how long each frame stays.
 
@@ -68,6 +68,45 @@ export function rankedGroups(
   );
 }
 
+/** The one group ahead of the others at a step; null with no rank, or with two level. */
+export function soleLeader(
+  replay: Replay,
+  groups: number[][],
+  step: number,
+): number[] | null {
+  const [first, second] = rankedGroups(replay, groups, step, null);
+  const rank = (group: number[]) => replay.vips[group[0] ?? 0]?.rank[step];
+  if (!first || rank(first) == null) return null;
+  return second && rank(first) === rank(second) ? null : first;
+}
+
+/**
+ * The steps of a VIP's line, over the stretches where it stands for its lineup, so a shared one
+ * draws once. A line that parts from a shared one starts on it, and one that joins ends on it.
+ */
+export function lineRuns(
+  replay: Replay,
+  { groups, featured }: Pick<GifPlan, "groups" | "featured">,
+  vip: number,
+): number[][] {
+  const found = replay.vips[vip];
+  const heads = (step: number) =>
+    groups[step]?.some((group) => groupHead(group, featured) === vip) ?? false;
+  const runs: number[][] = [[]];
+  replay.steps.forEach(({ gapBefore }, step) => {
+    const known = found && marginAt(replay, found, step) !== null;
+    if (gapBefore || !known) runs.push([]);
+    if (!known) return;
+    const mine = heads(step);
+    if (mine || (step > 0 && heads(step - 1))) runs.at(-1)?.push(step);
+    if (mine) return;
+    const next = replay.steps[step + 1];
+    const parts = next && !next.gapBefore && heads(step + 1);
+    runs.push(parts ? [step] : []);
+  });
+  return runs.filter((run) => run.length > 1);
+}
+
 /** The last step before any VIP has moved off the cash line, so the GIF doesn't open on flat lines. */
 function firstStep(replay: Replay): number {
   const moved = replay.steps.findIndex(
@@ -94,12 +133,9 @@ function choose(candidates: number[], from: number, last: number): number[] {
 function leadChanges(replay: Replay, groups: number[][][]): number[] {
   const last = replay.steps.length - 1;
   /** The one VIP standing for the leading lineup; null while two lineups are level. */
-  const leaders = groups.map((found, step) => {
-    const [first, second] = rankedGroups(replay, found, step, null);
-    const rank = (group: number[]) => replay.vips[group[0] ?? 0]?.rank[step];
-    if (!first || rank(first) === null) return null;
-    return second && rank(first) === rank(second) ? null : (first[0] ?? null);
-  });
+  const leaders = groups.map(
+    (found, step) => soleLeader(replay, found, step)?.[0] ?? null,
+  );
   const changes: number[] = [];
   let leader: number | null = null;
   leaders.forEach((found, step) => {
@@ -121,11 +157,11 @@ function swings(replay: Replay, vip: ReplayVip): number[] {
       (marginAt(replay, vip, step) ?? 0) -
         (marginAt(replay, vip, step - 1) ?? 0),
     );
-  const crossing = (kind: string) => Number(kind.endsWith("_cash"));
   return [...vip.turningPoints]
     .sort(
       (a, b) =>
-        crossing(b.kind) - crossing(a.kind) || swing(b.step) - swing(a.step),
+        Number(crossesCash(b.kind)) - Number(crossesCash(a.kind)) ||
+        swing(b.step) - swing(a.step),
     )
     .map(({ step }) => step);
 }

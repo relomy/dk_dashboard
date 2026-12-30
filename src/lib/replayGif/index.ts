@@ -71,6 +71,8 @@ export async function renderReplayGif(
   }: GifHost,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const found = replay.vips.findIndex(({ key }) => key === featuredKey);
+  if (featuredKey !== null && found === -1)
+    throw new Error(`The replay has no VIP ${featuredKey} to feature.`);
   const plan = gifPlan(replay, found === -1 ? null : found);
   const measure = canvasPen(contextOf(createCanvas(1, 1)), fontFamily);
   const card = replayCard(replay, plan, timeZone, measure);
@@ -82,18 +84,18 @@ export async function renderReplayGif(
   const pixels = () => context.getImageData(0, 0, width, height).data;
 
   const sampled = samples(plan.shots);
-  const size = width * height * 4;
-  const pool = new Uint8ClampedArray(sampled.length * size);
-  const sample = card.on(pen);
+  const frameBytes = width * height * 4;
+  const pool = new Uint8ClampedArray(sampled.length * frameBytes);
+  const sample = card.painter(pen);
   sampled.forEach((index, position) => {
     const shot = plan.shots[index];
     if (!shot) return;
     sample(shot, true);
-    pool.set(pixels(), position * size);
+    pool.set(pixels(), position * frameBytes);
   });
   await encoder.palette(pool);
 
-  const draw = card.on(pen);
+  const draw = card.painter(pen);
   for (const [index, shot] of plan.shots.entries()) {
     signal?.throwIfAborted();
     // A resting frame has its rows where they belong; only the moving ones slide.

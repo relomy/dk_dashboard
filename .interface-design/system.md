@@ -196,5 +196,9 @@ accessible label.
   drawn faint, and a stretch with no snapshots is hatched. The play button is a `44px` circle. While the contest runs
   the header carries a Live tag with a pulsing dot (a finished one a Final badge, stopped updates neither), the chart ends
   at "now", a dashed line reads "you last looked", and "Back to live" sits beside Play when looking back. Live's VIP panel
-  links in with a `52px` row under it: a `76×28` margin line, "The contest so far" and a chevron.
+  links in with a `52px` row under it: a `76×28` margin line, "The contest so far" and a chevron. A finished replay that
+  saw the contest end has an outline "Save GIF" button under the chart panel. It becomes, in place: the choice
+  ("Everyone", "Feature {VIP}", Cancel); a progress bar with the percentage and Cancel; the GIF at up to `240px` wide with
+  Share GIF (touch screens that can share files), Download and Close, and a line pointing to Download if sharing fails; or
+  an error with "Try again". The GIF itself is always the Dark theme, with its own line colours.
 - `list-panel` and `item-card` for timeline/profile lists.

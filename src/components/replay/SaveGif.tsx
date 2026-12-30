@@ -1,89 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useGif, type MakeGif } from "../../hooks/useGif";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Replay, ReplayVip } from "../../lib/replay";
-import type { MakeGifOptions } from "./gif/makeReplayGif";
-
-type MakeGif = (replay: Replay, options: MakeGifOptions) => Promise<Blob>;
 
 /** The drawing and the encoder arrive with the first GIF asked for. */
 const loadAndMake: MakeGif = async (replay, options) => {
   const { makeReplayGif } = await import("./gif/makeReplayGif");
   return makeReplayGif(replay, options);
 };
-
-type State =
-  | { phase: "idle" | "choosing" }
-  | { phase: "making"; done: number }
-  | { phase: "made"; file: File; url: string }
-  | { phase: "failed" };
-
-function download(url: string, name: string) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-}
-
-const fileName = (replay: Replay, featured: ReplayVip | null) =>
-  `replay-${replay.contestId}-${(featured?.name ?? "everyone").replace(/[^\w-]+/g, "-")}.gif`;
-
-/** The GIF's making, from the choice of style to a file in hand. */
-function useGif(
-  replay: Replay,
-  make: MakeGif,
-  shares: (file: File) => boolean,
-) {
-  const [state, setState] = useState<State>({ phase: "idle" });
-  const running = useRef<AbortController | null>(null);
-  const url = useRef<string | null>(null);
-  const clear = () => {
-    running.current?.abort();
-    running.current = null;
-    if (url.current) URL.revokeObjectURL(url.current);
-    url.current = null;
-  };
-  useEffect(() => clear, []);
-
-  return {
-    state,
-    choose() {
-      clear();
-      setState({ phase: "choosing" });
-    },
-    close() {
-      clear();
-      setState({ phase: "idle" });
-    },
-    async start(featured: ReplayVip | null) {
-      clear();
-      const controller = new AbortController();
-      running.current = controller;
-      setState({ phase: "making", done: 0 });
-      try {
-        const blob = await make(replay, {
-          featuredKey: featured?.key ?? null,
-          signal: controller.signal,
-          onProgress: (done) => {
-            if (!controller.signal.aborted) setState({ phase: "making", done });
-          },
-        });
-        if (controller.signal.aborted) return;
-        const file = new File([blob], fileName(replay, featured), {
-          type: "image/gif",
-        });
-        url.current = URL.createObjectURL(file);
-        setState({ phase: "made", file, url: url.current });
-        // A share needs a fresh tap, which making the GIF has outlasted; so it gets its own button.
-        if (!shares(file)) download(url.current, file.name);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        console.error(error);
-        setState({ phase: "failed" });
-      }
-    },
-  };
-}
 
 /** Whether to offer the system share sheet: on a touch screen whose browser can share the file. */
 function useShares() {
@@ -104,11 +29,28 @@ function Made({
   onDone: () => void;
 }) {
   const size = `${(file.size / 1_000_000).toFixed(1)} MB`;
+  const [unshared, setUnshared] = useState(false);
+  const share = async () => {
+    setUnshared(false);
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      // Closing the share sheet rejects this way, which is not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error(error);
+      setUnshared(true);
+    }
+  };
   return (
     <div className="flex flex-col items-start gap-3">
       <p role="status" className="text-sm">
         {shares ? `GIF ready, ${size}.` : `GIF saved, ${size}.`}
       </p>
+      {unshared ? (
+        <p role="alert" className="text-sm">
+          Could not share the GIF. Use Download instead.
+        </p>
+      ) : null}
       <img
         src={url}
         alt="The replay as a GIF"
@@ -116,13 +58,7 @@ function Made({
       />
       <div className="flex flex-wrap gap-2">
         {shares ? (
-          <Button
-            type="button"
-            onClick={() => {
-              // Closing the share sheet rejects, which is not a failure.
-              void navigator.share({ files: [file] }).catch(() => {});
-            }}
-          >
+          <Button type="button" onClick={() => void share()}>
             Share GIF
           </Button>
         ) : null}
