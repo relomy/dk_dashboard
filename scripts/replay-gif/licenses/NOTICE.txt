@@ -1,7 +1,7 @@
 The replay GIF package's canvas binary (node_modules/@napi-rs/canvas-linux-arm64-gnu) has Skia and
 the libraries below compiled into it. Their licences are the other files in this folder: brotli,
-expat, freetype, harfbuzz, highway, icu (in two parts), libjpeg-turbo, libjxl, libpng, libwebp,
-skia, wuffs and zlib.
+expat, freetype, harfbuzz, highway, icu (in two parts), libaom (with its PATENTS), libavif (in two
+parts), libjpeg-turbo, libjxl, libpng, libwebp, libyuv, skia, wuffs and zlib.
 
 Portions of this software are copyright (c) The FreeType Project (https://freetype.org).
 All rights reserved.

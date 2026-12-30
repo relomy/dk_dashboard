@@ -104,6 +104,22 @@ function input(name: string, content: unknown) {
   return path;
 }
 
+it("ships the licences of what it is built from", () => {
+  expect(readdirSync(join(built, "licenses"))).toEqual(
+    expect.arrayContaining([
+      "NOTICE.txt",
+      "skia.txt",
+      "libaom.txt",
+      "libaom-PATENTS.txt",
+      "libavif-1.txt",
+      "libavif-2.txt",
+      "libyuv.txt",
+      "geist-LICENSE",
+      "gifenc-LICENSE.md",
+    ]),
+  );
+});
+
 it(
   "writes a whole GIF of a 200-step replay without piling up memory",
   () => {

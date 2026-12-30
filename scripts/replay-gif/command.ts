@@ -9,6 +9,7 @@ import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { setFlagsFromString } from "node:v8";
 import { parseReplay, type Replay } from "../../src/lib/replay";
 import {
   createEncoder,
@@ -26,6 +27,10 @@ const MIN_SCORED_STEPS = 10;
 /** Real replays are under 100 KB; parsing one hundreds of times that would exhaust the Pi. */
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const FONT = "Geist";
+
+// On Node 24, `process.exit()` on a signal can deadlock against the Sparkplug compiler's background
+// thread, leaving the process alive for good. Without that compiler it doesn't.
+setFlagsFromString("--no-sparkplug");
 
 /** The GIF this run is writing, once its arguments are sound. */
 let target: string | null = null;
