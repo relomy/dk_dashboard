@@ -1,0 +1,472 @@
+import { marginWord, toneOf, type Tone } from "../panel";
+import type { Replay } from "../replay";
+import { replayChart } from "../replayChart";
+import { marginAt, replayPanel, stepTime, turningText } from "../replayView";
+import { wrapNames, type Pen, type Point, type TextStyle } from "./pen";
+import { groupHead, rankedGroups, type GifPlan, type GifShot } from "./plan";
+import { THEME, type Theme } from "./theme";
+
+// One frame of the replay GIF, drawn on a canvas at phone size from the page's own figures.
+
+export const CARD_WIDTH = 360;
+const MIN_HEIGHT = 480;
+const PAD = 14;
+const CHART_MIN = 150;
+/** Start times, the caption and the rows' heading, under the chart. */
+const BELOW_CHART = 64;
+const NAMES_WIDTH = 188;
+const NAME_SIZE = 14;
+const LINE_HEIGHT = 17;
+const ROW_PAD = 6;
+/** Room for this many rows at a comfortable height; a longer list packs them tighter. */
+const ROOMY_ROWS = 6;
+const RANK_RIGHT = 262;
+
+const toneColor = (theme: Theme, tone: Tone) =>
+  ({
+    cashing: theme.cashing,
+    "not-cashing": theme.miss,
+    level: theme.cashLine,
+    neutral: theme.muted,
+  })[tone];
+
+const marginTone = (margin: number | null): Tone =>
+  toneOf(margin === null ? { kind: "no-score" } : { kind: "margin", margin });
+
+/** What every frame shares: the plan, the sizes and the rows' text. */
+function layout(replay: Replay, plan: GifPlan, pen: Pen) {
+  const names = (group: number[]) =>
+    wrapNames(
+      group.map((index) => replay.vips[index]?.name ?? ""),
+      (text) => pen.width(text, { size: NAME_SIZE, weight: 700 }),
+      NAMES_WIDTH,
+    );
+  const rows = Math.max(...plan.groups.map((groups) => groups.length));
+  const pad = rows > ROOMY_ROWS ? ROW_PAD / 2 : ROW_PAD + 2;
+  const rowsHeight = Math.max(
+    ...plan.groups.map((groups) =>
+      groups.reduce(
+        (sum, group) => sum + names(group).length * LINE_HEIGHT + pad * 2,
+        0,
+      ),
+    ),
+  );
+  const chartTop = plan.featured === null ? 90 : 146;
+  const height = Math.max(
+    MIN_HEIGHT,
+    Math.ceil(chartTop + CHART_MIN + BELOW_CHART + rowsHeight + PAD / 2),
+  );
+  return {
+    names,
+    pad,
+    height,
+    rowsTop: height - PAD / 2 - rowsHeight,
+    chartTop,
+  };
+}
+
+type Layout = ReturnType<typeof layout>;
+
+interface Scene {
+  replay: Replay;
+  plan: GifPlan;
+  pen: Pen;
+  theme: Theme;
+  size: Layout;
+  timeZone: string;
+}
+
+function header({ replay, pen, theme, timeZone }: Scene) {
+  pen.text(replay.contestName, PAD, 24, {
+    size: 15,
+    weight: 600,
+    max: CARD_WIDTH - PAD * 2,
+  });
+  const day = new Date(replay.startTime ?? replay.steps[0]?.at ?? "");
+  const zone = new Intl.DateTimeFormat("en-US", {
+    timeZoneName: "short",
+    timeZone,
+  })
+    .formatToParts(day)
+    .find(({ type }) => type === "timeZoneName")?.value;
+  const { paidPlaces, entryCount } = replay;
+  const of =
+    entryCount === null ? "" : ` of ${entryCount.toLocaleString("en-US")}`;
+  pen.text(
+    [
+      day.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        timeZone,
+      }),
+      paidPlaces === null ? null : `top ${paidPlaces}${of} paid`,
+      zone ? `times ${zone}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    PAD,
+    43,
+    { size: 13, color: theme.muted, max: CARD_WIDTH - PAD * 2 },
+  );
+}
+
+const timeWord = ({ replay, timeZone }: Scene, shot: GifShot) =>
+  shot.final ? "FINAL" : stepTime(replay, shot.step, timeZone);
+
+/** The featured VIP's tinted panel, in the page's words. */
+function panel(scene: Scene, shot: GifShot, featured: number) {
+  const { replay, pen, theme } = scene;
+  const vip = replay.vips[featured];
+  if (!vip) return;
+  const view = replayPanel(replay, vip, shot.step);
+  const tone = toneColor(theme, view.mood);
+  const right = CARD_WIDTH - PAD - 4;
+  pen.box(
+    8,
+    54,
+    CARD_WIDTH - 16,
+    84,
+    10,
+    view.mood === "neutral" ? theme.raised : tone,
+    view.mood === "neutral" ? 1 : 0.14,
+  );
+  pen.dot(PAD + 9, 72, 4.5, tone);
+  pen.text(vip.name, PAD + 19, 77, { size: 15, weight: 600, max: 180 });
+  pen.text(view.headline, PAD + 4, 112, {
+    size: 34,
+    weight: 700,
+    color: tone,
+    max: 200,
+  });
+  pen.text(view.sub ?? "", PAD + 4, 130, {
+    size: 12.5,
+    color: theme.muted,
+    max: 200,
+  });
+  pen.text(timeWord(scene, shot), right, 77, {
+    size: 15,
+    weight: shot.final ? 700 : 600,
+    align: "right",
+  });
+  if (view.aside) {
+    pen.text(view.aside.strong ?? "", right, 112, {
+      size: 28,
+      weight: 700,
+      align: "right",
+    });
+    pen.text(view.aside.rest, right, 130, {
+      size: 12.5,
+      color: theme.muted,
+      align: "right",
+    });
+  }
+}
+
+function raceHeading(scene: Scene, shot: GifShot) {
+  const { pen, theme } = scene;
+  pen.text(timeWord(scene, shot), PAD, 72, { size: 22, weight: 700 });
+  pen.text("margin vs cash line", CARD_WIDTH - PAD, 71, {
+    size: 12.5,
+    color: theme.muted,
+    align: "right",
+  });
+}
+
+type ReplayChartData = ReturnType<typeof replayChart>;
+
+/** A VIP's line over the stretches where it stands for its lineup, so a shared one draws once. */
+function groupRuns(scene: Scene, chart: ReplayChartData, vip: number) {
+  const { replay, plan } = scene;
+  const heads = (step: number) =>
+    plan.groups[step]?.some(
+      (group) => groupHead(group, plan.featured) === vip,
+    ) ?? false;
+  const runs: Point[][] = [[]];
+  replay.steps.forEach(({ gapBefore }, step) => {
+    const margin = chart.lines[vip]?.margins[step] ?? null;
+    const mine = heads(step);
+    const joins = step > 0 && heads(step - 1);
+    if (gapBefore || margin === null || !(mine || joins)) runs.push([]);
+    if (margin === null || !(mine || joins)) return;
+    runs.at(-1)?.push([chart.xs[step] ?? 0, chart.y(margin)]);
+    if (!mine) runs.push([]);
+  });
+  return runs.filter((run) => run.length > 1);
+}
+
+/** The chart, worked out once per GIF: its geometry and each VIP's line. */
+function chartFor(scene: Scene) {
+  const { replay, plan, size, timeZone } = scene;
+  const height = size.rowsTop - BELOW_CHART - size.chartTop;
+  const width = CARD_WIDTH - PAD * 2;
+  const chart = replayChart(replay, width, height, { timeZone });
+  return {
+    chart,
+    width,
+    height,
+    runs: replay.vips.map((_, vip) => groupRuns(scene, chart, vip)),
+    mine: plan.featured === null ? undefined : chart.lines[plan.featured],
+  };
+}
+
+type Drawing = ReturnType<typeof chartFor>;
+
+/** Every line, whole and faint or solid up to the time. */
+function lines(scene: Scene, drawing: Drawing, faint: boolean) {
+  const { plan, pen, theme } = scene;
+  const { chart, width, height, runs } = drawing;
+  const featured = plan.featured;
+  runs.forEach((line, vip) => {
+    if (vip === featured) return;
+    pen.line(
+      line,
+      theme.vip(vip),
+      featured === null ? 2.5 : 2,
+      faint ? 0.2 : featured === null ? 1 : 0.85,
+    );
+  });
+  if (featured === null) return;
+  const own = runs[featured] ?? [];
+  for (const [top, tall, color] of [
+    [-8, chart.zero + 8, theme.cashing],
+    [chart.zero, height - chart.zero + 8, theme.miss],
+  ] as const) {
+    pen.clip(-4, top, width + 8, tall, () => {
+      if (!faint) pen.area(own, chart.zero, color, 0.2);
+      pen.line(own, color, 3.5, faint ? 0.25 : 1);
+    });
+  }
+}
+
+function plot(scene: Scene, drawing: Drawing, shot: GifShot) {
+  const { replay, plan, pen, theme, size } = scene;
+  const { chart, width, height, mine } = drawing;
+  pen.at(PAD, size.chartTop, () => {
+    for (const { x, label } of chart.starts) {
+      pen.rule(x, 0, x, height, theme.border, 1);
+      pen.text(label, x === 0 ? 0 : x + 4, height + 14, {
+        size: 11.5,
+        color: theme.muted,
+      });
+    }
+    pen.rule(0, chart.zero, width, chart.zero, theme.cashLine, 1.5);
+    const cursor = chart.xs[shot.step] ?? 0;
+    lines(scene, drawing, true);
+    if (!shot.opening) {
+      pen.clip(-4, -8, cursor + 4, height + 16, () =>
+        lines(scene, drawing, false),
+      );
+    }
+    pen.text("cash line", chart.cashLineX, chart.zero + 14, {
+      size: 12,
+      weight: 600,
+      color: theme.cashLine,
+      align: "right",
+      halo: theme.background,
+    });
+    if (mine) {
+      for (const hold of plan.holds) {
+        const margin = mine.margins[hold];
+        if (!shot.opening && hold <= shot.step && margin != null)
+          pen.dot(
+            chart.xs[hold] ?? 0,
+            chart.y(margin),
+            4,
+            theme.background,
+            theme.foreground,
+          );
+      }
+    }
+    if (!shot.final)
+      pen.rule(cursor, 0, cursor, height, theme.foreground, 1, 0.5);
+    for (const group of plan.groups[shot.step] ?? []) {
+      const vip = groupHead(group, plan.featured);
+      const margin =
+        replay.vips[vip] && marginAt(replay, replay.vips[vip], shot.step);
+      if (margin == null) continue;
+      if (vip === plan.featured)
+        pen.dot(
+          cursor,
+          chart.y(margin),
+          6,
+          toneColor(theme, marginTone(margin)),
+          theme.foreground,
+        );
+      else
+        pen.dot(cursor, chart.y(margin), 4.5, theme.vip(vip), theme.background);
+    }
+  });
+}
+
+/** What is happening now, under the chart. */
+function caption(scene: Scene, shot: GifShot) {
+  const { replay, plan, pen, theme, size, timeZone } = scene;
+  const y = size.rowsTop - 28;
+  const max = CARD_WIDTH - PAD * 2;
+  const say = (text: string, style: Partial<TextStyle> = {}, line = 0) =>
+    pen.text(text, PAD, y + line * 16, {
+      size: 14,
+      weight: 700,
+      max,
+      ...style,
+    });
+  if (shot.opening) {
+    say(
+      `${stepTime(replay, 0, timeZone)} to ${stepTime(replay, replay.steps.length - 1, timeZone)}`,
+      { color: theme.muted, weight: 600 },
+    );
+    return;
+  }
+  if (plan.featured === null) {
+    if (shot.caption === null && !shot.final) return;
+    const step = shot.caption ?? shot.step;
+    const [first, second] = rankedGroups(
+      replay,
+      plan.groups[step] ?? [],
+      step,
+      null,
+    );
+    const leader = first && replay.vips[first[0] ?? 0];
+    if (!first || !leader || leader.rank[step] === null) return;
+    if (second && replay.vips[second[0] ?? 0]?.rank[step] === leader.rank[step])
+      return;
+    const who = first.map((index) => replay.vips[index]?.name).join(" & ");
+    const verb = shot.final
+      ? first.length > 1
+        ? "finish on top"
+        : "finishes on top"
+      : first.length > 1
+        ? "take the lead"
+        : "takes the lead";
+    const room = max - pen.width(` ${verb}`, { size: 14, weight: 700 });
+    say(`${pen.fit(who, { size: 14, weight: 700, max: room })} ${verb}`, {
+      color: theme.vip(first[0] ?? 0),
+    });
+    return;
+  }
+  const vip = replay.vips[plan.featured];
+  if (shot.final && vip) {
+    const { status, mood } = replayPanel(replay, vip, shot.step);
+    say(status ?? "", { color: toneColor(theme, mood) });
+    return;
+  }
+  const point = vip?.turningPoints.find(({ step }) => step === shot.caption);
+  if (!point) return;
+  const { title, detail } = turningText(replay, point);
+  const used = say(title);
+  if (!detail) return;
+  const style = { size: 12.5, weight: 400, color: theme.muted };
+  if (used + 8 + pen.width(detail, style) <= max)
+    pen.text(detail, PAD + used + 8, y, style);
+  else say(detail, style, 1);
+}
+
+/** The ranks, one row for each distinct lineup, sliding as they change places. */
+function ranks(scene: Scene, shot: GifShot, shown: number[], settle: boolean) {
+  const { replay, plan, pen, theme, size } = scene;
+  const top = size.rowsTop;
+  const head = { size: 10.5, weight: 600, color: theme.muted } as const;
+  pen.text("VIPs", PAD, top - 6, head);
+  pen.text("RANK", RANK_RIGHT, top - 6, { ...head, align: "right" });
+  pen.text("VS CASH", CARD_WIDTH - PAD, top - 6, { ...head, align: "right" });
+
+  let y = top;
+  const rows = rankedGroups(
+    replay,
+    plan.groups[shot.step] ?? [],
+    shot.step,
+    plan.featured,
+  ).map((group) => {
+    const names = size.names(group);
+    const height = names.length * LINE_HEIGHT + size.pad * 2;
+    const row = { group, names, height, target: y };
+    y += height;
+    return row;
+  });
+  for (const row of rows) {
+    for (const vip of row.group) {
+      const from = shown[vip] ?? row.target;
+      shown[vip] =
+        settle || Math.abs(row.target - from) < 2
+          ? row.target
+          : (from + row.target) / 2;
+    }
+  }
+  const featured = (group: number[]) =>
+    plan.featured !== null && group.includes(plan.featured);
+  // The featured row last, so it stays on top while rows cross.
+  for (const { group, names, height } of [...rows].sort(
+    (a, b) => Number(featured(a.group)) - Number(featured(b.group)),
+  )) {
+    const vip = groupHead(group, plan.featured);
+    const at = shown[vip] ?? top;
+    const mine = featured(group);
+    const margin = replay.vips[vip]
+      ? marginAt(replay, replay.vips[vip], shot.step)
+      : null;
+    const rank = replay.vips[vip]?.rank[shot.step] ?? null;
+    const weight = mine ? 700 : 500;
+    const base = at + size.pad + 13;
+    if (mine) pen.box(8, at + 1, CARD_WIDTH - 16, height - 2, 6, theme.raised);
+    pen.dot(
+      PAD + 5,
+      at + size.pad + 8,
+      5,
+      mine ? toneColor(theme, marginTone(margin)) : theme.vip(vip),
+    );
+    names.forEach((line, index) =>
+      pen.text(line, PAD + 16, base + index * LINE_HEIGHT, {
+        size: NAME_SIZE,
+        weight,
+      }),
+    );
+    pen.text(
+      rank === null ? "–" : `#${rank.toLocaleString("en-US")}`,
+      RANK_RIGHT,
+      base,
+      { size: NAME_SIZE, weight, align: "right" },
+    );
+    pen.text(
+      margin === null ? "No score" : marginWord(margin),
+      CARD_WIDTH - PAD,
+      base,
+      {
+        size: NAME_SIZE,
+        weight: 600,
+        color: toneColor(theme, marginTone(margin)),
+        align: "right",
+      },
+    );
+  }
+}
+
+/** The GIF's frames for one replay, sized before there is a canvas to draw them on. */
+export function replayCard(
+  replay: Replay,
+  plan: GifPlan,
+  timeZone: string,
+  measure: Pen,
+) {
+  const size = layout(replay, plan, measure);
+  return {
+    width: CARD_WIDTH,
+    height: size.height,
+    /** Draw shots in order on the pen given: the rank rows slide from frame to frame. */
+    on(pen: Pen) {
+      const scene = { replay, plan, pen, theme: THEME, size, timeZone };
+      const drawing = chartFor(scene);
+      const shown: number[] = [];
+      /** `settle` puts the rank rows straight where they belong. */
+      return (shot: GifShot, settle = false) => {
+        pen.box(0, 0, CARD_WIDTH, size.height, 0, THEME.background);
+        header(scene);
+        if (plan.featured === null) raceHeading(scene, shot);
+        else panel(scene, shot, plan.featured);
+        plot(scene, drawing, shot);
+        caption(scene, shot);
+        ranks(scene, shot, shown, settle);
+      };
+    },
+  };
+}

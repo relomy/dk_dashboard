@@ -28,23 +28,30 @@ export function marginAt(
 const DAY_MS = 20 * 3_600_000;
 
 /** A local time in two parts; `day` is null unless the replay runs over several days. */
-export function timeParts(replay: Replay, iso: string) {
+export function timeParts(replay: Replay, iso: string, timeZone?: string) {
   const first = replay.steps[0]?.at ?? iso;
   const last = replay.steps.at(-1)?.at ?? iso;
   const days = Date.parse(last) - Date.parse(first) > DAY_MS;
   const date = new Date(iso);
   return {
-    day: days ? date.toLocaleDateString("en-US", { weekday: "short" }) : null,
+    day: days
+      ? date.toLocaleDateString("en-US", { weekday: "short", timeZone })
+      : null,
     clock: date.toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
+      timeZone,
     }),
   };
 }
 
-/** "7:15 PM" in local time, with the weekday when the replay runs over several days. */
-export function timeLabel(replay: Replay, iso: string): string {
-  const { day, clock } = timeParts(replay, iso);
+/** "7:15 PM", local unless a zone is named, with the weekday when the replay runs over several days. */
+export function timeLabel(
+  replay: Replay,
+  iso: string,
+  timeZone?: string,
+): string {
+  const { day, clock } = timeParts(replay, iso, timeZone);
   return day === null ? clock : `${day} ${clock}`;
 }
 
@@ -56,8 +63,8 @@ export const startsLate = (replay: Replay) =>
   Date.parse(replay.steps[0]?.at ?? "") - Date.parse(replay.startTime) >
     LATE_MS;
 
-export const stepTime = (replay: Replay, step: number) =>
-  timeLabel(replay, replay.steps[step]?.at ?? "");
+export const stepTime = (replay: Replay, step: number, timeZone?: string) =>
+  timeLabel(replay, replay.steps[step]?.at ?? "", timeZone);
 
 /** The last step of a file that saw the contest end: the only place "Final" is said. */
 const isFinalStep = (replay: Replay, step: number) =>

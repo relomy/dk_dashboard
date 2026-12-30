@@ -153,6 +153,11 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
 - Switching VIP keeps the time. The VIP and the time are in the address, so a link opens at the same moment.
 - A hatched stretch is one with no snapshots: nothing is drawn there. A finished replay is tagged Final. One that stops
   before the contest ended says so and calls nothing final.
+- **Save GIF**, under the chart of a finished replay that saw the contest end, makes a 13-second animated GIF to post
+  elsewhere: **Everyone** races all the VIPs as equals, **Feature** follows the chosen VIP with the others behind. VIPs
+  whose lineups hold the same players share one line and row. It pauses on up to four lead changes or turning points and
+  ends on the result. It is made in your browser, always in the Dark theme, with times in your zone. A computer downloads
+  it; a phone that can share files offers Share GIF instead.
 
 ### Following a running contest
 
