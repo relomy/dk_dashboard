@@ -18,14 +18,18 @@ export function manifestWindowPaths(
   };
 }
 
-/** The snapshots of several manifests merged, one per `snapshot_at` (the first listed wins), newest first. */
+/**
+ * The snapshots of several manifests merged, one per `snapshot_at` (the first listed wins), newest first.
+ * One with no sports, which holds only upcoming contests, has nothing to look back at and is left out.
+ */
 export function snapshotsNewestFirst(
   ...lists: ManifestSnapshotSummary[][]
 ): ManifestSnapshotSummary[] {
   const seen = new Set<string>();
   const unique: ManifestSnapshotSummary[] = [];
   for (const item of lists.flat()) {
-    if (seen.has(item.snapshot_at)) continue;
+    if (item.sports_present.length === 0 || seen.has(item.snapshot_at))
+      continue;
     seen.add(item.snapshot_at);
     unique.push(item);
   }

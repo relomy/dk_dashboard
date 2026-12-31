@@ -222,7 +222,7 @@ describe("runProdCheck", () => {
     );
   });
 
-  it("passes with a note when no sport could be checked", () => {
+  it("says nothing was checked when no sport could be checked", () => {
     const result = runProdCheck(["hockey", KEY], {
       source: source({ [KEY]: FIXTURE }),
       env: {},
@@ -233,7 +233,26 @@ describe("runProdCheck", () => {
     expect(result.output).toContain(
       "No sport was checked, so there is nothing to fail",
     );
-    expect(result.output).toContain("PASS");
+    expect(result.output).toContain("NOTHING CHECKED");
+    expect(result.output).not.toContain("PASS");
+  });
+
+  it("says nothing was checked for a snapshot with no sports", () => {
+    const empty = withSnapshot((snapshot) => {
+      snapshot.sports = {};
+    });
+
+    const result = runProdCheck([KEY], {
+      source: source({ [KEY]: empty }),
+      env: {},
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.output).toContain(
+      "The snapshot has no sports, so nothing was checked.",
+    );
+    expect(result.output).toMatch(/^NOTHING CHECKED$/m);
+    expect(result.output).not.toContain("PASS");
   });
 
   it("prints the exact login command and reads nothing when the Cloudflare login is missing", () => {

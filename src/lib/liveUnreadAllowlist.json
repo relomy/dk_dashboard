@@ -45,5 +45,14 @@
   "sports.*.primary_contest.selection_reason.selected_from_candidate_count": "Producer bookkeeping on how the primary contest was picked; nothing to show",
   "sports.*.primary_contest.selection_reason.tie_breakers[]": "Producer bookkeeping on how the primary contest was picked; nothing to show",
   "sports.*.status": "Data freshness (Status), shown by the app shell's sport tabs, not the Live model",
-  "sports.*.updated_at": "Data freshness, shown by Health and History, not the Live model"
+  "sports.*.updated_at": "Data freshness, shown by Health and History, not the Live model",
+  "upcoming_contests.*.contest_id": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.contest_key": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.draftkings_sport": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.draftkings_url": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.name": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.start_time": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.vips[]": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.vips_checked_at": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model",
+  "upcoming_contests.*.vips_complete": "The upcoming contest, read by the Live page's upcoming tab (lib/liveDay), not the Live model"
 }

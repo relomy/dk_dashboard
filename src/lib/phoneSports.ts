@@ -3,6 +3,7 @@
  * warning, VIPs cashing, cash line and how much of the slate has been played.
  */
 import { normalizeContestState } from "./contestDisplay";
+import { startPhrase } from "./dayWords";
 import { formatPoints } from "./format";
 import type { LiveSnapshot, LiveSport } from "./interpretedSnapshot";
 import {
@@ -12,13 +13,14 @@ import {
   startText,
   type LiveGame,
 } from "./liveGames";
+import { upcomingOf, upcomingSports, type UpcomingContest } from "./liveDay";
 import { minutesLabel } from "./livePlayers";
 import type { GameStatus } from "./liveModelTypes";
 import { resolvePrimaryContest, type LiveModel } from "./liveModel";
 import { baseSport } from "./playerCard";
 import { numberOrNull } from "./playerPool";
 import { sportLabel } from "./recentStandings";
-import { describeFreshness } from "./snapshotStatus";
+import { describeFreshness, isSnapshotOld } from "./snapshotStatus";
 import type { ContestState, SportStatus } from "./types";
 
 /** In the order the sheet lists them. */
@@ -39,6 +41,8 @@ export interface PhoneSport {
   line: string | null;
   /** Stale or failed data, in words. */
   warning: "Stale data" | "Data error" | null;
+  /** The sport's upcoming contest, beside what `line` says of the one in `sports`; null without one. */
+  next: string | null;
   /** A game is on: the live dot. */
   live: boolean;
   /** "1 of 4 cashing"; null without VIPs or a cash line, and before the start. */
@@ -223,12 +227,49 @@ function standingsOf(
   };
 }
 
+/** "Starts today 3:00 PM", or the wait for first scores once that has passed. */
+function upcomingLine(entry: UpcomingContest, now: number): string {
+  return Date.parse(entry.start_time) > now
+    ? `Starts ${startPhrase(entry.start_time, now)}`
+    : "Waiting for first scores";
+}
+
+/** The upcoming contest beside a sport's own game line. */
+function nextLine(entry: UpcomingContest, now: number): string {
+  return Date.parse(entry.start_time) > now
+    ? `Next: ${startPhrase(entry.start_time, now)}`
+    : "Next: waiting for first scores";
+}
+
+/** A sport the snapshot has only as an upcoming contest. */
+function awaitedSport(
+  key: string,
+  entry: UpcomingContest,
+  now: number,
+  stale: boolean,
+): PhoneSport {
+  return {
+    key,
+    label: phoneSportLabel(key),
+    phase: "upcoming",
+    line: upcomingLine(entry, now),
+    next: null,
+    warning: stale ? "Stale data" : null,
+    live: false,
+    cashing: null,
+    cashLine: null,
+    progress: [],
+  };
+}
+
 function phoneSport(
   key: string,
   sport: LiveSport,
   status: SportStatus,
   snapshotAt: string,
   model: LiveModel | null,
+  next: UpcomingContest | null,
+  now: number,
 ): PhoneSport {
   const configured = sport.primary_contest;
   const contest = configured
@@ -254,6 +295,7 @@ function phoneSport(
             snapshotAt,
           )
         : null),
+    next: next ? nextLine(next, now) : null,
     warning,
     live: running?.live ?? false,
     ...standingsOf(model, phase),
@@ -261,24 +303,38 @@ function phoneSport(
   };
 }
 
-/** Every sport of the snapshot, in the sheet's order: live, upcoming, finished, then the rest. */
+/** Every sport of the snapshot, its upcoming ones included, in the sheet's order: live, upcoming, finished, then the rest. */
 export function buildPhoneSports(
   snapshot: LiveSnapshot,
   now: number,
   modelFor: (sport: string) => LiveModel | null,
 ): PhoneSport[] {
   const statuses = describeFreshness(snapshot, now).sports;
-  return Object.entries(snapshot.sports)
-    .map(([key, sport]) =>
-      phoneSport(
-        key,
-        sport,
-        statuses[key] ?? "ok",
-        snapshot.snapshot_at,
-        modelFor(key),
-      ),
-    )
-    .sort(
-      (a, b) => SPORT_PHASES.indexOf(a.phase) - SPORT_PHASES.indexOf(b.phase),
-    );
+  const present = Object.entries(snapshot.sports).map(([key, sport]) =>
+    phoneSport(
+      key,
+      sport,
+      statuses[key] ?? "ok",
+      snapshot.snapshot_at,
+      modelFor(key),
+      upcomingOf(snapshot, key, now),
+      now,
+    ),
+  );
+  const awaited = upcomingSports(snapshot, now).flatMap((key) => {
+    const entry = upcomingOf(snapshot, key, now);
+    return entry && !snapshot.sports[key]
+      ? [
+          awaitedSport(
+            key,
+            entry,
+            now,
+            isSnapshotOld(snapshot.snapshot_at, now),
+          ),
+        ]
+      : [];
+  });
+  return [...present, ...awaited].sort(
+    (a, b) => SPORT_PHASES.indexOf(a.phase) - SPORT_PHASES.indexOf(b.phase),
+  );
 }

@@ -58,7 +58,10 @@ it("has inputs to check", () => {
 });
 
 it("runs on every producer golden envelope", () => {
-  const goldens = Object.keys(GOLDENS).map((path) => path.split("/").pop());
+  // A golden with no sports has no Live view; `liveDay.test.ts` covers it.
+  const goldens = Object.entries(GOLDENS)
+    .filter(([, raw]) => Object.keys(asSupportedSnapshot(raw).sports).length)
+    .map(([path]) => path.split("/").pop());
   expect(
     goldens.length,
     "run `npm run contract:sync` to fetch the producer goldens",

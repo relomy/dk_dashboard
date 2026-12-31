@@ -63,19 +63,6 @@ export function formatToPar(value: number | null): string {
   return formatSigned(value);
 }
 
-/**
- * How long before `nowIso` the `thenIso` instant was, as "9h ago" / "3d ago" / "just now" (under a minute).
- * Null when either timestamp is unparseable. A `thenIso` after `nowIso` reads "just now".
- */
-export function formatAge(thenIso: string, nowIso: string): string | null {
-  const then = Date.parse(thenIso);
-  const now = Date.parse(nowIso);
-  if (Number.isNaN(then) || Number.isNaN(now)) return null;
-  const minutes = Math.floor(Math.max(0, now - then) / 60_000);
-  if (minutes < 1) return "just now";
-  return `${formatSpan(minutes)} ago`;
-}
-
 /** A span of whole minutes in its largest unit, rounded down: "45m", "2h" or "3d". */
 function formatSpan(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;

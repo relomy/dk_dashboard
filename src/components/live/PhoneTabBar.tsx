@@ -16,16 +16,17 @@ const EASE =
 
 /**
  * The phone's floating tab bar: one flat colour, a highlight that slides to the active tab, and icons only
- * after scrolling down. The labels stay in each link's name.
+ * after scrolling down. The labels stay in each link's name. Without `view` and `searchFor` every tab is
+ * unavailable: the contest has no live data to show.
  */
 export function PhoneTabBar({
   view,
   searchFor,
 }: {
-  view: LiveView;
-  searchFor: (view: LiveView) => string;
+  view?: LiveView;
+  searchFor?: (view: LiveView) => string;
 }) {
-  const shrunk = useShrinkOnScroll(view);
+  const shrunk = useShrinkOnScroll(view ?? "none");
   const active = TABS.findIndex((tab) => tab.view === view);
   return (
     <>
@@ -47,6 +48,7 @@ export function PhoneTabBar({
       >
         <span
           aria-hidden="true"
+          hidden={!view}
           className={cn(
             "absolute inset-y-1 left-0 w-1/4 px-1 transition-transform",
             EASE,
@@ -60,39 +62,57 @@ export function PhoneTabBar({
             )}
           />
         </span>
-        {TABS.map(({ view: tab, label, icon: Icon }) => (
-          <Link
-            key={tab}
-            to={{ search: searchFor(tab) }}
-            aria-current={view === tab ? "page" : undefined}
-            className={cn(
-              // The bar floats on the page, so the focus ring is drawn inside.
-              "relative flex min-h-11 flex-col items-center justify-center rounded-[18px] text-[11px] transition-colors [--focus-offset:-2px] motion-reduce:transition-none",
-              view === tab
-                ? "font-semibold text-foreground"
-                : "text-muted-foreground",
-            )}
-          >
-            <Icon
-              className={cn(
-                "size-5 transition-transform",
-                EASE,
-                view === tab && "-translate-y-px scale-[1.08]",
-                view === tab && tab === "vips" && "fill-current",
-              )}
-              aria-hidden="true"
-            />
-            <span
-              className={cn(
-                "overflow-hidden leading-4 transition-all",
-                EASE,
-                shrunk ? "max-h-0 opacity-0" : "max-h-4 opacity-100",
-              )}
+        {TABS.map(({ view: tab, label, icon: Icon }) => {
+          const className = cn(
+            // The bar floats on the page, so the focus ring is drawn inside.
+            "relative flex min-h-11 flex-col items-center justify-center rounded-[18px] text-[11px] transition-colors [--focus-offset:-2px] motion-reduce:transition-none",
+            view === tab
+              ? "font-semibold text-foreground"
+              : "text-muted-foreground",
+            !searchFor && "opacity-45",
+          );
+          const content = (
+            <>
+              <Icon
+                className={cn(
+                  "size-5 transition-transform",
+                  EASE,
+                  view === tab && "-translate-y-px scale-[1.08]",
+                  view === tab && tab === "vips" && "fill-current",
+                )}
+                aria-hidden="true"
+              />
+              <span
+                className={cn(
+                  "overflow-hidden leading-4 transition-all",
+                  EASE,
+                  shrunk ? "max-h-0 opacity-0" : "max-h-4 opacity-100",
+                )}
+              >
+                {label}
+              </span>
+            </>
+          );
+          return searchFor ? (
+            <Link
+              key={tab}
+              to={{ search: searchFor(tab) }}
+              aria-current={view === tab ? "page" : undefined}
+              className={className}
             >
-              {label}
+              {content}
+            </Link>
+          ) : (
+            <span
+              key={tab}
+              role="link"
+              aria-disabled="true"
+              className={className}
+            >
+              {content}
             </span>
-          </Link>
-        ))}
+          );
+        })}
       </nav>
     </>
   );

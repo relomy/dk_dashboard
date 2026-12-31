@@ -109,15 +109,18 @@ function Name({
 /**
  * The phone top bar's sport: its name and game line, which open the sheet of all sports and can be swiped,
  * and the slate's progress line. `current` is the page's sport; a page without one reads "DK/LIVE".
+ * `hideGame` drops the line and progress of a contest the page is not about; a data warning stays.
  */
 export function SportSwitcher({
   snapshot,
   now,
   current,
+  hideGame,
 }: {
   snapshot: LiveSnapshot | undefined;
   now: number;
   current: string | null;
+  hideGame: boolean;
 }) {
   const [open, setOpen] = useHistorySheet();
   const [slide, setSlide] = useState<{ key: string; from: 1 | -1 } | null>(
@@ -148,6 +151,11 @@ export function SportSwitcher({
     void navigate(hrefFor(next.key));
   });
 
+  const shown =
+    sport && hideGame
+      ? { ...sport, line: null, live: false, progress: [] }
+      : sport;
+
   return (
     <>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -163,7 +171,7 @@ export function SportSwitcher({
             className="group flex min-h-11 min-w-0 flex-1 touch-pan-y flex-col items-start justify-center text-left select-none"
           >
             <Name
-              sport={sport}
+              sport={shown}
               label={current ? phoneSportLabel(current) : "DK/LIVE"}
               others={current ? sports.length - (sport ? 1 : 0) : 0}
               from={slide && slide.key === sport?.key ? slide.from : null}
@@ -182,7 +190,7 @@ export function SportSwitcher({
           }}
         />
       </Sheet>
-      {sport ? <SlateProgress segments={sport.progress} /> : null}
+      {shown ? <SlateProgress segments={shown.progress} /> : null}
     </>
   );
 }

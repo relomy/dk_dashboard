@@ -23,6 +23,11 @@ function hasLiveContest(sport: FreshnessInput["sports"][string]): boolean {
   return sport.contests.some((contest) => contest.state === "live");
 }
 
+/** Four producer runs without a snapshot. `now` is epoch ms. */
+export function isSnapshotOld(snapshotAt: string, now: number): boolean {
+  return now - Date.parse(snapshotAt) >= SNAPSHOT_STALE_AFTER_MS;
+}
+
 /**
  * The one place that decides when snapshot data is stale. `now` is epoch ms.
  * A sport is `error` if the producer says so, else `stale` if the producer says
@@ -44,7 +49,7 @@ export function describeFreshness(
       status = "error";
     } else if (
       sport.status === "stale" ||
-      (live && parsed && now - timestamp >= SNAPSHOT_STALE_AFTER_MS)
+      (live && isSnapshotOld(snapshot.snapshot_at, now))
     ) {
       status = "stale";
     }

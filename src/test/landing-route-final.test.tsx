@@ -2,24 +2,34 @@ import { screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { APP_READY, load, renderApp, stubApi } from "./landingRouteTestKit";
 
-it("marks a completed primary contest as Final with its start time when completion is unknown", async () => {
+// Days are worded from the reader's clock, so the clock is pinned and the times are local.
+async function finalMarker(change: (contest: Contest) => void, now: Date) {
   const snapshot = load();
   snapshot.sports.cfb.contests[0].state = "completed";
+  change(snapshot.sports.cfb.contests[0]);
   stubApi(snapshot);
   renderApp("/live/cfb");
+  // Over the kit's own pin, before the marker first mounts.
+  vi.spyOn(Date, "now").mockReturnValue(now.getTime());
+  return screen.findByLabelText(/contest state/i, undefined, APP_READY);
+}
 
-  const marker = await screen.findByLabelText(
-    /contest state/i,
-    undefined,
-    APP_READY,
+type Contest = ReturnType<typeof load>["sports"]["cfb"]["contests"][number];
+
+const local = (day: number, hour: number) => new Date(2026, 9, day, hour);
+
+it("marks a completed primary contest as Final and names the day it started", async () => {
+  const marker = await finalMarker(
+    (contest) => {
+      contest.start_time = local(3, 19).toISOString();
+    },
+    local(4, 12),
   );
+
   expect(within(marker).getByText("Final")).toBeInTheDocument();
-  expect(marker.querySelector("time")).toHaveAttribute(
-    "datetime",
-    "2026-10-03T16:00:00Z",
+  expect(marker.querySelector("time")).toHaveTextContent(
+    "Last night, Sat Oct 3",
   );
-  // Age is measured to the snapshot's time (20:48:31Z), not the wall clock.
-  expect(within(marker).getByText("started 4h ago")).toBeInTheDocument();
   // The completed contest's standings render in full.
   expect(
     screen.getByRole("navigation", { name: /live views/i }),
@@ -29,43 +39,27 @@ it("marks a completed primary contest as Final with its start time when completi
   ).toBeInTheDocument();
 });
 
-it("shows the completion time on the Final marker when the snapshot has one", async () => {
-  const snapshot = load();
-  snapshot.sports.cfb.contests[0].state = "completed";
-  snapshot.sports.cfb.contests[0].completed_at = "2026-10-03T20:30:00Z";
-  stubApi(snapshot);
-  renderApp("/live/cfb");
-
-  const marker = await screen.findByLabelText(
-    /contest state/i,
-    undefined,
-    APP_READY,
+it("names only the date of a final from before yesterday", async () => {
+  const marker = await finalMarker(
+    (contest) => {
+      contest.start_time = local(1, 19).toISOString();
+    },
+    local(4, 12),
   );
-  expect(within(marker).queryByText(/started/i)).not.toBeInTheDocument();
-  expect(marker.querySelector("time")).toHaveAttribute(
-    "datetime",
-    "2026-10-03T20:30:00Z",
-  );
-  expect(within(marker).getByText("18m ago")).toBeInTheDocument();
+  expect(marker.querySelector("time")).toHaveTextContent(/^Thu Oct 1$/);
 });
 
-it("measures the Final age to the current time when the snapshot time is unusable", async () => {
-  const snapshot = load();
-  snapshot.sports.cfb.contests[0].state = "completed";
-  snapshot.snapshot_at = "not a date";
-  stubApi(snapshot);
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-04T01:00:00Z") });
-  try {
-    renderApp("/live/cfb");
-    const marker = await screen.findByLabelText(
-      /contest state/i,
-      undefined,
-      APP_READY,
-    );
-    expect(within(marker).getByText(/9h ago/)).toBeInTheDocument();
-  } finally {
-    vi.useRealTimers();
-  }
+it("names the completion's day when the start time is missing", async () => {
+  const marker = await finalMarker(
+    (contest) => {
+      Object.assign(contest, { start_time: null });
+      contest.completed_at = local(4, 1).toISOString();
+    },
+    local(4, 12),
+  );
+  expect(marker.querySelector("time")).toHaveTextContent(
+    "Earlier today, Sun Oct 4",
+  );
 });
 
 it.each(["players", "vips", "trains", "leverage"])(

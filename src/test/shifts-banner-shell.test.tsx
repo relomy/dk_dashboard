@@ -184,6 +184,31 @@ describe("the Shifts banner in the app shell", () => {
     ).toBeInTheDocument();
   });
 
+  it("is not above an upcoming contest that the Live page shows instead", async () => {
+    const { client } = renderShell("/live/nfl?contest=9");
+    await screen.findByText("live page");
+    const next = cashedIn("EmpireMaker2");
+    await poll(client, next);
+    expect(await row()).toBeInTheDocument();
+
+    await poll(client, {
+      ...next,
+      upcoming_contests: {
+        nfl: {
+          contest_id: "9",
+          contest_key: "nfl:9",
+          draftkings_sport: "NFL",
+          draftkings_url: "https://www.draftkings.com/contest/gamecenter/9#/",
+          name: "next",
+          start_time: "2026-10-04T23:00:00Z",
+          vips: [],
+          vips_complete: true,
+        },
+      },
+    });
+    await vi.waitFor(() => expect(banner()).toBeNull());
+  });
+
   it("is shown to a friend too", async () => {
     role = "friend";
     const { client } = renderShell("/live/nfl");

@@ -47,6 +47,9 @@ Notes:
 - To check the game strip and its filter, use the synthetic snapshot with `games[]` in every state. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-games.json npm run dev`,
   then open `/live/nfl`.
+- To check the Today and Last night tabs, use the synthetic snapshot with an upcoming contest beside a final. It is not a producer capture:
+  `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-upcoming.json npm run dev`,
+  then open `/live/nba?contest=300700`. Its start is far off; change `upcoming_contests.nba.start_time` to a minute or two ahead for the countdown, or to just past for the wait for first scores.
 - In mock mode, auth backend calls are bypassed and the app uses a synthetic local `friend` session.
 
 ## Authentication model

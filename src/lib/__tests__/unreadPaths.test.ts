@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { liveUnreadPaths } from "../liveUnreadPaths";
+import upcomingBesideFinal from "../../../contract/goldens/upcoming_beside_final.json";
+import { LIVE_UNREAD_ALLOWLIST, liveUnreadPaths } from "../liveUnreadPaths";
 import type { Snapshot } from "../types";
 import { asSupportedSnapshot } from "./supportedSnapshot";
 import {
@@ -101,4 +102,16 @@ describe("the Live unread-field check", () => {
       "liveUnreadPaths needs a snapshot interpreted by the snapshot module (interpretSnapshot); got a raw object",
     );
   });
+});
+
+it("reads any sport's upcoming entry, and an empty VIP list, as the same fields", () => {
+  const snapshot = structuredClone(upcomingBesideFinal) as unknown as Snapshot;
+  const entry = snapshot.upcoming_contests!.nba;
+  snapshot.upcoming_contests!.nfl = { ...entry, vips: [] };
+  entry.vips = [];
+
+  const unread = liveUnreadPaths(asSupportedSnapshot(snapshot), "nba");
+
+  expect(unread).toContain("upcoming_contests.*.vips[]");
+  expect(unallowlistedPaths(unread, LIVE_UNREAD_ALLOWLIST)).toEqual([]);
 });

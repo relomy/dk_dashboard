@@ -60,6 +60,11 @@ state.
 The one contest per sport chosen as the focus of the live sweat view.
 _Avoid_: main contest, featured contest
 
+**Upcoming contest**:
+A Sport's next Contest, published before it has live data: its name, start time and
+the VIPs entered. It stays upcoming after its start until its first scores arrive.
+_Avoid_: next contest, pending contest
+
 **Field**:
 All entrants in a contest. When narrowed to the tracked subset, that subset is
 the Watchlist, not the field.
