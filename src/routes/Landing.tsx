@@ -9,6 +9,7 @@ import {
   findMyLiveLineup,
   readLastViewedSport,
 } from "../lib/landing";
+import { upcomingSports } from "../lib/liveDay";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { describeFreshness } from "../lib/snapshotStatus";
 
@@ -33,7 +34,11 @@ function Landing() {
   const lastViewed = readLastViewedSport();
   const { hasLiveStale } = describeFreshness(snapshot, now);
   if (hasLiveStale) {
-    if (lastViewed && snapshot.sports[lastViewed]) {
+    if (
+      lastViewed &&
+      (snapshot.sports[lastViewed] ||
+        upcomingSports(snapshot, now).includes(lastViewed))
+    ) {
       return <Navigate to={`/live/${lastViewed}`} replace />;
     }
     const updatedAt = new Date(snapshot.snapshot_at);
@@ -59,7 +64,7 @@ function Landing() {
     return <Navigate to={`/live/${mine.sport}?${search}`} replace />;
   }
 
-  const sport = chooseLandingSport(snapshot, lastViewed);
+  const sport = chooseLandingSport(snapshot, lastViewed, now);
   if (!sport) {
     return (
       <PageMessage>No sports available in the latest snapshot.</PageMessage>

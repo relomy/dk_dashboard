@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "../../hooks/useMediaQuery";
-import { formatAge, formatPoints } from "../../lib/format";
+import { useSnapshotClock } from "../../hooks/useSnapshotClock";
+import { finalDayInFull } from "../../lib/dayWords";
+import { formatPoints } from "../../lib/format";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
 import { ReplayLink } from "../replay/ReplayLink";
 import TopBarSlot from "../TopBarSlot";
@@ -35,25 +37,15 @@ function formatSnapshotTime(iso: string): string {
 const FINAL_MARKER_HEIGHT = "2.25rem";
 
 /**
- * Marks a completed contest as Final with one statement: "Final · 9h ago" from its completion time. When the
- * snapshot has no completion time the age is measured from the start and labelled so ("Final · started 12h ago"),
- * rather than passed off as time since finishing. Age is measured from the snapshot's time (the current time
- * when the snapshot's is unusable). Other states, cancelled included, show nothing.
+ * Marks a completed contest as Final and names its day: "Final · Last night, Wed Dec 30", from its start,
+ * so a final left on the page is not read as today's. Without a start time its completion names the day.
+ * Other states, cancelled included, show nothing.
  */
-function FinalMarker({
-  contest,
-  snapshotAt,
-}: {
-  contest: LiveModel["contest"];
-  snapshotAt: string;
-}) {
+function FinalMarker({ contest }: { contest: LiveModel["contest"] }) {
+  const now = useSnapshotClock();
   if (contest.state !== "completed") return null;
-  const finishTime = contest.completedAt ?? contest.startTime;
-  const startedOnly = contest.completedAt == null;
-  const age = finishTime
-    ? (formatAge(finishTime, snapshotAt) ??
-      formatAge(finishTime, new Date().toISOString()))
-    : null;
+  const time = contest.startTime ?? contest.completedAt ?? null;
+  const day = finalDayInFull(time, now);
   return (
     <div
       role="group"
@@ -63,12 +55,10 @@ function FinalMarker({
       <span className="rounded-sm bg-muted px-1.5 py-0.5 font-semibold tracking-widest uppercase">
         Final
       </span>
-      {age ? (
-        <span className="text-muted-foreground">
-          <time dateTime={finishTime ?? undefined}>
-            {startedOnly ? `started ${age}` : age}
-          </time>
-        </span>
+      {day ? (
+        <time dateTime={time ?? undefined} className="text-muted-foreground">
+          {day}
+        </time>
       ) : null}
       {/* As tall as the row, taking the border's pixel so the row doesn't grow. */}
       <ReplayLink
@@ -239,13 +229,13 @@ function CommandCenter({
         <TopBarReadout model={model} />
       </TopBarSlot>
       {isPhone && games.length > 0 ? <GameTicker {...strip} /> : null}
-      <FinalMarker contest={model.contest} snapshotAt={model.snapshotAt} />
+      <FinalMarker contest={model.contest} />
 
       <div
         className={cn(
           "grid md:grid-cols-[256px_minmax(0,1fr)] xl:grid-cols-[256px_minmax(0,1fr)_320px]",
           // The Final marker sits above the grid, so the grid gives up its height (0px when there is no marker).
-          "xl:h-[calc(100vh-37px-var(--final-marker-height))]",
+          "xl:h-[calc(100vh-37px-var(--final-marker-height)-var(--day-tabs-height,0px)-var(--link-notice-height,0px))]",
         )}
       >
         {isPhone ? null : (

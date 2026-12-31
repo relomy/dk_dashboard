@@ -215,3 +215,9 @@ Not a producer capture: the list of replays the Contests page reads in mock mode
 relomy/dk_results#498, version 1. Each item's VIPs and margins are taken from the last step of the matching
 `results/replay/<contest_id>.json`. Some start times and names are changed, so the list has several days and two long
 names that differ only at the end.
+
+## `snapshots/live-mock-upcoming.json`
+
+Not a producer capture: `contract/goldens/upcoming_beside_final.json` with the upcoming contest's `start_time` moved to
+2030, so it stays upcoming. Load it with
+`VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-upcoming.json npm run dev`.

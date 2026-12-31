@@ -176,7 +176,12 @@ function checkSnapshot(
   }
   if (skipped.length > 0) lines.push("", ...skipped.map((line) => `  ${line}`));
   if (checkedCount === 0)
-    lines.push("", "No sport was checked, so there is nothing to fail.");
+    lines.push(
+      "",
+      sportsIn(snapshot).length === 0
+        ? "The snapshot has no sports, so nothing was checked."
+        : "No sport was checked, so there is nothing to fail.",
+    );
   const warnings = presenceWarningsOf(snapshot);
   lines.push("", ...presenceWarningLines(warnings));
   const outcome: ProdCheckOutcome = !ok
@@ -184,7 +189,8 @@ function checkSnapshot(
     : warnings.length > 0
       ? "producer"
       : "pass";
-  lines.push("", outcome === "pass" ? "PASS" : "FAIL");
+  const passed = checkedCount === 0 ? "NOTHING CHECKED" : "PASS";
+  lines.push("", outcome === "pass" ? passed : "FAIL");
   return {
     exitCode: outcome === "pass" ? 0 : 1,
     outcome,
@@ -211,7 +217,7 @@ function checkSport(
   if (!snapshot.sports?.[sport]) {
     return {
       kind: "skipped",
-      reason: `not in the snapshot (it has ${sportsIn(snapshot).join(", ")})`,
+      reason: `not in the snapshot (it has ${sportsIn(snapshot).join(", ") || "no sports"})`,
     };
   }
   const built = buildLiveModel(snapshot, sport);

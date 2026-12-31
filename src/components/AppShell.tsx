@@ -6,6 +6,7 @@ import { useIsPhone } from "../hooks/useMediaQuery";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { readLastViewedSport } from "../lib/landing";
+import { upcomingSports } from "../lib/liveDay";
 import { describeFreshness } from "../lib/snapshotStatus";
 import ShiftsBanner from "./shifts/ShiftsBanner";
 import ShiftsEntry from "./shifts/ShiftsEntry";
@@ -33,12 +34,18 @@ function AppShell() {
   const now = useSnapshotClock();
   const isPhone = useIsPhone();
 
-  const tabs: SportTab[] =
-    outcome.kind === "ready"
-      ? Object.entries(describeFreshness(outcome.snapshot, now).sports).map(
-          ([sport, status]) => ({ sport, status }),
-        )
-      : [];
+  const tabs: SportTab[] = [];
+  if (outcome.kind === "ready") {
+    const statuses = describeFreshness(outcome.snapshot, now).sports;
+    const upcoming = upcomingSports(outcome.snapshot, now);
+    for (const sport of new Set([...Object.keys(statuses), ...upcoming])) {
+      tabs.push({
+        sport,
+        status: statuses[sport] ?? null,
+        upcoming: upcoming.includes(sport),
+      });
+    }
+  }
   const currentSport = sportFromPath(pathname);
   // The sport the Shifts feed follows and its entry point links to: the one on screen, else the last-viewed one.
   const shiftsSport =

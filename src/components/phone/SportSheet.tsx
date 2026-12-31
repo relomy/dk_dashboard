@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SPORT_PHASES, type PhoneSport } from "../../lib/phoneSports";
 import { SheetContent, SheetTitle } from "../ui/sheet";
@@ -52,6 +52,12 @@ export function SportSheet({
                     {sport.label}
                   </span>
                   <GameLine sport={sport} className="text-[13px]" />
+                  {sport.next === null ? null : (
+                    <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                      <Clock aria-hidden="true" className="size-3 shrink-0" />
+                      <span className="truncate">{sport.next}</span>
+                    </span>
+                  )}
                 </span>
                 {sport.cashLine === null ? null : (
                   <span className="shrink-0 text-right text-[13px] text-muted-foreground">

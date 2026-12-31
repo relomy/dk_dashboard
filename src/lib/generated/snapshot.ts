@@ -265,6 +265,36 @@ export type ContestKey1 = string;
 export type SelectedAt = string;
 export type Status = "ok" | "stale" | "error";
 export type UpdatedAt2 = string;
+export type ContestId2 = string;
+/**
+ * As `contests[].contest_key` will be once the contest is live.
+ */
+export type ContestKey2 = string;
+/**
+ * As `sports.*.draftkings_sport`.
+ */
+export type DraftkingsSport1 = string;
+/**
+ * The contest's page on DraftKings.
+ */
+export type DraftkingsUrl = string;
+export type Name1 = string;
+/**
+ * Scheduled start, ISO 8601 UTC. It is in the past once started.
+ */
+export type StartTime2 = string;
+/**
+ * VIPs seen entered at the last read. Empty if none or not read.
+ */
+export type Vips = string[];
+/**
+ * ISO 8601 UTC time the entrant list was last read. Omitted when it has not been read.
+ */
+export type VipsCheckedAt = string;
+/**
+ * False when `vips` may be only some of the VIPs entered.
+ */
+export type VipsComplete = boolean;
 
 /**
  * A schema-3 live snapshot, keyed by lowercase sport name.
@@ -276,6 +306,7 @@ export interface SnapshotEnvelope {
   schema_version: SchemaVersion;
   snapshot_at: SnapshotAt;
   sports: Sports;
+  upcoming_contests?: UpcomingContests;
 }
 /**
  * A presence rule the snapshot broke: the field left blank and the rule that expected it filled.
@@ -284,6 +315,9 @@ export interface PresenceWarning {
   path: Path;
   rule: Rule;
 }
+/**
+ * Empty only when `upcoming_contests` is present.
+ */
 export interface Sports {
   [k: string]: SportPayload;
 }
@@ -560,4 +594,24 @@ export interface PrimaryContest {
  */
 export interface SelectionReason {
   [k: string]: unknown;
+}
+/**
+ * Each sport's contest that has no live data yet, keyed as `sports` is; a sport may be in either or both. Omitted when there is none.
+ */
+export interface UpcomingContests {
+  [k: string]: UpcomingContest;
+}
+/**
+ * A sport's contest before its live data: still to start, or just started and not yet in `sports`.
+ */
+export interface UpcomingContest {
+  contest_id: ContestId2;
+  contest_key: ContestKey2;
+  draftkings_sport: DraftkingsSport1;
+  draftkings_url: DraftkingsUrl;
+  name: Name1;
+  start_time: StartTime2;
+  vips: Vips;
+  vips_checked_at?: VipsCheckedAt;
+  vips_complete: VipsComplete;
 }

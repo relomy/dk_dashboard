@@ -10,6 +10,7 @@ import {
   phoneSportLabel,
   type PhoneSport,
 } from "../../lib/phoneSports";
+import { chosenTab, liveDay, SLATE_PARAM } from "../../lib/liveDay";
 import { Sheet, SheetTrigger } from "../ui/sheet";
 import { GameLine } from "./GameLine";
 import { SlateProgress } from "./SlateProgress";
@@ -107,6 +108,28 @@ function Name({
 }
 
 /**
+ * The bar's game line and progress belong to the contest in `sports`; on the Today tab the page is
+ * about the upcoming one, so only a data warning stays.
+ */
+function barSport(
+  sport: PhoneSport | null,
+  snapshot: LiveSnapshot | undefined,
+  now: number,
+  path: string,
+  params: URLSearchParams,
+): PhoneSport | null {
+  if (!sport || !snapshot || !path.startsWith("/live/")) return sport;
+  const { shows } = liveDay(snapshot, sport.key, {
+    now,
+    link: params.get("contest"),
+    tab: chosenTab(params.get(SLATE_PARAM)),
+  });
+  return shows === "today"
+    ? { ...sport, line: null, live: false, progress: [] }
+    : sport;
+}
+
+/**
  * The phone top bar's sport: its name and game line, which open the sheet of all sports and can be swiped,
  * and the slate's progress line. `current` is the page's sport; a page without one reads "DK/LIVE".
  */
@@ -148,6 +171,8 @@ export function SportSwitcher({
     void navigate(hrefFor(next.key));
   });
 
+  const shown = barSport(sport, snapshot, now, pathname, params);
+
   return (
     <>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -163,7 +188,7 @@ export function SportSwitcher({
             className="group flex min-h-11 min-w-0 flex-1 touch-pan-y flex-col items-start justify-center text-left select-none"
           >
             <Name
-              sport={sport}
+              sport={shown}
               label={current ? phoneSportLabel(current) : "DK/LIVE"}
               others={current ? sports.length - (sport ? 1 : 0) : 0}
               from={slide && slide.key === sport?.key ? slide.from : null}
@@ -182,7 +207,7 @@ export function SportSwitcher({
           }}
         />
       </Sheet>
-      {sport ? <SlateProgress segments={sport.progress} /> : null}
+      {shown ? <SlateProgress segments={shown.progress} /> : null}
     </>
   );
 }

@@ -15,6 +15,11 @@ import { useHistoryTimeline } from "../hooks/useHistoryTimeline";
 import { config } from "../lib/env";
 import { formatHistoryTimestampForUrl } from "../lib/time";
 
+const noSnapshotsText = (listed: number) =>
+  listed === 0
+    ? "No snapshots with contests yet."
+    : "No snapshots match these filters.";
+
 function History() {
   const navigate = useNavigate();
   const { activeProfile } = useProfiles();
@@ -111,26 +116,28 @@ function History() {
       );
     }
 
+    // The latest snapshot may hold only upcoming contests, which History does not list.
+    const newest = timeline.snapshots[0]?.snapshot_at;
+
     return (
       <DataPage
         title="History"
         actions={
           <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (!timeline.latest.snapshotAt) {
-                  return;
+            {newest ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  void navigate(
+                    `/history/${formatHistoryTimestampForUrl(newest)}`,
+                  )
                 }
-                void navigate(
-                  `/history/${formatHistoryTimestampForUrl(timeline.latest.snapshotAt)}`,
-                );
-              }}
-            >
-              Jump to latest
-            </Button>
+              >
+                Jump to latest
+              </Button>
+            ) : null}
             {timeline.yesterdayManifestPath ? (
               <Button
                 type="button"
@@ -191,7 +198,7 @@ function History() {
 
         {filteredSnapshots.length === 0 ? (
           <p className="text-muted-foreground">
-            No snapshots match these filters.
+            {noSnapshotsText(timeline.snapshots.length)}
           </p>
         ) : (
           <ul

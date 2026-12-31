@@ -1,3 +1,4 @@
+import { upcomingSports } from "./liveDay";
 import { resolvePrimaryContest } from "./liveModel";
 import { buildPerVipIndex, resolveVipMetricMatchKey } from "./perVipKeys";
 import { numberOrNull } from "./playerPool";
@@ -57,11 +58,13 @@ function findLatestCompletedSport(
 /**
  * The sport the home page opens on: the first sport whose primary contest is live, then the sport whose
  * primary contest completed most recently, then the last-viewed sport if the snapshot still has it, then
- * the first sport. Cancelled contests never count as completed. Null only when the snapshot has no sports.
+ * the first sport. A sport with only an upcoming contest comes after those in `sports`, soonest first.
+ * Cancelled contests never count as completed. Null only when the snapshot has neither.
  */
 export function chooseLandingSport(
   snapshot: Snapshot,
   lastViewed: string | null,
+  now: number,
 ): string | null {
   const sports = Object.keys(snapshot.sports);
 
@@ -73,9 +76,10 @@ export function chooseLandingSport(
   const latestCompletedSport = findLatestCompletedSport(snapshot, sports);
   if (latestCompletedSport) return latestCompletedSport;
 
-  if (lastViewed && sports.includes(lastViewed)) return lastViewed;
+  const all = [...sports, ...upcomingSports(snapshot, now)];
+  if (lastViewed && all.includes(lastViewed)) return lastViewed;
 
-  return sports[0] ?? null;
+  return all[0] ?? null;
 }
 
 /**
