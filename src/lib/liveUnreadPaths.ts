@@ -15,6 +15,20 @@ import { leafPaths, readPaths, type UnreadAllowlist } from "./unreadPaths";
 export const LIVE_UNREAD_ALLOWLIST: UnreadAllowlist = allowlist;
 
 /**
+ * `upcoming_contests` is keyed by sport and read outside the Live model, so one entry covers every
+ * sport: a sport with no data of its own is checked too. An empty VIP list is the same field as a
+ * full one, and an empty section has no field.
+ */
+function anySportUpcoming(path: string): string[] {
+  if (path === "upcoming_contests") return [];
+  return [
+    path
+      .replace(/^upcoming_contests\.[^.]+/, "upcoming_contests.*")
+      .replace(/^(upcoming_contests\.\*\.vips)$/, "$1[]"),
+  ];
+}
+
+/**
  * The paths a snapshot emits for one sport that building its Live model never reads (#42).
  * "Read" means read by `buildLiveModel` while it runs: the Live view's components and presentation
  * helpers (`groupSwing` and the like) see only the model, never the snapshot.
@@ -68,7 +82,7 @@ export function liveUnreadPaths(
       .map(collapse),
   );
   const prefix = `sports.${sport}`;
-  return [...unread]
+  return [...new Set([...unread].flatMap(anySportUpcoming))]
     .map((path) =>
       path === prefix || path.startsWith(`${prefix}.`)
         ? `sports.*${path.slice(prefix.length)}`

@@ -73,8 +73,18 @@ describe("the live page with an upcoming contest", () => {
         .getByRole("link", { name: /starts in/i })
         .click();
     });
-    expect(location()).toBe("/live/nba?slate=today");
+    expect(location()).toBe("/live/nba?tab=upcoming&next=300700");
     expect(upcoming()).toHaveTextContent("10h");
+  });
+
+  it("says the data is stale when the feed has stalled", async () => {
+    clock(-10);
+    const snapshot = golden();
+    snapshot.snapshot_at = new Date(START - 60 * MINUTE).toISOString();
+    await renderLive(snapshot, "/live/nba?contest=300700");
+
+    expect(upcoming()).toHaveTextContent("Stale data. Last update");
+    expect(upcoming()).not.toHaveTextContent("updates by itself");
   });
 
   it("moves from countdown to waiting to live on a page left open", async () => {

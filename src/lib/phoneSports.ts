@@ -20,7 +20,7 @@ import { resolvePrimaryContest, type LiveModel } from "./liveModel";
 import { baseSport } from "./playerCard";
 import { numberOrNull } from "./playerPool";
 import { sportLabel } from "./recentStandings";
-import { describeFreshness } from "./snapshotStatus";
+import { describeFreshness, isSnapshotOld } from "./snapshotStatus";
 import type { ContestState, SportStatus } from "./types";
 
 /** In the order the sheet lists them. */
@@ -246,6 +246,7 @@ function awaitedSport(
   key: string,
   entry: UpcomingContest,
   now: number,
+  stale: boolean,
 ): PhoneSport {
   return {
     key,
@@ -253,7 +254,7 @@ function awaitedSport(
     phase: "upcoming",
     line: upcomingLine(entry, now),
     next: null,
-    warning: null,
+    warning: stale ? "Stale data" : null,
     live: false,
     cashing: null,
     cashLine: null,
@@ -323,7 +324,14 @@ export function buildPhoneSports(
   const awaited = upcomingSports(snapshot, now).flatMap((key) => {
     const entry = upcomingOf(snapshot, key, now);
     return entry && !snapshot.sports[key]
-      ? [awaitedSport(key, entry, now)]
+      ? [
+          awaitedSport(
+            key,
+            entry,
+            now,
+            isSnapshotOld(snapshot.snapshot_at, now),
+          ),
+        ]
       : [];
   });
   return [...present, ...awaited].sort(

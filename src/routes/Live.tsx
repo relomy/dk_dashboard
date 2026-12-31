@@ -11,7 +11,7 @@ import { useRememberSport } from "../hooks/useRememberSport";
 import { useLiveModel } from "../hooks/useLiveModel";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
-import { chosenTab, liveDay, SLATE_PARAM, type LiveDay } from "../lib/liveDay";
+import { chosenTab, liveDay, type LiveDay } from "../lib/liveDay";
 import { withoutClocks } from "../lib/liveGames";
 import { describeFreshness } from "../lib/snapshotStatus";
 import type { LiveNotRenderableReason } from "../lib/liveModel";
@@ -107,7 +107,7 @@ function Live() {
       ? liveDay(snapshot, sportKey, {
           now,
           link: params.get("contest"),
-          tab: chosenTab(params.get(SLATE_PARAM)),
+          choice: chosenTab(params),
         })
       : null;
   const model = useMemo(() => {
@@ -129,14 +129,18 @@ function Live() {
     return <PageMessage>Snapshot not available.</PageMessage>;
   }
 
-  const upcoming = day.shows === "today" ? day.upcoming : null;
+  const upcoming = day.shows === "upcoming" ? day.upcoming : null;
   const showing = upcoming !== null || result.kind === "ready";
   let body;
   if (upcoming) {
     body = (
       <>
         <h1 className="sr-only">{title}</h1>
-        <UpcomingView contest={upcoming} now={now} />
+        <UpcomingView
+          contest={upcoming}
+          snapshotAt={outcome.snapshot.snapshot_at}
+          now={now}
+        />
         {isPhone ? (
           <>
             {/* Room for the floating tab bar. */}

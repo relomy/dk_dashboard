@@ -37,15 +37,19 @@ function formatSnapshotTime(iso: string): string {
 const FINAL_MARKER_HEIGHT = "2.25rem";
 
 /**
- * Marks a completed contest as Final and names its day: "Final · Last night, Wed Dec 30", from its start,
- * so a final left on the page is not read as today's. Without a start time its completion names the day.
- * Other states, cancelled included, show nothing.
+ * Marks a completed contest as Final and names its day: "Final · Last night, Wed Dec 30", so a final left
+ * on the page is not read as today's. Other states, cancelled included, show nothing.
  */
 function FinalMarker({ contest }: { contest: LiveModel["contest"] }) {
   const now = useSnapshotClock();
   if (contest.state !== "completed") return null;
-  const time = contest.startTime ?? contest.completedAt ?? null;
-  const day = finalDayInFull(time, now);
+  const day = finalDayInFull(
+    {
+      startTime: contest.startTime ?? null,
+      completedAt: contest.completedAt ?? null,
+    },
+    now,
+  );
   return (
     <div
       role="group"
@@ -56,8 +60,8 @@ function FinalMarker({ contest }: { contest: LiveModel["contest"] }) {
         Final
       </span>
       {day ? (
-        <time dateTime={time ?? undefined} className="text-muted-foreground">
-          {day}
+        <time dateTime={day.time} className="text-muted-foreground">
+          {day.words}
         </time>
       ) : null}
       {/* As tall as the row, taking the border's pixel so the row doesn't grow. */}
@@ -212,8 +216,8 @@ function CommandCenter({
       className={cn(
         // The phone's top bar is taller than the desktop's, so a short page is measured against it.
         isPhone
-          ? "min-h-[calc(100vh-var(--app-header-height,57px))]"
-          : "min-h-[calc(100vh-37px)]",
+          ? "min-h-[calc(100vh-var(--app-header-height,57px)-var(--day-tabs-height,0px)-var(--link-notice-height,0px))]"
+          : "min-h-[calc(100vh-37px-var(--day-tabs-height,0px)-var(--link-notice-height,0px))]",
         // Room for the floating tab bar.
         isPhone && "pb-[calc(5.5rem+env(safe-area-inset-bottom))]",
       )}

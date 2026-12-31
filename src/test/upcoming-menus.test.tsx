@@ -1,5 +1,5 @@
-import { fireEvent, screen, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 import { stubPhone } from "./liveHarness";
 import { renderApp, sportsSnapshot, stubApi } from "./appShellTestKit";
 
@@ -19,6 +19,10 @@ const snapshot = {
   ...sportsSnapshot,
   upcoming_contests: { nfl: entry("1", "nfl"), nhl: entry("2", "nhl") },
 };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 it("marks the sports with an upcoming contest in the tabs, one without data included", async () => {
   stubApi("friend", snapshot);
@@ -48,7 +52,18 @@ it("lists them in the phone's sport sheet", async () => {
   expect(within(sheet).getByRole("link", { name: /nfl/i })).toHaveTextContent(
     /Next: today/,
   );
-  vi.unstubAllGlobals();
+});
+
+it("keeps the start of a sport with only an upcoming contest on the phone bar", async () => {
+  stubPhone();
+  stubApi("friend", snapshot);
+  renderApp("/live/nhl");
+
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /^nhl/i })).toHaveTextContent(
+      /Starts today/,
+    ),
+  );
 });
 
 it("keeps the other contest's game line off the phone bar on Today", async () => {
@@ -70,5 +85,4 @@ it("keeps the other contest's game line off the phone bar on Today", async () =>
     ),
   );
   expect(bar).not.toHaveTextContent(/^NBA\+2, 2 other sports$/);
-  vi.unstubAllGlobals();
 });

@@ -17,13 +17,31 @@ const WAIT_FOR_SCORES_MS = 3 * 60 * 60 * 1000;
 const TURN_TO_TODAY_MS = 60 * 60 * 1000;
 
 /** The page's two tabs: the upcoming contest, and the one `sports` holds. */
-export type DayTab = "today" | "contest";
+export type DayTab = "upcoming" | "current";
 
-/** The URL's `slate` names the tab the reader chose; without it `liveDay` picks. */
-export const SLATE_PARAM = "slate";
+/** The tab the reader chose, and which upcoming contest it was chosen beside. */
+export interface TabChoice {
+  tab: DayTab;
+  beside: string;
+}
 
-export function chosenTab(value: string | null): DayTab | null {
-  return value === "today" || value === "contest" ? value : null;
+/** The URL names the choice; without one, or one made beside an earlier contest, `liveDay` picks. */
+export function chosenTab(params: URLSearchParams): TabChoice | null {
+  const tab = params.get("tab");
+  const beside = params.get("next");
+  return (tab === "upcoming" || tab === "current") && beside
+    ? { tab, beside }
+    : null;
+}
+
+export function tabSearch(
+  params: URLSearchParams,
+  { tab, beside }: TabChoice,
+): string {
+  const next = new URLSearchParams(params);
+  next.set("tab", tab);
+  next.set("next", beside);
+  return next.toString();
 }
 
 export interface LiveDay {
@@ -33,6 +51,7 @@ export interface LiveDay {
     id: string;
     state: ContestState;
     startTime: string | null;
+    completedAt: string | null;
   } | null;
   tabs: boolean;
   shows: DayTab;
@@ -52,6 +71,7 @@ function primaryOf(snapshot: LiveSnapshot, sport: string): LiveDay["contest"] {
         id: String(contest.contest_id),
         state: normalizeContestState(contest.state),
         startTime: contest.start_time || null,
+        completedAt: contest.completed_at || null,
       }
     : null;
 }
@@ -82,31 +102,36 @@ export function upcomingSports(snapshot: LiveSnapshot, now: number): string[] {
 }
 
 /**
- * The tabs show beside a final, or when a link names the upcoming contest while another is still
- * running. `tab` is the one the reader chose. Otherwise a link decides, and without one the upcoming
+ * The tabs show beside a contest that is not live, or when a link names the upcoming contest while
+ * another is. `choice` is the reader's. Otherwise a link decides, and without one the upcoming
  * contest takes over an hour before its start.
  */
 export function liveDay(
   snapshot: LiveSnapshot,
   sport: string,
-  { now, link, tab }: { now: number; link: string | null; tab: DayTab | null },
+  {
+    now,
+    link,
+    choice,
+  }: { now: number; link: string | null; choice: TabChoice | null },
 ): LiveDay {
   const upcoming = upcomingOf(snapshot, sport, now);
   const contest = primaryOf(snapshot, sport);
   const linked = upcoming !== null && link === upcoming.contest_id;
   const linkUnavailable = link !== null && !linked && link !== contest?.id;
   const day = { upcoming, contest, linkUnavailable };
-  if (!upcoming) return { ...day, tabs: false, shows: "contest" };
-  if (!contest) return { ...day, tabs: false, shows: "today" };
-  if (contest.state !== "completed" && !linked) {
-    return { ...day, tabs: false, shows: "contest" };
+  if (!upcoming) return { ...day, tabs: false, shows: "current" };
+  if (!contest) return { ...day, tabs: false, shows: "upcoming" };
+  if (contest.state === "live" && !linked) {
+    return { ...day, tabs: false, shows: "current" };
   }
   let shows: DayTab;
-  if (tab) shows = tab;
-  else if (linked) shows = "today";
-  else if (link === contest.id) shows = "contest";
+  if (choice?.beside === upcoming.contest_id) shows = choice.tab;
+  else if (linked) shows = "upcoming";
+  else if (link === contest.id) shows = "current";
   else {
-    shows = startedAt(upcoming) - now <= TURN_TO_TODAY_MS ? "today" : "contest";
+    const soon = startedAt(upcoming) - now <= TURN_TO_TODAY_MS;
+    shows = soon ? "upcoming" : "current";
   }
   return { ...day, tabs: true, shows };
 }

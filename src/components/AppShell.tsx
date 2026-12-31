@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, matchPath, Outlet, useLocation } from "react-router-dom";
+import {
+  Link,
+  matchPath,
+  Outlet,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { TopBarSlotContext } from "../context/TopBarSlotContext";
 import { useIsPhone } from "../hooks/useMediaQuery";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { readLastViewedSport } from "../lib/landing";
-import { upcomingSports } from "../lib/liveDay";
+import { chosenTab, liveDay, upcomingSports } from "../lib/liveDay";
+import type { LiveSnapshot } from "../lib/interpretedSnapshot";
 import { describeFreshness } from "../lib/snapshotStatus";
 import ShiftsBanner from "./shifts/ShiftsBanner";
 import ShiftsEntry from "./shifts/ShiftsEntry";
@@ -22,6 +29,26 @@ function sportFromPath(pathname: string): string | null {
   return match?.params.sport ?? null;
 }
 
+/**
+ * Whether the live page on screen shows the upcoming contest while `sports` holds another, whose game
+ * line and Shifts banner would then sit above it.
+ */
+function useOtherContestOffScreen(
+  snapshot: LiveSnapshot | undefined,
+  now: number,
+): boolean {
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const sport = matchPath("/live/:sport", pathname)?.params.sport;
+  if (!snapshot || !sport) return false;
+  const day = liveDay(snapshot, sport.toLowerCase(), {
+    now,
+    link: params.get("contest"),
+    choice: chosenTab(params),
+  });
+  return day.shows === "upcoming" && day.contest !== null;
+}
+
 /** Set on the shell to the sticky header's height, so a page can park its own sticky parts below the header. */
 const HEADER_HEIGHT_VAR = "--app-header-height";
 
@@ -33,6 +60,8 @@ function AppShell() {
   const outcome = useLatestSnapshot();
   const now = useSnapshotClock();
   const isPhone = useIsPhone();
+  const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
+  const offScreen = useOtherContestOffScreen(snapshot, now);
 
   const tabs: SportTab[] = [];
   if (outcome.kind === "ready") {
@@ -85,10 +114,9 @@ function AppShell() {
           {isPhone ? (
             <div className="flex h-14 items-center pr-1.5 pl-4">
               <SportSwitcher
-                snapshot={
-                  outcome.kind === "ready" ? outcome.snapshot : undefined
-                }
+                snapshot={snapshot}
                 now={now}
+                hideGame={offScreen}
                 current={currentSport}
               />
               {actions}
@@ -112,7 +140,7 @@ function AppShell() {
             </div>
           )}
         </header>
-        {matchPath("/shifts/:sport/*", pathname) ? null : (
+        {offScreen || matchPath("/shifts/:sport/*", pathname) ? null : (
           <ShiftsBanner sport={shiftsSport} />
         )}
         <TopBarSlotContext.Provider value={slot}>

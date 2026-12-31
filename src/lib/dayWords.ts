@@ -42,26 +42,50 @@ export function upcomingDay(startTime: string, now: number): string {
   return days < WEEK_DAYS ? weekday(start) : shortDate(start);
 }
 
-/** The finished tab's name: "Last night", "Earlier today", "Sunday" or "Dec 12". */
-export function finalDay(startTime: string | null, now: number): string {
-  const start = new Date(startTime ?? "");
-  if (Number.isNaN(start.getTime())) return "Last contest";
-  const days = daysFrom(start, now);
-  if (days >= 0) return "Earlier today";
-  if (days === -1) return "Last night";
-  return days > -WEEK_DAYS ? weekday(start) : shortDate(start);
+/** From this hour a start is an evening one, and "Last night" the next day. */
+const EVENING_HOUR = 17;
+
+/** When a finished or past contest ran. */
+export interface ContestTimes {
+  startTime: string | null;
+  completedAt: string | null;
 }
 
-/** A final's day in full: "Last night, Wed Dec 30", or only the date further back. Null without a time. */
-export function finalDayInFull(
-  time: string | null,
-  now: number,
-): string | null {
+/**
+ * The moment that names a contest's day: its start, or its finish once it ran more than a day, as a
+ * golf tournament does. Null without either time.
+ */
+function dayMoment({ startTime, completedAt }: ContestTimes) {
+  const start = Date.parse(startTime ?? "");
+  const end = Date.parse(completedAt ?? "");
+  const long = end - start > DAY_MS;
+  const time = long || Number.isNaN(start) ? completedAt : startTime;
   const at = new Date(time ?? "");
-  if (Number.isNaN(at.getTime())) return null;
-  const days = daysFrom(at, now);
-  if (days >= 0) return `Earlier today, ${date(at)}`;
-  return days === -1 ? `Last night, ${date(at)}` : date(at);
+  if (!time || Number.isNaN(at.getTime())) return null;
+  return { time, at, evening: !long && at.getHours() >= EVENING_HOUR };
+}
+
+/** The finished tab's name: "Last night", "Yesterday", "Earlier today", "Sunday" or "Dec 12". */
+export function finalDay(times: ContestTimes, now: number): string {
+  const moment = dayMoment(times);
+  if (!moment) return "Last contest";
+  const days = daysFrom(moment.at, now);
+  if (days >= 0) return "Earlier today";
+  if (days === -1) return moment.evening ? "Last night" : "Yesterday";
+  return days > -WEEK_DAYS ? weekday(moment.at) : shortDate(moment.at);
+}
+
+/** A final's day in full ("Last night, Wed Dec 30", or only the date further back) and its time. */
+export function finalDayInFull(
+  times: ContestTimes,
+  now: number,
+): { time: string; words: string } | null {
+  const moment = dayMoment(times);
+  if (!moment) return null;
+  const { time, at } = moment;
+  const recent = daysFrom(at, now) >= -1;
+  const words = recent ? `${finalDay(times, now)}, ${date(at)}` : date(at);
+  return { time, words };
 }
 
 /** "3:00 PM" today, else "Sun Jan 3, 3:00 PM". */

@@ -19,46 +19,45 @@ const day = (
   liveDay(snapshot, "nba", {
     now: NOON,
     link: null,
-    tab: null,
+    choice: null,
     ...options,
   });
 
 describe("liveDay", () => {
   it("shows the final first, then the upcoming contest from an hour before its start", () => {
-    expect(day()).toMatchObject({ tabs: true, shows: "contest" });
-    expect(day(beside(), { now: START - 3_600_001 }).shows).toBe("contest");
-    expect(day(beside(), { now: START - 3_600_000 }).shows).toBe("today");
-    expect(day(beside(), { now: START + 600_000 }).shows).toBe("today");
+    expect(day()).toMatchObject({ tabs: true, shows: "current" });
+    expect(day(beside(), { now: START - 3_600_001 }).shows).toBe("current");
+    expect(day(beside(), { now: START - 3_600_000 }).shows).toBe("upcoming");
+    expect(day(beside(), { now: START + 600_000 }).shows).toBe("upcoming");
   });
 
   it("opens the contest the link names, and lets the reader's tab win", () => {
     expect(day(beside(), { link: "300700" })).toMatchObject({
-      shows: "today",
+      shows: "upcoming",
       linkUnavailable: false,
     });
     expect(
       day(beside(), { link: "300500", now: START - 60_000 }),
-    ).toMatchObject({ shows: "contest", linkUnavailable: false });
-    expect(day(beside(), { link: "300700", tab: "contest" }).shows).toBe(
-      "contest",
-    );
+    ).toMatchObject({ shows: "current", linkUnavailable: false });
+    const choice = { tab: "current", beside: "300700" } as const;
+    expect(day(beside(), { link: "300700", choice }).shows).toBe("current");
   });
 
   it("says a link's contest is unavailable and picks as it would without one", () => {
     expect(day(beside(), { link: "1" })).toMatchObject({
       linkUnavailable: true,
-      shows: "contest",
+      shows: "current",
     });
     expect(day(alone(), { link: "1" })).toMatchObject({
       linkUnavailable: true,
-      shows: "today",
+      shows: "upcoming",
     });
   });
 
   it("shows an upcoming contest alone without tabs", () => {
     expect(day(alone())).toMatchObject({
       tabs: false,
-      shows: "today",
+      shows: "upcoming",
       contest: null,
     });
   });
@@ -69,11 +68,28 @@ describe("liveDay", () => {
 
     expect(day(running, { now: START - 60_000 })).toMatchObject({
       tabs: false,
-      shows: "contest",
+      shows: "current",
     });
     expect(day(running, { link: "300700" })).toMatchObject({
       tabs: true,
-      shows: "today",
+      shows: "upcoming",
+    });
+  });
+
+  it("ignores a tab chosen beside an earlier upcoming contest", () => {
+    const choice = { tab: "current", beside: "1" } as const;
+    expect(day(beside(), { now: START - 60_000, choice }).shows).toBe(
+      "upcoming",
+    );
+  });
+
+  it("lets a cancelled contest give way to the upcoming one", () => {
+    const cancelled = beside();
+    cancelled.sports.nba.contests[0].state = "cancelled";
+
+    expect(day(cancelled, { now: START - 60_000 })).toMatchObject({
+      tabs: true,
+      shows: "upcoming",
     });
   });
 
@@ -84,10 +100,11 @@ describe("liveDay", () => {
     contest.state = "live";
     live.sports.nba.primary_contest.contest_id = "300700";
 
-    expect(day(live, { link: "300700", tab: "today" })).toMatchObject({
+    const choice = { tab: "upcoming", beside: "300700" } as const;
+    expect(day(live, { link: "300700", choice })).toMatchObject({
       upcoming: null,
       tabs: false,
-      shows: "contest",
+      shows: "current",
       linkUnavailable: false,
     });
   });
@@ -104,7 +121,7 @@ describe("liveDay", () => {
     expect(day(old)).toMatchObject({
       upcoming: null,
       tabs: false,
-      shows: "contest",
+      shows: "current",
     });
   });
 });

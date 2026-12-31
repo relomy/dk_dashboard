@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { startPhrase, timeOfDay, timeUntil } from "../../lib/dayWords";
 import type { UpcomingContest } from "../../lib/liveDay";
+import { isSnapshotOld } from "../../lib/snapshotStatus";
 import { VipAvatar } from "./atoms";
 
 /** The VIPs seen entered. Without `vips_checked_at` the list was not read, so an empty one says nothing. */
@@ -51,12 +52,16 @@ function EnteredVips({
 /** A contest with no live data: the countdown before its start, then the wait for first scores. */
 export function UpcomingView({
   contest,
+  snapshotAt,
   now,
 }: {
   contest: UpcomingContest;
+  snapshotAt: string;
   now: number;
 }) {
   const until = timeUntil(contest.start_time, now);
+  // The feed publishes every run while a contest is ahead, so an old snapshot means it stalled.
+  const stale = isSnapshotOld(snapshotAt, now);
   return (
     <div className="mx-auto max-w-md">
       <section
@@ -66,6 +71,11 @@ export function UpcomingView({
         <span className="rounded-sm bg-foreground px-1.5 py-0.5 text-xs font-semibold tracking-widest text-background uppercase">
           {until ? "Upcoming" : "Started"}
         </span>
+        {stale ? (
+          <p role="status" className="mt-3 text-xs text-status-stale">
+            Stale data. Last update {timeOfDay(snapshotAt, now)}.
+          </p>
+        ) : null}
         {until ? (
           <>
             <p className="mt-3 text-5xl leading-tight font-bold tracking-tight tabular-nums">
@@ -81,8 +91,8 @@ export function UpcomingView({
               Waiting for first scores
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Started {timeOfDay(contest.start_time, now)}. This page updates by
-              itself.
+              Started {timeOfDay(contest.start_time, now)}.
+              {stale ? null : " This page updates by itself."}
             </p>
           </>
         )}
