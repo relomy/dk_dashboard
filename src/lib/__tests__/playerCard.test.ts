@@ -24,6 +24,7 @@ describe("slotChip", () => {
     ["RB", "orange"],
     ["WR", "pink"],
     ["TE", "lime"],
+    ["K", "teal"],
     ["FLEX", "slate"],
     ["DST", "purple"],
   ])("nfl %s is %s", (slot, hue) => {

@@ -6,6 +6,7 @@ export type PositionHue =
   | "slate"
   | "pink"
   | "purple"
+  | "teal"
   | "none";
 
 const NBA_HUES: Record<string, PositionHue> = {
@@ -24,6 +25,7 @@ const NFL_HUES: Record<string, PositionHue> = {
   RB: "orange",
   WR: "pink",
   TE: "lime",
+  K: "teal",
   FLEX: "slate",
   "S-FLEX": "slate",
   DST: "purple",

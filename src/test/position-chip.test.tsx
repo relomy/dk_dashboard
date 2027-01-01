@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { PositionChip } from "../components/live/cardAtoms";
 import { slotChip } from "../lib/liveModel";
+import { positionChip } from "../lib/playerList";
 
 describe("PositionChip", () => {
   it.each([
@@ -9,12 +10,18 @@ describe("PositionChip", () => {
     ["nba", "PG", "PG", "blue"],
     ["nfl", "DST", "DST", "purple"],
     ["cfb", "S-FLEX", "SFLX", "slate"],
+    ["nfl", "K", "K", "teal"],
     ["golf", "G", "G", "none"],
   ])("%s chip %s renders %s with hue %s", (sport, slot, text, hue) => {
     render(<PositionChip chip={slotChip(sport, slot)} />);
     const chip = screen.getByText(text);
     expect(chip).toHaveAttribute("data-hue", hue);
     expect(chip).not.toHaveAttribute("data-variant");
+  });
+
+  it("a Showdown kicker is teal", () => {
+    render(<PositionChip chip={positionChip("nflshowdown", "K")} />);
+    expect(screen.getByText("K")).toHaveAttribute("data-hue", "teal");
   });
 
   it("captain chip is the rainbow variant with no star", () => {
