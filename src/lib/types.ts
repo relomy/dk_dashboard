@@ -17,6 +17,7 @@ export type {
   VipLineupRow as VipLineup,
   VipLineupSlot,
   VipLineupSlot as VipLineupPlayerLive,
+  TrainSlot as TrainLineupSlot,
   LiveMetrics,
   ContestMetrics,
   DistanceToCash as ContestMetricsDistanceToCash,
@@ -57,16 +58,6 @@ export interface StandingsRow extends GeneratedStanding {
   ownership_remaining_total_pct?: number;
   is_cashing?: boolean;
 }
-/**
- * One slot of a train's `lineup` (relomy/dk_results#524). A hidden slot carries only `slot` and `is_locked`.
- */
-export interface TrainLineupSlot {
-  slot: string;
-  is_locked: boolean;
-  player_name?: string;
-  player_key?: string;
-  salary?: number;
-}
 export interface TrainCluster extends GeneratedTrain {
   cluster_id: string;
   cluster_rule?: string;
@@ -75,8 +66,6 @@ export interface TrainCluster extends GeneratedTrain {
   points?: number;
   pmr?: number;
   lineup_signature?: string;
-  /** In DraftKings' slot order; left out when the producer does not know every slot. */
-  lineup?: TrainLineupSlot[];
   entry_keys?: string[];
 }
 export interface OwnershipWatchlist extends GeneratedWatchlist {
