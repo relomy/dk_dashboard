@@ -28,6 +28,7 @@
   "sports.*.contests[].ownership_watchlist.ownership_remaining_total_pct": "Fallback field figure, read only when the threat metrics lack field_remaining_pct",
   "sports.*.contests[].sport": "Repeats the sport key the Live view is already scoped to",
   "sports.*.contests[].standings[].is_vip": "VIPs come from vip_lineups; standings rows are not marked as VIPs",
+  "sports.*.contests[].train_clusters[].lineup_signature": "Fallback lineup, read only for a Train without a usable structured lineup",
   "sports.*.contests[].standings[].remaining_salary": "No Live panel shows salary remaining yet",
   "sports.*.contests[].vip_lineups[].players_live[].is_live": "A lineup player's game status comes from the matched pool player's game_status; is_live repeats whether that player is active",
   "sports.*.draftkings_sport": "The DraftKings sport of the variant (GOLF for pgashowdown); the sport key already scopes the Live view and golf is still decided from a sport list. Reading it is #225",

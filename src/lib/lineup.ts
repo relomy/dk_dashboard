@@ -6,7 +6,7 @@ const LOCKED_MARKER = "LOCKED 🔒";
 export const LOCKED_LABEL = "Locked 🔒";
 
 // The only code that knows the producer's pipe-joined lineup_signature format.
-// Replace this when the feed emits a structured lineup (relomy/dk_results#155).
+// A train that carries a structured `lineup` does not need it; this is the fallback for one that does not.
 export function parseLineupSignature(
   signature: string | null | undefined,
 ): LineupSlot[] {

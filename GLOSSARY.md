@@ -281,7 +281,7 @@ _Avoid_: highlight, key play
 ### Trains and leverage
 
 **Train**:
-A group of entries riding the same, or nearly identical, lineup.
+A group of entries riding the same visible lineup, where only hidden players can differ.
 _Avoid_: cluster, stack
 
 **Train finder**:

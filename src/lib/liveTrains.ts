@@ -1,10 +1,10 @@
 import type { LiveContest as Contest } from "./interpretedSnapshot";
-import { parseLineupSignature, type LineupSlot } from "./lineup";
+import { LOCKED_LABEL, parseLineupSignature } from "./lineup";
+import { isCaptain } from "./lineupRules";
 import type {
   LiveLineupPlayer,
   LiveStandingsRow,
   LiveTrain,
-  LiveTrainCloseness,
   LiveTrains,
   LiveVipTrainOverlap,
   Section,
@@ -13,14 +13,19 @@ import {
   classifyGameStatus,
   cardClockText,
   clockOf,
-  lineupPlayerNames,
+  isSamePlayer,
+  lineupPlayerRefs,
+  lockedPlayer,
   matchupOf,
   nonEmptyString,
+  poolPlayerOf,
+  type PlayerRef,
+  type PoolIndex,
 } from "./livePlayers";
 import { isGolfSport } from "./liveGolf";
 import { available, UNAVAILABLE } from "./liveSections";
 import { numberOrNull, readValueIcon, liveGolfOf } from "./playerPool";
-import type { Player } from "./types";
+import type { TrainLineupSlot } from "./types";
 
 /** A VIP shares this many players or more with a Train before the VIP view points at it. */
 export const TRAIN_NOTICE_MIN_SHARED = 4;
@@ -53,18 +58,78 @@ export function closestTrain(
   };
 }
 
+/** One slot of a train's lineup, from its structured `lineup` or from its name-only signature. */
+interface TrainSlot {
+  /** As shown: trimmed, or the locked label. */
+  label: string;
+  locked: boolean;
+  /** What the pool is matched on, as sent. */
+  playerKey: string | null;
+  name: string;
+  /** Null from a signature, which names no slots. */
+  assigned: { slot: string; salary: number | null } | null;
+}
+
+function isLineupSlot(value: unknown): value is TrainLineupSlot {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Record<string, unknown>;
+  return (
+    !!nonEmptyString(entry.slot) &&
+    (entry.is_locked === true ||
+      (typeof entry.player_name === "string" && !!entry.player_name.trim()))
+  );
+}
+
+/** The structured `lineup` when every slot of it is usable, else the signature's names; never a mix. */
+function trainSlots(row: Record<string, unknown>): TrainSlot[] {
+  const lineup: unknown = row.lineup;
+  if (
+    Array.isArray(lineup) &&
+    lineup.length > 0 &&
+    lineup.every(isLineupSlot)
+  ) {
+    return lineup.map((entry) => {
+      const locked = entry.is_locked === true;
+      const name = locked ? "" : (entry.player_name ?? "");
+      return {
+        label: locked ? LOCKED_LABEL : name.trim(),
+        locked,
+        playerKey: locked ? null : nonEmptyString(entry.player_key),
+        name,
+        assigned: { slot: entry.slot, salary: numberOrNull(entry.salary) },
+      };
+    });
+  }
+  return parseLineupSignature(
+    typeof row.lineup_signature === "string" ? row.lineup_signature : null,
+  ).map(({ label, locked }) => ({
+    label,
+    locked,
+    playerKey: null,
+    name: label,
+    assigned: null,
+  }));
+}
+
 /**
- * A train's lineup as cards. Pool rows supply status, points, clock, stats and ownership; a name the pool lacks has none.
- * A train's `lineup_signature` carries names only, no slots, so the slot is the pool player's position.
+ * A train's lineup as cards. Pool rows supply status, points, clock, stats and ownership; a player the pool lacks has none.
+ * A structured lineup gives each slot and its salary. A Captain never takes the pool's salary, which is the Flex price.
+ * A signature carries names only, so there the slot is the pool player's position and the salary the pool's.
  * `rt_projection` exists only for VIP-held players, so a train player outside every VIP lineup has none.
  */
 function buildTrainPlayers(
-  lineup: LineupSlot[],
-  poolByName: Map<string, Player>,
+  lineup: TrainSlot[],
+  pool: PoolIndex,
   sport: string,
 ): LiveLineupPlayer[] {
-  return lineup.map((slot, index) => {
-    const player = slot.locked ? undefined : poolByName.get(slot.label);
+  return lineup.map((entry, index) => {
+    const key = `${index}-${entry.label}`;
+    const { assigned } = entry;
+    if (entry.locked) return lockedPlayer(key, assigned?.slot ?? "");
+    const player = poolPlayerOf(
+      { player_key: entry.playerKey ?? undefined, player_name: entry.name },
+      pool,
+    );
     const status = classifyGameStatus(player?.game_status);
     // A pre-game status is a start time the card does not repeat. A status that is no game status (golf's
     // tournament name) stays the clock, as it always was.
@@ -75,14 +140,15 @@ function buildTrainPlayers(
       : status === "pre-game"
         ? null
         : cardClockText(clockOf(player));
+    const slot =
+      assigned?.slot ?? player?.position ?? player?.roster_positions?.[0] ?? "";
+    const pooledSalary = numberOrNull(player?.salary);
     return {
-      key: `${index}-${slot.label}`,
-      slot: player
-        ? (player.position ?? player.roster_positions?.[0] ?? "")
-        : "",
-      name: slot.label,
-      playerKey: player?.player_key ?? null,
-      locked: slot.locked,
+      key,
+      slot,
+      name: entry.label,
+      playerKey: entry.playerKey ?? player?.player_key ?? null,
+      locked: false,
       team: nonEmptyString(player?.team),
       position: nonEmptyString(player?.position),
       gameInfo: nonEmptyString(player?.game_status),
@@ -93,20 +159,14 @@ function buildTrainPlayers(
       matchup: matchupOf(player),
       ownershipPct: numberOrNull(player?.ownership_pct),
       value: numberOrNull(player?.value),
-      salary: numberOrNull(player?.salary),
+      salary: assigned
+        ? (assigned.salary ?? (isCaptain({ slot }) ? null : pooledSalary))
+        : pooledSalary,
       valueIcon: readValueIcon(player?.value_icon),
       stats: golf ? null : nonEmptyString(player?.stats_text),
       liveGolf: liveGolfOf(player),
     };
   });
-}
-
-function buildTrainCloseness(
-  minShared: number | null,
-  slotCount: number,
-): LiveTrainCloseness | null {
-  if (minShared === null || slotCount === 0) return null;
-  return { minShared, slotCount, identical: minShared >= slotCount };
 }
 
 function minEntryKey(row: Record<string, unknown>): string | null {
@@ -167,7 +227,7 @@ function assignTrainIds(
  */
 export function buildTrains(
   contest: Contest,
-  poolByName: Map<string, Player>,
+  pool: PoolIndex,
   standings: Section<LiveStandingsRow[]>,
   sport: string,
 ): Section<LiveTrains> {
@@ -190,7 +250,7 @@ export function buildTrains(
       `vip-${index}`,
     name:
       lineup.display_name || lineup.entry_key || lineup.vip_entry_key || "VIP",
-    players: lineupPlayerNames(lineup),
+    players: lineupPlayerRefs(lineup),
   }));
 
   let rule: string | null = null;
@@ -208,29 +268,23 @@ export function buildTrains(
     const id = idsByRow.get(row) as string;
 
     rule ??= nonEmptyString(row.cluster_rule);
-    const lineup = parseLineupSignature(
-      typeof row.lineup_signature === "string" ? row.lineup_signature : null,
-    );
+    const slots = trainSlots(row);
     const entryKeys = Array.isArray(row.entry_keys)
       ? row.entry_keys.filter((key): key is string => typeof key === "string")
       : [];
-    const minSharedSlots = Number.isInteger(row.min_shared_slots)
-      ? (row.min_shared_slots as number)
-      : null;
-    const trainNames = new Set(
-      lineup.filter((slot) => !slot.locked).map((slot) => slot.label),
-    );
+    const structured = slots.some((slot) => slot.assigned);
+    const trainRefs: PlayerRef[] = slots
+      .filter((slot) => !slot.locked)
+      .map((slot) => ({ playerKey: slot.playerKey, name: slot.label }));
     rows.push({
       id,
       entries: row.user_count as number,
       rank: numberOrNull(row.rank),
       points: numberOrNull(row.points),
       pmr: numberOrNull(row.pmr),
-      lineup,
+      lineup: slots.map(({ label, locked }) => ({ label, locked })),
       entryKeys,
-      minSharedSlots,
-      closeness: buildTrainCloseness(minSharedSlots, lineup.length),
-      players: buildTrainPlayers(lineup, poolByName, sport),
+      players: buildTrainPlayers(slots, pool, sport),
       ridingNames: entryKeys.flatMap((key) => {
         const name = namesByEntryKey.get(key);
         return name === undefined ? [] : [name];
@@ -238,7 +292,17 @@ export function buildTrains(
       vipOverlaps: vipNames.map((vip) => ({
         key: vip.key,
         name: vip.name,
-        shared: [...vip.players].filter((name) => trainNames.has(name)).length,
+        // A signature has only names, so there two VIP players of one name count once.
+        shared: new Set(
+          vip.players
+            .filter((player) =>
+              trainRefs.some((ref) => isSamePlayer(player, ref)),
+            )
+            .map(
+              (player) =>
+                (structured ? player.playerKey : null) ?? player.name.trim(),
+            ),
+        ).size,
       })),
     });
   }

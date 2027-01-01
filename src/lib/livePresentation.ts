@@ -4,21 +4,10 @@ import {
   type GolferLiveGolf,
   type LiveLineupPlayer,
   type LivePoolPlayer,
-  type LiveTrainCloseness,
 } from "./liveModel";
 
-// How the Live views label and show what the view model holds: train closeness, lineup
+// How the Live views label and show what the view model holds: lineup
 // ownership and coverage, lineup groups and hidden values.
-
-/** "identical" when every slot is shared, else "share N of M"; null when the producer gave no `min_shared_slots`. */
-export function trainClosenessLabel(
-  closeness: LiveTrainCloseness | null,
-): string | null {
-  if (!closeness) return null;
-  return closeness.identical
-    ? "identical"
-    : `share ${closeness.minShared} of ${closeness.slotCount}`;
-}
 
 /** The slots whose ownership the summed lineup ownership covers: not locked ones, nor players without it. */
 function ownershipCovers(player: Pick<LiveLineupPlayer, "ownershipPct">) {

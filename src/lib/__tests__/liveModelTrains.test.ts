@@ -105,60 +105,6 @@ describe("trains", () => {
     ]);
   });
 
-  describe("closeness", () => {
-    function oneTrain(snapshot: Json, extra: Json = {}) {
-      contestOf(snapshot).train_clusters = [
-        {
-          cluster_id: "t1",
-          user_count: 19,
-          rank: 16,
-          lineup_signature: "A|B|C|D|E|F|G|H",
-          ...extra,
-        },
-      ];
-      const [train] = trainsOf(snapshot).rows;
-      if (!train) throw new Error("Expected a train");
-      return train;
-    }
-
-    it("reads the optional min_shared_slots against the lineup size", () => {
-      const train = oneTrain(load(), { min_shared_slots: 6 });
-
-      expect(train.minSharedSlots).toBe(6);
-      expect(train.closeness).toEqual({
-        minShared: 6,
-        slotCount: 8,
-        identical: false,
-      });
-    });
-
-    it("is identical when every slot is shared", () => {
-      expect(oneTrain(load(), { min_shared_slots: 8 }).closeness).toEqual({
-        minShared: 8,
-        slotCount: 8,
-        identical: true,
-      });
-    });
-
-    it("has no closeness when the producer omits min_shared_slots", () => {
-      const train = oneTrain(load());
-
-      expect(train.minSharedSlots).toBeNull();
-      expect(train.closeness).toBeNull();
-    });
-
-    it("ignores a min_shared_slots that is not a whole number, or that has no lineup to compare with", () => {
-      expect(
-        oneTrain(load(), { min_shared_slots: "six" }).closeness,
-      ).toBeNull();
-      expect(oneTrain(load(), { min_shared_slots: 5.5 }).closeness).toBeNull();
-      expect(
-        oneTrain(load(), { min_shared_slots: 6, lineup_signature: "" })
-          .closeness,
-      ).toBeNull();
-    });
-  });
-
   describe("lineup players", () => {
     function lineupOf(signature: string, players: Json[]) {
       const snapshot = load();
