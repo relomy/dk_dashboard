@@ -148,6 +148,36 @@ describe("the live page with an upcoming contest", () => {
     expect(upcoming()).not.toHaveTextContent("No VIPs entered");
   });
 
+  it.each([
+    ["a complete", true, "No VIPs entered. VIPs last checked", ""],
+    [
+      "an incomplete",
+      false,
+      "No VIPs found yet. VIPs last checked",
+      ". The check was incomplete",
+    ],
+  ])(
+    "words an empty list from %s check",
+    async (_, complete, before, after) => {
+      clock(60);
+      const snapshot = golden(upcomingOnly);
+      const entry = snapshot.upcoming_contests!.nba!;
+      entry.vips = [];
+      entry.vips_complete = complete;
+      // Read now, so the time shows without a date in every time zone.
+      entry.vips_checked_at = new Date().toISOString();
+      const checkedAt = new Date().toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      await renderLive(snapshot, "/live/nba");
+
+      expect(
+        within(upcoming()).getByText(/VIPs last checked/).textContent,
+      ).toBe(`${before} ${checkedAt}${after}`);
+    },
+  );
+
   it("says when the link's contest is unavailable and shows the current one", async () => {
     clock(600);
     await renderLive(golden(), "/live/nba?contest=999");

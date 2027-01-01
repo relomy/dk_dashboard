@@ -726,6 +726,17 @@
     }
   },
   "upcoming_contests": {
+    "nhl": {
+      "contest_id": "300705",
+      "contest_key": "nhl:300705",
+      "draftkings_sport": "NHL",
+      "draftkings_url": "https://www.draftkings.com/contest/gamecenter/300705#/",
+      "name": "NHL Single Entry $5 Double Up",
+      "start_time": "2027-01-02T00:10:00Z",
+      "vips": [],
+      "vips_complete": false,
+      "vips_checked_at": "2027-01-01T18:44:00Z"
+    },
     "nba": {
       "contest_id": "300700",
       "contest_key": "nba:300700",
