@@ -30,8 +30,8 @@ The remaining open sections are:
   supplemental; modeled Scorecard fields are inherited without overrides.
 - Standings rows: stable entry keys, figures, explicit cashing, ownership, and
   nullable monetary payouts are supplemental because the producer leaves rows open.
-- Train clusters: clustering, structured lineups, signatures, keys, and figures are supplemental
-  because the producer leaves cluster rows open.
+- Train clusters: clustering, signatures, keys, and figures are supplemental because the
+  producer leaves cluster rows open. The structured `lineup` and its slots are generated.
 - Ownership watchlists: entries, ownership totals, and timestamps remain supplemental
   because the producer leaves this object open.
 - Selection reasons: the producer leaves the object open. No dashboard field

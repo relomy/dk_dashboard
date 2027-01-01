@@ -139,15 +139,24 @@ export type Sport = string;
 export type Standings = StandingsRow[];
 export type StartTime = string;
 export type State = string;
-export type TrainClusters = TrainCluster[];
-export type DisplayName3 = string;
-export type EntryKey3 = string;
-export type IsLive = boolean;
+/**
+ * @minItems 1
+ */
+export type Lineup = [TrainSlot, ...TrainSlot[]];
 export type IsLocked = boolean;
 export type PlayerKey1 = string;
 export type PlayerName2 = string;
 export type Salary = number;
 export type Slot = string;
+export type TrainClusters = TrainCluster[];
+export type DisplayName3 = string;
+export type EntryKey3 = string;
+export type IsLive = boolean;
+export type IsLocked1 = boolean;
+export type PlayerKey2 = string;
+export type PlayerName3 = string;
+export type Salary1 = number;
+export type Slot1 = string;
 export type PlayersLive = VipLineupSlot[];
 export type Pmr = number;
 export type Points = number;
@@ -484,14 +493,33 @@ export interface StandingsRow {
   [k: string]: unknown;
 }
 /**
- * One train in `contest.train_clusters`: entries sharing points and pmr (same lineup, bar hidden pregame players).
+ * One train in `contest.train_clusters`: entries sharing points, pmr and visible lineup.
+ *
+ * Hidden pregame players may differ.
  *
  * `cluster_id` is unique within a contest and stable across snapshots while the train's entries are. Clusters that
  * would share an id keep it only for the one holding the smallest entry key; the others take
  * `sha1(lineup_signature + "|" + smallest entry key)[:12]`.
+ *
+ * `lineup` is one member's, in roster order, and is omitted when the full roster cannot be built. The others hold the
+ * same visible players and Captain, possibly in different slots or with different slots hidden.
  */
 export interface TrainCluster {
+  lineup?: Lineup;
   [k: string]: unknown;
+}
+/**
+ * One roster slot in a train's `lineup`.
+ *
+ * A revealed player carries `player_name`, spelled as in `players[]`, `player_key` when resolvable and the slot's own
+ * `salary` when known. A locked slot (a player DraftKings has not revealed) is `{slot, is_locked: true}`.
+ */
+export interface TrainSlot {
+  is_locked: IsLocked;
+  player_key?: PlayerKey1;
+  player_name?: PlayerName2;
+  salary?: Salary;
+  slot: Slot;
 }
 /**
  * One tracked VIP's lineup in `contest.vip_lineups`.
@@ -516,11 +544,11 @@ export interface VipLineupRow {
  */
 export interface VipLineupSlot {
   is_live?: IsLive;
-  is_locked?: IsLocked;
-  player_key?: PlayerKey1;
-  player_name: PlayerName2;
-  salary?: Salary;
-  slot: Slot;
+  is_locked?: IsLocked1;
+  player_key?: PlayerKey2;
+  player_name: PlayerName3;
+  salary?: Salary1;
+  slot: Slot1;
 }
 /**
  * One DraftKings Competition in the sport's draft group.
