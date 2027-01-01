@@ -2,7 +2,7 @@ import { formatPoints } from "./format";
 import { gameOf, KICKOFF_SPORTS } from "./lineupRows";
 import type { LiveModel, LivePoolPlayer } from "./liveModelTypes";
 import { cardClockText, clockOf } from "./livePlayers";
-import { FIRST_START, startSport } from "./panel";
+import { FIRST_START, firstStartKey } from "./panel";
 import { baseSport } from "./playerCard";
 
 // What the ownership panel leading Players says: a headline, one bar per player and the figures under
@@ -121,7 +121,7 @@ const kickoff = (sport: string) =>
 /** Football and soccer start at kickoff; other sports are worded as their VIPs panel words the start. */
 function opensText(model: LiveModel): string {
   if (kickoff(model.sport)) return "Ownership opens at kickoff";
-  const first = FIRST_START[startSport(model)];
+  const first = FIRST_START[firstStartKey(model)];
   return first === undefined
     ? "Ownership opens when games start"
     : `Ownership opens at ${first.replace("first", "the first")}`;
