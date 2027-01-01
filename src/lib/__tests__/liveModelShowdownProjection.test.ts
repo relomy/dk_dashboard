@@ -22,6 +22,7 @@ describe("Showdown golden train", () => {
     if (!captain) throw new Error("No Captain");
     const view = lineupView([captain], {
       sport: "nbashowdown",
+      golf: false,
       contestState: "live",
     });
 

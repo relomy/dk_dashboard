@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cell, golf, PATH } from "./liveGolfTestKit";
 import {
   load,
+  playerRow,
   playersTable,
   renderLive,
   stubPhone,
@@ -129,7 +130,7 @@ describe("golfers without Live golf", () => {
     expect(count()).not.toBeInTheDocument();
   });
 
-  it("treats every DraftKings golf sport the same", async () => {
+  it("shows the golf columns for a DraftKings golf sport under any sport key", async () => {
     const snapshot = golf();
     snapshot.sports.pgashowdown = snapshot.sports.golf;
     delete snapshot.sports.golf;
@@ -141,8 +142,26 @@ describe("golfers without Live golf", () => {
   });
 
   it("leaves a non-golf sport's table as it was", async () => {
-    await renderLive(load(), "/live/nfl");
+    const snapshot = load();
+    snapshot.sports.nfl.draftkings_sport = "NFL";
 
+    await renderLive(snapshot, "/live/nfl");
+
+    const headers = within(playersTable())
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).not.toContain("To par");
+    expect(headers).not.toContain("Thru");
+    expect(count()).not.toBeInTheDocument();
+  });
+
+  it("shows golf without golf columns when the snapshot has no draftkings_sport", async () => {
+    const snapshot = golf();
+    delete snapshot.sports.golf.draftkings_sport;
+
+    await renderLive(snapshot, PATH);
+
+    expect(playerRow("Scottie Scheffler")).toBeInTheDocument();
     const headers = within(playersTable())
       .getAllByRole("columnheader")
       .map((header) => header.textContent);

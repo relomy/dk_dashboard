@@ -9,7 +9,6 @@ import type {
 } from "./liveModelTypes";
 import { isSamePlayer } from "./livePlayers";
 import type { Fact } from "./panelFacts";
-import { baseSport } from "./playerCard";
 
 // What the Leverage view and the desktop rail both say: whether there is anything to compare, how a VIP
 // stands against the field, and which swing players the lineup in focus has.
@@ -49,8 +48,7 @@ export function isAllFinal({ contest, pool }: LiveModel): boolean {
 export function leverageState(
   model: LiveModel,
 ): "golf" | "upcoming" | "final" | "no-feed" | "compare" {
-  const sport = baseSport(model.sport);
-  if (sport === "golf" || sport === "pga") return "golf";
+  if (model.liveGolf) return "golf";
   if (model.contest.state === "upcoming") return "upcoming";
   if (isAllFinal(model)) return "final";
   const noField =

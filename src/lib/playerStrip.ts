@@ -1,5 +1,4 @@
 import { formatPointsShort } from "./format";
-import { isGolfSport } from "./liveGolf";
 import type { LiveModel, LivePoolPlayer } from "./liveModelTypes";
 import { notRevealed, wholeShares } from "./ownershipPanel";
 
@@ -99,7 +98,7 @@ function gameShares(model: LiveModel): PlayerStripView["games"] {
  * cut, and a pool with nothing owned.
  */
 export function playerStrip(model: LiveModel): PlayerStripView | null {
-  const { pool, vips, contest, sport } = model;
+  const { pool, vips, contest } = model;
   const vipCount = vips.length;
   const lineups = vips.filter((vip) => vip.players.length > 0).length;
   if (lineups === 0 || contest.state === "upcoming") return null;
@@ -108,7 +107,7 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
   const final = contest.state === "completed";
   const locked =
     !final &&
-    !isGolfSport(sport) &&
+    !model.liveGolf &&
     vips.some((vip) => vip.players.some((player) => player.locked));
   const hidden = locked || lineups < vipCount;
   const top = Math.max(0, ...pool.map((player) => player.points ?? 0));

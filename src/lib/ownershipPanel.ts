@@ -1,9 +1,8 @@
 import { formatPoints } from "./format";
 import { gameOf, KICKOFF_SPORTS } from "./lineupRows";
-import { isGolfSport } from "./liveGolf";
 import type { LiveModel, LivePoolPlayer } from "./liveModelTypes";
 import { cardClockText, clockOf } from "./livePlayers";
-import { FIRST_START } from "./panel";
+import { FIRST_START, startSport } from "./panel";
 import { baseSport } from "./playerCard";
 
 // What the ownership panel leading Players says: a headline, one bar per player and the figures under
@@ -85,7 +84,7 @@ export function wholeShares(parts: number[]): number[] {
  * locked slot in a tracked lineup shows that anything is hidden, and golf hides nothing.
  */
 export function notRevealed(model: LiveModel, owned: number): number {
-  if (isGolfSport(model.sport) || model.contest.state === "completed") return 0;
+  if (model.liveGolf || model.contest.state === "completed") return 0;
   if (!model.vips.some((vip) => vip.players.some((player) => player.locked)))
     return 0;
   const slots = Math.max(0, ...model.vips.map((vip) => vip.players.length));
@@ -120,9 +119,9 @@ const kickoff = (sport: string) =>
   baseSport(sport) === "soc" || KICKOFF_SPORTS.has(baseSport(sport));
 
 /** Football and soccer start at kickoff; other sports are worded as their VIPs panel words the start. */
-function opensText(sport: string): string {
-  if (kickoff(sport)) return "Ownership opens at kickoff";
-  const first = FIRST_START[baseSport(sport)];
+function opensText(model: LiveModel): string {
+  if (kickoff(model.sport)) return "Ownership opens at kickoff";
+  const first = FIRST_START[startSport(model)];
   return first === undefined
     ? "Ownership opens when games start"
     : `Ownership opens at ${first.replace("first", "the first")}`;
@@ -189,7 +188,7 @@ function beforeStart(model: LiveModel): OwnershipView {
   return view({
     status: time === null ? null : "Not started",
     headline: time ?? "Not started",
-    sub: opensText(model.sport),
+    sub: opensText(model),
     aside:
       players === 0
         ? null
@@ -255,7 +254,7 @@ function chartOf(
 
 /** The layout naming the most-owned player, for when there is nothing left to count down. */
 function mostOwned(model: LiveModel, final: boolean): OwnershipView {
-  const golf = isGolfSport(model.sport);
+  const golf = model.liveGolf !== null;
   const noun = golf ? "golfer" : "player";
   const status = final ? "Most owned, all final" : "Most owned";
   const known = model.pool.filter((player) => player.ownershipPct !== null);
@@ -295,10 +294,10 @@ export function ownershipPanel(
   model: LiveModel,
   { gameLine = true }: { gameLine?: boolean } = {},
 ): OwnershipView {
-  const { pool, contest, sport } = model;
+  const { pool, contest } = model;
   if (contest.state === "upcoming") return beforeStart(model);
   if (contest.state === "completed") return mostOwned(model, true);
-  if (isGolfSport(sport) || pool.every((player) => player.gameStatus === null))
+  if (model.liveGolf || pool.every((player) => player.gameStatus === null))
     return mostOwned(model, false);
 
   const bars = barsOf(pool, null);
@@ -315,7 +314,7 @@ export function ownershipPanel(
   const axis = figures.flatMap((figure, index) =>
     figure === 0 ? [] : [{ figure, label: labels[index] ?? "" }],
   );
-  const showdown = gameLine && /showdown$/i.test(sport);
+  const showdown = gameLine && /showdown$/i.test(model.sport);
   return view({
     status: (showdown ? showdownGame(model) : null) ?? "Games under way",
     // In play, not started and not revealed: what "Still to play" counts, not the unknown.
@@ -328,7 +327,7 @@ export function ownershipPanel(
       after: bars.length === 1 ? " player" : " players",
     },
     chart: chartOf(bars, hidden, axis, "player"),
-    reveal: kickoff(sport)
+    reveal: kickoff(model.sport)
       ? "Revealed at kickoff"
       : "Revealed as each game starts",
   });

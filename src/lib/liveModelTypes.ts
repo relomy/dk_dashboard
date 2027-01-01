@@ -257,7 +257,7 @@ export interface LiveModel {
   pool: LivePoolPlayer[];
   /** The slate's games; empty when the snapshot carries none. */
   games: LiveGame[];
-  /** Set on the golf sports, whose Players view shows the leaderboard; null on every other sport. */
+  /** Set on golf (the feed's `draftkings_sport` is `GOLF`), whose Players view shows the leaderboard; null on every other sport. */
   liveGolf: LiveGolfSummary | null;
   /**
    * The field's average ownership remaining per entry: the threat metrics' field remaining figure with its

@@ -5,20 +5,6 @@ import type { Player } from "./types";
 
 // Live golf: DataGolf's in-tournament state for the golfers of a golf sport's player pool.
 
-/** The snapshot's sport keys for DraftKings golf: the only sports whose players can carry Live golf. */
-const GOLF_SPORTS = new Set([
-  "golf",
-  "pgamain",
-  "pgaweekend",
-  "pgashowdown",
-  "weekendgolf",
-]);
-
-/** Whether a snapshot sport key is a DraftKings golf sport (trimmed, any case). */
-export function isGolfSport(sport: string): boolean {
-  return GOLF_SPORTS.has(sport.trim().toLowerCase());
-}
-
 /** DataGolf's data is called behind once it lags the snapshot by this much. */
 const BEHIND_AFTER_MINUTES = 15;
 
@@ -64,11 +50,12 @@ function projectedCut(
 
 /**
  * What the Players view says about Live golf: how many of the rows it lists lack it, how far
- * DataGolf's data lags the snapshot, and where the cut is likely to fall. Null for a sport without
- * golfers.
+ * DataGolf's data lags the snapshot, and where the cut is likely to fall. Null unless the sport's
+ * `draftkings_sport` is `GOLF`, so a non-null summary is what makes a sport golf. A snapshot built
+ * before the field existed has none, and is not golf.
  */
 export function summarizeLiveGolf(
-  sport: string,
+  draftkingsSport: string | undefined,
   {
     players,
     pool,
@@ -81,7 +68,7 @@ export function summarizeLiveGolf(
     snapshotAt: string;
   },
 ): LiveGolfSummary | null {
-  if (!GOLF_SPORTS.has(sport)) return null;
+  if (draftkingsSport !== "GOLF") return null;
   // Between rounds DataGolf has nothing new to send, so a lag then is no fault: say nothing unless a listed
   // golfer is mid-round.
   const midRound = pool.some((row) => isMidRound(row.liveGolf));

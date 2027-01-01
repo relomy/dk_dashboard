@@ -98,8 +98,11 @@ export const FIRST_START: Record<string, string> = {
   nba: "first tip-off",
   mlb: "first pitch",
   golf: "first tee time",
-  pga: "first tee time",
 };
+
+/** The key into `FIRST_START`: golf goes by what the feed says, whatever the sport is called. */
+export const startSport = (model: LiveModel) =>
+  model.liveGolf ? "golf" : baseSport(model.sport);
 
 const unit = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -119,7 +122,7 @@ export function notStarted(model: LiveModel, now: number) {
   const start = startTime === null ? Number.NaN : Date.parse(startTime);
   if (Number.isNaN(start))
     return { status: null, headline: "Not started", sub: null };
-  const name = FIRST_START[baseSport(model.sport)] ?? "first game";
+  const name = FIRST_START[startSport(model)] ?? "first game";
   return {
     status: "Not started",
     headline: new Date(start).toLocaleTimeString("en-US", {

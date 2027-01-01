@@ -228,15 +228,17 @@ function Group({
 function LineupGroups({
   players,
   sport,
+  golf,
   contestState,
 }: {
   players: LiveLineupPlayer[];
   sport: string;
+  golf: boolean;
   contestState: ContestState;
 }) {
   const [byScore, setByScore] = useState(true);
   const { ref, remember } = useGlide(byScore);
-  const view = lineupView(players, { sport, contestState });
+  const view = lineupView(players, { sport, golf, contestState });
   if (view.kind === "waiting") return <Waiting slots={view.slots} />;
   const revealed = (group: LineupRowGroup) =>
     group.rows.some((row) => !row.locked);
