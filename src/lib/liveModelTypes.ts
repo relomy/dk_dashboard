@@ -134,7 +134,8 @@ export interface LiveLineupPlayer {
   value: number | null;
   /**
    * The lineup row's own salary (a Showdown Captain's is 1.5× the Flex price), else the matched pool player's;
-   * null when neither has one. A train slot is the same, but a Captain's is null without its own salary, and a train with only a signature keeps the pool's.
+   * null when neither has one. A train slot is the same, but a Captain's is null without its own salary,
+   * and a train with only a signature keeps the pool's.
    */
   salary: number | null;
   /** DraftKings' hot/cold marker; null when the feed sends none. */
