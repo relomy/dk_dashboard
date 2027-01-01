@@ -26,13 +26,15 @@
 
 ## Contests
 
-`/contests`, "Contests" in the user menu, lists the contests of every sport: the running ones first, then the finished
-ones by day. It shows the last week of finished contests; "Show older contests" adds more.
+`/contests`, "Contests" in the user menu, lists the contests of every sport: the running ones first, then the upcoming
+ones, soonest first, then the finished ones by day. It shows the last week of finished contests; "Show older contests" adds more.
 
 - Each row has the sport and how many VIPs cashed, with the best VIP's margin over the cash line and a dot per VIP.
 - A row with a play triangle opens the replay. A running contest opens in Live, with "Replay so far" under it. Other
   finished contests open their final standings.
-- Contests without VIPs are folded away for each day.
+- An upcoming row has how many VIPs are in, the start time, and the countdown or the day. After the start it waits there
+  for the first scores. It opens that contest's upcoming page, and "Mine" leaves it out.
+- Finished contests without VIPs are folded away for each day.
 - The sport list filters the page. "Mine", shown if you have entries, keeps only your contests and shows your rank, the
   distance to the cash line and your payout, with a link to the final standings. Your results cover the last 30 days.
 

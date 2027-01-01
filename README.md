@@ -50,6 +50,9 @@ Notes:
 - To check the Today and Last night tabs, use the synthetic snapshot with an upcoming contest beside a final. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-upcoming.json npm run dev`,
   then open `/live/nba?contest=300700`. Its start is far off; change `upcoming_contests.nba.start_time` to a minute or two ahead for the countdown, or to just past for the wait for first scores.
+- To check the Contests page's upcoming rows, use the synthetic snapshot with one for each case. It is not a producer capture:
+  `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-contests-upcoming.json npm run dev`,
+  then open `/contests`. Its times are fixed around 2027-01-01T18:44Z; move `snapshot_at` and each `start_time` to around now.
 - In mock mode, auth backend calls are bypassed and the app uses a synthetic local `friend` session.
 
 ## Authentication model

@@ -14,7 +14,8 @@ function daysFrom(at: Date, now: number): number {
   return Math.round((midnight(at) - midnight(new Date(now))) / DAY_MS);
 }
 
-const clock = (at: Date) =>
+/** "3:00 PM". */
+export const clock = (at: Date) =>
   at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 /** "Wed Dec 30" */

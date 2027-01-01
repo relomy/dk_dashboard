@@ -12,6 +12,16 @@ import {
   type RecentResults,
 } from "./recentResults";
 
+/** What the row of a contest with no live data shows in place of VIP results. */
+export interface UpcomingRow {
+  /** "2 VIPs", "2+ VIPs" or "No VIPs yet"; null when nothing says who is in. */
+  vips: string | null;
+  /** The start time; null when the feed gives none. */
+  time: string | null;
+  /** Under the time: "in 5h 16m", "Sunday" or "started". */
+  note: string | null;
+}
+
 /** The user's own result in a contest. */
 export interface OwnResult {
   rankLabel: string | null;
@@ -38,7 +48,9 @@ export interface ContestItem {
   target: "replay" | "standings" | "live" | null;
   /** The final standings are published, so they can be opened. */
   inResults: boolean;
-  /** The game line of a running or upcoming contest; null otherwise. */
+  /** Set on an upcoming contest from the snapshot only. */
+  upcoming?: UpcomingRow;
+  /** The game line of a running contest, or what an upcoming one waits for; null otherwise. */
   progress: { line: string; stale: boolean } | null;
   /** Null when the user did not enter, or nothing says so. */
   mine: OwnResult | null;
