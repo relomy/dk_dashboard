@@ -65,6 +65,7 @@ function trainOf(cluster: Json, vips: Json[] = []) {
 function rowsOf(cluster: Json) {
   const view = lineupView(trainOf(cluster).players, {
     sport: "nflshowdown",
+    golf: false,
     contestState: "completed",
   });
   if (view.kind !== "rows") throw new Error("Expected rows");

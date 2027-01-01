@@ -22,7 +22,6 @@ import {
   type PlayerRef,
   type PoolIndex,
 } from "./livePlayers";
-import { isGolfSport } from "./liveGolf";
 import { available, UNAVAILABLE } from "./liveSections";
 import { numberOrNull, readValueIcon, liveGolfOf } from "./playerPool";
 import type { TrainLineupSlot } from "./types";
@@ -120,7 +119,7 @@ function trainSlots(row: Record<string, unknown>): TrainSlot[] {
 function buildTrainPlayers(
   lineup: TrainSlot[],
   pool: PoolIndex,
-  sport: string,
+  golf: boolean,
 ): LiveLineupPlayer[] {
   return lineup.map((entry, index) => {
     const key = `${index}-${entry.label}`;
@@ -133,7 +132,6 @@ function buildTrainPlayers(
     const status = classifyGameStatus(player?.game_status);
     // A pre-game status is a start time the card does not repeat. A status that is no game status (golf's
     // tournament name) stays the clock, as it always was.
-    const golf = isGolfSport(sport);
     // Golf Trains carry no stats or projection, and the status text is the clock.
     const clock = golf
       ? nonEmptyString(player?.game_status)
@@ -229,7 +227,7 @@ export function buildTrains(
   contest: Contest,
   pool: PoolIndex,
   standings: Section<LiveStandingsRow[]>,
-  sport: string,
+  golf: boolean,
 ): Section<LiveTrains> {
   const raw: unknown = contest.train_clusters;
   if (!Array.isArray(raw)) {
@@ -284,7 +282,7 @@ export function buildTrains(
       pmr: numberOrNull(row.pmr),
       lineup: slots.map(({ label, locked }) => ({ label, locked })),
       entryKeys,
-      players: buildTrainPlayers(slots, pool, sport),
+      players: buildTrainPlayers(slots, pool, golf),
       ridingNames: entryKeys.flatMap((key) => {
         const name = namesByEntryKey.get(key);
         return name === undefined ? [] : [name];

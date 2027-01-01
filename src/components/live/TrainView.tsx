@@ -167,6 +167,7 @@ export function TrainView({
           key={train.id}
           players={train.players}
           sport={model.sport}
+          golf={model.liveGolf !== null}
           contestState={model.contest.state}
         />
       )}

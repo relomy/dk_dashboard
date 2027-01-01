@@ -5,7 +5,6 @@ import {
   formatToPar,
   formatValue,
 } from "./format";
-import { isGolfSport } from "./liveGolf";
 import type { GameStatus, LiveLineupPlayer } from "./liveModelTypes";
 import { cardClockText } from "./livePlayers";
 import { groupLineup } from "./livePresentation";
@@ -443,9 +442,12 @@ function gameGroups(
 /** A lineup as the rows view draws it. */
 export function lineupView(
   players: LiveLineupPlayer[],
-  { sport, contestState }: { sport: string; contestState: ContestState },
+  {
+    sport,
+    golf,
+    contestState,
+  }: { sport: string; golf: boolean; contestState: ContestState },
 ): LineupView {
-  const golf = isGolfSport(sport);
   const showdown =
     !golf && (/showdown$/i.test(sport) || players.some(isCaptain));
   const context: Context = {

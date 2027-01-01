@@ -4,7 +4,7 @@ import type {
   LiveSport as SportSnapshot,
 } from "./interpretedSnapshot";
 import { buildGames } from "./liveGames";
-import { isGolfSport, summarizeLiveGolf } from "./liveGolf";
+import { summarizeLiveGolf } from "./liveGolf";
 import type {
   LiveModelResult,
   LiveNotRenderableReason,
@@ -59,7 +59,6 @@ export {
   LOCKED_SLOT_DETAIL,
 } from "./livePlayers";
 export { slotChip, type PositionHue, type SlotChip } from "./playerCard";
-export { isGolfSport };
 export { largestTrains, TRAIN_NOTICE_MIN_SHARED } from "./liveTrains";
 
 function notRenderable(reason: LiveNotRenderableReason): LiveModelResult {
@@ -105,8 +104,14 @@ export function buildLiveModel(
     byName: indexPool(sportData.players, (player) => player.name),
     byKey: indexPool(sportData.players, (player) => player.player_key),
   };
-  const trains = buildTrains(contest, pool, standings, sportKey);
   const players = buildPool(sportData, contest);
+  const liveGolf = summarizeLiveGolf(sportData.draftkings_sport, {
+    players: sportData.players,
+    pool: players,
+    liveCut: sportData.live_cut,
+    snapshotAt: snapshot.snapshot_at,
+  });
+  const trains = buildTrains(contest, pool, standings, liveGolf !== null);
   return {
     kind: "ready",
     model: {
@@ -131,12 +136,7 @@ export function buildLiveModel(
       vips: buildVips(contest, trains, pool),
       pool: players,
       games: buildGames(sportData),
-      liveGolf: summarizeLiveGolf(sportKey, {
-        players: sportData.players,
-        pool: players,
-        liveCut: sportData.live_cut,
-        snapshotAt: snapshot.snapshot_at,
-      }),
+      liveGolf,
       fieldOwnershipRemaining: buildFieldRemaining(contest),
       trains,
       standings,

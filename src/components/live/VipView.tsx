@@ -134,6 +134,7 @@ export function VipView({
           key={vip.key}
           players={vip.players}
           sport={model.sport}
+          golf={model.liveGolf !== null}
           contestState={model.contest.state}
         />
       )}

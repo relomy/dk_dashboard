@@ -58,6 +58,7 @@ function model(
     pool,
     vips,
     games: [],
+    liveGolf: sport === "golf" ? {} : null,
     contest: { state, startTime },
   } as never;
 }

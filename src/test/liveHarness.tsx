@@ -29,8 +29,11 @@ export const SPORT = "nfl";
 /* oxlint-disable typescript/no-explicit-any -- Fixtures deliberately model malformed producer payloads. */
 export type Json = any;
 
+/** The capture, with golf marked as the producer now marks it: it predates `draftkings_sport`. */
 export function load(): Json {
-  return structuredClone(producerSnapshot);
+  const snapshot: Json = structuredClone(producerSnapshot);
+  snapshot.sports.golf.draftkings_sport = "GOLF";
+  return snapshot;
 }
 
 export function contestOf(snapshot: Json, sport = SPORT): Json {

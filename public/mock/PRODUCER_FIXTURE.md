@@ -232,3 +232,9 @@ invented upcoming contests, one for each row of the Contests page: VIPs listed, 
 no names, none entered, never checked, and started with no scores. A seventh, in `sports`, has no start time. Its times are fixed around 2027-01-01T18:44Z, so move `snapshot_at` and each `start_time` to around
 now before viewing it. Load it with
 `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-contests-upcoming.json npm run dev`.
+
+## `snapshots/live-mock-golf.json`
+
+Not a producer capture: a copy of `contract/goldens/golf.json`, which carries `draftkings_sport`. The golf captures
+above predate the field, so `/live/golf` shows them without golf columns (relomy/dk_dashboard#225). Load it with
+`VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-golf.json npm run dev`.

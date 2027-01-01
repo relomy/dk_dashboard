@@ -1,6 +1,5 @@
 import { formatMoney } from "./contestDisplay";
 import { formatPct } from "./format";
-import { isGolfSport } from "./liveGolf";
 import type {
   LiveLineupPlayer,
   LiveModel,
@@ -208,7 +207,7 @@ function contestFacts(model: LiveModel): Fact[] {
 
 export function vipFacts(model: LiveModel, vip: LiveVip): Fact[] {
   if (model.contest.state === "upcoming") return contestFacts(model);
-  if (isGolfSport(model.sport))
+  if (model.liveGolf)
     return [toFirst(model, vip), holesLeft(vip.players), vipOwn(vip)];
   return [
     model.contest.state === "completed" ? toFirst(model, vip) : projection(vip),
