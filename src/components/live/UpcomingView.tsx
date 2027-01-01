@@ -5,7 +5,7 @@ import type { UpcomingContest } from "../../lib/liveDay";
 import { isSnapshotOld } from "../../lib/snapshotStatus";
 import { VipAvatar } from "./atoms";
 
-/** The VIPs seen entered. Without `vips_checked_at` the list was not read, so an empty one says nothing. */
+/** The VIPs seen entered. An unread list says nothing, and an incomplete empty one can't say nobody entered. */
 function EnteredVips({
   contest,
   now,
@@ -14,6 +14,9 @@ function EnteredVips({
   now: number;
 }) {
   const { vips, vips_checked_at: checkedAt, vips_complete: complete } = contest;
+  const none = complete ? "No VIPs entered. " : "No VIPs found yet. ";
+  const caveat =
+    vips.length === 0 ? ". The check was incomplete" : ". There may be more";
   return (
     <div className="mt-3 space-y-2">
       {vips.length > 0 ? (
@@ -36,10 +39,10 @@ function EnteredVips({
       <p className="text-xs text-muted-foreground">
         {checkedAt ? (
           <>
-            {vips.length === 0 ? "No VIPs entered. " : null}
+            {vips.length === 0 ? none : null}
             VIPs last checked{" "}
             <time dateTime={checkedAt}>{timeOfDay(checkedAt, now)}</time>
-            {complete || vips.length === 0 ? null : ". There may be more"}
+            {complete ? null : caveat}
           </>
         ) : (
           "VIPs not checked yet"
