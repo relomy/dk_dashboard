@@ -247,7 +247,7 @@ describe("the Contests page", () => {
     const name = producerSnapshot.sports.nfl.contests[0]!.name;
     expect(screen.getByText(name).closest("a")).toHaveAttribute(
       "href",
-      "/live/nfl",
+      "/live/nfl?contest=196169749",
     );
   });
 

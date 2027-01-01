@@ -221,3 +221,11 @@ names that differ only at the end.
 Not a producer capture: `contract/goldens/upcoming_beside_final.json` with the upcoming contest's `start_time` moved to
 2030, so it stays upcoming. Load it with
 `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-upcoming.json npm run dev`.
+
+## `snapshots/live-mock-contests-upcoming.json`
+
+Not a producer capture: `snapshots/live-mock-upcoming.json` with its final moved to the
+night before and given two VIPs, a running Showdown copied from the same contest and five
+invented upcoming contests, one for each row of the Contests page: VIPs listed, an incomplete list, none entered, never
+checked, and started with no scores. Its times are set for a browser clock at 2027-01-01T18:44Z. Load it with
+`VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-contests-upcoming.json npm run dev`.

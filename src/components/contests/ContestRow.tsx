@@ -1,9 +1,13 @@
-import { ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Clock, Play } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { LOOK_AGAIN_MS } from "../../hooks/useReplay";
-import { vipSummary, type ContestItem } from "../../lib/contestList";
+import {
+  vipSummary,
+  type ContestItem,
+  type UpcomingRow,
+} from "../../lib/contestList";
 import { phoneSportLabel } from "../../lib/phoneSports";
 import Payout from "../Payout";
 import { LiveDot } from "../phone/GameLine";
@@ -19,6 +23,13 @@ function Icon({ item }: { item: ContestItem }) {
     return (
       <span className="mt-0.5 grid size-7 place-items-center rounded-full bg-secondary">
         <LiveDot still={item.progress?.stale ?? false} className="mr-0" />
+      </span>
+    );
+  }
+  if (item.kind === "upcoming") {
+    return (
+      <span className="mt-0.5 grid size-7 place-items-center rounded-full text-muted-foreground ring-1 ring-border ring-inset">
+        <Clock aria-hidden="true" className="size-3.5" />
       </span>
     );
   }
@@ -62,6 +73,38 @@ function OwnLine({ item }: { item: ContestItem }) {
   );
 }
 
+/** An upcoming contest's start, where a contest with scores shows its margins. */
+function StartTime({ time, note }: UpcomingRow) {
+  return (
+    <span className="text-right whitespace-nowrap">
+      <span className="block text-[15px] leading-snug font-semibold tabular-nums">
+        {time}
+      </span>
+      <span className="block text-[13px] text-muted-foreground tabular-nums">
+        {note}
+      </span>
+    </span>
+  );
+}
+
+/** What the right column shows: the start, the user's payout or the VIPs' margins. */
+function Outcome({ item, own }: { item: ContestItem; own: boolean }) {
+  if (item.upcoming) return <StartTime {...item.upcoming} />;
+  if (own) {
+    const cents = item.mine?.payoutCents;
+    return cents === undefined ? (
+      <span />
+    ) : (
+      <Payout
+        cents={cents}
+        zeroLabel="No payout"
+        className={cn("text-right text-sm", cents ? "font-semibold" : "")}
+      />
+    );
+  }
+  return item.margins ? <MarginStrip margins={item.margins} /> : <span />;
+}
+
 /** Where the row leads, or null when there is nothing to open. */
 function addressOf(item: ContestItem, search: string) {
   const id = encodeURIComponent(item.contestId);
@@ -71,7 +114,8 @@ function addressOf(item: ContestItem, search: string) {
     case "standings":
       return { pathname: `/my-contests/${id}`, search };
     case "live":
-      return { pathname: `/live/${item.sport}` };
+      // Without the id the live page may turn to the sport's other contest.
+      return { pathname: `/live/${item.sport}`, search: `?contest=${id}` };
     case null:
       return null;
   }
@@ -88,7 +132,7 @@ export function ContestRow({
   /** The list's query, so the page it opens can lead back to the same view. */
   search: string;
 }) {
-  const summary = own ? null : vipSummary(item);
+  const summary = item.upcoming?.vips ?? (own ? null : vipSummary(item));
   const mine = own ? item.mine : null;
   const address = addressOf(item, search);
   const body: ReactNode = (
@@ -109,24 +153,7 @@ export function ContestRow({
           </span>
         ) : null}
       </span>
-      {own ? (
-        mine?.payoutCents === undefined ? (
-          <span />
-        ) : (
-          <Payout
-            cents={mine.payoutCents}
-            zeroLabel="No payout"
-            className={cn(
-              "text-right text-sm",
-              mine.payoutCents ? "font-semibold" : "",
-            )}
-          />
-        )
-      ) : item.margins ? (
-        <MarginStrip margins={item.margins} />
-      ) : (
-        <span />
-      )}
+      <Outcome item={item} own={own} />
       {mine?.position ? (
         <span className="col-start-2 col-end-4 pt-1">
           <PositionBar position={mine.position} />
