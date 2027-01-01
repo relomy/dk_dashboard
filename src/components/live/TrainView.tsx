@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import type { LiveModel, LiveTrain, LiveVip } from "../../lib/liveModel";
-import { trainClosenessLabel } from "../../lib/livePresentation";
 import {
   moodOf,
   squareCorners,
@@ -137,7 +136,6 @@ export function TrainView({
 }) {
   const view = trainPanel(model, train);
   const navigate = useNavigate();
-  const closeness = trainClosenessLabel(train.closeness);
   return (
     <>
       <Panel
@@ -145,11 +143,7 @@ export function TrainView({
         corners={
           tabs ? squareCorners(tabs.indexOf(train), tabs.length) : undefined
         }
-        title={
-          <h2 className="sr-only">
-            {[`×${train.entries}`, closeness].filter(Boolean).join(" · ")}
-          </h2>
-        }
+        title={<h2 className="sr-only">{`×${train.entries}`}</h2>}
       >
         <Crowd
           model={model}

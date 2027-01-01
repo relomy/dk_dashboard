@@ -135,7 +135,7 @@ describe("on a phone", () => {
   it("replaces the rail with a chip row that switches trains", async () => {
     stubPhone();
     const snapshot = load();
-    setTrains(snapshot, [{ ...BIG, min_shared_slots: 8 }, SMALL]);
+    setTrains(snapshot, [BIG, SMALL]);
     await renderLive(snapshot, TRAINS);
 
     expect(
@@ -293,15 +293,6 @@ describe("against the producer snapshot", () => {
     expect(largest).toHaveAttribute("aria-current", "page");
     expect(largest).toHaveTextContent("×312");
     expect(trainHeading()).toHaveTextContent("×312");
-  });
-
-  it("shows only the size when the captured train has no min_shared_slots", async () => {
-    await renderLive(load(), LARGEST);
-
-    expect(trainHeading()).toHaveTextContent(/^×312$/);
-    expect(
-      within(rail()).getAllByRole("link", { name: /×\d+/ })[0],
-    ).not.toHaveTextContent(/identical|share \d/i);
   });
 
   it("lists the six largest trains in the rail, biggest first", async () => {

@@ -134,7 +134,7 @@ export interface LiveLineupPlayer {
   value: number | null;
   /**
    * The lineup row's own salary (a Showdown Captain's is 1.5× the Flex price), else the matched pool player's;
-   * null when neither has one. A train's lineup has no row salary, so it keeps the pool's.
+   * null when neither has one. A train slot is the same, but a Captain's is null without its own salary, and a train with only a signature keeps the pool's.
    */
   salary: number | null;
   /** DraftKings' hot/cold marker; null when the feed sends none. */
@@ -144,19 +144,11 @@ export interface LiveLineupPlayer {
   liveGolf: GolferLiveGolf | null;
 }
 
-/** How alike a train's lineups are: every entry shares at least `minShared` of the lineup's `slotCount` slots. */
-export interface LiveTrainCloseness {
-  minShared: number;
-  slotCount: number;
-  /** Every slot is shared. */
-  identical: boolean;
-}
-
 export interface LiveTrainVipOverlap {
   /** The VIP's `LiveVip.key`. */
   key: string;
   name: string;
-  /** Players the VIP's lineup shares with the train's lineup, by name. */
+  /** Players the VIP's lineup shares with the train's lineup, by `player_key` when both carry one, else by name. */
   shared: number;
 }
 
@@ -172,11 +164,7 @@ export interface LiveTrain {
   pmr: number | null;
   lineup: LineupSlot[];
   entryKeys: string[];
-  /** The optional per-cluster `min_shared_slots`; null when the producer omits it or sends no whole number. */
-  minSharedSlots: number | null;
-  /** Null unless `minSharedSlots` is known and the train has a lineup. */
-  closeness: LiveTrainCloseness | null;
-  /** The lineup as cards: what a row lacks (game status, points, ownership, value) comes from the player pool, matched by `player_key`, else by name. */
+  /** The lineup as cards: what it lacks (game status, points, ownership, value) comes from the player pool, matched by `player_key`, else by name. */
   players: LiveLineupPlayer[];
   /** Display names of the entries riding the train that the standings list, in `entry_keys` order. */
   ridingNames: string[];

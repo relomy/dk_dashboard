@@ -98,7 +98,7 @@ Contest-scoped live payload is expected on the selected contest:
 - `vip_lineup.slots[].player_name` (name-only slots in order)
 - `contest.ownership_watchlist.ownership_remaining_total_pct`
 - `contest.ownership_watchlist.top_n_default`
-- `contest.train_clusters[]` (bare array; `cluster_rule`, `user_count`, `rank`, `points`, `pmr`, `lineup_signature`)
+- `contest.train_clusters[]` (bare array; `cluster_rule`, `user_count`, `rank`, `points`, `pmr`, `lineup_signature`, optional `lineup` of `slot`, `is_locked`, `player_name`, `player_key`, `salary`, preferred over the signature)
 - `contest.standings[]` (bare array; `payout_cents` presence implies cashing when no metrics-derived status is available)
 - vip cashing semantics (authoritative): derive from `contest.metrics.distance_to_cash.per_vip` when present; fallback to `payout_cents` presence only when metrics are unavailable
 

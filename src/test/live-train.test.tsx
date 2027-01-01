@@ -24,7 +24,7 @@ import { position } from "./livePanelTestKit";
 describe("rail", () => {
   it("lists the largest trains with size, best rank and margin", async () => {
     const snapshot = load();
-    setTrains(snapshot, [SMALL, { ...BIG, min_shared_slots: 8 }]);
+    setTrains(snapshot, [SMALL, BIG]);
     await renderLive(snapshot, "/live/nfl");
 
     const rows = within(rail()).getAllByRole("link", { name: /×\d+/ });
@@ -155,23 +155,7 @@ describe("Train view focus with a repeated cluster_id", () => {
 });
 
 describe("Train stats", () => {
-  it("shows size with the closeness label", async () => {
-    const snapshot = load();
-    setTrains(snapshot, [{ ...BIG, min_shared_slots: 8 }]);
-    await renderLive(snapshot, TRAINS);
-
-    expect(trainHeading()).toHaveTextContent("×19 · identical");
-  });
-
-  it('shows size with "share N of M"', async () => {
-    const snapshot = load();
-    setTrains(snapshot, [{ ...BIG, min_shared_slots: 5 }]);
-    await renderLive(snapshot, TRAINS);
-
-    expect(trainHeading()).toHaveTextContent("×19 · share 5 of 8");
-  });
-
-  it("shows size alone when the producer sends no min_shared_slots", async () => {
+  it("shows the train's size as its heading", async () => {
     const snapshot = load();
     setTrains(snapshot, [BIG]);
     await renderLive(snapshot, TRAINS);

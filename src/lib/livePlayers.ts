@@ -46,8 +46,8 @@ export interface PoolIndex {
  * The pool player behind an unlocked `players_live` row. A row with a `player_key` matches by key alone: a key
  * the pool lacks is a miss, not a reason to guess by name. Only a keyless row matches by name.
  */
-function poolPlayerOf(
-  row: VipLineupPlayerLive,
+export function poolPlayerOf(
+  row: Pick<VipLineupPlayerLive, "player_key" | "player_name">,
   pool: PoolIndex,
 ): Player | undefined {
   if (row.player_key) return pool.byKey.get(row.player_key);
@@ -239,7 +239,7 @@ export function isSamePlayer(a: PlayerRef, b: PlayerRef): boolean {
 }
 
 /** The revealed players on a VIP's `players_live` lineup. */
-function lineupPlayerRefs(lineup: VipLineup): PlayerRef[] {
+export function lineupPlayerRefs(lineup: VipLineup): PlayerRef[] {
   const live = (Array.isArray(lineup.players_live) ? lineup.players_live : [])
     .filter((player) => !player.is_locked)
     .map((player) => ({
@@ -247,11 +247,6 @@ function lineupPlayerRefs(lineup: VipLineup): PlayerRef[] {
       name: player.player_name,
     }));
   return live;
-}
-
-/** The trimmed player names on a VIP's lineup, for matching against a train's name-only lineup. */
-export function lineupPlayerNames(lineup: VipLineup): Set<string> {
-  return new Set(lineupPlayerRefs(lineup).map((player) => player.name.trim()));
 }
 
 export function buildPool(

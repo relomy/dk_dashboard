@@ -4,9 +4,8 @@ import { contestOf, setPlayers, type Json } from "./liveHarness";
 // The Live Train view: rail rows, the focused Train's stats, VIP overlap, riding entries and grouped
 // lineup, plus the VIP view's overlap notice. The last block runs on the captured NFL slate as it is.
 // The rest hand-build trains (and the player pool behind them) over that fixture, because the cases need
-// what it lacks: the captured trains carry no `min_shared_slots`, no standings rows for their riders, and
-// every player is in progress, so closeness labels, sizes, ranks, rider names and game-status groups
-// are set by the test.
+// what it lacks: the captured trains carry no standings rows for their riders, and every player is in
+// progress, so sizes, ranks, rider names and game-status groups are set by the test.
 
 export const LINEUP =
   "Live Guy|Later Guy|Finished Guy|Fourth Guy|Fifth Guy|Sixth Guy|Seventh Guy|Eighth Guy";

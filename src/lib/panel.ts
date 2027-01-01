@@ -239,13 +239,6 @@ function trainStatus(position: Standing, final: boolean): string {
   return `${words}, ${distance} ${margin < 0 ? "short" : "clear"}`;
 }
 
-/** A train's lineups are only "the same" when the feed does not say they share fewer slots. */
-function trainSub({ closeness }: LiveTrain): string {
-  return !closeness || closeness.identical
-    ? "entries on the same lineup"
-    : `entries sharing at least ${closeness.minShared} of ${closeness.slotCount}`;
-}
-
 export function trainPanel(model: LiveModel, train: LiveTrain): PanelView {
   const position = trainStanding(model, train);
   return {
@@ -254,7 +247,7 @@ export function trainPanel(model: LiveModel, train: LiveTrain): PanelView {
     headline: `×${train.entries.toLocaleString("en-US")}`,
     rollingMargin: null,
     points: train.points,
-    sub: trainSub(train),
+    sub: "entries on the same lineup",
     aside: train.rank === null ? null : rankAside(model, train.rank),
   };
 }
