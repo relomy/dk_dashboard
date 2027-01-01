@@ -58,7 +58,7 @@ export interface StandingsRow extends GeneratedStanding {
   is_cashing?: boolean;
 }
 /**
- * One roster slot of a train's `lineup` (relomy/dk_results#524). A hidden slot carries only `slot` and `is_locked`.
+ * One slot of a train's `lineup` (relomy/dk_results#524). A hidden slot carries only `slot` and `is_locked`.
  */
 export interface TrainLineupSlot {
   slot: string;
@@ -75,7 +75,7 @@ export interface TrainCluster extends GeneratedTrain {
   points?: number;
   pmr?: number;
   lineup_signature?: string;
-  /** In roster order; left out when the producer does not know every slot. */
+  /** In DraftKings' slot order; left out when the producer does not know every slot. */
   lineup?: TrainLineupSlot[];
   entry_keys?: string[];
 }

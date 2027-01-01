@@ -166,8 +166,8 @@ describe("a train with a structured lineup", () => {
     ]);
     // The signature trims a padded name, so it misses the pool; the structured name does not.
     for (const index of [0, 1]) {
-      const roster = structured[index]?.slot;
-      expect(structured[index]).toEqual({ ...named[index], slot: roster });
+      const filled = structured[index]?.slot;
+      expect(structured[index]).toEqual({ ...named[index], slot: filled });
     }
   });
 
@@ -186,6 +186,17 @@ describe("a train with a structured lineup", () => {
       "Rams",
     ]);
     expect(players[0]).toMatchObject({ slot: "QB", salary: 9800 });
+  });
+
+  it("counts two VIP players of one name once against a signature", () => {
+    const players_live = ["k-one", "k-other"].map((player_key) => ({
+      slot: "FLEX",
+      player_name: "Cap",
+      player_key,
+    }));
+    const train = trainOf({}, [{ entry_key: "v1", players_live }]);
+
+    expect(train.vipOverlaps[0]?.shared).toBe(1);
   });
 
   it("counts a VIP's shared players by player_key before name", () => {

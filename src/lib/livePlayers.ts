@@ -87,7 +87,7 @@ export const LOCKED_SLOT_DETAIL = {
 } as const satisfies Partial<LiveLineupPlayer>;
 
 /** A locked slot's card: its slot and the locked label, with every player detail empty. */
-function lockedPlayer(key: string, slot: string): LiveLineupPlayer {
+export function lockedPlayer(key: string, slot: string): LiveLineupPlayer {
   return { key, slot, name: LOCKED_LABEL, locked: true, ...LOCKED_SLOT_DETAIL };
 }
 
