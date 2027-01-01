@@ -8,6 +8,7 @@ const HUE_CLASS: Record<PositionHue, string> = {
   slate: "border-pos-slate text-pos-slate",
   pink: "border-pos-pink text-pos-pink",
   purple: "border-pos-purple text-pos-purple",
+  teal: "border-pos-teal text-pos-teal",
   none: "border-border text-muted-foreground",
 };
 

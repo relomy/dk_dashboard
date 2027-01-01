@@ -90,6 +90,7 @@
     --color-pos-slate: var(--pos-slate);
     --color-pos-pink: var(--pos-pink);
     --color-pos-purple: var(--pos-purple);
+    --color-pos-teal: var(--pos-teal);
     --color-own-bar: var(--own-bar);
     --color-own-1: var(--own-1);
     --color-own-2: var(--own-2);
@@ -214,7 +215,7 @@
 
     /*
      * Position chip hues, one per position family (outlined chips, never fills):
-     * blue, orange, lime, slate, pink, purple. Decorative identity only.
+     * blue, orange, lime, slate, pink, purple, teal. Decorative identity only.
      */
     --pos-blue: oklch(0.707 0.165 254.624); /* blue-400 */
     --pos-orange: oklch(0.75 0.183 55.934); /* orange-400 */
@@ -222,6 +223,8 @@
     --pos-slate: oklch(0.704 0.04 256.788); /* slate-400 */
     --pos-pink: oklch(0.718 0.202 349.761); /* pink-400 */
     --pos-purple: oklch(0.714 0.203 305.504); /* purple-400 */
+    /* Between teal and cyan, to stay apart from the emerald live dot. */
+    --pos-teal: oklch(0.76 0.125 196);
 
     /* Captain chip rainbow border: six stops, red to violet. Decorative identity only. */
     --cpt-1: oklch(0.704 0.191 22.216); /* red-400 */
@@ -356,6 +359,8 @@
     --pos-slate: #9399b2;
     --pos-pink: #f5c2e7;
     --pos-purple: #cba6f7;
+    /* Deeper than Mocha's teal, which the live dot uses. */
+    --pos-teal: #45c5c9;
 
     /* Captain chip rainbow border: red, peach, yellow, green, sapphire, mauve. */
     --cpt-1: #f38ba8;
