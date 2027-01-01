@@ -227,5 +227,6 @@ Not a producer capture: `contract/goldens/upcoming_beside_final.json` with the u
 Not a producer capture: `snapshots/live-mock-upcoming.json` with its final moved to the
 night before and given two VIPs, a running Showdown copied from the same contest and five
 invented upcoming contests, one for each row of the Contests page: VIPs listed, an incomplete list, none entered, never
-checked, and started with no scores. Its times are set for a browser clock at 2027-01-01T18:44Z. Load it with
+checked, and started with no scores. A sixth, in `sports`, has no start time. Its times are fixed around 2027-01-01T18:44Z, so move `snapshot_at` and each `start_time` to around
+now before viewing it. Load it with
 `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-contests-upcoming.json npm run dev`.

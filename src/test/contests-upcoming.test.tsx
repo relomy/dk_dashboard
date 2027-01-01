@@ -273,6 +273,25 @@ describe("a not-yet-started primary contest", () => {
     expect(row("NBA $5 Double Up")).toHaveTextContent("Stale data");
   });
 
+  it("is flagged by an old feed even when the sport is not", async () => {
+    await open(notStarted(), { age: HOUR });
+
+    expect(row("NBA $5 Double Up")).toHaveTextContent("Stale data");
+  });
+
+  it.each(["", "TBD"])(
+    'says the start is unknown when the feed gives "%s"',
+    async (startTime) => {
+      const snapshot = notStarted();
+      snapshot.sports.nba!.contests[0]!.start_time = startTime;
+      await open(snapshot);
+
+      expect(row("NBA $5 Double Up")).toHaveTextContent(
+        /2 VIPsStart time unknown$/,
+      );
+    },
+  );
+
   it("is not one of the user's contests before it starts", async () => {
     // One of its VIP entries is the signed-in user's.
     await open(notStarted(), { path: "/contests?mine=1" });

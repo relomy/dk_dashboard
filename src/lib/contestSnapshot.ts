@@ -86,7 +86,10 @@ function awaited(
   let time: string | null = null;
   let note: string | null = null;
   let waiting: string | null = null;
-  if (startTime) {
+  // Neither the contract nor the dashboard checks that a start time reads as a date.
+  if (!startTime || Number.isNaN(Date.parse(startTime))) {
+    waiting = "Start time unknown";
+  } else {
     time = clock(new Date(startTime));
     const until = timeUntil(startTime, now);
     const day = upcomingDay(startTime, now);
