@@ -1,7 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  button,
   field,
   heldResponses,
   renderSettings,
@@ -62,8 +61,10 @@ describe("slow requests", () => {
     await type("typed");
     await held.release();
 
+    expect(
+      await screen.findByRole("button", { name: "Save" }),
+    ).toBeInTheDocument();
     expect(await field()).toHaveValue("typed");
-    expect(button("Save")).toBeInTheDocument();
   });
 
   it('keeps text typed while a save is on its way, without "Saved."', async () => {
@@ -76,9 +77,11 @@ describe("slow requests", () => {
     await type("first_and_more");
     await held.release();
 
+    expect(
+      await screen.findByRole("button", { name: "Use login name instead" }),
+    ).toBeInTheDocument();
     expect(await field()).toHaveValue("first_and_more");
     expect(screen.queryByText("Saved.")).not.toBeInTheDocument();
-    expect(button("Use login name instead")).toBeInTheDocument();
   });
 
   it("sends a second save only after the first has answered", async () => {

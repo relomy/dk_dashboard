@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -212,7 +213,7 @@ describe("the Shifts banner", () => {
   it('says "You" for the VIP with the saved DraftKings username', async () => {
     const { feed } = stubFeed([crossingItem("empire")]);
     await renderBanner(feed, "empiremaker2");
-    expect(row()).toHaveTextContent("You in");
+    await waitFor(() => expect(row()).toHaveTextContent("You in"));
   });
 
   it('keeps each entry\'s number on "You" when the user has two', async () => {
@@ -224,8 +225,10 @@ describe("the Shifts banner", () => {
       EmpireMaker2: "dana (1/2)",
       Cubbiesftw23: "dana (2/2)",
     });
-    expect(row()).toHaveAccessibleName(
-      "You (1/2) in, You (2/2) in. Open Shifts",
+    await waitFor(() =>
+      expect(row()).toHaveAccessibleName(
+        "You (1/2) in, You (2/2) in. Open Shifts",
+      ),
     );
   });
 
@@ -234,14 +237,14 @@ describe("the Shifts banner", () => {
       (["empire", "cubbies", "tuck"] as const).map((vip) => crossingItem(vip)),
     );
     await renderBanner(feed, "dana", undefined, { EmpireMaker2: "dana (1/2)" });
-    expect(screen.getByText("DA")).toBeInTheDocument();
+    expect(await screen.findByText("DA")).toBeInTheDocument();
     expect(screen.queryByText("YO")).toBeNull();
   });
 
   it('says "You" for the VIP with the login name when none is saved', async () => {
     const { feed } = stubFeed([crossingItem("empire")]);
     await renderBanner(feed, undefined, "empiremaker2");
-    expect(row()).toHaveTextContent("You in");
+    await waitFor(() => expect(row()).toHaveTextContent("You in"));
   });
 
   it('calls no one "You" when the username cannot be loaded', async () => {
