@@ -15,7 +15,7 @@ import SnapshotNotReady from "../components/SnapshotNotReady";
 import StatusPill from "../components/StatusPill";
 import { useHealth } from "../hooks/useHealth";
 import { statusLabel, statusTone } from "../lib/sportStatus";
-import { shownKey } from "../lib/sport";
+import { sportKeyLabel } from "../lib/sport";
 
 const headCell = "h-8 text-xs text-muted-foreground";
 
@@ -143,7 +143,7 @@ function Health() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold uppercase">
-                    {shownKey(item.sport)}
+                    {sportKeyLabel(item.sport)}
                   </p>
                   <StatusPill status={item.status} />
                 </div>
@@ -176,7 +176,7 @@ function Health() {
               {sports.map((item) => (
                 <TableRow key={item.sport}>
                   <TableCell className="font-medium uppercase">
-                    {shownKey(item.sport)}
+                    {sportKeyLabel(item.sport)}
                   </TableCell>
                   <TableCell>
                     <StatusPill status={item.status} />

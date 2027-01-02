@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import type { SportStatus } from "../lib/types";
 import { statusLabel, statusTone } from "../lib/sportStatus";
-import { shownKey } from "../lib/sport";
+import { sportKeyLabel } from "../lib/sport";
 
 export interface SportTab {
   sport: string;
@@ -38,7 +38,7 @@ function SportTabs({
                 : "text-muted-foreground",
             )}
           >
-            {shownKey(sport)}
+            {sportKeyLabel(sport)}
             {status ? (
               <>
                 <span

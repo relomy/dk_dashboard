@@ -14,7 +14,7 @@ import { useSnapshotClock } from "../hooks/useSnapshotClock";
 import { chosenTab, liveDay, type LiveDay } from "../lib/liveDay";
 import { withoutClocks } from "../lib/liveGames";
 import { describeFreshness } from "../lib/snapshotStatus";
-import { shownKey } from "../lib/sport";
+import { sportKeyLabel } from "../lib/sport";
 import type { LiveNotRenderableReason } from "../lib/liveModel";
 
 function ContestsLink({
@@ -120,7 +120,7 @@ function Live() {
     return <PageMessage>No sport selected.</PageMessage>;
   }
 
-  const sportLabel = shownKey(sport.toUpperCase());
+  const sportLabel = sportKeyLabel(sport.toUpperCase());
   const title = `Live: ${sportLabel}`;
 
   if (outcome.kind !== "ready")

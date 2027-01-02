@@ -8,7 +8,7 @@ import {
   groupContestsByState,
 } from "../lib/contestDisplay";
 import type { ProfileMatchRules } from "../lib/profiles";
-import { shownKey } from "../lib/sport";
+import { sportKeyLabel } from "../lib/sport";
 import type { ContestState, Snapshot, SportSnapshot } from "../lib/types";
 import { filterVipLineups } from "../lib/vipMatcher";
 import ContestCard from "./ContestCard";
@@ -78,7 +78,7 @@ function SportSection({
     <article className="card-surface flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">
-          {shownKey(sport.toUpperCase())}
+          {sportKeyLabel(sport.toUpperCase())}
         </h2>
         <div className="flex items-center gap-3">
           <StatusPill status={data.status} />

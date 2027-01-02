@@ -104,14 +104,14 @@ describe("slate progress", () => {
     expect(played(built)).toEqual([1, null, null, 0, 0]);
   });
 
-  it("uses the variant's regulation length", () => {
-    const games = [game(1, "C", "D", "live")];
-    const built = one(
-      "nflafternoon",
-      sport({ games, players: [playing("C", 15)] }),
-    );
-    expect(played(built)).toEqual([0.75]);
-  });
+  it.each(["nflearly", "nflafternoon"])(
+    "uses the regulation length of %s",
+    (key) => {
+      const games = [game(1, "C", "D", "live")];
+      const built = one(key, sport({ games, players: [playing("C", 15)] }));
+      expect(played(built)).toEqual([0.75]);
+    },
+  );
 
   it.each([
     ["the feed has no games", sport()],

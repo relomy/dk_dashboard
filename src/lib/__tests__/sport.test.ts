@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { asSupportedSnapshot } from "./supportedSnapshot";
 import { replay, vip } from "./replayTestKit";
-import liveCard from "../../../public/mock/snapshots/live-mock-nfl-live-card.json";
+import { renamedSport, SLATES } from "../../test/nflSlateKit";
+import { ownershipPanel } from "../ownershipPanel";
 import { opensText } from "../leverageView";
 import { buildLiveModel } from "../liveModel";
 import { lineupView } from "../lineupRows";
@@ -9,20 +10,13 @@ import { firstStartKey, notStarted } from "../panel";
 import { vipFacts } from "../panelFacts";
 import { positionChip } from "../playerList";
 import { replayLineup } from "../replayLineup";
-import { baseSport, shownKey, sportName } from "../sport";
+import { baseSport, sportKeyLabel, sportName } from "../sport";
 
-/** The Sunday slates beside the main one; every choice by sport must answer as it does for "nfl". */
-const SLATES = ["nflearly", "nflafternoon"];
-
-/* oxlint-disable typescript/no-explicit-any, typescript/no-unsafe-member-access, typescript/no-unsafe-assignment -- The fixture is renamed to another sport key. */
 function modelOf(key: string) {
-  const snapshot: any = structuredClone(liveCard);
-  snapshot.sports = { [key]: snapshot.sports.nfl };
-  const result = buildLiveModel(asSupportedSnapshot(snapshot), key);
+  const result = buildLiveModel(asSupportedSnapshot(renamedSport(key)), key);
   if (result.kind !== "ready") throw new Error("Not renderable");
   return result.model;
 }
-/* oxlint-enable typescript/no-explicit-any, typescript/no-unsafe-member-access, typescript/no-unsafe-assignment */
 
 describe("sport keys", () => {
   it.each([
@@ -48,6 +42,8 @@ describe("sport keys", () => {
     ["NFLSHOWDOWN", "NFL Showdown"],
     ["pgashowdown", "PGA Showdown"],
     ["PGAWeekend", "PGA Weekend"],
+    ["NFLPrimetime", "NFL Primetime"],
+    ["NFLAfternoonTurbo", "NFL Afternoon Turbo"],
     ["golf", "Golf"],
     ["GOLF", "Golf"],
     ["nfl", "NFL"],
@@ -65,10 +61,10 @@ it.each([
   ["pgaweekend", "pgaweekend"],
   ["nfl", "nfl"],
 ])("shows the key %s as %s", (key, shown) => {
-  expect(shownKey(key)).toBe(shown);
+  expect(sportKeyLabel(key)).toBe(shown);
 });
 
-describe.each(SLATES)("%s is football", (key) => {
+describe.each(SLATES)("%s is football", (key, name) => {
   const football = modelOf("nfl");
   const slate = modelOf(key);
 
@@ -79,6 +75,19 @@ describe.each(SLATES)("%s is football", (key) => {
     expect(notStarted(slate, before).sub).toBe("first kickoff, in 1 minute");
     expect(opensText(baseSport(key))).toBe(
       "Leverage opens at kickoff, when lineups are revealed.",
+    );
+  });
+
+  it(`reads ${name} and words ownership as football does`, () => {
+    expect(sportName(key)).toBe(name);
+    const upcoming = (model: typeof slate) =>
+      ownershipPanel({
+        ...model,
+        contest: { ...model.contest, state: "upcoming" },
+      });
+    expect(upcoming(slate)).toEqual(upcoming(football));
+    expect(JSON.stringify(upcoming(slate))).toContain(
+      "Ownership opens at kickoff",
     );
   });
 
