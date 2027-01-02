@@ -41,7 +41,7 @@ Notes:
 - To check a Showdown Captain's own price on a lineup row, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
   then open `/live/nbashowdown?view=vips` and open Victor Wembanyama's row.
-- To check which VIPs captained a player, use the synthetic Showdown snapshot with five VIPs and different Captains. It is not a producer capture:
+- To check which VIPs captained a player, and captain ownership, use the synthetic Showdown snapshot with five VIPs and different Captains. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-showdown-vip-captains.json npm run dev`,
   then open `/live/nbashowdown?view=players`.
 - To check that Home opens on the user's own lineup, use the synthetic snapshot whose VIP lineups are named for the mock user. It is not a producer capture:

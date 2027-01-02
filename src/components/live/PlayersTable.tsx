@@ -10,6 +10,7 @@ import {
   filtersFor,
   isDimmed,
   leadFigure,
+  showsCaptainOwnership,
   sortsFor,
 } from "../../lib/playerList";
 import { SortArrow, type AvatarVip } from "./atoms";
@@ -65,7 +66,7 @@ function PlayersTable({
     vipsOf,
     avatarHref,
   };
-  const columns = playersColumns(golf);
+  const columns = playersColumns(golf, showsCaptainOwnership(pool, state));
   const sorts = sortsFor(state);
   // The sorted column never gives way.
   const shows = (column: PlayerColumn) =>

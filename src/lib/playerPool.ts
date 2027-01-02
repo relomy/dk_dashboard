@@ -12,6 +12,8 @@ export interface PlayerPoolRow {
   matchup: string;
   salary: number;
   ownershipPct: number | null;
+  /** The Captain share of `ownershipPct`; null when the feed sends none. */
+  captainOwnershipPct: number | null;
   /** Actual fantasy points (v3 `fantasy_points`). */
   points: number | null;
   value: number | null;
@@ -91,6 +93,7 @@ function toRow(player: Player, index: number): PlayerPoolRow {
     matchup: player.matchup || DASH,
     salary: player.salary,
     ownershipPct: numberOrNull(player.ownership_pct),
+    captainOwnershipPct: numberOrNull(player.captain_ownership_pct),
     points: numberOrNull(player.fantasy_points),
     value: numberOrNull(player.value),
     projection: numberOrNull(player.rt_projection),

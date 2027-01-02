@@ -67,5 +67,8 @@ export const SMALL_WIDTHS = [
   "w-[46px] max-[379px]:w-[42px]",
 ];
 
+/** Added to the second figure's width for "cpt %", whose heading would else touch the first's. */
+export const CPT_WIDTH = "max-[379px]:w-[46px]";
+
 /** The neutral panel leading Players. On phones it hangs from the top bar, edge to edge. */
 export const OWNERSHIP_PANEL = `${LINEUP_COLUMN} ${PANEL_MOOD.neutral} -mt-3 px-4 pt-4.5 pb-3.5 tabular-nums md:mt-0 md:rounded-xl md:px-7 md:pt-[22px] md:pb-[18px]`;

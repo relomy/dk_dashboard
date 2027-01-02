@@ -50,6 +50,8 @@ export const SHOWS = {
   golfLikely: "hidden @min-[760px]:table-cell",
   golfSalary: "hidden @min-[620px]:table-cell",
   golfCut: "hidden @min-[560px]:table-cell",
+  /** Only beside Cpt, which takes its room. */
+  value: "hidden @min-[740px]:table-cell",
 };
 
 /** The line under a name, shown only while the columns it stands in for are away. */

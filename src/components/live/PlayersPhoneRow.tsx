@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import {
   barOf,
+  captainFigure,
   FIGURE_LABEL,
   leadText,
   playerFacts,
@@ -20,6 +21,7 @@ import { FuzzyMatchMark, VipAvatar, type AvatarVip } from "./atoms";
 import { Missing, PositionChip } from "./cardAtoms";
 import { OwnPie } from "./OwnPie";
 import {
+  CPT_WIDTH,
   GAME_STATUS_LABEL,
   SMALL_WIDTHS,
   vipColorClass,
@@ -86,10 +88,13 @@ function Small({
 }) {
   const text = smallText(player, figure);
   const tier = figure === "value" ? paceTier(player, golf) : null;
+  const low =
+    figure === "cpt" && captainFigure(player.captainOwnershipPct)?.low;
   return (
     <span
       className={cn(
         "flex shrink-0 items-center justify-end gap-[5px] text-foreground",
+        low && "text-muted-foreground",
         figure === "value" && "font-semibold",
         figure === "points" && "font-medium",
         className,
@@ -98,7 +103,9 @@ function Small({
       {text === "" ? null : (
         <>
           {figure === "own" ? <OwnPie pct={player.ownershipPct} /> : null}
-          <span className="sr-only">{FIGURE_LABEL[figure]} </span>
+          <span className="sr-only">
+            {figure === "cpt" ? "captain ownership" : FIGURE_LABEL[figure]}{" "}
+          </span>
           {text === null ? (
             <Missing />
           ) : (
@@ -347,7 +354,7 @@ export function PlayerRow({
               player={player}
               figure={figure}
               golf={golf !== null}
-              className={SMALL_WIDTHS[index]}
+              className={cn(SMALL_WIDTHS[index], figure === "cpt" && CPT_WIDTH)}
             />
           ))}
         </span>

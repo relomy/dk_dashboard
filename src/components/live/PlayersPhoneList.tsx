@@ -11,6 +11,7 @@ import {
   filtersFor,
   isDimmed,
   leadFigure,
+  showsCaptainOwnership,
   smallFigures,
   sortsFor,
 } from "../../lib/playerList";
@@ -72,7 +73,7 @@ function PhoneList({
     golf,
     showdown: /showdown$/i.test(sport),
     lead,
-    small: smallFigures(lead, state),
+    small: smallFigures(lead, state, showsCaptainOwnership(pool, state)),
     scale: barScale(pool, lead),
     vipsOf,
     avatarHref,

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import type { LiveGolfSummary, LivePoolPlayer } from "../../lib/liveModel";
 import {
+  captainFigure,
   leadText,
   paceTier,
   positionChip,
@@ -90,6 +91,20 @@ const OWN: PlayerColumn = {
           className={lead ? "size-3.5" : undefined}
         />
         <Figure text={text} />
+      </span>
+    );
+  },
+};
+
+const CAPTAINS: PlayerColumn = {
+  key: "cpt",
+  header: "Cpt",
+  align: "right",
+  render: (player) => {
+    const share = captainFigure(player.captainOwnershipPct);
+    return (
+      <span className={cn(share?.low && "text-muted-foreground")}>
+        <Figure text={share?.text ?? null} />
       </span>
     );
   },
@@ -254,15 +269,30 @@ const DEFAULT_COLUMNS: PlayerColumn[] = [
   VIPS,
 ];
 
-/** The desktop table's columns for a sport: golf's leaderboard, or every other sport's table. */
-export function playersColumns(golf: LiveGolfSummary | null): PlayerColumn[] {
-  if (!golf) return DEFAULT_COLUMNS;
-  return [
-    ...golfLeadColumns(golf.cutInPlay),
-    salaryColumn(SHOWS.golfSalary),
-    OWN,
-    POINTS,
-    VALUE,
-    VIPS,
-  ];
+/**
+ * The desktop table's columns for a sport: golf's leaderboard, or every other sport's table. With
+ * `captains`, Cpt follows Own and
+ * Value gives way first.
+ */
+export function playersColumns(
+  golf: LiveGolfSummary | null,
+  captains: boolean,
+): PlayerColumn[] {
+  const columns = golf
+    ? [
+        ...golfLeadColumns(golf.cutInPlay),
+        salaryColumn(SHOWS.golfSalary),
+        OWN,
+        POINTS,
+        VALUE,
+        VIPS,
+      ]
+    : DEFAULT_COLUMNS;
+  if (!captains) return columns;
+  return columns.flatMap((column) => {
+    if (column === OWN) return [column, CAPTAINS];
+    // Cpt takes Value's room in a narrow table, so the names keep theirs.
+    if (column === VALUE) return [{ ...column, shows: SHOWS.value }];
+    return [column];
+  });
 }
