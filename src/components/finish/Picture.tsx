@@ -25,7 +25,7 @@ function More({
     <button
       type="button"
       onClick={onClick}
-      className="absolute z-10 flex min-h-8 items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground hover:text-foreground"
+      className="absolute z-10 flex min-h-9 items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground hover:text-foreground"
       style={style}
     >
       <Icon aria-hidden="true" className="size-3.5" />
@@ -47,7 +47,7 @@ export interface PictureProps {
   picked: number | null;
   animate: boolean;
   markOf: (indexes: number[], name: string | null) => Mark;
-  onPage: (start: number) => void;
+  onPage: (up: boolean) => void;
 }
 
 /** The cash line and the entries around one place in the standings, each a line from it. */
@@ -66,15 +66,14 @@ export function Picture({
   onPage,
 }: PictureProps) {
   const list = useRef<HTMLOListElement | null>(null);
-  const page = (start: number) => {
-    onPage(start);
+  const page = (up: boolean) => {
+    onPage(up);
     // A paging button leaves with the last page; keep the keyboard's place in the picture.
     const button = document.activeElement;
     requestAnimationFrame(() => {
       if (button && !button.isConnected) list.current?.focus();
     });
   };
-  const step = shown.rows.length - 3;
   const right = (pad: number) => ({
     right: width - (layout?.lineX ?? 0) + pad,
   });
@@ -111,7 +110,7 @@ export function Picture({
           {shown.above > 0 ? (
             <More
               up
-              onClick={() => page(shown.start - step)}
+              onClick={() => page(true)}
               style={{ top: 0, ...(layout.anyCashed ? left(12) : right(12)) }}
             >
               {`${shown.above} higher${stacked || highest === null ? "" : `, up to ${formatPoints(highest)}`}`}
@@ -121,7 +120,7 @@ export function Picture({
             <span
               className="absolute -translate-x-1/2 text-xs leading-4 whitespace-nowrap text-muted-foreground"
               style={{
-                top: stacked ? 33 : 34,
+                top: stacked ? 37 : 38,
                 left:
                   layout.lineX +
                   (layout.anyCashed ? 1 : -1) *
@@ -156,7 +155,7 @@ export function Picture({
           {shown.below > 0 ? (
             <More
               up={false}
-              onClick={() => page(shown.start + step)}
+              onClick={() => page(false)}
               style={{
                 top: layout.bottom,
                 ...(layout.anyMissed ? right(12) : left(12)),

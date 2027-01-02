@@ -7,18 +7,20 @@ import { useLoadAnimation } from "../../hooks/useLoadAnimation";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useOnScreen } from "../../hooks/useOnScreen";
 import {
+  DEFAULT_WIDTH,
+  LINE_SHARE,
+  MIN_HEIGHT,
   pictureHeight,
   standingOf,
-  type RankedEntry,
   type StageLayout,
 } from "../../lib/finish";
-import { formatPoints } from "../../lib/format";
-import { formatPayout, type FinishedContest } from "../../lib/recentResults";
+import type { FinishedContest } from "../../lib/recentResults";
 import type { Replay } from "../../lib/replay";
 import type { Mark } from "./EntryMark";
 import { FindName } from "./FindName";
 import { Crumb, Headline } from "./Headline";
 import { markFrom } from "./markFrom";
+import { MyEntryBar } from "./MyEntryBar";
 import { Picture } from "./Picture";
 import { ReplaySlate } from "./ReplaySlate";
 import { StandingsTable } from "./StandingsTable";
@@ -32,45 +34,18 @@ function headlinePlace(
   width: number,
 ): CSSProperties {
   if (!layout || layout.anyCashed) {
-    const lineX = layout?.lineX ?? Math.round(width * 0.445);
+    const lineX = layout?.lineX ?? Math.round(width * LINE_SHARE);
     return { top: 10, left: 32, width: Math.min(500, lineX - 64) };
   }
   return { top: 26, right: 32, width: width - layout.lineX - 72 };
 }
 
-function scrollTo(el: HTMLElement | null) {
+function bringIntoView(el: HTMLElement | null) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el?.scrollIntoView?.({
     block: "start",
     behavior: reduce ? "auto" : "smooth",
   });
-}
-
-/** The bar that offers the way back once the picture has scrolled away. */
-function MyEntryBar({
-  entry,
-  onJump,
-}: {
-  entry: RankedEntry;
-  onJump: () => void;
-}) {
-  return (
-    <div className="fixed inset-x-3 bottom-3 z-20 mx-auto flex h-13 max-w-md items-center justify-between gap-3 rounded-full bg-popover pr-1.5 pl-5 text-sm shadow-lg ring-1 ring-foreground/10">
-      <span>
-        <b>{entry.rankLabel}</b> · {formatPoints(entry.entry.points)} ·{" "}
-        <span
-          className={
-            entry.entry.payoutCents ? "text-cashing" : "text-muted-foreground"
-          }
-        >
-          {formatPayout(entry.entry.payoutCents)}
-        </span>
-      </span>
-      <Button type="button" className="h-10 rounded-full px-4" onClick={onJump}>
-        Jump to my entry
-      </Button>
-    </div>
-  );
 }
 
 /** Final standings for a contest with a cash line: the result, the picture around it and every entry. */
@@ -118,13 +93,13 @@ export function FinishView({
   const show = (index: number) => {
     animation.stop();
     picture.show(index);
-    if (stacked) scrollTo(section.current);
+    if (stacked) bringIntoView(section.current);
   };
   const jump = () => {
     animation.stop();
     setQuery("");
     picture.home();
-    scrollTo(section.current);
+    bringIntoView(section.current);
   };
 
   const toolsLeft = layout !== null && layout.anyCashed && !layout.anyMissed;
@@ -137,6 +112,12 @@ export function FinishView({
               "absolute bottom-5 z-[3] grid max-w-[calc(100%-4rem)] gap-3.5",
               toolsLeft ? "left-8 w-[min(440px,38%)]" : "right-8 w-[440px]",
             )
+      }
+      style={
+        // On the right the tools stop short of the cash line and the lines left of it.
+        stacked || toolsLeft || !layout || !measure
+          ? undefined
+          : { width: Math.min(440, measure.width - layout.lineX - 48) }
       }
     >
       {stacked && !replay ? null : (
@@ -156,7 +137,7 @@ export function FinishView({
               variant="outline"
               size="lg"
               onClick={() => {
-                scrollTo(table.current);
+                bringIntoView(table.current);
                 table.current?.focus({ preventScroll: true });
               }}
             >
@@ -210,7 +191,7 @@ export function FinishView({
             : {
                 height: measure
                   ? pictureHeight({ ...measure, stacked, replay: false })
-                  : 740,
+                  : MIN_HEIGHT,
               }
         }
       >
@@ -222,7 +203,9 @@ export function FinishView({
           back={back}
           stacked={stacked}
           style={
-            stacked ? undefined : headlinePlace(layout, measure?.width ?? 1200)
+            stacked
+              ? undefined
+              : headlinePlace(layout, measure?.width ?? DEFAULT_WIDTH)
           }
           onShow={show}
         />
@@ -238,9 +221,9 @@ export function FinishView({
           picked={picture.picked}
           animate={animation.playing}
           markOf={markRow}
-          onPage={(start) => {
+          onPage={(up) => {
             animation.stop();
-            picture.page(start);
+            picture.page(up);
           }}
         />
         {tools}
@@ -249,7 +232,7 @@ export function FinishView({
         <h2
           ref={table}
           tabIndex={-1}
-          className="mb-2 scroll-mt-16 px-2 text-xl font-semibold tracking-tight"
+          className="mb-2 scroll-mt-[var(--app-header-height,3.5rem)] px-2 text-xl font-semibold tracking-tight"
         >
           All {contest.entries.length} entries
         </h2>

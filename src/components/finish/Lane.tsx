@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { formatPayout } from "../../lib/recentResults";
+import Payout from "../Payout";
 import type { LaneLayout, StageLayout } from "../../lib/finish";
 import { formatPoints } from "../../lib/format";
 import { EntryMark, YouBadge, type Mark } from "./EntryMark";
@@ -18,10 +18,9 @@ export interface LaneProps {
 
 /** The line from the cash line, with its dot, its break and the user's thick bar. */
 function Line({ lane, layout, stacked }: LaneProps) {
-  const { row, length, delay, duration } = lane;
+  const { row, length, end, delay, duration } = lane;
   const { lineX, broken } = layout;
   const below = !row.cashed;
-  const end = below ? lineX - length : lineX + length;
   // A segment from `from` to `to` pixels out from the cash line.
   const segment = (from: number, to: number) => (
     <span
@@ -116,10 +115,9 @@ const nameOf = ({ lane: { row } }: LaneProps) =>
 /** One column: the rank at the edge, the name across the line from its length. */
 function StackedText(props: LaneProps) {
   const { lane, layout, width, payouts, mark } = props;
-  const { row, length } = lane;
+  const { row, end } = lane;
   const { lineX } = layout;
   const below = !row.cashed;
-  const end = below ? lineX - length : lineX + length;
   return (
     <>
       <span
@@ -157,29 +155,19 @@ function StackedText(props: LaneProps) {
         )}
         style={below ? { right: width - end + 8 } : { left: end + 8 }}
       >
-        {payouts && below ? <Pay cents={row.payoutCents} /> : null}
+        {payouts && below ? <Payout cents={row.payoutCents} /> : null}
         <span>{marginOf(row.margin)}</span>
-        {payouts && !below ? <Pay cents={row.payoutCents} /> : null}
+        {payouts && !below ? <Payout cents={row.payoutCents} /> : null}
       </span>
     </>
   );
 }
 
-function Pay({ cents }: { cents: number | null }) {
-  return (
-    <span className={cn("font-normal", cents && "text-cashing")}>
-      {formatPayout(cents)}
-    </span>
-  );
-}
-
 /** Beside the result: everything about a row sits past the end of its line. */
 function WideText(props: LaneProps) {
-  const { lane, layout, width, payouts, mark } = props;
-  const { row, length } = lane;
-  const { lineX } = layout;
+  const { lane, width, payouts, mark } = props;
+  const { row, end } = lane;
   const below = !row.cashed;
-  const end = below ? lineX - length : lineX + length;
   return (
     <span
       className={cn(
@@ -220,7 +208,7 @@ function WideText(props: LaneProps) {
       )}
       {payouts ? (
         <span className="text-[13px] tracking-normal text-muted-foreground">
-          <Pay cents={row.payoutCents} />
+          <Payout cents={row.payoutCents} />
         </span>
       ) : null}
     </span>

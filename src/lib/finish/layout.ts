@@ -6,8 +6,15 @@ import { ROW_HEIGHT } from "./window";
 /** The user's best entry's row. */
 const BIG_ROW = { desktop: 48, stacked: 42 };
 /** Where the first row starts, and the extra room a break's label needs above it. */
-const TOP = { desktop: 36, stacked: 32 };
+const TOP = { desktop: 36, stacked: 36 };
 const BREAK_LABEL_ROOM = 20;
+
+/** The cash line's share of the width, beside the result with rows above it. */
+export const LINE_SHARE = 0.445;
+/** The width assumed before the picture is measured. */
+export const DEFAULT_WIDTH = 1200;
+/** The user's own bar shows even when they finished on the line. */
+const MIN_OWN_LENGTH = 4;
 
 /** The load animation: lines grow outward from the cash line, then the user's own. */
 const GROW = { from: 150, spread: 250, duration: 350 };
@@ -18,6 +25,8 @@ export interface LaneLayout {
   top: number;
   height: number;
   length: number;
+  /** Where the line ends, from the left edge. */
+  end: number;
   delay: number;
   duration: number;
 }
@@ -40,6 +49,8 @@ export interface StageSize {
   stacked: boolean;
   /** Payouts differ, so rows need room for them. */
   payouts: boolean;
+  /** Empty rows above the first. */
+  pad?: number;
 }
 
 /** The line's place and the room either side of it. */
@@ -58,7 +69,7 @@ function frameX(
       below: lineX - 44 - (payouts ? 90 : 54),
     };
   }
-  const lineX = Math.round(width * (anyCashed ? 0.445 : 0.58));
+  const lineX = Math.round(width * (anyCashed ? LINE_SHARE : 0.58));
   return {
     lineX,
     above: width - lineX - (payouts ? 380 : 330),
@@ -89,7 +100,10 @@ export function stageLayout(rows: PictureRow[], size: StageSize): StageLayout {
   const furthest = Math.max(...fromLine);
 
   const kind = size.stacked ? "stacked" : "desktop";
-  const top = TOP[kind] + (scale.broken ? BREAK_LABEL_ROOM : 0);
+  const top =
+    TOP[kind] +
+    (scale.broken ? BREAK_LABEL_ROOM : 0) +
+    (size.pad ?? 0) * ROW_HEIGHT;
   let bottom = top;
   const lanes = rows.map((row, index): LaneLayout => {
     const height = row.best ? BIG_ROW[kind] : ROW_HEIGHT;
@@ -97,14 +111,20 @@ export function stageLayout(rows: PictureRow[], size: StageSize): StageLayout {
       furthest > nearest
         ? ((fromLine[index] ?? 0) - nearest) / (furthest - nearest)
         : 0;
+    const scaled =
+      row.margin === null
+        ? 0
+        : Math.round(scale.length(Math.abs(row.margin)) * 10) / 10;
+    const length =
+      row.mine && row.margin !== null
+        ? Math.max(MIN_OWN_LENGTH, scaled)
+        : scaled;
     const lane = {
       row,
       top: bottom,
       height,
-      length:
-        row.margin === null
-          ? 0
-          : Math.round(scale.length(Math.abs(row.margin)) * 10) / 10,
+      length,
+      end: row.cashed ? lineX + length : lineX - length,
       delay: row.mine ? OWN.delay : Math.round(GROW.from + share * GROW.spread),
       duration: row.mine ? OWN.duration : GROW.duration,
     };

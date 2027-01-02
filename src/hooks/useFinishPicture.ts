@@ -1,12 +1,5 @@
 import { useState, type RefObject } from "react";
-import {
-  frameFor,
-  payoutsVary,
-  pictureRows,
-  showRows,
-  stageLayout,
-  type View,
-} from "../lib/finish";
+import { layPicture, pageStart, payoutsVary, type View } from "../lib/finish";
 import type { FinishedContest } from "../lib/recentResults";
 import { useStageMeasure } from "./useStageMeasure";
 
@@ -36,27 +29,27 @@ export function useFinishPicture({
       : view.kind === "page"
         ? view.picked
         : null;
-  const payouts = payoutsVary(contest);
-
-  const lay = (broken: boolean) => {
-    if (!measure) return null;
-    const frame = frameFor({ ...measure, stacked, replay }, broken);
-    const shown = showRows(pictureRows(contest, username, picked), view, frame);
-    const size = { width: measure.width, stacked, payouts };
-    return { shown, layout: stageLayout(shown.rows, size) };
-  };
-  let laid = lay(false);
-  // A broken scale's label takes room of its own, which only a stacked picture counts.
-  if (stacked && laid?.layout.broken) laid = lay(true);
+  const laid = measure
+    ? layPicture({
+        contest,
+        username,
+        view,
+        measure: { ...measure, stacked, replay },
+      })
+    : null;
 
   return {
     measure,
     picked,
-    payouts,
+    payouts: payoutsVary(contest),
     shown: laid?.shown ?? null,
     layout: laid?.layout ?? null,
     home: () => setView(HOME),
     show: (index: number) => setView({ kind: "entry", index }),
-    page: (start: number) => setView({ kind: "page", start, picked }),
+    page: (up: boolean) => {
+      if (!laid) return;
+      const start = pageStart(laid.rows, laid.shown, laid.frame, up);
+      setView({ kind: "page", start, picked });
+    },
   };
 }

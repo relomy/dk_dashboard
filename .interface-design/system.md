@@ -219,6 +219,12 @@ accessible label.
   - Scale: linear. It breaks, with two slashes and "N points", only when every row shown is on one side of the line,
     all are at least 10 points out and the first part would stand for more than 30% of the largest distance. The first
     part takes 25% of the width, so at 30% or less the break would not spread the rows.
+  - Type outside the scale above: the margin `96px` (`56px` stacked); the cash line figure in its place `64px`
+    (`40px`); stacked payout `30px` and desktop payout and rank `24px`; the user's row `24px` (`16px` stacked); other
+    rows `14px` (`13.5px`); counts, ranks and notes `13px` and `15px`; `7px` to `8px` initials inside row avatars.
+  - Beside the result, a side with too few rows to fill its height, or a list that ends just past the line, leaves
+    empty rows above or below. The picture grows past `740px` when a long "Your entries" list needs it. The user's
+    bar is never shorter than `4px`.
   - Load motion, once per page load, about a second, transforms and opacity only: the line `0-250ms`, rows outward
     `150-750ms`, the user's bar `650-1050ms`, `cubic-bezier(.22,1,.36,1)`. Text is in place from the first frame.
   - With no entry it opens on the cash line, which takes the margin's place. With no cash line there is no picture.

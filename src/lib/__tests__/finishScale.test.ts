@@ -29,6 +29,11 @@ describe("when the scale breaks", () => {
     expect(breakPoints([39, 100], true)).toBeNull();
   });
 
+  it("stays linear at exactly 30%", () => {
+    // The first part stands for 30 of 100.
+    expect(breakPoints([39.2, 100], true)).toBeNull();
+  });
+
   it("has nothing to break with no rows", () => {
     expect(breakPoints([], true)).toBeNull();
   });

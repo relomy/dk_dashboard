@@ -19,6 +19,7 @@ export type View =
   | { kind: "page"; start: number; picked: number | null };
 
 export interface Shown {
+  /** Negative when empty rows sit above the first, to keep paid rows level with the result's foot. */
   start: number;
   rows: PictureRow[];
   /** Entries ranked above and below the rows shown. */
@@ -29,8 +30,8 @@ export interface Shown {
 /** Rows needed under the last paid row for the tools in the corner. */
 const TOOL_ROWS = 8;
 
-const clampStart = (start: number, total: number, count: number) =>
-  Math.max(0, Math.min(total - count, start));
+/** The height of the picture beside its result, before it grows to the window or the result. */
+export const MIN_HEIGHT = 740;
 
 /** The first row below the cash line, or the number of rows when none is. */
 function splitOf(rows: PictureRow[]): number {
@@ -59,6 +60,11 @@ function homeStart(rows: PictureRow[], { count, stacked }: Frame): number {
   return together ? near : mine - 12;
 }
 
+/** From the first row to the last screenful, without leaving the list. */
+function clampStart(start: number, total: number, count: number): number {
+  return Math.max(0, Math.min(total - count, start));
+}
+
 /** Keeps the result clear of rows below the line, and the tools clear of rows above it. */
 function clearOfOverlays(
   start: number,
@@ -69,16 +75,41 @@ function clearOfOverlays(
   const above = split - start;
   const below = start + count - split;
   if (above > 0 && above < headlineRows) {
+    // Too few paid rows to fill the space beside the result: leave it empty above them.
+    if (split < headlineRows && split < rows.length) {
+      return split - headlineRows;
+    }
     return above < headlineRows / 2 ? split : split - headlineRows;
   }
   if (below > 0 && below < TOOL_ROWS) {
-    return below < TOOL_ROWS / 2 ? split - count : split - count + TOOL_ROWS;
+    // The list's last rows can't be left off: keep them, with empty rows under them instead.
+    const last = start >= rows.length - count;
+    return below < TOOL_ROWS / 2 && !last
+      ? split - count
+      : split - count + TOOL_ROWS;
   }
   return start;
 }
 
+/** Where a picture asked to open at `wanted` does open. */
+function settle(wanted: number, rows: PictureRow[], frame: Frame): number {
+  const { count, stacked, headlineRows } = frame;
+  const start = clampStart(wanted, rows.length, count);
+  if (stacked) return start;
+  const cleared = clearOfOverlays(start, rows, frame);
+  const split = splitOf(rows);
+  // Empty rows are left above the first, or under the last, where clearing needs them.
+  if (cleared < 0 && split > 0 && cleared === split - headlineRows) {
+    return cleared;
+  }
+  if (split < rows.length && cleared === split - count + TOOL_ROWS) {
+    return Math.max(0, cleared);
+  }
+  return clampStart(cleared, rows.length, count);
+}
+
 export function showRows(rows: PictureRow[], view: View, frame: Frame): Shown {
-  const { count, stacked } = frame;
+  const { count } = frame;
   const wanted =
     view.kind === "page"
       ? view.start
@@ -87,23 +118,27 @@ export function showRows(rows: PictureRow[], view: View, frame: Frame): Shown {
           Math.floor(count / 2)
         : homeStart(rows, frame);
   let start = clampStart(wanted, rows.length, count);
-  if (!stacked) {
-    const cleared = clampStart(
-      clearOfOverlays(start, rows, frame),
-      rows.length,
-      count,
+  const settled = settle(wanted, rows, frame);
+  // The row this view is about must not be pushed off by clearing the overlays.
+  const anchor =
+    view.kind === "page"
+      ? -1
+      : rows.findIndex((row) =>
+          view.kind === "entry" ? row.indexes.includes(view.index) : row.best,
+        );
+  const holds = (at: number) => anchor >= at && anchor < at + count;
+  if (anchor < 0 || holds(settled)) {
+    start = settled;
+  } else if (!frame.stacked) {
+    // Else show only rows below the line: the result then moves to the empty side.
+    const under = settle(
+      Math.max(splitOf(rows), anchor - Math.floor(count / 2)),
+      rows,
+      frame,
     );
-    // The row this view is about must not be pushed off by clearing the overlays.
-    const anchor =
-      view.kind === "page"
-        ? -1
-        : rows.findIndex((row) =>
-            view.kind === "entry" ? row.indexes.includes(view.index) : row.best,
-          );
-    const held = anchor < 0 || (anchor >= cleared && anchor < cleared + count);
-    if (held) start = cleared;
+    if (holds(under)) start = under;
   }
-  const shown = rows.slice(start, start + count);
+  const shown = rows.slice(Math.max(0, start), start + count);
   const last = shown.at(-1);
   const total = rows.reduce((sum, row) => sum + row.size, 0);
   return {
@@ -112,6 +147,38 @@ export function showRows(rows: PictureRow[], view: View, frame: Frame): Shown {
     above: shown[0]?.before ?? 0,
     below: last ? total - last.before - last.size : 0,
   };
+}
+
+/**
+ * Where the next page up or down opens. It always joins or overlaps the rows shown now, so that
+ * paging from one end to the other shows every row.
+ */
+export function pageStart(
+  rows: PictureRow[],
+  shown: Shown,
+  frame: Frame,
+  up: boolean,
+): number {
+  const { count } = frame;
+  const first = Math.max(0, shown.start);
+  const end = first + shown.rows.length;
+  // A few rows carry over, so the reader keeps their place.
+  const step = Math.max(1, shown.rows.length - 3);
+  const target = shown.start + (up ? -step : step);
+  let best: number | null = null;
+  for (let reach = 1; reach <= count; reach += 1) {
+    const start = settle(shown.start + (up ? -reach : reach), rows, frame);
+    const newFirst = Math.max(0, start);
+    const joins = up
+      ? newFirst < first && start + count >= first
+      : start > shown.start && newFirst <= end;
+    if (!joins) continue;
+    if (best === null || Math.abs(start - target) < Math.abs(best - target)) {
+      best = start;
+    }
+  }
+  // Nowhere clear of the result joins on: showing every row matters more.
+  return best ?? clampStart(target, rows.length, count);
 }
 
 export interface Measure {
@@ -126,13 +193,22 @@ export interface Measure {
   replay: boolean;
 }
 
-/** The least height of the picture beside its result. */
-const MIN_HEIGHT = 740;
 const STACKED_ROWS = { min: 9, max: 19 };
 
+/** Room under the result for the tools, which share its side when every row shown is on one side. */
+const TOOLS_HEIGHT = 134;
+
 /** The picture's height beside its result; stacked, it is as tall as its rows. */
-export function pictureHeight({ viewport, pictureTop }: Measure): number {
-  return Math.max(MIN_HEIGHT, viewport - pictureTop);
+export function pictureHeight({
+  viewport,
+  pictureTop,
+  headlineFoot,
+}: Measure): number {
+  return Math.max(
+    MIN_HEIGHT,
+    viewport - pictureTop,
+    headlineFoot + TOOLS_HEIGHT,
+  );
 }
 
 /** How many rows fit. A stacked picture keeps the Replay control on the first screen. */
@@ -151,7 +227,7 @@ export function frameFor(measure: Measure, broken: boolean): Frame {
   }
   // The room above the first row (more with a break's label), below the last, and under the picture.
   const spare =
-    viewport - pictureTop - (broken ? 52 : 32) - 36 - (replay ? 64 : 12);
+    viewport - pictureTop - (broken ? 56 : 36) - 36 - (replay ? 64 : 12);
   const rows = Math.floor((spare - 42) / ROW_HEIGHT) + 1;
   return {
     stacked,

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
+import { DEFAULT_WIDTH } from "../lib/finish";
 
 export interface StageMeasure {
   width: number;
@@ -8,7 +9,7 @@ export interface StageMeasure {
 }
 
 /** Used where nothing can be measured, as in jsdom. */
-const FALLBACK = { width: 1200, viewport: 800 };
+const FALLBACK = { width: DEFAULT_WIDTH, viewport: 800 };
 
 /**
  * The sizes the finish picture is laid out from, read before the first paint. Null until then.
@@ -30,7 +31,7 @@ export function useStageMeasure(
         width: el.clientWidth || FALLBACK.width,
         viewport: window.innerHeight || FALLBACK.viewport,
         pictureTop: el.getBoundingClientRect().top + window.scrollY,
-        headlineFoot: head ? head.offsetTop + head.offsetHeight : 0,
+        headlineFoot: head ? (head.offsetTop || 0) + head.offsetHeight : 0,
       };
       setMeasure((was) => {
         if (!was) return next;

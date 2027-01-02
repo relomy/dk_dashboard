@@ -86,20 +86,14 @@ export interface PositionView {
   label: string;
 }
 
-/**
- * Where an entry stands in its contest. `isMine` leaves the user's own entries out of `tiedWith`, which counts
- * other people; the rank label still counts every entry at the rank.
- */
+/** Where an entry stands in its contest. */
 export function positionOf(
   contest: FinishedContest,
   entry: ResultEntry,
-  isMine?: (entry: ResultEntry) => boolean,
 ): PositionView {
   const fieldSize = contest.entries.length;
   const atRank = contest.entries.filter((other) => other.rank === entry.rank);
-  const tiedWith = isMine
-    ? atRank.filter((other) => !isMine(other)).length
-    : atRank.length - 1;
+  const tiedWith = atRank.length - 1;
   const rankLabel = rankLabelOf(entry.rank, atRank.length);
   const paidPct =
     contest.paidPlaces === null || fieldSize === 0

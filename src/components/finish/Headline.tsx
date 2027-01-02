@@ -8,13 +8,10 @@ import { formatPoints } from "../../lib/format";
 import { sportName } from "../../lib/sport";
 import {
   formatContestDate,
-  formatPayout,
   type FinishedContest,
 } from "../../lib/recentResults";
+import Payout from "../Payout";
 import { marginText } from "./format";
-
-const payTone = (cents: number | null) =>
-  cents ? "text-cashing" : "text-muted-foreground";
 
 /** "Dec 20 · NFL, top 160 of 367 paid", or the entry count when paid places are unknown. */
 function factsOf({ startTime, sport, paidPlaces, entries }: FinishedContest) {
@@ -131,7 +128,7 @@ function MyEntries({
           <button
             type="button"
             onClick={() => onShow(index)}
-            className="grid min-h-7 w-full grid-cols-[3.5rem_4.5rem_1fr_auto] items-center gap-1 text-left text-[13px] [--focus-offset:-2px] hover:bg-foreground/10"
+            className="grid min-h-9 w-full grid-cols-[3.5rem_4.5rem_1fr_auto] items-center gap-1 text-left text-[13px] [--focus-offset:-2px] hover:bg-foreground/10"
           >
             <span>{rankLabel}</span>
             <span>{formatPoints(entry.points)}</span>
@@ -143,9 +140,7 @@ function MyEntries({
             >
               {margin === null ? formatPoints(null) : marginText(margin)}
             </span>
-            <span className={payTone(entry.payoutCents)}>
-              {formatPayout(entry.payoutCents)}
-            </span>
+            <Payout cents={entry.payoutCents} />
           </button>
         </li>
       ))}
@@ -202,15 +197,17 @@ function Result({
       >
         {best.margin === null ? formatPoints(null) : marginText(best.margin)}
       </p>
-      <p
-        className={cn(
-          "text-muted-foreground",
-          stacked ? "col-start-1 row-start-3 text-[13px]" : "text-[15px]",
-        )}
-      >
-        {multi ? "best entry, " : ""}points {cashed ? "clear of" : "short of"}{" "}
-        cash
-      </p>
+      {best.margin === null ? null : (
+        <p
+          className={cn(
+            "text-muted-foreground",
+            stacked ? "col-start-1 row-start-3 text-[13px]" : "text-[15px]",
+          )}
+        >
+          {multi ? "best entry, " : ""}points {cashed ? "clear of" : "short of"}{" "}
+          cash
+        </p>
+      )}
       <dl className={stacked ? "contents" : "mt-3 flex gap-7"}>
         <div className={cn(stacked && "col-start-2 row-start-2 text-right")}>
           <dt
@@ -223,11 +220,10 @@ function Result({
           <dd
             className={cn(
               "font-semibold tracking-tight",
-              payTone(standing.payoutCents),
               stacked ? "text-3xl leading-[50px]" : "text-2xl",
             )}
           >
-            {formatPayout(standing.payoutCents)}
+            <Payout cents={standing.payoutCents} />
           </dd>
         </div>
         <div className={cn(stacked && "col-start-2 row-start-3 text-right")}>

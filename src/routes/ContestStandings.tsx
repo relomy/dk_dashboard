@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { FinishView } from "../components/finish/FinishView";
 import { PlainStandings } from "../components/finish/PlainStandings";
@@ -10,6 +11,28 @@ import { useReplay } from "../hooks/useReplay";
 import { listSearch } from "../lib/listSearch";
 import { cashLine } from "../lib/recentResults";
 
+/** How long the page waits for the replay once the results are in, to draw only once. */
+const REPLAY_WAIT_MS = 1000;
+
+/**
+ * Whether to draw the contest: when the replay has answered or has had its wait. It stays drawn, as
+ * asking again for a replay that failed makes the request pending again.
+ */
+function useDrawn(
+  contestId: string,
+  ready: boolean,
+  replayPending: boolean,
+): boolean {
+  const [drawn, setDrawn] = useState<string | null>(null);
+  if (ready && !replayPending && drawn !== contestId) setDrawn(contestId);
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setDrawn(contestId), REPLAY_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [contestId, ready]);
+  return ready && drawn === contestId;
+}
+
 function ContestStandings() {
   const { contestId } = useParams();
   const results = useRecentResults();
@@ -17,8 +40,11 @@ function ContestStandings() {
   const [params] = useSearchParams();
   const search = listSearch(params);
   const back = `/contests${search}`;
-  // Waited for with the results, so the picture is laid out once: a replay adds a control and marks.
+  // Briefly waited for, so the picture is usually laid out once: a replay adds a control and marks.
   const replayQuery = useReplay(contestId ?? "");
+
+  const ready = results.data !== undefined && username.data !== undefined;
+  const drawn = useDrawn(contestId ?? "", ready, replayQuery.isPending);
 
   if (results.isError || username.isError) {
     return (
@@ -27,7 +53,7 @@ function ContestStandings() {
       </PageMessage>
     );
   }
-  if (!results.data || username.data === undefined || replayQuery.isPending) {
+  if (!results.data || username.data === undefined || !drawn) {
     return <PageMessage title="Final standings">Loading…</PageMessage>;
   }
 

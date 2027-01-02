@@ -58,12 +58,15 @@ afterEach(() => {
 
 describe("the way in from a finished contest's page", () => {
   it("names the hours it covers and opens the replay", async () => {
+    // The hours are the reader's own.
+    vi.stubEnv("TZ", "America/New_York");
     open("/my-contests/900000001", file());
 
     const found = await screen.findByRole("link", { name: REPLAY });
 
     expect(found).toHaveAttribute("href", "/my-contests/900000001/replay");
-    expect(found).toHaveAccessibleName(/ to /);
+    expect(found).toHaveTextContent("Replay the slate1:00 PM to 11:25 PM");
+    vi.unstubAllEnvs();
   });
 
   // The API serves the live file until the finished one is published.

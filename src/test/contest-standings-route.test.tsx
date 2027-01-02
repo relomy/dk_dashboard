@@ -1,46 +1,8 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resetLoadAnimation } from "../hooks/useLoadAnimation";
-import {
-  contest,
-  field,
-  renderAt,
-  stubApi,
-  tie,
-  type Row,
-} from "./myContestsTestKit";
-
-const entries: Row[] = [
-  { name: "top", rank: 1, points: 200, payout_cents: 10_000 },
-  { name: "second", rank: 2, points: 190, payout_cents: null },
-  ...tie(3, ["tieA", "tieB", "Friend", "tieC", "tieD", "tieE"], 150),
-  { name: "ninth", rank: 9, points: 100, payout_cents: 0 },
-  ...tie(10, ["q1", "q2", "q3", "q4"], 90),
-  ...tie(14, ["r1", "r2", "r3", "r4", "r5"], 80),
-];
-
-const results = {
-  schema_version: 1,
-  contests: [
-    contest("c1", "NFLSHOWDOWN", "Big Tie", "2026-12-20T17:00:00Z", entries, 5),
-    contest(
-      "c2",
-      "NFL",
-      "No Entry",
-      "2026-12-20T17:00:00Z",
-      entries.slice(0, 2),
-      1,
-    ),
-    contest("c3", "NFL", "Unknown Paid", "2026-12-20T17:00:00Z", entries, null),
-  ],
-};
-
-/** The full table, apart from the picture above it. */
-const table = async () => within(await screen.findByRole("table"));
-const picture = async () =>
-  within(
-    await screen.findByRole("list", { name: "Entries around the cash line" }),
-  );
+import { contest, field, renderAt, stubApi, tie } from "./myContestsTestKit";
+import { picture, results, search, table } from "./finishRouteKit";
 
 beforeEach(() => {
   resetLoadAnimation();
@@ -393,6 +355,32 @@ it("shows each row's payout only when payouts differ", async () => {
   expect((await picture()).queryByText("$10")).toBeNull();
 });
 
+it("leaves out the margin's caption for an entry with no points", async () => {
+  stubApi({
+    results: {
+      schema_version: 1,
+      contests: [
+        contest(
+          "c9",
+          "NFL",
+          "No Points",
+          "2026-12-20T17:00:00Z",
+          [
+            { name: "top", rank: 1, points: 200, payout_cents: 100 },
+            { name: "friend", rank: 2, points: null, payout_cents: 0 },
+          ],
+          1,
+        ),
+      ],
+    },
+  });
+  renderAt("/my-contests/c9");
+
+  const result = await screen.findByRole("region", { name: "Your result" });
+  expect(result).toHaveTextContent("Missed the cash—");
+  expect(result).not.toHaveTextContent(/of cash|short of/);
+});
+
 it("animates the picture once per page load, and not after it is used", async () => {
   const animating = () => document.querySelector(".finish-anim");
   renderAt("/my-contests/c1");
@@ -454,4 +442,72 @@ it("says results are kept for 30 days when the contest is not in the file", asyn
   expect(
     await screen.findByText(/Results are kept for 30 days\./),
   ).toBeInTheDocument();
+});
+
+/** One contest of 60, the first 27 paid: a screenful and a few. */
+const long = {
+  schema_version: 1,
+  contests: [
+    contest(
+      "c8",
+      "NFL",
+      "Sixty",
+      "2026-12-20T17:00:00Z",
+      field(60, 27, 40, 0),
+      27,
+    ),
+  ],
+};
+
+it("shows every row when paged from one end to the other and back", async () => {
+  // A result as tall as a real one: it covers the top rows of the picture.
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(422);
+  stubApi({ results: long });
+  renderAt("/my-contests/c8");
+  await picture();
+
+  const seen = new Set<string>();
+  const collect = () => {
+    const list = screen.getByRole("list", {
+      name: "Entries around the cash line",
+    });
+    for (const row of within(list).getAllByRole("listitem")) {
+      seen.add(/player\d+|Friend/.exec(row.textContent ?? "")![0]);
+    }
+  };
+  const page = (name: RegExp) => {
+    collect();
+    for (let turn = 0; turn < 20; turn += 1) {
+      const button = screen.queryByRole("button", { name });
+      if (!button) return;
+      fireEvent.click(button);
+      collect();
+    }
+    throw new Error("paging never ended");
+  };
+
+  page(/higher/);
+  seen.clear();
+  page(/lower$/);
+  expect(seen.size).toBe(60);
+  seen.clear();
+  page(/higher/);
+  expect(seen.size).toBe(60);
+});
+
+it("jumps to the user's folded tie when there is no cash line, even from a search", async () => {
+  renderAt("/my-contests/c3");
+
+  await screen.findByRole("heading", { name: "Unknown Paid" });
+  const input = search();
+  fireEvent.change(input, { target: { value: "zzz" } });
+  const bar = screen.getByRole("button", { name: "Jump to my entry" });
+  expect(bar.parentElement).toHaveTextContent("T3 · 150.00 · $5");
+  fireEvent.click(bar);
+
+  expect(input).toHaveValue("");
+  const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.contexts;
+  expect(scrolled).toEqual([
+    screen.getByRole("button", { name: /friend you/ }).closest("tr"),
+  ]);
 });

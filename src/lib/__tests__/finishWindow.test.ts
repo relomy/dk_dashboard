@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   frameFor,
+  layPicture,
+  pageStart,
+  pictureHeight,
   pictureRows,
   showRows,
   stageLayout,
@@ -140,5 +143,114 @@ describe("the layout", () => {
       Number(far.row.margin) / Number(near.row.margin),
       2,
     );
+  });
+});
+
+describe("paging", () => {
+  it.each([
+    // [entries, paid, frame]
+    [60, 25, DESKTOP],
+    [60, 27, { ...DESKTOP, headlineRows: 14 }],
+    [60, 3, { ...DESKTOP, headlineRows: 14 }],
+    [60, 57, DESKTOP],
+    [60, 27, { ...DESKTOP, headlineRows: 22 }],
+    [200, 100, DESKTOP],
+    [200, 100, PHONE],
+    [15, 2, DESKTOP],
+    [2, 1, DESKTOP],
+  ])(
+    "shows every row of %i entries, %i paid, in both directions",
+    (entries, paid, frame) => {
+      const rows = pictureRows(finished(ladder(300, entries), paid, [0]), "me");
+      let shown = showRows(rows, HOME, frame);
+      const walk = (up: boolean) => {
+        const seen = new Set<number>();
+        for (let turn = 0; turn < 40; turn += 1) {
+          for (const row of shown.rows) seen.add(row.indexes[0] ?? -1);
+          if ((up ? shown.above : shown.below) === 0) return seen;
+          const start = pageStart(rows, shown, frame, up);
+          shown = showRows(rows, { kind: "page", start, picked: null }, frame);
+          // No row below the line sits beside the result, which is there while any row is above it.
+          const covered = shown.rows.slice(
+            0,
+            Math.max(0, frame.headlineRows + Math.min(0, shown.start)),
+          );
+          if (!frame.stacked && shown.rows[0]?.cashed) {
+            expect(covered.every((row) => row.cashed)).toBe(true);
+          }
+        }
+        throw new Error("paging never ended");
+      };
+      walk(true);
+      expect(walk(false).size).toBe(entries);
+      expect(walk(true).size).toBe(entries);
+    },
+  );
+
+  it("leaves empty rows above when too few are paid to fill the result's side", () => {
+    const rows = pictureRows(finished(ladder(300, 40), 3), "me");
+    const shown = showRows(rows, HOME, DESKTOP);
+    expect(shown.start).toBe(3 - DESKTOP.headlineRows);
+    expect(shown.above).toBe(0);
+    expect(shown.rows).toHaveLength(DESKTOP.count + shown.start);
+  });
+});
+
+describe("laying out a picture", () => {
+  const measure: Measure & { width: number } = {
+    width: 390,
+    stacked: true,
+    viewport: 844,
+    pictureTop: 300,
+    headlineFoot: 0,
+    replay: true,
+  };
+
+  it("lays a broken scale out again with room for its label", () => {
+    // Every row far past the line: 80 paid, the user 60 places above the last paid one.
+    const contest = finished(ladder(300, 80), 80, [20]);
+    contest.entries.push({
+      name: "last",
+      rank: 81,
+      points: 100,
+      payoutCents: 0,
+    });
+    contest.paidPlaces = 81;
+    const laid = layPicture({
+      contest,
+      username: "me",
+      view: HOME,
+      measure,
+    });
+    expect(laid.layout.broken).not.toBeNull();
+    expect(laid.shown.rows).toHaveLength(frameFor(measure, true).count);
+    expect(laid.frame).toEqual(frameFor(measure, true));
+  });
+
+  it("keeps the user's bar visible on the cash line", () => {
+    const laid = layPicture({
+      contest: finished([9, 8, 7], 2, [1]),
+      username: "me",
+      view: HOME,
+      measure,
+    });
+    const own = laid.layout.lanes.find((lane) => lane.row.mine);
+    expect(own).toMatchObject({ length: 4, end: laid.layout.lineX + 4 });
+  });
+
+  it("grows the desktop picture to keep the tools under a long result", () => {
+    const desktop = { ...measure, stacked: false, pictureTop: 60 };
+    expect(pictureHeight(desktop)).toBe(784);
+    expect(pictureHeight({ ...desktop, headlineFoot: 650 })).toBe(784);
+    expect(pictureHeight({ ...desktop, headlineFoot: 700 })).toBe(834);
+  });
+});
+
+describe("an entry far below a few paid rows", () => {
+  it("shows only rows below the line, clear of the result", () => {
+    const rows = pictureRows(finished(ladder(300, 60), 3, [19]), "me");
+    const shown = showRows(rows, HOME, DESKTOP);
+    expect(shown.rows.some((row) => row.cashed)).toBe(false);
+    expect(shown.rows.some((row) => row.best)).toBe(true);
   });
 });

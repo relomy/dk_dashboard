@@ -4,11 +4,8 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPoints } from "../../lib/format";
-import {
-  formatPayout,
-  searchEntries,
-  type FinishedContest,
-} from "../../lib/recentResults";
+import Payout from "../Payout";
+import { searchEntries, type FinishedContest } from "../../lib/recentResults";
 
 /** Name search whose matches open above (or below) the field; choosing one moves the picture. */
 export function FindName({
@@ -85,15 +82,7 @@ export function FindName({
                     <span className="truncate">{entry.name}</span>
                     <span>
                       {formatPoints(entry.points)}{" "}
-                      <span
-                        className={
-                          entry.payoutCents
-                            ? "text-cashing"
-                            : "text-muted-foreground"
-                        }
-                      >
-                        {formatPayout(entry.payoutCents)}
-                      </span>
+                      <Payout cents={entry.payoutCents} />
                     </span>
                   </button>
                 </li>
