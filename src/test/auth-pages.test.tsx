@@ -210,11 +210,11 @@ it("signs out from the Settings account section", async () => {
   expect(
     await screen.findByRole("heading", { name: "Settings" }),
   ).toBeInTheDocument();
-  const account = screen.getByRole("heading", {
-    name: "Account",
+  const signedIn = screen.getByRole("heading", {
+    name: "Signed in",
   }).parentElement;
-  expect(account).toHaveTextContent("friend");
-  expect(account).toHaveTextContent("Friend");
+  expect(signedIn).toHaveTextContent("friend");
+  expect(signedIn).toHaveTextContent("Friend");
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(
     await screen.findByRole("heading", { name: /sign in/i }),

@@ -112,7 +112,7 @@ accessible label.
   - Use short, task-specific copy (e.g., `Loading latest snapshot...`).
   - Keep layout stable; do not shift major structure between loading and loaded states.
 - Empty:
-  - State what is empty and why when known (e.g., `No matching VIP lineups`).
+  - State what is empty and why when known (e.g., `No VIP lineups`).
   - Offer the nearest useful next action if applicable (change filter, refresh).
 - Error:
   - Use plain-language summary first, technical detail second.
@@ -152,8 +152,8 @@ accessible label.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
 - Settings: one plain column (`448px` at most), three sections divided by rules, never cards: DraftKings username,
-  Theme, Account. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
-  contests"); a line that needs action ("No entries found") is ink. Neither is green or amber. Each theme is a swatch
+  Theme, Signed in. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
+  contests"); a line that needs action ("No entries found") is ink, as are load and save failures. Neither is green or amber. Each theme is a swatch
   in its own tokens; its three dots include that theme's green and teal, which preview the palette and say nothing
   about a contest.
 - `page` wrapper with consistent heading + meta/action row.

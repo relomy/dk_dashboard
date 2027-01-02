@@ -1,6 +1,6 @@
 import type { LiveModel } from "../../lib/liveModel";
 import { endsCashing, type CrossingItem } from "../../lib/shifts";
-import { lineupName, vipName } from "./shiftText";
+import { vipIdentity } from "./shiftText";
 
 /** Each crossing as the banner draws it: who, and the side of the line they ended on. */
 export const sidesOf = (
@@ -10,9 +10,7 @@ export const sidesOf = (
 ) =>
   crossings.map(({ vipKey, crossing }) => ({
     key: vipKey,
-    name: vipName(model, vipKey, username),
-    lineupName: lineupName(model, vipKey),
-    index: model.vips.findIndex((vip) => vip.key === vipKey),
+    ...vipIdentity(model, vipKey, username),
     cashing: endsCashing(crossing.path),
   }));
 

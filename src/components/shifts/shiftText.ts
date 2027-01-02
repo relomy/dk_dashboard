@@ -10,8 +10,7 @@ export const PATH_TEXT: Record<CrossingPath, string> = {
   "out then in": "Fell out of cashing and back in",
 };
 
-/** The VIP's lineup name, as the other pages show it: what their avatar's initials come from. */
-export const lineupName = (model: LiveModel, vipKey: string): string =>
+const lineupName = (model: LiveModel, vipKey: string): string =>
   model.vips.find((vip) => vip.key === vipKey)?.name ?? "VIP";
 
 /**
@@ -29,6 +28,18 @@ export function vipName(
   const suffix = multiEntrySuffix(name);
   return suffix ? `You ${suffix}` : "You";
 }
+
+/** How Shifts shows one VIP: what to call them, what their avatar's initials come from, and their colour. */
+export const vipIdentity = (
+  model: LiveModel,
+  vipKey: string,
+  username: string | undefined,
+) => ({
+  name: vipName(model, vipKey, username),
+  /** The lineup's own name, as the other pages' avatars use it, since `name` may say "You". */
+  lineupName: lineupName(model, vipKey),
+  index: model.vips.findIndex((vip) => vip.key === vipKey),
+});
 
 /** How long the user was away: minutes under an hour, else hours and the minutes left over. */
 export function awayText(minutes: number): string {

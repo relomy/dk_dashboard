@@ -200,10 +200,11 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
 ## Settings
 
 - **DraftKings username** finds your contests and marks you in Shifts. With none saved, your login name is used.
-  Save appears once you change the field, and "Use login name instead" clears a saved name. Under a saved name, the
-  page says in how many contests of the last 30 days it was found, or that it found none.
+  Save appears once you change the field, and "Use login name instead" clears a saved name. Under the field, the page
+  says in how many contests of the last 30 days the name in use was found, or that it found none. If your saved name
+  cannot be loaded, "Try again" loads it again.
 - **Theme** is saved in this browser.
-- **Account** shows your username and role, with Sign out.
+- At the bottom are your username and role, with Sign out.
 
 ## History deep links
 

@@ -10,34 +10,62 @@ import { useRecentResults } from "../hooks/useRecentResults";
 import { findUserEntries } from "../lib/recentResults";
 import { roleLabel, userInitials } from "../lib/userIdentity";
 
-/** What the last 30 days of results say about the saved name; nothing while they load or if they fail. */
-function ResultLine({ username }: { username: string }) {
+/**
+ * What the last 30 days of results say about the name in use: the saved one, else the login name. No claim while
+ * they load or if they fail.
+ */
+function ResultLine({
+  saved,
+  loginName,
+}: {
+  saved: string | null;
+  loginName: string;
+}) {
   const { data, isError } = useRecentResults();
-  if (isError || !data?.results) return null;
-  const count = findUserEntries(data.results, username).length;
-  if (count === 0) {
+  const count =
+    isError || !data?.results
+      ? null
+      : findUserEntries(data.results, saved ?? loginName).length;
+  const intro = saved === null ? `Using your login name, ${loginName}.` : null;
+
+  if (!count) {
     return (
-      <p className="break-words">
-        No entries found for {username} in the last 30 days. Check the spelling.
-      </p>
+      <>
+        {intro ? <p className="text-muted-foreground">{intro}</p> : null}
+        {count === 0 ? (
+          <p className="break-words">
+            {saved === null
+              ? "No entries found for it in the last 30 days."
+              : `No entries found for ${saved} in the last 30 days. Check the spelling.`}
+          </p>
+        ) : null}
+      </>
     );
   }
+  const found = `Found in ${count} ${count === 1 ? "contest" : "contests"}, last 30 days`;
   return (
-    <p className="flex items-center gap-1.5 text-muted-foreground">
-      <CheckIcon aria-hidden="true" className="size-4 text-foreground" />
-      Found in {count} {count === 1 ? "contest" : "contests"}, last 30 days
+    <p className="flex items-start gap-1.5 text-muted-foreground">
+      <CheckIcon
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-foreground"
+      />
+      <span className="min-w-0 break-words">
+        {intro ? `${intro} ${found}.` : found}
+      </span>
     </p>
   );
 }
 
 function DraftKingsUsernameSection({ loginName }: { loginName: string }) {
-  const { saved, draft, setDraft, message, save } = useDraftKingsUsername();
-  const input = useRef<HTMLInputElement>(null);
+  const { saved, draft, edit, message, loadFailed, retry, save } =
+    useDraftKingsUsername();
+  const result = useRef<HTMLDivElement>(null);
   const changed = saved !== undefined && draft.trim() !== (saved ?? "");
-  // The buttons leave the page once used, so the focus goes back to the field.
-  const saveAndRefocus = (value: string | null) => {
-    save(value);
-    input.current?.focus();
+  // The buttons leave the page once used. Focus goes to the result, not the field, which would open a phone's
+  // keyboard over it.
+  const thenShowResult = (action: () => void) => {
+    action();
+    result.current?.focus();
   };
 
   return (
@@ -57,11 +85,10 @@ function DraftKingsUsernameSection({ loginName }: { loginName: string }) {
         className="mt-3 mb-2 flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (changed) saveAndRefocus(draft);
+          if (changed) thenShowResult(() => save(draft));
         }}
       >
         <Input
-          ref={input}
           id="draftkings-username"
           type="text"
           autoComplete="off"
@@ -70,7 +97,8 @@ function DraftKingsUsernameSection({ loginName }: { loginName: string }) {
           aria-describedby="draftkings-username-help"
           value={draft}
           placeholder={loginName}
-          onChange={(event) => setDraft(event.target.value)}
+          disabled={loadFailed}
+          onChange={(event) => edit(event.target.value)}
           className="h-12 flex-1 px-3.5 md:text-base"
         />
         {changed ? (
@@ -79,43 +107,59 @@ function DraftKingsUsernameSection({ loginName }: { loginName: string }) {
           </Button>
         ) : null}
       </form>
-      <div role="status" className="grid gap-1 text-[13px]">
-        {saved === undefined ? (
-          <p className="text-muted-foreground">{message ?? "Loading…"}</p>
+      <div
+        ref={result}
+        role="status"
+        tabIndex={-1}
+        className="grid gap-1 text-[13px]"
+      >
+        {loadFailed ? (
+          <div className="flex flex-wrap items-center gap-x-3">
+            <p>Could not load your DraftKings username.</p>
+            <Button
+              type="button"
+              variant="link"
+              className="h-11 px-0 text-[13px] underline"
+              onClick={() => thenShowResult(retry)}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : saved === undefined ? (
+          <p className="text-muted-foreground">Loading…</p>
         ) : (
           <>
-            {saved === null ? (
-              <p className="text-muted-foreground">
-                Using your login name, {loginName}.
-              </p>
-            ) : (
-              <ResultLine username={saved} />
-            )}
+            <ResultLine saved={saved} loginName={loginName} />
             {message ? (
-              <p className="text-muted-foreground">{message}</p>
+              <p
+                className={message.failed ? undefined : "text-muted-foreground"}
+              >
+                {message.text}
+              </p>
             ) : null}
           </>
         )}
       </div>
       {saved ? (
-        <button
+        <Button
           type="button"
-          onClick={() => saveAndRefocus(null)}
-          className="min-h-11 text-[13px] text-muted-foreground underline underline-offset-[3px] hover:text-foreground"
+          variant="link"
+          onClick={() => thenShowResult(() => save(null))}
+          className="h-11 px-0 text-[13px] font-normal text-muted-foreground underline underline-offset-[3px] hover:text-foreground"
         >
           Use login name instead
-        </button>
+        </Button>
       ) : null}
     </section>
   );
 }
 
-function AccountSection() {
+function SignedInSection() {
   const { user, logout } = useAuth();
 
   return (
     <section className="flex items-center gap-3 border-t pt-5">
-      <h2 className="sr-only">Account</h2>
+      <h2 className="sr-only">Signed in</h2>
       <span
         aria-hidden="true"
         className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-bold text-secondary-foreground ring-1 ring-border"
@@ -158,7 +202,7 @@ function Settings() {
         </p>
         <ThemePicker labelledBy="theme-heading" />
       </section>
-      <AccountSection />
+      <SignedInSection />
     </div>
   );
 }

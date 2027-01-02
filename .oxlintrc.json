@@ -1,7 +1,16 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./node_modules/ts-standard/oxlintrc.json"],
-  "plugins": ["eslint", "typescript", "import", "node", "oxc", "react"],
+  "extends": [
+    "./node_modules/ts-standard/oxlintrc.json"
+  ],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "import",
+    "node",
+    "oxc",
+    "react"
+  ],
   "env": {
     "builtin": true,
     "browser": true,
@@ -73,7 +82,9 @@
   },
   "overrides": [
     {
-      "files": ["**/*.tsx"],
+      "files": [
+        "**/*.tsx"
+      ],
       "rules": {
         "react/only-export-components": [
           "error",
@@ -84,7 +95,9 @@
       }
     },
     {
-      "files": ["src/components/ui/**/*.tsx"],
+      "files": [
+        "src/components/ui/**/*.tsx"
+      ],
       "rules": {
         "react/only-export-components": "off"
       }
@@ -109,19 +122,26 @@
       }
     },
     {
-      "files": ["src/lib/types.ts"],
+      "files": [
+        "src/lib/types.ts"
+      ],
       "rules": {
         "import/no-duplicates": "off"
       }
     },
     {
-      "files": ["src/main.tsx", "src/test/setup.ts"],
+      "files": [
+        "src/main.tsx",
+        "src/test/setup.ts"
+      ],
       "rules": {
         "import/no-unassigned-import": "off"
       }
     },
     {
-      "files": ["src/lib/__tests__/liveModelVipCard.test.ts"],
+      "files": [
+        "src/lib/__tests__/liveModelVipCard.test.ts"
+      ],
       "rules": {
         "oxc/approx-constant": "off"
       }
@@ -159,13 +179,18 @@
       }
     },
     {
-      "files": ["src/hooks/useLiveModel.ts", "src/lib/interpretedSnapshot.ts"],
+      "files": [
+        "src/hooks/useLiveModel.ts",
+        "src/lib/interpretedSnapshot.ts"
+      ],
       "rules": {
         "quality/no-object-parameters": "off"
       }
     },
     {
-      "files": ["src/lib/unreadPaths.ts"],
+      "files": [
+        "src/lib/unreadPaths.ts"
+      ],
       "rules": {
         "quality/no-reflect-get": "off"
       }
@@ -306,7 +331,9 @@
       }
     },
     {
-      "files": ["src/lib/timelineSource.ts"],
+      "files": [
+        "src/lib/timelineSource.ts"
+      ],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -319,7 +346,9 @@
       }
     },
     {
-      "files": ["src/routes/History.tsx"],
+      "files": [
+        "src/routes/History.tsx"
+      ],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",
@@ -332,7 +361,9 @@
       }
     },
     {
-      "files": ["src/components/shifts/TimelineRail.tsx"],
+      "files": [
+        "src/components/shifts/TimelineRail.tsx"
+      ],
       "rules": {
         "eslint/max-lines-per-function": [
           "error",

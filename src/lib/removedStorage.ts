@@ -4,9 +4,13 @@ const REMOVED_KEYS = [
   "dk_dashboard_active_profile_id",
 ];
 
-export function clearRemovedStorage(): void {
+export function clearRemovedStorage(
+  storage?: Pick<Storage, "removeItem">,
+): void {
   try {
-    for (const key of REMOVED_KEYS) globalThis.localStorage?.removeItem(key);
+    // Read inside the `try`: reaching for the real storage can itself throw.
+    const target = storage ?? globalThis.localStorage;
+    for (const key of REMOVED_KEYS) target?.removeItem(key);
   } catch {
     // Storage can be blocked (private windows, site data off); then there is nothing to clear.
   }

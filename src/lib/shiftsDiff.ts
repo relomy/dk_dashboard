@@ -69,7 +69,7 @@ export function lineupDiff(
 
 /**
  * Net VIP shifts: one item per VIP present on both sides whose rank, points or distance to cash moved by at least
- * its threshold. A VIP on one side only (added to or removed from the VIPs) is quietly ignored: no shift.
+ * its threshold. A VIP on one side only (added or removed as a VIP) is quietly ignored: no shift.
  */
 export function netVipShifts(
   seen: Digest,

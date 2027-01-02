@@ -32,7 +32,10 @@ export function ThemePicker({ labelledBy }: { labelledBy: string }) {
             data-theme={theme.id}
             className="dark flex min-h-[92px] flex-col justify-between gap-2 rounded-xl border bg-background p-3 font-semibold text-foreground"
           >
-            <span aria-hidden="true" className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="flex h-[18px] items-center gap-1.5"
+            >
               <i className="size-3.5 rounded-full bg-cashing" />
               <i className="size-3.5 rounded-full bg-game-in-progress" />
               <i className="size-3.5 rounded-full bg-secondary" />

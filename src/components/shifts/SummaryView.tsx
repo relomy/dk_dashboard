@@ -5,7 +5,7 @@ import { formatPoints, formatRank } from "../../lib/format";
 import type { LiveModel } from "../../lib/liveModel";
 import { summaryVips, type ShiftsComparison } from "../../lib/shifts";
 import { VipAvatar } from "../live/atoms";
-import { lineupName, vipName } from "./shiftText";
+import { vipIdentity } from "./shiftText";
 import { RowDetail, SummaryPanel } from "./SummaryDetail";
 import { SummaryTracks, type NamedVip } from "./SummaryTracks";
 import { sinceText } from "./summaryText";
@@ -105,11 +105,7 @@ export function SummaryView({
   const isPhone = useIsPhone();
   const [picked, setPicked] = useState<string | null>(null);
   const vips: NamedVip[] = summaryVips(comparison).map((vip) =>
-    Object.assign(vip, {
-      name: vipName(model, vip.key, username),
-      lineupName: lineupName(model, vip.key),
-      index: model.vips.findIndex((candidate) => candidate.key === vip.key),
-    }),
+    Object.assign(vip, vipIdentity(model, vip.key, username)),
   );
   if (vips.length === 0)
     return (
