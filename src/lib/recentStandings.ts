@@ -12,15 +12,6 @@ import type {
 /** A tie of this many entries or more is folded into one row. */
 export const FOLD_AT = 5;
 
-/** "NFLSHOWDOWN" and "NFLShowdown" both read "NFL Showdown". */
-export function sportLabel(sport: string): string {
-  const spaced = sport
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
-  const showdown = /^(.*\S)\s*SHOWDOWN$/.exec(spaced);
-  return showdown?.[1] ? `${showdown[1]} Showdown` : spaced;
-}
-
 /** Whether the entry's rank is at or above the last paid place; null when `paid_places` is unknown. */
 export function isCashed(
   contest: FinishedContest,

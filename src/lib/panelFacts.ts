@@ -11,7 +11,7 @@ import {
   lineupOwnershipHint,
 } from "./livePresentation";
 import { HOLES, holesPlayed, isWithdrawn } from "./lineupRules";
-import { baseSport } from "./playerCard";
+import { baseSport } from "./sport";
 
 // The facts strip under the panel: three figures, each with a line saying what it covers. A null value
 // is shown as a dash, never as zero.

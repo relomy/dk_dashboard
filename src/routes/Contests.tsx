@@ -7,7 +7,7 @@ import NoEntriesMessage from "../components/NoEntriesMessage";
 import PageMessage from "../components/PageMessage";
 import { useContests, type ContestsData } from "../hooks/useContests";
 import { finishedDays, type ContestItem } from "../lib/contestList";
-import { phoneSportLabel } from "../lib/phoneSports";
+import { sportName } from "../lib/sport";
 import { cashedSummary, findUserEntries } from "../lib/recentResults";
 import { useRecentResults } from "../hooks/useRecentResults";
 
@@ -136,7 +136,7 @@ function List({
     heading,
     rows: items.filter((item) => item.kind === kind),
   }));
-  const label = sport ? `${phoneSportLabel(sport)} ` : "";
+  const label = sport ? `${sportName(sport)} ` : "";
   return (
     <>
       {groups.map(({ heading, rows }) =>
@@ -216,7 +216,7 @@ function Contests() {
   );
   const sports = [...new Set([...data.items.map((item) => item.sport), sport])]
     .filter(Boolean)
-    .sort((a, b) => phoneSportLabel(a).localeCompare(phoneSportLabel(b)));
+    .sort((a, b) => sportName(a).localeCompare(sportName(b)));
   const search = params.size > 0 ? `?${params.toString()}` : "";
 
   return (
@@ -246,7 +246,7 @@ function Contests() {
             <option value="">All sports</option>
             {sports.map((key) => (
               <option key={key} value={key}>
-                {phoneSportLabel(key)}
+                {sportName(key)}
               </option>
             ))}
           </NativeSelect>

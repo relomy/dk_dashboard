@@ -15,7 +15,8 @@ import type {
   LivePoolPlayer,
 } from "./liveModel";
 import { cardClockText, clockOf } from "./livePlayers";
-import { baseSport, slotChip, type SlotChip } from "./playerCard";
+import { slotChip, type SlotChip } from "./playerCard";
+import { baseSport } from "./sport";
 import type { PoolFilter, PoolSortKey } from "./livePlayersQuery";
 import { shownChances, visibleValue } from "./livePresentation";
 import { classifyValueTier, type ValueTier } from "./playerPresentation";

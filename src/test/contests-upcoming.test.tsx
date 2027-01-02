@@ -8,6 +8,7 @@ import App from "../App";
 import type { UpcomingContest } from "../lib/liveDay";
 import type { Snapshot } from "../lib/types";
 import { json } from "./myContestsTestKit";
+import { SLATES } from "./nflSlateKit";
 
 // The producer's goldens: an NBA contest (300700) starting at 23:00Z, alone and beside a final (300500).
 const START = Date.parse("2026-10-04T23:00:00Z");
@@ -123,6 +124,29 @@ describe("upcoming contests on the Contests page", () => {
     expect(upcoming).toHaveTextContent(`${clockTime(START)}in 5h 16m`);
     expect(upcoming).not.toHaveTextContent("Stale");
     expect(upcoming).toHaveAttribute("href", "/live/nba?contest=300700");
+  });
+
+  it("names the Early and Afternoon slates in their rows and the sport list", async () => {
+    const snapshot = golden();
+    const entry = entryOf(snapshot);
+    snapshot.upcoming_contests = Object.fromEntries(
+      SLATES.map(([key, name], index) => [
+        key,
+        {
+          ...entry,
+          contest_id: `30080${index}`,
+          contest_key: `${key}:30080${index}`,
+          draftkings_sport: "NFL",
+          name: `${name} Double Up`,
+        },
+      ]),
+    );
+    await open(snapshot);
+
+    for (const [, name] of SLATES) {
+      expect(row(`${name} Double Up`)).toHaveTextContent(`${name} · 2 VIPs`);
+      expect(screen.getByRole("option", { name })).toBeInTheDocument();
+    }
   });
 
   it("names the day of a later start", async () => {

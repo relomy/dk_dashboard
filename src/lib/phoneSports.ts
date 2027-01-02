@@ -17,9 +17,8 @@ import { upcomingOf, upcomingSports, type UpcomingContest } from "./liveDay";
 import { minutesLabel } from "./livePlayers";
 import type { GameStatus } from "./liveModelTypes";
 import { resolvePrimaryContest, type LiveModel } from "./liveModel";
-import { baseSport } from "./playerCard";
+import { baseSport, sportName } from "./sport";
 import { numberOrNull } from "./playerPool";
-import { sportLabel } from "./recentStandings";
 import { describeFreshness, isSnapshotOld } from "./snapshotStatus";
 import type { ContestState, SportStatus } from "./types";
 
@@ -67,15 +66,6 @@ const WARNINGS: Record<SportStatus, PhoneSport["warning"]> = {
   error: "Data error",
 };
 
-/** "NFLSHOWDOWN" reads "NFL Showdown", "nflafternoon" "NFL Afternoon" and "golf" "Golf". */
-export function phoneSportLabel(key: string): string {
-  const upper = key.toUpperCase();
-  if (upper === "GOLF") return "Golf";
-  const variant = /^(.+?)(AFTERNOON|WEEKEND)$/.exec(upper);
-  if (!variant?.[1] || !variant[2]) return sportLabel(upper);
-  return `${variant[1]} ${variant[2].charAt(0)}${variant[2].slice(1).toLowerCase()}`;
-}
-
 /**
  * Minutes left in a live game, by its own clock, else where its players agree; either way no longer than
  * regulation.
@@ -121,8 +111,7 @@ function progressOf(
   sport: LiveSport,
   games: LiveGame[],
 ): ProgressSegment[] {
-  const regulation =
-    REGULATION_MINUTES[baseSport(key).replace(/(afternoon|weekend)$/, "")];
+  const regulation = REGULATION_MINUTES[baseSport(key)];
   const slate = games
     .filter((game) => !game.calledOff)
     .sort(
@@ -250,7 +239,7 @@ function awaitedSport(
 ): PhoneSport {
   return {
     key,
-    label: phoneSportLabel(key),
+    label: sportName(key),
     phase: "upcoming",
     line: upcomingLine(entry, now),
     next: null,
@@ -283,7 +272,7 @@ function phoneSport(
     state === "live" ? runningLine(games, warning !== null) : null;
   return {
     key,
-    label: phoneSportLabel(key),
+    label: sportName(key),
     phase,
     line:
       running?.line ??

@@ -21,7 +21,7 @@ import {
 } from "../../lib/leverageView";
 import type { LiveModel, LiveVip } from "../../lib/liveModel";
 import { notStarted, squareCorners } from "../../lib/panel";
-import { baseSport } from "../../lib/playerCard";
+import { baseSport } from "../../lib/sport";
 import { VipAvatar } from "./atoms";
 import { FocusTabs } from "./FocusTabs";
 import { LeverageLeaders } from "./LeverageLeaders";

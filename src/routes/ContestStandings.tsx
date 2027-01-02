@@ -22,6 +22,7 @@ import {
   useRecentResults,
 } from "../hooks/useRecentResults";
 import { formatPoints } from "../lib/format";
+import { sportName } from "../lib/sport";
 import { listSearch } from "../lib/listSearch";
 import {
   buildStandings,
@@ -29,7 +30,6 @@ import {
   isUserEntry,
   positionOf,
   searchEntries,
-  sportLabel,
   type FinishedContest,
   type ResultEntry,
   type StandingsItem,
@@ -413,7 +413,7 @@ function ContestStandings() {
           {contest.name}
         </h1>
         <p className="text-xs text-muted-foreground">
-          {formatContestDate(contest.startTime)} · {sportLabel(contest.sport)} ·{" "}
+          {formatContestDate(contest.startTime)} · {sportName(contest.sport)} ·{" "}
           {contest.entries.length} entries
           {contest.paidPlaces === null
             ? ""
