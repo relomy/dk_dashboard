@@ -13,6 +13,7 @@ import { useProfiles } from "../context/ProfileContext";
 import { useHistorySnapshot } from "../hooks/useHistorySnapshot";
 import { useHistoryTimeline } from "../hooks/useHistoryTimeline";
 import { config } from "../lib/env";
+import { shownKey } from "../lib/sport";
 import { formatHistoryTimestampForUrl } from "../lib/time";
 
 const noSnapshotsText = (listed: number) =>
@@ -169,7 +170,7 @@ function History() {
               <option value="all">All sports</option>
               {availableSports.map((sport) => (
                 <option key={sport} value={sport}>
-                  {sport}
+                  {shownKey(sport)}
                 </option>
               ))}
             </NativeSelect>
@@ -217,19 +218,19 @@ function History() {
                   {new Date(item.snapshot_at).toLocaleString()}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  Sports: {item.sports_present.join(", ") || "-"}
+                  Sports: {item.sports_present.map(shownKey).join(", ") || "-"}
                 </p>
                 <ul
                   aria-label="Sport status"
                   className="flex flex-wrap gap-x-4 gap-y-1"
                 >
                   {Object.entries(item.sports_status ?? {}).map(
-                    ([sport, details]) => (
+                    ([sport, { status }]) => (
                       <li
                         key={`${item.snapshot_at}-${sport}`}
                         className="inline-flex items-center gap-1.5 text-xs"
                       >
-                        {sport}: <StatusPill status={details.status} />
+                        {shownKey(sport)}: <StatusPill status={status} />
                       </li>
                     ),
                   )}
@@ -237,7 +238,7 @@ function History() {
                 <p className="text-xs text-muted-foreground tabular-nums">
                   Contest counts:{" "}
                   {Object.entries(item.contest_counts_by_sport ?? {})
-                    .map(([sport, count]) => `${sport} ${count}`)
+                    .map(([sport, count]) => `${shownKey(sport)} ${count}`)
                     .join(", ") || "-"}
                 </p>
               </li>

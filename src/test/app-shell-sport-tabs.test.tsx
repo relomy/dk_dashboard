@@ -45,6 +45,35 @@ describe("sport tabs", () => {
     expect(mlb).toHaveAccessibleName(/error/i);
   });
 
+  it("names the Early and Afternoon slates and leaves other tabs as their keys", async () => {
+    const { nfl } = sportsSnapshot.sports;
+    stubApi("friend", {
+      ...sportsSnapshot,
+      sports: {
+        nfl,
+        nflearly: nfl,
+        nflafternoon: nfl,
+        nflshowdown: nfl,
+        nba: nfl,
+      },
+    });
+    renderApp("/settings");
+
+    const tabs = await screen.findByRole("navigation", { name: /sports/i });
+    await within(tabs).findByRole("link", { name: /nba/i });
+    expect(
+      within(tabs)
+        .getAllByRole("link")
+        .map((link) => [link.getAttribute("href"), link.textContent]),
+    ).toEqual([
+      ["/live/nfl", "nflStale"],
+      ["/live/nflearly", "NFL EarlyStale"],
+      ["/live/nflafternoon", "NFL AfternoonStale"],
+      ["/live/nflshowdown", "nflshowdownStale"],
+      ["/live/nba", "nbaStale"],
+    ]);
+  });
+
   it("marks the sport being viewed as current", async () => {
     stubApi("friend");
     renderApp("/live/nfl");

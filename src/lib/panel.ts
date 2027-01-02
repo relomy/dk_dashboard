@@ -1,6 +1,6 @@
 import { DASH } from "./format";
 import type { LiveModel, LiveTrain, LiveVip } from "./liveModelTypes";
-import { baseSport } from "./playerCard";
+import { baseSport } from "./sport";
 
 // What the tinted panel and its tabs say about one VIP or Train. Everything that states a position
 // (tint, headline sign, tab colour, rail colour) comes from the one `Standing`, so they can't disagree.

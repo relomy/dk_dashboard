@@ -6,7 +6,7 @@ import {
   sport,
 } from "../../test/phoneSportsTestKit";
 import { interpretSnapshot, isSupportedSnapshot } from "../interpretedSnapshot";
-import { buildPhoneSports, phoneSportLabel } from "../phoneSports";
+import { buildPhoneSports } from "../phoneSports";
 
 function one(key: string, payload: ReturnType<typeof sport>) {
   const snapshot = { ...phoneSnapshot(), sports: { [key]: payload } };
@@ -25,18 +25,6 @@ const playing = (team: string, minutes?: number) => ({
 
 const played = (built: ReturnType<typeof one>) =>
   built.progress.map((segment) => segment.played);
-
-describe("phone sport names", () => {
-  it.each([
-    ["nflshowdown", "NFL Showdown"],
-    ["nflafternoon", "NFL Afternoon"],
-    ["golf", "Golf"],
-    ["pgashowdown", "PGA Showdown"],
-    ["nba", "NBA"],
-  ])("reads %s as %s", (key, label) => {
-    expect(phoneSportLabel(key)).toBe(label);
-  });
-});
 
 describe("phone game line", () => {
   it.each([

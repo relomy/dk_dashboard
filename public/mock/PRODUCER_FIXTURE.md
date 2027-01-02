@@ -238,3 +238,10 @@ now before viewing it. Load it with
 Not a producer capture: a copy of `contract/goldens/golf.json`, which carries `draftkings_sport`. The golf captures
 above predate the field, so `/live/golf` shows them without golf columns (relomy/dk_dashboard#225). Load it with
 `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-golf.json npm run dev`.
+
+## `snapshots/live-mock-nfl-slates.json`
+
+Not a producer capture. A Sunday with five sports built from `snapshots/live-mock-phone-sports.json`: NFL live, NFL Early
+finished, NFL Afternoon live, NFL Showdown upcoming and NBA live, for the Early and Afternoon slates
+(relomy/dk_dashboard#401). The players repeat across sports. Load it with
+`VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nfl-slates.json npm run dev`.

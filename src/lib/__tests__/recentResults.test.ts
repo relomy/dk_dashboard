@@ -6,7 +6,6 @@ import {
   distanceToCashLine,
   findUserEntries,
   formatContestDate,
-  sportLabel,
   formatPayout,
   isUserEntry,
   parseRecentResults,
@@ -146,15 +145,6 @@ it("reads a null or invalid paid_places as unknown", () => {
   expect(read(null)).toBeNull();
   expect(read(2.5)).toBeNull();
   expect(read(0)).toBe(0);
-});
-
-it.each([
-  ["NFLSHOWDOWN", "NFL Showdown"],
-  ["NFLShowdown", "NFL Showdown"],
-  ["NFL", "NFL"],
-  ["GOLF", "GOLF"],
-])("reads sport %s as %s", (sport, expected) => {
-  expect(sportLabel(sport)).toBe(expected);
 });
 
 it("keeps a folded tie, an unknown date and unknown paid places in the mock results file", () => {

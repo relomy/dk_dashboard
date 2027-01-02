@@ -8,7 +8,7 @@ import {
   type ContestItem,
   type UpcomingRow,
 } from "../../lib/contestList";
-import { phoneSportLabel } from "../../lib/phoneSports";
+import { sportName } from "../../lib/sport";
 import Payout from "../Payout";
 import { LiveDot } from "../phone/GameLine";
 import PositionBar from "../PositionBar";
@@ -143,7 +143,7 @@ export function ContestRow({
           {item.name}
         </span>
         <span className="mt-0.5 block text-[13px] text-muted-foreground">
-          {phoneSportLabel(item.sport)}
+          {sportName(item.sport)}
           {summary ? ` · ${summary}` : ""}
           {mine ? <OwnLine item={item} /> : null}
         </span>

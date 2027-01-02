@@ -21,7 +21,7 @@ import {
   type SwingGroup,
 } from "../../lib/leverageView";
 import type { LiveLineupPlayer, LiveModel } from "../../lib/liveModel";
-import { baseSport } from "../../lib/playerCard";
+import { baseSport } from "../../lib/sport";
 import { Missing } from "./cardAtoms";
 import { LeverageLeaders } from "./LeverageLeaders";
 import { OwnPie } from "./OwnPie";

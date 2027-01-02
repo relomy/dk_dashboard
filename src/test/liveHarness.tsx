@@ -193,8 +193,15 @@ function LocationProbe() {
   );
 }
 
-/** Renders the Live route at `path` over `snapshot` and waits for its heading. */
-export async function renderLive(snapshot: unknown, path = `/live/${SPORT}`) {
+/**
+ * Renders the Live route at `path` over `snapshot` and waits for its heading, which names the sport as
+ * its key unless `named` says otherwise.
+ */
+export async function renderLive(
+  snapshot: unknown,
+  path = `/live/${SPORT}`,
+  named?: string,
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
@@ -231,7 +238,7 @@ export async function renderLive(snapshot: unknown, path = `/live/${SPORT}`) {
     </QueryClientProvider>,
   );
 
-  const sport = path.split("/")[2].split("?")[0];
+  const sport = named ?? path.split("/")[2].split("?")[0];
   await screen.findByRole("heading", {
     name: new RegExp(`live: ${sport}`, "i"),
   });

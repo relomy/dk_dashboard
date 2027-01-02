@@ -3,7 +3,7 @@ import { gameOf, KICKOFF_SPORTS } from "./lineupRows";
 import type { LiveModel, LivePoolPlayer } from "./liveModelTypes";
 import { cardClockText, clockOf } from "./livePlayers";
 import { FIRST_START, firstStartKey } from "./panel";
-import { baseSport } from "./playerCard";
+import { baseSport } from "./sport";
 
 // What the ownership panel leading Players says: a headline, one bar per player and the figures under
 // the bars. A player's ownership that the feed does not send has no bar, which is not a bar of zero.

@@ -5,11 +5,8 @@ import { cn } from "@/lib/utils";
 import { useHistorySheet } from "../../hooks/useHistorySheet";
 import { liveModelFor } from "../../hooks/useLiveModel";
 import type { LiveSnapshot } from "../../lib/interpretedSnapshot";
-import {
-  buildPhoneSports,
-  phoneSportLabel,
-  type PhoneSport,
-} from "../../lib/phoneSports";
+import { buildPhoneSports, type PhoneSport } from "../../lib/phoneSports";
+import { sportName } from "../../lib/sport";
 import { Sheet, SheetTrigger } from "../ui/sheet";
 import { GameLine } from "./GameLine";
 import { SlateProgress } from "./SlateProgress";
@@ -172,7 +169,7 @@ export function SportSwitcher({
           >
             <Name
               sport={shown}
-              label={current ? phoneSportLabel(current) : "DK/LIVE"}
+              label={current ? sportName(current) : "DK/LIVE"}
               others={current ? sports.length - (sport ? 1 : 0) : 0}
               from={slide && slide.key === sport?.key ? slide.from : null}
             />

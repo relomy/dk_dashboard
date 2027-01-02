@@ -1,7 +1,8 @@
 import { formatPoints } from "./format";
 import { ownFigure, POINTS_CAPS, type LineupRow } from "./lineupRows";
 import { signedMargin } from "./panel";
-import { baseSport, slotChip } from "./playerCard";
+import { slotChip } from "./playerCard";
+import { baseSport } from "./sport";
 import type {
   Replay,
   ReplayPlayer,

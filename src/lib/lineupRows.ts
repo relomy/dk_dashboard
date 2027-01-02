@@ -9,7 +9,8 @@ import type { GameStatus, LiveLineupPlayer } from "./liveModelTypes";
 import { cardClockText } from "./livePlayers";
 import { groupLineup } from "./livePresentation";
 import { holesPlayed, isCaptain, isFinished, isWithdrawn } from "./lineupRules";
-import { baseSport, slotChip, type SlotChip } from "./playerCard";
+import { slotChip, type SlotChip } from "./playerCard";
+import { baseSport } from "./sport";
 import { classifyValueTier, type ValueTier } from "./playerPresentation";
 import type { ContestState } from "./types";
 
