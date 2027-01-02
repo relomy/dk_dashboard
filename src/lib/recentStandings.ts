@@ -117,8 +117,10 @@ export function positionOf(
   };
 }
 
-/** "cashed 20 of 34", counting only contests whose paid places are known; null when none are. */
-export function cashedSummary(contests: UserContest[]): string | null {
+/** How many contests were cashed, of those whose paid places are known; null when none are. */
+export function cashedCount(
+  contests: UserContest[],
+): { cashed: number; known: number } | null {
   let known = 0;
   let cashed = 0;
   for (const { contest, best } of contests) {
@@ -128,7 +130,13 @@ export function cashedSummary(contests: UserContest[]): string | null {
       cashed += result ? 1 : 0;
     }
   }
-  return known === 0 ? null : `cashed ${cashed} of ${known}`;
+  return known === 0 ? null : { cashed, known };
+}
+
+/** "cashed 2 of 3", or null when no contest's result is known. */
+export function cashedSummary(contests: UserContest[]): string | null {
+  const count = cashedCount(contests);
+  return count === null ? null : `cashed ${count.cashed} of ${count.known}`;
 }
 
 export type StandingsItem =

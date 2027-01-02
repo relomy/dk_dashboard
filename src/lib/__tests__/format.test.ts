@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   behindLabel,
   formatAgeValue,
+  formatAgo,
   formatPctShort,
   formatPointsShort,
   formatValue,
@@ -62,5 +63,17 @@ describe("Players row formatters", () => {
     expect(formatPctShort(82.23)).toBe("82.2%");
     expect(formatPctShort(5)).toBe("5.0%");
     expect(formatPctShort(null)).toBe("—");
+  });
+});
+
+describe("formatAgo", () => {
+  it.each([
+    [0, "just now"],
+    [59, "just now"],
+    [120, "2 min ago"],
+    [7_199, "1 h ago"],
+    [172_800, "2 d ago"],
+  ])("reads %i seconds as %s", (seconds, expected) => {
+    expect(formatAgo(seconds)).toBe(expected);
   });
 });

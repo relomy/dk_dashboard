@@ -41,7 +41,8 @@ Both themes are dark. The values are tokens in `src/tailwind.css`; components us
 - Rose (`non-cashing`) means not cashing.
 - Amber means the cash line (`cash-line`) and ownership (`own-1` to `own-5`).
 - `panel-cashing`, `panel-non-cashing` and `panel-neutral` (no margin to show) tint the panel behind a VIP's or Train's
-  position. Muted text on each uses its `panel-dim-*` token.
+  position; `panel-cashing` also tints the user menu's
+  Contests item once something was cashed. Muted text on each uses its `panel-dim-*` token.
 - A movement (a rank or points delta, have or fade) is not a cashing state: it reads in ink, with a sign, arrow or word.
 - Value tiers, position chips, VIP identity and game status keep their own hues.
 
@@ -151,6 +152,11 @@ accessible label.
   game with no clock is a dim breathing segment. It is decorative, and absent without live data.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
+- User menu: behind the initials, a sheet of tiles below `768px` and a `280px` dropdown of rows from there up, with the
+  same order: Contests, Settings, then History, Health and Admin for the Owner only, then who is signed in and a quiet
+  Sign out. Contests is the largest item. It is tinted `panel-cashing`, with its record in `cashing`, only once the user
+  has cashed in the last 30 days; with none cashed or no results it is a neutral raised surface in ink. Health has the
+  data's age under it, with a `6px` still dot in the data Status color and "Stale" or "Error" in words.
 - Settings: one plain column (`448px` at most), three sections divided by rules, never cards: DraftKings username,
   Theme, Signed in. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
   contests"); a line that needs action ("No entries found") is ink, as are load and save failures. Neither is green or amber. Each theme is a swatch

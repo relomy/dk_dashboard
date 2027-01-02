@@ -85,3 +85,12 @@ export function formatAgeValue(seconds: number | null): string {
     return `${Math.floor(value / 3_600)}h ${Math.floor((value % 3_600) / 60)}m`;
   return `${Math.floor(value / 86_400)}d ${Math.floor((value % 86_400) / 3_600)}h`;
 }
+
+/** How long ago, in its largest unit, rounded down: "just now", "2 min ago", "3 h ago" or "5 d ago". */
+export function formatAgo(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1_440) return `${Math.floor(minutes / 60)} h ago`;
+  return `${Math.floor(minutes / 1_440)} d ago`;
+}

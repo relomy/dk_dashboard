@@ -65,3 +65,9 @@ export function describeFreshness(
     hasLiveStale,
   };
 }
+
+/** The Status to report when one stands for every sport: error before stale before ok. */
+export function worstStatus(statuses: SportStatus[]): SportStatus {
+  if (statuses.includes("error")) return "error";
+  return statuses.includes("stale") ? "stale" : "ok";
+}

@@ -19,9 +19,9 @@
 
 - `Live (/live/:sport)`: in-game sweat page for a single sport's primary contest. Prioritizes VIP board + player pool, then ownership/train, with standings kept secondary.
 - `Contests`: running, upcoming and finished contests of every sport, described [below](#contests).
-- `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
+- `History` (Owner's menu): past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
 - `Shifts (/shifts/:sport)`: where each VIP stands against the cash line and what moved since you last looked, with a way into the contest's replay. Old `/shifts/:sport/timeline` addresses open this page.
-- `Health`: snapshot freshness and per-sport status diagnostics.
+- `Health` (Owner's menu): snapshot freshness and per-sport status diagnostics.
 - `Settings`: your DraftKings username, the theme and your account, described [below](#settings).
 
 ## Contests
@@ -224,4 +224,4 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
 - Session ended: the next time the page fetches data, the sign-in page appears. Signing in returns you to the page you
   were on.
 - Snapshot not found in history: timestamp not present in that manifest day.
-- Stale/error sport: check `Health` for status and updated time.
+- Stale/error sport: Owner's `Health` shows status and time.

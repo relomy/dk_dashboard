@@ -20,7 +20,7 @@ it("reaches the Contests page from the user menu", async () => {
   });
   fireEvent.click(
     within(screen.getByRole("menu")).getByRole("menuitem", {
-      name: "Contests",
+      name: /contests/i,
     }),
   );
 
