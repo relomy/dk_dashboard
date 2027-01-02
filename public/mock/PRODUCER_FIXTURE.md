@@ -152,6 +152,12 @@ one VIP renamed, for the game strip (relomy/dk_dashboard#278). Do not refresh it
 Not a producer capture. A copy of `snapshots/live-mock-nfl-games.json` with the primary contest `completed`, for the
 Shifts Summary's final standings (relomy/dk_dashboard#358). Do not refresh it with `fixture:refresh`.
 
+## `snapshots/live-mock-nfl-biggest-miss.json`
+
+Not a producer capture. A copy of `snapshots/live-mock-nfl-completed.json` where Saquon Barkley, whom no VIP has, has a
+finished game and 13.9 points, so the phone's Players headline names a "Biggest miss" (relomy/dk_dashboard#403). Do not
+refresh it with `fixture:refresh`.
+
 ## `snapshots/live-mock-my-lineup.json`
 
 Not a producer capture. A copy of `snapshots/live-mock-nfl-live-card.json` where two VIP lineups are renamed to the mock

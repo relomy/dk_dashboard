@@ -21,6 +21,10 @@ const TAP_PX = 6;
 /** A read or kept slice is never drawn narrower than this. */
 const MARKED_PX = 3;
 
+/** The headline's lines above and below the name. */
+const HEADLINE_SMALL =
+  "block w-full truncate text-[13px] leading-[18px] text-(--panel-dim)";
+
 /** Gold while a VIP has the player, grey when none does. */
 const HOLDING_INK: Record<Holding, string> = {
   every: "var(--strip-every)",
@@ -205,31 +209,20 @@ function PlayerStrip({
           setRead(null);
           toggleShown();
         }}
-        className="flex w-full items-center gap-3 text-left"
+        // One height in every state, so the strip never moves under a finger.
+        className="flex h-16 w-full flex-col justify-center text-left"
       >
-        <span className="min-w-[92px] text-[42px] leading-[48px] font-bold tracking-[-0.045em] whitespace-nowrap">
-          {said.share.replace("%", "")}
-          {said.share.endsWith("%") ? (
-            <>
-              <small className="text-[22px] font-semibold">%</small>
-              <span className="sr-only"> owned</span>
-            </>
-          ) : null}
+        {said.top ? (
+          <>
+            <span className={HEADLINE_SMALL}>{said.top}</span>
+            <span className="sr-only">, </span>
+          </>
+        ) : null}
+        <span className="block w-full truncate text-2xl leading-7 font-bold">
+          {said.name}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex gap-1 text-base leading-[22px] font-semibold whitespace-pre">
-            <span className="truncate">{said.name}</span>
-            {said.points ? (
-              <>
-                <span className="sr-only">, </span>
-                <span className="shrink-0">{said.points}</span>
-              </>
-            ) : null}
-          </span>
-          <span className="block truncate text-[13px] leading-[18px] text-(--panel-dim)">
-            {said.line}
-          </span>
-        </span>
+        <span className="sr-only">, </span>
+        <span className={HEADLINE_SMALL}>{said.line}</span>
       </button>
       <div className="relative mt-2.5">
         {/* The keyboard's and a screen reader's way through the strip. */}

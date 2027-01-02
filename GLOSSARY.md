@@ -60,6 +60,10 @@ state.
 The one contest per sport chosen as the focus of the live sweat view.
 _Avoid_: main contest, featured contest
 
+**Biggest threat** / **Biggest miss**:
+The player no VIP has with the most ownership times points; a threat while the contest is live, a miss once it is
+completed. Not a **Swing player**.
+
 **Upcoming contest**:
 A Sport's next Contest, published before it has live data: its name, start time and
 the VIPs entered. It stays upcoming after its start until its first scores arrive.

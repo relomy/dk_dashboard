@@ -29,7 +29,9 @@ describe("phone Players strip VIP wording", () => {
       }),
     );
 
-    expect(headline()).toHaveTextContent("Most popular not showing");
+    expect(headline()).toHaveTextContent(
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, not showing on any VIP",
+    );
     expect(
       within(panel()).getByRole("button", {
         name: "2 not showing on any VIP",
@@ -58,7 +60,7 @@ describe("phone Players strip VIP wording", () => {
 
     expect(groups()).toHaveLength(1);
     expect(headline()).toHaveTextContent(
-      "Alpha, 10.0 ptsMost popular on your VIP",
+      "Most popular, Alpha, 90% owned, on your VIP",
     );
   });
 
@@ -79,12 +81,14 @@ describe("phone Players strip VIP wording", () => {
     await renderLive(slate({ vips: [...VIPS, missing("sample_c")] }));
 
     expect(groupText()).toEqual(["2on some VIPs", "2not showing"]);
-    expect(headline()).toHaveTextContent("Most popular not showing");
+    expect(headline()).toHaveTextContent(
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, not showing on any VIP",
+    );
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Showing on 2 of 3 VIPs");
     expect(slider()).toHaveAttribute(
       "aria-valuetext",
-      expect.stringMatching(/^Alpha, [^,]+ pts, /),
+      "Alpha, 90% owned, 10.0 pts, Showing on 2 of 3 VIPs",
     );
   });
 
@@ -93,7 +97,9 @@ describe("phone Players strip VIP wording", () => {
     snapshot.sports.nfl.contests[0].state = "completed";
     await renderLive(snapshot);
 
-    expect(headline()).toHaveTextContent("Most popular not shown");
+    expect(headline()).toHaveTextContent(
+      "Biggest miss, Charlie, 40% owned, 4.0 pts, not shown on any VIP",
+    );
     expect(groups().at(-1)).toHaveTextContent("2not shown");
     expect(groups().at(-1)).toHaveAccessibleName("2 not shown on any VIP");
     tap(ALPHA);
