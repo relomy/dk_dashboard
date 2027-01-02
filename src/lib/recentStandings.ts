@@ -36,12 +36,12 @@ export function cashLine(contest: FinishedContest): number | null {
 }
 
 /** "T213" for a rank held by several entries, "213" for one held by a single entry. */
-function rankLabelOf(rank: number, entriesAtRank: number): string {
+export function rankLabelOf(rank: number, entriesAtRank: number): string {
   return `${entriesAtRank > 1 ? "T" : ""}${rank}`;
 }
 
 /** How many entries hold each rank. */
-function tieSizes(contest: FinishedContest): Map<number, number> {
+export function tieSizes(contest: FinishedContest): Map<number, number> {
   const sizes = new Map<number, number>();
   for (const entry of contest.entries) {
     sizes.set(entry.rank, (sizes.get(entry.rank) ?? 0) + 1);
@@ -86,20 +86,14 @@ export interface PositionView {
   label: string;
 }
 
-/**
- * Where an entry stands in its contest. `isMine` leaves the user's own entries out of `tiedWith`, which counts
- * other people; the rank label still counts every entry at the rank.
- */
+/** Where an entry stands in its contest. */
 export function positionOf(
   contest: FinishedContest,
   entry: ResultEntry,
-  isMine?: (entry: ResultEntry) => boolean,
 ): PositionView {
   const fieldSize = contest.entries.length;
   const atRank = contest.entries.filter((other) => other.rank === entry.rank);
-  const tiedWith = isMine
-    ? atRank.filter((other) => !isMine(other)).length
-    : atRank.length - 1;
+  const tiedWith = atRank.length - 1;
   const rankLabel = rankLabelOf(entry.rank, atRank.length);
   const paidPct =
     contest.paidPlaces === null || fieldSize === 0

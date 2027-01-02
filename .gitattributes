@@ -11,3 +11,5 @@ public/mock/manifest/** linguist-generated
 public/mock/snapshots/** linguist-generated
 # Synthetic replay files, written by scripts/fixtures/make-replay-fixture.ts.
 public/mock/results/replay/** linguist-generated
+# Mock results; the large-field contests are written by scripts/fixtures/make-results-fixture.ts.
+public/mock/results/recent.json linguist-generated

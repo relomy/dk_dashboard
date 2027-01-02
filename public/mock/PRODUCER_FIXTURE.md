@@ -184,7 +184,9 @@ and six more VIPs, one of them high but within the zoom, for the phone's crowd z
 
 Not a producer capture: a hand-made, small stand-in for dk_results' `results/recent.json` (finished contests of the last
 30 days, with every entry's name, rank, points and payout). Mock mode serves it for `/api/results`, so Contests and
-its final-standings page work without the real bucket. The mock user is named `mock`; the `mock-nfl-1` contest has two spellings
+its final-standings page work without the real bucket.
+`node --import tsx scripts/fixtures/make-results-fixture.ts` writes the large-field contests below into it, with invented
+names, and leaves the small hand-made ones (`mock-*`) as they are. The mock user is named `mock`; the `mock-nfl-1` contest has two spellings
 of that name, one with a null payout, and five entries tied at rank 5, so a folded tie shows in mock mode.
 The NBA contest has a null `start_time` and a null `paid_places`, so the "Date unknown" group and a contest with no cash line show in mock mode.
 
@@ -212,8 +214,18 @@ it, for example with Playwright's clock); otherwise the page says updates stoppe
 also run with `VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd.json`. Mock mode reads
 `results/replay/` only; the fallback to `results/live-replay/` is in the Pages Function.
 
-`results/recent.json` lists `900000001` and `900000006` to `900000008`, so their pages under `/my-contests/<contest_id>` show which
-have a Replay link. Live's Final row has one with `snapshots/live-mock-nfl-completed.json` (contest `300400`).
+`results/recent.json` lists `900000001` to `900000003` and `900000006` to `900000009`, each with 344 entries, 150 of them
+paid, so their pages under `/my-contests/<contest_id>` show each state:
+
+- `900000001`: cashed, close to the line.
+- `900000008`: missed, close to the line.
+- `900000002`: cashed by 40 points.
+- `900000003`: missed by 40 points.
+- `900000006`: three entries by `mock`, on golf-sized scores.
+- `900000007`: payouts that differ by rank, and no Replay control (its replay has no VIPs).
+- `900000009`: no entry of `mock`'s.
+
+Three entries in each are named after the replays' VIPs, so they are marked where there is a replay. Live's Final row has one with `snapshots/live-mock-nfl-completed.json` (contest `300400`).
 
 Do not refresh them with `fixture:refresh`.
 
