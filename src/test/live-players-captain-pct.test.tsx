@@ -4,6 +4,7 @@ import olderMock from "../../public/mock/snapshots/live-mock-nba-showdown-captai
 import mock from "../../public/mock/snapshots/live-mock-showdown-vip-captains.json";
 import { columns, golf, PATH } from "./liveGolfTestKit";
 import {
+  contestOf,
   load,
   playerRow,
   renderLive,
@@ -96,6 +97,15 @@ describe("phone Players captain ownership", () => {
 
     sortBy(/^Salary/);
     expect(headings()).toEqual(["own %", "pts"]);
+  });
+
+  it("shows neither before the contest starts", async () => {
+    stubPhone();
+    const snapshot = pool(76);
+    (contestOf(snapshot) as { state: string }).state = "upcoming";
+    await renderLive(snapshot);
+
+    expect(screen.queryByText(/^captain ownership/)).not.toBeInTheDocument();
   });
 
   it("shows Value on a snapshot without the field", async () => {

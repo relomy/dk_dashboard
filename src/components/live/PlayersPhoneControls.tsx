@@ -7,7 +7,7 @@ import type {
   PoolSortKey,
 } from "../../lib/livePlayersQuery";
 import { FIGURE_LABEL, type SmallFigure } from "../../lib/playerList";
-import { CPT_WIDTH, SMALL_WIDTHS } from "./presentation";
+import { smallWidth } from "./presentation";
 
 const FILTER_LABEL: Record<PoolFilter, string> = {
   all: "All",
@@ -208,11 +208,7 @@ export function SortBar({
         <span
           key={figure}
           aria-hidden="true"
-          className={cn(
-            "text-right text-xs",
-            SMALL_WIDTHS[index],
-            figure === "cpt" && CPT_WIDTH,
-          )}
+          className={cn("text-right text-xs", smallWidth(figure, index))}
         >
           {FIGURE_LABEL[figure]}
         </span>

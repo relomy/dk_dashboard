@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import type { SmallFigure } from "../../lib/playerList";
 import type { GameStatus } from "../../lib/liveModel";
 import type { Mood, Tone } from "../../lib/panel";
 
@@ -62,13 +64,15 @@ export const PANEL_MOOD: Record<Mood, string> = {
 };
 
 /** The two small figures' columns; narrower under 380px, so 360px fits. */
-export const SMALL_WIDTHS = [
+const SMALL_WIDTHS = [
   "w-[52px] max-[379px]:w-12",
   "w-[46px] max-[379px]:w-[42px]",
 ];
 
-/** Added to the second figure's width for "cpt %", whose heading would else touch the first's. */
-export const CPT_WIDTH = "max-[379px]:w-[46px]";
+/** A small figure's column width by its place; "cpt %" needs more, or its heading touches the first's. */
+export function smallWidth(figure: SmallFigure, index: number): string {
+  return cn(SMALL_WIDTHS[index], figure === "cpt" && "max-[379px]:w-[46px]");
+}
 
 /** The neutral panel leading Players. On phones it hangs from the top bar, edge to edge. */
 export const OWNERSHIP_PANEL = `${LINEUP_COLUMN} ${PANEL_MOOD.neutral} -mt-3 px-4 pt-4.5 pb-3.5 tabular-nums md:mt-0 md:rounded-xl md:px-7 md:pt-[22px] md:pb-[18px]`;

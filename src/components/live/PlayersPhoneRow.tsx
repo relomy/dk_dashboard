@@ -14,6 +14,7 @@ import {
   paceTier,
   splitRiders,
   ridersText,
+  SPOKEN_LABEL,
   type LeadFigure,
   type SmallFigure,
 } from "../../lib/playerList";
@@ -21,9 +22,8 @@ import { FuzzyMatchMark, VipAvatar, type AvatarVip } from "./atoms";
 import { Missing, PositionChip } from "./cardAtoms";
 import { OwnPie } from "./OwnPie";
 import {
-  CPT_WIDTH,
   GAME_STATUS_LABEL,
-  SMALL_WIDTHS,
+  smallWidth,
   vipColorClass,
   vipInitials,
 } from "./presentation";
@@ -103,9 +103,7 @@ function Small({
       {text === "" ? null : (
         <>
           {figure === "own" ? <OwnPie pct={player.ownershipPct} /> : null}
-          <span className="sr-only">
-            {figure === "cpt" ? "captain ownership" : FIGURE_LABEL[figure]}{" "}
-          </span>
+          <span className="sr-only">{SPOKEN_LABEL[figure]} </span>
           {text === null ? (
             <Missing />
           ) : (
@@ -354,7 +352,7 @@ export function PlayerRow({
               player={player}
               figure={figure}
               golf={golf !== null}
-              className={cn(SMALL_WIDTHS[index], figure === "cpt" && CPT_WIDTH)}
+              className={smallWidth(figure, index)}
             />
           ))}
         </span>

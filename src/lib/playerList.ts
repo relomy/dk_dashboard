@@ -30,12 +30,20 @@ export type LeadFigure = Exclude<PoolSortKey, "name">;
 /** `cpt` is captain ownership, which is shown but not sorted by. */
 export type SmallFigure = Exclude<LeadFigure, "salary"> | "cpt";
 
-export const FIGURE_LABEL: Record<LeadFigure | "cpt", string> = {
+export const FIGURE_LABEL: Record<SmallFigure | "salary", string> = {
   own: "own %",
   cpt: "cpt %",
   points: "pts",
   value: "val",
   salary: "salary",
+};
+
+/** What a screen reader hears before a small figure; "cpt %" is too terse to be read out. */
+export const SPOKEN_LABEL: Record<SmallFigure, string> = {
+  own: FIGURE_LABEL.own,
+  points: FIGURE_LABEL.points,
+  value: FIGURE_LABEL.value,
+  cpt: "captain ownership",
 };
 
 export function leadFigure(sort: PoolSortKey): LeadFigure {

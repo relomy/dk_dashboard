@@ -38,7 +38,7 @@ Notes:
   rest. It is not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-crowd-outliers.json npm run dev`,
   then open `/live/nfl?view=vips` at a phone width.
-- To check a Showdown Captain's own price on a lineup row, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden, not a producer capture:
+- To check a Showdown Captain's own price on a lineup row, use the synthetic Showdown snapshot: the Captain's lineup row carries 1.5x the Flex price the pool holds. It is a copy of the `nba_showdown` golden from before it gained `captain_ownership_pct`, not a producer capture:
   `VITE_USE_MOCK=true VITE_MOCK_SNAPSHOT_ONLY=true VITE_MOCK_SNAPSHOT_PATH=snapshots/live-mock-nba-showdown-captain.json npm run dev`,
   then open `/live/nbashowdown?view=vips` and open Victor Wembanyama's row.
 - To check which VIPs captained a player, and captain ownership, use the synthetic Showdown snapshot with five VIPs and different Captains. It is not a producer capture:

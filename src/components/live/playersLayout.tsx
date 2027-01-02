@@ -271,8 +271,7 @@ const DEFAULT_COLUMNS: PlayerColumn[] = [
 
 /**
  * The desktop table's columns for a sport: golf's leaderboard, or every other sport's table. With
- * `captains`, Cpt follows Own and
- * Value gives way first.
+ * `captains`, Cpt follows Own and Value gives way first.
  */
 export function playersColumns(
   golf: LiveGolfSummary | null,
