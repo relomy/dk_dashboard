@@ -136,11 +136,13 @@ No prod snapshot carries a clock or stat line yet. Do not refresh it with `fixtu
 
 Not a producer capture. A hand-made copy of `live-mock-nba-showdown-captain.json` with five VIPs under made-up names
 in place of its two, so a reviewer can see the Players page's Captain outline: a split player, a player only captains
-have, and more than four VIPs on one player (relomy/dk_dashboard#405). Do not refresh it with `fixture:refresh`.
+have, and more than four VIPs on one player (relomy/dk_dashboard#405). Its players carry hand-made
+`captain_ownership_pct` figures, one player without it (relomy/dk_dashboard#404). Do not refresh it with `fixture:refresh`.
 
 ## `snapshots/live-mock-nba-showdown-captain.json`
 
-Not a producer capture. A copy of `contract/goldens/nba_showdown.json`, in which a Showdown Captain's
+Not a producer capture. A copy of `contract/goldens/nba_showdown.json` from before the golden gained
+`captain_ownership_pct`, so it also shows an older Showdown snapshot (relomy/dk_dashboard#404). In it a Showdown Captain's
 lineup row carries 1.5x the Flex price the pool holds (Victor Wembanyama is $16,500 in the row and $11,000 in the pool),
 so a reviewer can see the Captain's own price on a lineup card (relomy/dk_dashboard#309). The real NFL Showdown capture
 above has the Flex price in its CPT rows. Its `train_clusters` are hand-made, not from the golden: two trains with the

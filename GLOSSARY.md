@@ -156,6 +156,10 @@ _Avoid_: field
 The share of a contest's entries that roster a given player, as a percentage.
 _Avoid_: exposure
 
+**Captain ownership**:
+The share of a contest's entries that have a given player as Captain, as a percentage. Ownership includes it.
+Golf has none.
+
 **Value**:
 A player's scoring efficiency relative to salary — points earned per unit of
 salary.

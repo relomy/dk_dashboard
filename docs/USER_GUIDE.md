@@ -63,6 +63,11 @@ ones, soonest first, then the finished ones by day. It shows the last week of fi
   On a phone it is a list: the number sorted by is large on each row (ownership for A–Z), and opening a row shows
   salary, projection and pace (golf: its chances) and a button for each VIP who has the player. "Still to play" hides
   without game status or once everything is final, and "On a VIP" before the start.
+  - Captain ownership (Showdown, golf's has none): the share of the field that captained a player, which Own includes.
+    It shows once the contest has started and the snapshot carries it. The desktop table has a "Cpt" column after Own;
+    a narrow table drops Value to make room, unless sorted by it.
+    A phone row shows "cpt %" where Value was among its two small figures; sorting by Value still leads with Value.
+    It is in whole percent ("<1%" above zero and under one), muted under 5%, and a dash for a player without it.
   - Captains on Players (Showdown, golf's has none): an outline marked "CPT" holds the circles of the VIPs who have the
     player as Captain; the other VIPs with the player follow it. Captains take the places first when a row has too many
     VIPs to show them all. An opened phone row lists the captains first, with "CPT" after the name. A Captain in a

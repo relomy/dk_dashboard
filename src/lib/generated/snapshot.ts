@@ -209,6 +209,10 @@ export type Distribution = [CutScore, ...CutScore[]];
 export type Pct = number;
 export type ScoreToPar = number;
 /**
+ * Share of entries that used the player as Captain, in percentage points; `ownership_pct` includes it. 0 when nobody did. Omitted when the contest has no Captain slot or the standings carry no ownership yet.
+ */
+export type CaptainOwnershipPct = number;
+/**
  * DataGolf's update time, ISO 8601 UTC.
  */
 export type AsOf1 = string;
@@ -578,10 +582,11 @@ export interface CutScore {
 /**
  * One row of a sport payload's `players`.
  *
- * Not typed field by field yet, except `live_golf` and the Scorecard fields below, each omitted
- * when its source does not supply it. A `name` it carries has no leading or trailing whitespace.
+ * Not typed field by field yet, except `captain_ownership_pct`, `live_golf` and the Scorecard fields below,
+ * each omitted when its source does not supply it. A `name` it carries has no leading or trailing whitespace.
  */
 export interface SportPlayer {
+  captain_ownership_pct?: CaptainOwnershipPct;
   live_golf?: LiveGolf;
   rt_projection?: RtProjection;
   stats_text?: StatsText;

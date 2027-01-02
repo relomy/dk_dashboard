@@ -27,28 +27,71 @@ import type { ContestState } from "./types";
 
 /** The number a row can lead with. A–Z keeps ownership large. */
 export type LeadFigure = Exclude<PoolSortKey, "name">;
-export type SmallFigure = Exclude<LeadFigure, "salary">;
+/** `cpt` is captain ownership, which is shown but not sorted by. */
+export type SmallFigure = Exclude<LeadFigure, "salary"> | "cpt";
 
-export const FIGURE_LABEL: Record<LeadFigure, string> = {
+export const FIGURE_LABEL: Record<SmallFigure | "salary", string> = {
   own: "own %",
+  cpt: "cpt %",
   points: "pts",
   value: "val",
   salary: "salary",
+};
+
+/** What a screen reader hears before a small figure; "cpt %" is too terse to be read out. */
+export const SPOKEN_LABEL: Record<SmallFigure, string> = {
+  own: FIGURE_LABEL.own,
+  points: FIGURE_LABEL.points,
+  value: FIGURE_LABEL.value,
+  cpt: "captain ownership",
 };
 
 export function leadFigure(sort: PoolSortKey): LeadFigure {
   return sort === "name" ? "own" : sort;
 }
 
-/** The two figures under the large one; none before the contest starts. */
+/**
+ * Whether captain ownership is shown: the contest has started and a pool player carries it, which
+ * no contest without a Captain slot does.
+ */
+export function showsCaptainOwnership(
+  pool: LivePoolPlayer[],
+  contestState: ContestState,
+): boolean {
+  return (
+    contestState !== "upcoming" &&
+    pool.some((player) => player.captainOwnershipPct !== null)
+  );
+}
+
+/**
+ * The two figures under the large one; none before the contest starts. With `captains`, captain
+ * ownership takes value's place.
+ */
 export function smallFigures(
   lead: LeadFigure,
   contestState: ContestState,
+  captains: boolean,
 ): SmallFigure[] {
   if (contestState === "upcoming") return [];
-  if (lead === "own") return ["points", "value"];
-  if (lead === "points") return ["own", "value"];
-  return ["own", "points"];
+  if (lead !== "own" && lead !== "points") return ["own", "points"];
+  const first = lead === "own" ? "points" : "own";
+  return [first, captains ? "cpt" : "value"];
+}
+
+/** Captain ownership in whole percent; under this the figure is muted. */
+const LOW_CAPTAIN_PCT = 5;
+
+/** "76%", "<1%" above zero and under one; `low` is judged on the percent shown. */
+export function captainFigure(
+  pct: number | null,
+): { text: string; low: boolean } | null {
+  if (pct === null) return null;
+  const whole = Math.round(pct);
+  return {
+    text: pct > 0 && pct < 1 ? "<1%" : `${whole}%`,
+    low: whole < LOW_CAPTAIN_PCT,
+  };
 }
 
 /** The sorts offered, in order: before the start there is only salary and name to sort by. */
@@ -104,6 +147,9 @@ export function smallText(
   player: LivePoolPlayer,
   small: SmallFigure,
 ): string | null {
+  if (small === "cpt") {
+    return captainFigure(player.captainOwnershipPct)?.text ?? null;
+  }
   const figure = figureOf(player, small);
   if (figure === null || figure === "") return figure;
   if (small === "own") return ownFigure(figure);
