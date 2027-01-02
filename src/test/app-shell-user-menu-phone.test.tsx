@@ -114,7 +114,9 @@ describe("phone user menu", () => {
 
     const menu = await open();
     await waitFor(() =>
-      expect(menu).toContainElement(document.activeElement as HTMLElement),
+      expect(
+        within(menu).getByRole("link", { name: /contests/i }),
+      ).toHaveFocus(),
     );
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
 

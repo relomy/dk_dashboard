@@ -1,4 +1,10 @@
-import type { ComponentProps, MouseEvent, ReactElement } from "react";
+import {
+  useRef,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactElement,
+  type Ref,
+} from "react";
 import { ChevronRight, Trophy } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -18,11 +24,18 @@ const ICON = "size-5 shrink-0 text-muted-foreground";
 type Follow = (event: MouseEvent, to: string) => void;
 
 /** The largest tile: tinted, with the record, once the user has cashed at least once. */
-function ContestsTile({ follow }: { follow: Follow }) {
+function ContestsTile({
+  follow,
+  ref,
+}: {
+  follow: Follow;
+  ref: Ref<HTMLAnchorElement>;
+}) {
   const record = useCashedRecord();
   const tinted = record !== null && record.cashed > 0;
   return (
     <Link
+      ref={ref}
       to="/contests"
       replace
       onClick={(event) => follow(event, "/contests")}
@@ -76,6 +89,7 @@ export function MenuSheet({
   const [open, setOpen] = useHistorySheet("userMenu");
   const { pathname, search } = useLocation();
   const owner = user.role === "owner";
+  const contests = useRef<HTMLAnchorElement>(null);
 
   // The page on screen: take the sheet's step off rather than add the page again.
   const follow: Follow = (event, to) => {
@@ -87,10 +101,17 @@ export function MenuSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent className="px-4">
+      <SheetContent
+        className="px-4"
+        // Radix would skip the links and start on Sign out, where a second Enter signs out.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          contests.current?.focus();
+        }}
+      >
         <SheetTitle className="sr-only">User menu</SheetTitle>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <ContestsTile follow={follow} />
+          <ContestsTile ref={contests} follow={follow} />
           {menuPages(user.role).map((page) => (
             <Link
               key={page.to}

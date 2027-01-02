@@ -30,6 +30,8 @@ function ContestsRow() {
       asChild
       className={cn(
         ROW,
+        // The menu clips to its rounded corners, so the focus outline must follow them.
+        "rounded-t-xl",
         tinted
           ? "bg-panel-cashing focus:bg-panel-cashing focus:brightness-125"
           : "bg-foreground/[0.06]",
@@ -74,7 +76,7 @@ export function MenuDropdown({
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-[280px] rounded-xl p-0 motion-reduce:animate-none!"
+        className="w-[280px] rounded-xl p-0 motion-reduce:animate-none! motion-reduce:transition-none"
       >
         <ContestsRow />
         <DropdownMenuSeparator className={RULE} />
