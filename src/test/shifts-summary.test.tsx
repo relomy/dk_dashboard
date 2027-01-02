@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  poll,
   completed,
   INSIDE,
   nflModel,
@@ -108,9 +109,9 @@ describe("the Summary", () => {
     expect(feed.feed().length).toBe(0);
     expect(rows()[0]).toHaveTextContent("Moved in.");
     act(() =>
-      feed.record(
+      poll(
+        feed,
         nflModel({ EmpireMaker2: OUTSIDE }, takenAt("2026-10-04T18:46:34Z")),
-        { visit: false },
       ),
     );
     expect(feed.feed().length).toBe(0);
@@ -136,9 +137,9 @@ describe("the Summary", () => {
       // A poll while hidden must not count as the tab having been seen.
       time += (minutes - 1) * 60_000;
       act(() =>
-        feed.record(
+        poll(
+          feed,
           nflModel({ EmpireMaker2: INSIDE }, takenAt("2026-10-04T18:46:34Z")),
-          { visit: false },
         ),
       );
       time += 60_000;

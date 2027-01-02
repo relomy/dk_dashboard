@@ -1,50 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../components/AppShell";
 import { AuthProvider } from "../context/AuthProvider";
 import { ProfileProvider } from "../context/ProfileProvider";
+import { ShiftsProvider } from "../context/ShiftsProvider";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
+import { createShiftsFeed } from "../lib/shifts";
 import Live from "../routes/Live";
 import { load } from "./liveHarness";
 
-// The recorder traces what the shell hands the Shifts feed, so the real feed is wrapped to log every call, and
-// the Live model builder is wrapped to count builds.
-const calls = vi.hoisted(() => ({
-  records: [] as Array<{
-    sport: string;
-    snapshotAt: string | null;
-    visit: boolean;
-  }>,
-  builds: [] as string[],
-}));
-
-vi.mock("../lib/shifts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../lib/shifts")>();
-  return {
-    ...actual,
-    createShiftsFeed: (
-      options?: Parameters<typeof actual.createShiftsFeed>[0],
-    ) => {
-      const feed = actual.createShiftsFeed(options);
-      return {
-        ...feed,
-        record: (
-          model: Parameters<typeof feed.record>[0],
-          opts: Parameters<typeof feed.record>[1],
-        ) => {
-          calls.records.push({
-            sport: model.sport,
-            snapshotAt: model.snapshotAt,
-            visit: opts.visit,
-          });
-          feed.record(model, opts);
-        },
-      };
-    },
-  };
-});
+// The real feed runs under the shell; what it stored says which builds it was given. The Live model builder is
+// wrapped to count builds. What counts as a visit is the feed's, tested in `shiftsVisit.test.ts`.
+const calls = vi.hoisted(() => ({ builds: [] as string[] }));
 
 vi.mock("../lib/liveModel", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/liveModel")>();
@@ -148,8 +118,16 @@ function renderShell(path: string, element = <Live />) {
   return client;
 }
 
-async function recorded(count: number) {
-  await vi.waitFor(() => expect(calls.records).toHaveLength(count));
+/** The snapshot time of the last build the feed stored for `sport`, if any. */
+function storedAt(sport: string): string | undefined {
+  const raw = store.get(`dk_dashboard_shifts_${sport}`);
+  return raw
+    ? (JSON.parse(raw) as { last: { snapshotAt: string } }).last.snapshotAt
+    : undefined;
+}
+
+async function recorded(sport: string, snapshotAt = "2026-10-04T18:41:34Z") {
+  await vi.waitFor(() => expect(storedAt(sport)).toBe(snapshotAt));
 }
 
 function setVisibility(state: "visible" | "hidden") {
@@ -161,7 +139,6 @@ function setVisibility(state: "visible" | "hidden") {
 }
 
 beforeEach(() => {
-  calls.records.length = 0;
   calls.builds.length = 0;
   store.clear();
   role = "owner";
@@ -177,48 +154,38 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(document, "visibilityState");
 });
 
 describe("recording Live builds in the shell", () => {
-  it("records the viewed sport once on page open as a visit, building the model once", async () => {
+  it("records the viewed sport on page open, building the model once", async () => {
     renderShell("/live/nfl");
     await screen.findByRole("heading", { name: /live: nfl/i });
-    await recorded(1);
+    await recorded("nfl");
 
-    expect(calls.records).toEqual([
-      { sport: "nfl", snapshotAt: "2026-10-04T18:41:34Z", visit: true },
-    ]);
     expect(calls.builds).toEqual(["nfl"]);
   });
 
-  it("records a later poll as a build that is not a visit", async () => {
+  it("records a later poll", async () => {
     const client = renderShell("/live/nfl");
-    await recorded(1);
+    await recorded("nfl");
 
     served["snapshots/second.json"] = laterSnapshot("2026-10-04T18:46:34Z");
     pointer = "snapshots/second.json";
     await act(async () => {
       await client.refetchQueries({ queryKey: ["latest"] });
     });
-    await recorded(2);
 
-    expect(calls.records[1]).toEqual({
-      sport: "nfl",
-      snapshotAt: "2026-10-04T18:46:34Z",
-      visit: false,
-    });
+    await recorded("nfl", "2026-10-04T18:46:34Z");
     expect(calls.builds).toEqual(["nfl", "nfl"]);
   });
 
   it("records on a page without a sport for the last-viewed sport", async () => {
     store.set("dk_dashboard_last_sport", "nfl");
     renderShell("/settings");
-    await recorded(1);
-
-    expect(calls.records[0]).toMatchObject({ sport: "nfl", visit: true });
+    await recorded("nfl");
   });
 
   it("records nothing on a page without a sport when no sport was viewed yet", async () => {
@@ -234,89 +201,86 @@ describe("recording Live builds in the shell", () => {
       ).toBe(true),
     );
 
-    expect(calls.records).toEqual([]);
+    expect([...store.keys()].join()).not.toContain("shifts");
   });
 
   it("records nothing for a sport whose primary contest cannot be built", async () => {
     renderShell("/live/cfb");
     await screen.findByText(/no cfb data/i);
 
-    expect(calls.records).toEqual([]);
+    expect([...store.keys()].join()).not.toContain("shifts");
   });
-});
 
-describe("recording on the Shifts page", () => {
-  it("records the sport the page shows, not the last-viewed one", async () => {
+  it("records the sport the Shifts page shows, not the last-viewed one", async () => {
     store.set("dk_dashboard_last_sport", "golf");
     renderShell("/shifts/nfl");
-    await recorded(1);
+    await recorded("nfl");
 
-    expect(calls.records[0]).toMatchObject({ sport: "nfl", visit: true });
+    expect(storedAt("golf")).toBeUndefined();
   });
 });
 
-describe("visits", () => {
-  it("counts the tab returning to visible as a visit on the next build, not the hide", async () => {
-    const client = renderShell("/live/nfl");
-    await recorded(1);
+describe("the provider and the tab", () => {
+  /** A page that reports what it shows from an effect, which React runs before the provider's. */
+  function Page() {
+    const feed = useShiftsFeed();
+    useEffect(() => feed?.showSummary("nfl"), [feed]);
+    return null;
+  }
 
+  /** The provider over a spied feed, following no sport unless given one. */
+  function renderProvider(sport: string | null = null) {
+    const feed = createShiftsFeed({ storage: null });
+    const spies = {
+      showSummary: vi.spyOn(feed, "showSummary"),
+      setVisible: vi.spyOn(feed, "setVisible"),
+      record: vi.spyOn(feed, "record"),
+      stop: vi.spyOn(feed, "stop"),
+    };
+    const view = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ShiftsProvider sport={sport} feed={feed}>
+          <Page />
+        </ShiftsProvider>
+      </QueryClientProvider>,
+    );
+    return { ...spies, unmount: view.unmount };
+  }
+
+  it("reports the tab hidden and shown, and stops the feed when it goes", () => {
+    const { setVisible, stop, unmount } = renderProvider();
     setVisibility("hidden");
-    served["snapshots/second.json"] = laterSnapshot("2026-10-04T19:46:34Z");
-    pointer = "snapshots/second.json";
-    await act(async () => {
-      await client.refetchQueries({ queryKey: ["latest"] });
-    });
-    await recorded(2);
-    expect(calls.records[1].visit).toBe(false);
+    setVisibility("visible");
+    expect(setVisible.mock.calls).toEqual([[true], [false], [true]]);
 
-    act(() => setVisibility("visible"));
-    served["snapshots/third.json"] = laterSnapshot("2026-10-04T19:51:34Z");
-    pointer = "snapshots/third.json";
-    await act(async () => {
-      await client.refetchQueries({ queryKey: ["latest"] });
-    });
-    await recorded(3);
-
-    expect(calls.records[2]).toEqual({
-      sport: "nfl",
-      snapshotAt: "2026-10-04T19:51:34Z",
-      visit: true,
-    });
+    unmount();
+    setVisibility("hidden");
+    expect(setVisible).toHaveBeenCalledTimes(3);
+    expect(stop).toHaveBeenCalled();
   });
 
-  it("records the current model as the visit when nothing new arrives after the tab returns", async () => {
-    renderShell("/live/nfl");
-    await recorded(1);
+  it("reports a tab opened hidden before any build or page reaches the feed", () => {
+    setVisibility("hidden");
+    const { setVisible, record, showSummary } = renderProvider("nfl");
 
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    act(() => setVisibility("visible"));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10_000);
-    });
-
-    expect(calls.records).toHaveLength(2);
-    expect(calls.records[1]).toMatchObject({
-      sport: "nfl",
-      snapshotAt: "2026-10-04T18:41:34Z",
-      visit: true,
-    });
-  });
-
-  it("does not record twice when the page opens and the tab becomes visible in the same tick", async () => {
-    renderShell("/live/nfl");
-    act(() => setVisibility("visible"));
-    await recorded(1);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-
-    expect(calls.records).toHaveLength(1);
+    expect(setVisible.mock.calls).toEqual([[false]]);
+    expect(setVisible.mock.invocationCallOrder[0]).toBeLessThan(
+      record.mock.invocationCallOrder[0],
+    );
+    expect(setVisible.mock.invocationCallOrder[0]).toBeLessThan(
+      showSummary.mock.invocationCallOrder[0],
+    );
   });
 });
 
 describe("the Live view", () => {
   it("renders as before when the Shifts storage throws", async () => {
     // Only the Shifts keys are blocked: the Profile store is outside this change and does not guard its reads.
+    let blocked = 0;
     const guard = (key: string) => {
-      if (key.startsWith("dk_dashboard_shifts_")) throw new Error("blocked");
+      if (!key.startsWith("dk_dashboard_shifts_")) return;
+      blocked += 1;
+      throw new Error("blocked");
     };
     vi.stubGlobal("localStorage", {
       getItem: (key: string) => (guard(key), store.get(key) ?? null),
@@ -327,11 +291,11 @@ describe("the Live view", () => {
       removeItem: (key: string) => (guard(key), void store.delete(key)),
     });
     renderShell("/live/nfl");
-    await recorded(1);
 
     expect(
       await screen.findByRole("heading", { name: /live: nfl/i }),
     ).toBeInTheDocument();
+    await vi.waitFor(() => expect(blocked).toBeGreaterThan(0));
   });
 
   it("renders as before when storage is missing", async () => {
@@ -366,6 +330,6 @@ describe("for a friend", () => {
   it("records each Live model build", async () => {
     role = "friend";
     renderShell("/live/nfl");
-    await vi.waitFor(() => expect(calls.records.length).toBeGreaterThan(0));
+    await recorded("nfl");
   });
 });

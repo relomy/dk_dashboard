@@ -54,3 +54,36 @@ export function acknowledgeShown(state: StoredState, at: number): StoredState {
     log: state.log.filter((entry) => !entry.shown),
   };
 }
+
+/**
+ * The state and items with the High items among `ids` marked as dismissed from the banner; null when the log holds
+ * none of them.
+ */
+export function withSurfaced(
+  state: StoredState,
+  items: ShiftItem[],
+  ids: string[],
+): { state: StoredState; items: ShiftItem[] } | null {
+  const vipKeys = new Set(
+    items.flatMap((item) =>
+      item.kind === "vip" && ids.includes(item.id) ? [item.vipKey] : [],
+    ),
+  );
+  const isSurfaced = (entry: LogEntry) =>
+    entry.kind === "crossing"
+      ? vipKeys.has(entry.vipKey)
+      : ids.includes(entry.id);
+  if (!state.log.some(isSurfaced)) return null;
+  const log = state.log.map((entry) =>
+    isSurfaced(entry) ? { ...entry, surfaced: true } : entry,
+  );
+  return {
+    state: { ...state, log },
+    items: items.map((item) =>
+      (item.kind === "vip" && vipKeys.has(item.vipKey)) ||
+      (item.kind === "contest-state" && ids.includes(item.id))
+        ? { ...item, surfaced: true }
+        : item,
+    ),
+  };
+}

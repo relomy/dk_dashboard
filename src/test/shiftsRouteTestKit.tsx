@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, vi } from "vitest";
 import { ProfileContext } from "../context/ProfileContext";
 import { ShiftsContext } from "../context/ShiftsContext";
+import { ShiftsProvider } from "../context/ShiftsProvider";
 import { memoryStorage } from "../lib/__tests__/shiftsTestKit";
 import type { LiveModel } from "../lib/liveModel";
 import {
@@ -52,9 +53,9 @@ export function stubFeed(initial: ShiftItem[]) {
     record: vi.fn(),
     feed: () => initial,
     comparison: () => null,
-    holdPage: () => () => {},
-    setPageVisible: () => {},
-    openSummary: vi.fn(),
+    setVisible: vi.fn(),
+    showSummary: () => () => {},
+    stop: vi.fn(),
     unsurfaced: () =>
       initial.filter((item) => item.priority === "high" && !item.surfaced),
     awaySummary: () => null,
@@ -74,7 +75,7 @@ export function recordedFeed(...builds: LiveModel[]) {
 /** `recordedFeed` over a clock the test moves. */
 export function recordedFeedAt(now: () => number, ...builds: LiveModel[]) {
   const feed = createShiftsFeed({ storage: memoryStorage(), now });
-  builds.forEach((model, index) => feed.record(model, { visit: index === 0 }));
+  builds.forEach((model) => feed.record(model));
   return feed;
 }
 
@@ -137,6 +138,11 @@ export async function renderShifts(
     defaultOptions: { queries: { retry: false } },
   });
   const profile = { id: "me", name: "Me", rules: username ? { username } : {} };
+  const routes = (
+    <Routes>
+      <Route path="/shifts/:sport" element={<Shifts />} />
+    </Routes>
+  );
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
@@ -151,11 +157,16 @@ export async function renderShifts(
             deleteProfile: () => {},
           }}
         >
-          <ShiftsContext.Provider value={feed}>
-            <Routes>
-              <Route path="/shifts/:sport" element={<Shifts />} />
-            </Routes>
-          </ShiftsContext.Provider>
+          {feed ? (
+            // The provider reports visibility, and with no sport it records nothing.
+            <ShiftsProvider sport={null} feed={feed}>
+              {routes}
+            </ShiftsProvider>
+          ) : (
+            <ShiftsContext.Provider value={null}>
+              {routes}
+            </ShiftsContext.Provider>
+          )}
         </ProfileContext.Provider>
       </MemoryRouter>
     </QueryClientProvider>,

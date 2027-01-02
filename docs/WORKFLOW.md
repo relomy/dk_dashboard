@@ -38,7 +38,7 @@ The check skips deleted files, binary files and generated files. Generated files
 
 When the hook blocks a commit, it names each file, its tokens, the budget and the overage. Split along a seam; don't trim whitespace or comments to squeeze under.
 
-- **TS/TSX module.** Keep the existing file as the public surface (barrel): move cohesive pieces into sibling files and re-export them, so importers don't change. `verbatimModuleSyntax` requires `export type { ... }` for re-exported types. A module mocked by path in a test (such as `src/lib/shifts.ts`) keeps the functions the mock wraps in the barrel.
+- **TS/TSX module.** Keep the existing file as the public surface (barrel): move cohesive pieces into sibling files and re-export them, so importers don't change. `verbatimModuleSyntax` requires `export type { ... }` for re-exported types. A module mocked by path in a test (such as `src/lib/liveModel.ts`) keeps the functions the mock wraps in the barrel.
 - **Test file.** Split per top-level `describe` into sibling `*.test.ts(x)` files. Move shared fixtures and helpers into a kit file without the `.test` suffix (for example `shiftsTestKit.ts`), so the Vitest `include` pattern doesn't pick it up as a test.
 - **Markdown doc.** Split by H2 into linked pages, or move content that isn't the doc's job to the doc that owns it.
 - **Anything else.** Split by responsibility into smaller files near the original.

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createShiftsFeed, reasonText, summaryVips } from "../shifts";
 import {
+  openOnce,
+  poll,
+  visit,
   cashLine,
   INSIDE,
   KEY,
@@ -42,7 +45,7 @@ const row = (feed: ReturnType<typeof createShiftsFeed>, key: string) =>
 function crossedFeed() {
   const kit = seededFeed();
   kit.at(T0 + MINUTE);
-  kit.feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+  poll(kit.feed, nflModel({ EmpireMaker2: INSIDE }));
   return kit;
 }
 
@@ -50,8 +53,7 @@ describe("opening the Summary", () => {
   it("clears the unread shifts and keeps comparing from before", () => {
     const { feed } = crossedFeed();
     expect(feed.feed().length).toBe(1);
-    feed.holdPage();
-    feed.openSummary("nfl");
+    feed.showSummary("nfl");
     expect(feed.feed().length).toBe(0);
     expect(feed.unsurfaced()).toEqual([]);
     expect(feed.awaySummary()).toBeNull();
@@ -60,41 +62,38 @@ describe("opening the Summary", () => {
 
   it("updates the held comparison on polls, from the same starting point", () => {
     const { feed, at } = crossedFeed();
-    feed.holdPage();
-    feed.openSummary("nfl");
+    feed.showSummary("nfl");
+    feed.setVisible(false);
     at(T0 + 2 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: OUTSIDE }));
     // Unread again, and held from before the first open.
     expect(feed.feed().length).toBe(1);
     expect(row(feed, KEY.empire).path).toBe("in then out");
-    feed.openSummary("nfl");
+    feed.setVisible(true);
     expect(feed.feed().length).toBe(0);
     expect(row(feed, KEY.empire).path).toBe("in then out");
   });
 
   it("settles: opening again with nothing new tells nobody", () => {
     const { feed } = crossedFeed();
-    feed.openSummary("nfl");
+    openOnce(feed, "nfl");
     let notified = 0;
     feed.subscribe(() => notified++);
-    feed.openSummary("nfl");
+    openOnce(feed, "nfl");
     expect(notified).toBe(0);
   });
 
   it("does nothing for a sport the feed is not following", () => {
     const { feed } = crossedFeed();
-    feed.openSummary("cfb");
+    openOnce(feed, "cfb");
     expect(feed.feed().length).toBe(1);
   });
 
   it("keeps the Seen mark's time until the page is left", async () => {
     const { feed } = seededFeed();
     const before = feed.seenSnapshotAt();
-    feed.record(nflModel({}, takenAt("2026-10-04T18:46:34Z")), {
-      visit: false,
-    });
-    const leave = feed.holdPage();
-    feed.openSummary("nfl");
+    poll(feed, nflModel({}, takenAt("2026-10-04T18:46:34Z")));
+    const leave = feed.showSummary("nfl");
     expect(feed.seenSnapshotAt()).toBe(before);
     leave();
     await Promise.resolve();
@@ -103,10 +102,9 @@ describe("opening the Summary", () => {
 
   it("drops the starting point once left, but not on an immediate remount", async () => {
     const { feed } = crossedFeed();
-    const leave = feed.holdPage();
-    feed.openSummary("nfl");
+    const leave = feed.showSummary("nfl");
     leave();
-    const again = feed.holdPage();
+    const again = feed.showSummary("nfl");
     await Promise.resolve();
     expect(row(feed, KEY.empire).shifted).toBe(true);
     again();
@@ -118,12 +116,12 @@ describe("opening the Summary", () => {
 describe("the Summary rows", () => {
   it("put crossings first, then the biggest move in points to cash, then the unmoved", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel({
         Cubbiesftw23: { rank: 1100 },
         tuck8989: INSIDE,
       }),
-      { visit: false },
     );
     const list = rows(feed);
     expect(list[0]).toMatchObject({ key: KEY.tuck, path: "in" });
@@ -134,7 +132,7 @@ describe("the Summary rows", () => {
 
   it("takes the line's move from the VIP's own points and distance to cash", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({}, cashLine(33.5, 505)), { visit: false });
+    poll(feed, nflModel({}, cashLine(33.5, 505)));
     const vip = row(feed, KEY.empire);
     const { points, margin } = vip;
     expect(vip.lineChange).toBeCloseTo(
@@ -150,7 +148,7 @@ describe("a first build", () => {
       now: () => T0,
     });
     expect(feed.comparison()).toBeNull();
-    feed.record(nflModel(), { visit: true });
+    visit(feed, nflModel());
     expect(rows(feed).every((vip) => !vip.shifted)).toBe(true);
   });
 });

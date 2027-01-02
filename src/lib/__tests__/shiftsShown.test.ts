@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createShiftsFeed } from "../shifts";
 import {
+  openOnce,
+  poll,
+  visit,
   cashLine,
   completed,
   INSIDE,
@@ -24,9 +27,9 @@ describe("a quick return", () => {
   it("keeps shifts that have not been on screen, in the feed, badge and banner", () => {
     const { feed, at } = seededFeed();
     at(BACK);
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: INSIDE }));
     at(QUICK);
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.feed().length).toBe(1);
     expect(feed.unsurfaced()).toHaveLength(1);
   });
@@ -38,39 +41,39 @@ describe("a quick return", () => {
       EmpireMaker2: INSIDE,
       Cubbiesftw23: { rank: 1100 },
     });
-    feed.record(model, { visit: true });
+    visit(feed, model);
     feed.markShown([feed.feed()[0].id]);
     at(QUICK);
-    feed.record(model, { visit: true });
+    visit(feed, model);
     expect(vipItems(feed).map((item) => item.vipKey)).toEqual([KEY.cubbies]);
   });
 
   it("keeps a shift that first appears on the return itself", () => {
     const { feed, at } = seededFeed();
     at(T0 + MINUTE);
-    feed.record(nflModel(), { visit: true });
+    visit(feed, nflModel());
     at(T0 + 2 * MINUTE);
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 
   it("reports what moved since a shift was shown", () => {
     const { feed, at } = seededFeed();
     at(BACK);
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: { rank: 480 } }));
     showAll(feed);
     at(QUICK);
-    feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: { rank: 470 } }));
     expect(vipItems(feed)[0].rank).toEqual({ from: 480, to: 470 });
   });
 
   it("reports only the crossing made since the last one was shown", () => {
     const { feed, at } = seededFeed();
     at(BACK);
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: INSIDE }));
     showAll(feed);
     at(QUICK);
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: OUTSIDE }));
     expect(vipItems(feed)[0].crossing?.path).toBe("out");
     expect(feed.unsurfaced()).toHaveLength(1);
   });
@@ -82,10 +85,10 @@ describe("a quick return", () => {
       cashLine(33.5, 505)(snapshot);
       completed(snapshot);
     });
-    feed.record(model, { visit: true });
+    visit(feed, model);
     showAll(feed);
     at(QUICK);
-    feed.record(model, { visit: true });
+    visit(feed, model);
     expect(feed.feed()).toEqual([]);
   });
 
@@ -93,9 +96,9 @@ describe("a quick return", () => {
     const { feed, at } = seededFeed();
     at(BACK);
     const model = nflModel({}, cashLine(33.5, 505));
-    feed.record(model, { visit: true });
+    visit(feed, model);
     at(QUICK);
-    feed.record(model, { visit: true });
+    visit(feed, model);
     expect(feed.feed()).toMatchObject([{ kind: "cash-line" }]);
   });
 
@@ -107,10 +110,10 @@ describe("a quick return", () => {
       { EmpireMaker2: INSIDE, Cubbiesftw23: { rank: 1100 } },
       takenAt("2026-10-04T18:46:34Z"),
     );
-    feed.record(model, { visit: true });
+    visit(feed, model);
     feed.markShown([feed.feed()[0].id]);
     at(QUICK);
-    feed.record(model, { visit: true });
+    visit(feed, model);
     expect(feed.seenSnapshotAt()).toBe(seenAt);
   });
 
@@ -118,11 +121,11 @@ describe("a quick return", () => {
     const storage = memoryStorage();
     const model = nflModel({ EmpireMaker2: INSIDE });
     const first = createShiftsFeed({ storage, now: () => T0 });
-    first.record(nflModel(), { visit: true });
-    first.record(model, { visit: false });
+    visit(first, nflModel());
+    poll(first, model);
     showAll(first);
     const reloaded = createShiftsFeed({ storage, now: () => T0 + MINUTE });
-    reloaded.record(model, { visit: true });
+    visit(reloaded, model);
     expect(reloaded.feed()).toEqual([]);
   });
 
@@ -130,8 +133,8 @@ describe("a quick return", () => {
     const storage = memoryStorage();
     const model = nflModel({ EmpireMaker2: INSIDE });
     const first = createShiftsFeed({ storage, now: () => T0 });
-    first.record(nflModel(), { visit: true });
-    first.record(model, { visit: false });
+    visit(first, nflModel());
+    poll(first, model);
     const [, raw] = [...storage.data.entries()][0];
     expect(Object.keys(JSON.parse(raw) as object)).toEqual([
       "contestKey",
@@ -140,7 +143,7 @@ describe("a quick return", () => {
       "log",
     ]);
     const reloaded = createShiftsFeed({ storage, now: () => T0 + MINUTE });
-    reloaded.record(model, { visit: true });
+    visit(reloaded, model);
     expect(reloaded.unsurfaced()).toHaveLength(1);
   });
 });
@@ -148,21 +151,21 @@ describe("a quick return", () => {
 describe("shown shifts", () => {
   it("stay listed through polls until a quick return", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     showAll(feed);
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.feed().length).toBe(1);
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 
   it("are forgotten by opening the Summary", () => {
     const { feed, at } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: { rank: 480 } }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: { rank: 480 } }));
     showAll(feed);
-    feed.openSummary("nfl");
-    feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: false });
+    openOnce(feed, "nfl");
+    poll(feed, nflModel({ EmpireMaker2: { rank: 470 } }));
     at(T0 + MINUTE);
-    feed.record(nflModel({ EmpireMaker2: { rank: 470 } }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: { rank: 470 } }));
     expect(vipItems(feed)[0].rank).toEqual({ from: 480, to: 470 });
   });
 });
