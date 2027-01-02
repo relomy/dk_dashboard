@@ -38,6 +38,11 @@ ones, soonest first, then the finished ones by day. It shows the last week of fi
 - The sport list filters the page. "Mine", shown if you have entries, keeps only your contests and shows your rank, the
   distance to the cash line and your payout, with a link to the final standings. Your results cover the last 30 days.
 
+## Final standings
+
+Shows whether you cashed and by how much, and how far each nearby entry was from the cash line. Every entry is
+listed underneath.
+
 ## On a phone
 
 - The top bar names the sport you are looking at, with its game line. `+N` counts the other sports: tap the name for a

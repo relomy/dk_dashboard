@@ -1,0 +1,68 @@
+/*
+ * The finish picture's load animation, about a second, transforms and opacity only. A line's
+ * `--dx` is how far it starts from its place (back at the cash line), `--dl` and `--dur` its turn.
+ */
+@keyframes finish-draw {
+  from { transform: scaleY(0); }
+}
+@keyframes finish-grow {
+  from { transform: translateX(var(--dx)); }
+}
+@keyframes finish-counter {
+  from { transform: translateX(calc(-1 * var(--dx))); }
+}
+@keyframes finish-show {
+  0% { opacity: 0; }
+  12%, 100% { opacity: 1; }
+}
+@keyframes finish-flash {
+  0%, 45% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .finish-anim {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    .finish-line {
+      transform-origin: top;
+      animation: finish-draw 250ms var(--ease) both;
+    }
+    .finish-grow {
+      animation: finish-grow var(--dur) var(--ease) var(--dl) both;
+    }
+    .finish-dot {
+      animation:
+        finish-grow var(--dur) var(--ease) var(--dl) both,
+        finish-show var(--dur) linear var(--dl) both;
+    }
+    .finish-counter {
+      animation: finish-counter var(--dur) var(--ease) var(--dl) both;
+    }
+    .finish-flash {
+      animation: finish-flash var(--dur) linear var(--dl) both;
+    }
+  }
+}
+
+/* The slashes that mark a broken scale, on a line's own colour. */
+.finish-break::before,
+.finish-break::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3.5px;
+  width: 1.5px;
+  background: var(--k);
+  opacity: 0.75;
+  transform: skewX(-22deg);
+}
+.finish-break::after {
+  left: 2px;
+}
+.finish-break-mine::before,
+.finish-break-mine::after {
+  width: 2.5px;
+  opacity: 1;
+}
