@@ -119,7 +119,7 @@ export function SportSwitcher({
   current: string | null;
   hideGame: boolean;
 }) {
-  const [open, setOpen] = useHistorySheet();
+  const [open, setOpen] = useHistorySheet("sportSheet");
   const [slide, setSlide] = useState<{ key: string; from: 1 | -1 } | null>(
     null,
   );

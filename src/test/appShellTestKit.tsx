@@ -24,11 +24,15 @@ export const sportsSnapshot = {
 export function stubApi(
   role: "owner" | "friend",
   snapshot: unknown = sportsSnapshot,
+  /** Answers a request ahead of the stubs below; undefined leaves it to them. */
+  route?: (url: string) => Promise<Response> | undefined,
 ) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      const routed = route?.(url);
+      if (routed) return routed;
       if (url.includes("/api/auth/me")) {
         return new Response(
           JSON.stringify({

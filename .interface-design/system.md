@@ -151,6 +151,11 @@ accessible label.
   game with no clock is a dim breathing segment. It is decorative, and absent without live data.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
+- User menu: behind the initials, a sheet of tiles below `768px` and a `280px` dropdown of rows from there up, with the
+  same order: Contests, Settings, then History, Health and Admin for the Owner only, then who is signed in and a quiet
+  Sign out. Contests is the largest item. It is tinted `panel-cashing`, with its record in `cashing`, only once the user
+  has cashed in the last 30 days; with none cashed or no results it is a neutral raised surface in ink. Health has the
+  data's age under it, with a `6px` still dot in the data Status color and "Stale" or "Error" in words.
 - Settings: one plain column (`448px` at most), three sections divided by rules, never cards: DraftKings username,
   Theme, Signed in. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
   contests"); a line that needs action ("No entries found") is ink, as are load and save failures. Neither is green or amber. Each theme is a swatch
