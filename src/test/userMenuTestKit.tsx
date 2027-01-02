@@ -32,6 +32,7 @@ export function stubMenu(
   options: {
     results?: unknown;
     resultsResponse?: () => Promise<Response>;
+    latestResponse?: () => Promise<Response>;
     snapshot?: unknown;
   } = {},
 ) {
@@ -46,6 +47,7 @@ export function stubMenu(
         }),
       );
     }
+    if (url.includes("/api/latest")) return options.latestResponse?.();
     if (!url.includes("/api/results")) return undefined;
     if (options.resultsResponse) return options.resultsResponse();
     return Promise.resolve(

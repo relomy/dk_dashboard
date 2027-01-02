@@ -41,7 +41,8 @@ Both themes are dark. The values are tokens in `src/tailwind.css`; components us
 - Rose (`non-cashing`) means not cashing.
 - Amber means the cash line (`cash-line`) and ownership (`own-1` to `own-5`).
 - `panel-cashing`, `panel-non-cashing` and `panel-neutral` (no margin to show) tint the panel behind a VIP's or Train's
-  position. Muted text on each uses its `panel-dim-*` token.
+  position; `panel-cashing` also tints the user menu's
+  Contests item once something was cashed. Muted text on each uses its `panel-dim-*` token.
 - A movement (a rank or points delta, have or fade) is not a cashing state: it reads in ink, with a sign, arrow or word.
 - Value tiers, position chips, VIP identity and game status keep their own hues.
 

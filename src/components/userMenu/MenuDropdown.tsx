@@ -21,10 +21,10 @@ const NOTE = "block text-xs text-muted-foreground";
 const ICON = "size-5! text-muted-foreground";
 const RULE = "mx-0";
 
-/** The first row: tinted, with the record, once the user has cashed at least once. */
+/** The first row, with the record once a result is known and the tint once the user has cashed. */
 function ContestsRow() {
   const record = useCashedRecord();
-  const tinted = record !== null && record.cashed > 0;
+  const tinted = record?.tinted;
   return (
     <DropdownMenuItem
       asChild
@@ -37,7 +37,7 @@ function ContestsRow() {
           : "bg-foreground/[0.06]",
       )}
     >
-      <Link to="/contests" aria-label="Contests">
+      <Link to="/contests">
         <Trophy aria-hidden="true" className={ICON} />
         <span className="min-w-0 flex-1">
           <b className="block text-base">Contests</b>
@@ -79,14 +79,14 @@ export function MenuDropdown({
         className="w-[280px] rounded-xl p-0 motion-reduce:animate-none! motion-reduce:transition-none"
       >
         <ContestsRow />
-        <DropdownMenuSeparator className={RULE} />
+        <DropdownMenuSeparator className={cn(RULE, "mt-0")} />
         {menuPages(user.role).map((page) => (
           <DropdownMenuItem key={page.to} asChild className={ROW}>
             <Link to={page.to}>
               <page.Icon aria-hidden="true" className={ICON} />
               <span className="min-w-0 flex-1">
                 <span className="block">{page.label}</span>
-                {page.to === "/health" ? (
+                {page.showsDataAge ? (
                   <span className={NOTE}>
                     <DataAge updated />
                   </span>

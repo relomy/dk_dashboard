@@ -123,7 +123,7 @@ export function positionOf(
   };
 }
 
-/** "cashed 20 of 34", counting only contests whose paid places are known; null when none are. */
+/** How many contests were cashed, of those whose paid places are known; null when none are. */
 export function cashedCount(
   contests: UserContest[],
 ): { cashed: number; known: number } | null {

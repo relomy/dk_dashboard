@@ -18,7 +18,7 @@ async function open(path = "/settings") {
 }
 
 const contests = (menu: HTMLElement) =>
-  within(menu).getByRole("menuitem", { name: "Contests" });
+  within(menu).getByRole("menuitem", { name: /contests/i });
 
 describe("user menu", () => {
   it("offers a Friend Contests, Settings and Sign out, under their name and role", async () => {
@@ -123,10 +123,40 @@ describe("user menu", () => {
 
     expect(
       await within(health).findByText("Updated 1 min ago"),
-    ).toBeInTheDocument();
+    ).toHaveTextContent("Fresh, Updated 1 min ago");
   });
 
-  it("says in words when the data is stale or failed", async () => {
+  it("says in words when the data is stale", async () => {
+    stubMenu("owner", {
+      snapshot: {
+        ...sportsSnapshot,
+        sports: { nfl: sportsSnapshot.sports.nfl },
+      },
+    });
+
+    const menu = await open();
+    const health = within(menu).getByRole("menuitem", { name: /health/i });
+
+    expect(
+      await within(health).findByText("Stale · updated 1 min ago"),
+    ).toHaveClass("text-status-stale!");
+  });
+
+  it("says there is no data when the snapshot cannot be loaded", async () => {
+    stubMenu("owner", {
+      latestResponse: () => Promise.resolve(json({}, 500)),
+    });
+    renderApp("/settings");
+    await userButton();
+
+    const menu = openUserMenu();
+
+    expect(await within(menu).findByText("No data")).toHaveClass(
+      "text-status-error!",
+    );
+  });
+
+  it("says in words when the data failed", async () => {
     stubMenu("owner");
 
     const menu = await open();
@@ -134,7 +164,7 @@ describe("user menu", () => {
 
     expect(
       await within(health).findByText("Error · updated 1 min ago"),
-    ).toHaveClass("text-status-error");
+    ).toHaveClass("text-status-error!");
   });
 
   it("signs out from the menu", async () => {

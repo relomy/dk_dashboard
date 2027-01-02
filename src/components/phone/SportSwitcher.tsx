@@ -119,12 +119,12 @@ export function SportSwitcher({
   current: string | null;
   hideGame: boolean;
 }) {
-  const [open, setOpen] = useHistorySheet("sportSheet");
+  const [open, setOpen, closeIfOnScreen] = useHistorySheet("sportSheet");
   const [slide, setSlide] = useState<{ key: string; from: 1 | -1 } | null>(
     null,
   );
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const [params] = useSearchParams();
 
   const sports = snapshot
@@ -179,12 +179,7 @@ export function SportSwitcher({
           sports={sports}
           current={sport?.key ?? null}
           hrefFor={hrefFor}
-          onChoose={(href, event) => {
-            // The page on screen: take the sheet's step off rather than add the page again.
-            if (href !== `${pathname}${search}`) return;
-            event.preventDefault();
-            setOpen(false);
-          }}
+          onChoose={closeIfOnScreen}
         />
       </Sheet>
       {shown ? <SlateProgress segments={shown.progress} /> : null}

@@ -56,7 +56,7 @@ describe("phone user menu", () => {
       "/health",
       "/admin/users",
     ]);
-    expect(menu).toHaveTextContent("Theme, account");
+    expect(menu).toHaveTextContent("Theme, username");
     expect(
       await within(menu).findByText("Error · 1 min ago"),
     ).toBeInTheDocument();
@@ -142,6 +142,16 @@ describe("phone user menu", () => {
     const menu = await open();
 
     fireEvent.click(within(menu).getByRole("link", { name: /settings/i }));
+
+    await waitFor(() => expect(sheet()).not.toBeInTheDocument());
+    expect(screen.getByText("back from /settings")).toBeInTheDocument();
+  });
+
+  it("closes on the phone's Back button and stays on the page", async () => {
+    stubMenu("friend");
+    await open();
+
+    fireEvent.click(screen.getByText("back from /settings"));
 
     await waitFor(() => expect(sheet()).not.toBeInTheDocument());
     expect(screen.getByText("back from /settings")).toBeInTheDocument();

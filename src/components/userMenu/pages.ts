@@ -11,6 +11,10 @@ export interface MenuPage {
   to: string;
   label: string;
   Icon: LucideIcon;
+  /** The line under the label on a phone's tile. */
+  note?: string;
+  /** Both menus show the data's age under the label. */
+  showsDataAge?: boolean;
 }
 
 const SETTINGS: MenuPage = {
@@ -24,11 +28,12 @@ const SETTINGS: MenuPage = {
  * the menu and is not an access rule.
  */
 export function menuPages(role: AuthRole): MenuPage[] {
-  if (role !== "owner") return [SETTINGS];
+  if (role !== "owner")
+    return [{ ...SETTINGS, note: "Theme, DraftKings username" }];
   return [
-    SETTINGS,
-    { to: "/history", label: "History", Icon: History },
-    { to: "/health", label: "Health", Icon: Activity },
-    { to: "/admin/users", label: "Admin", Icon: Users },
+    { ...SETTINGS, note: "Theme, username" },
+    { to: "/history", label: "History", Icon: History, note: "Snapshots" },
+    { to: "/health", label: "Health", Icon: Activity, showsDataAge: true },
+    { to: "/admin/users", label: "Admin", Icon: Users, note: "Users" },
   ];
 }

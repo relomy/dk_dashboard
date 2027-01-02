@@ -1,12 +1,11 @@
 import {
   useRef,
   type ComponentProps,
-  type MouseEvent,
   type ReactElement,
   type Ref,
 } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useCashedRecord } from "../../hooks/useCashedRecord";
 import { useHistorySheet } from "../../hooks/useHistorySheet";
@@ -14,16 +13,16 @@ import { roleLabel, userInitials } from "../../lib/userIdentity";
 import type { AuthUser } from "../../lib/types";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 import { DataAge } from "./DataAge";
-import { menuPages, type MenuPage } from "./pages";
+import { menuPages } from "./pages";
 
 const TILE = "flex rounded-xl p-3 text-[15px] leading-[1.35]";
 const FILL = "bg-foreground/[0.06] active:bg-secondary";
 const NOTE = "block text-xs text-muted-foreground";
 const ICON = "size-5 shrink-0 text-muted-foreground";
 
-type Follow = (event: MouseEvent, to: string) => void;
+type Follow = ReturnType<typeof useHistorySheet>[2];
 
-/** The largest tile: tinted, with the record, once the user has cashed at least once. */
+/** The largest tile, with the record once a result is known and the tint once the user has cashed. */
 function ContestsTile({
   follow,
   ref,
@@ -32,13 +31,13 @@ function ContestsTile({
   ref: Ref<HTMLAnchorElement>;
 }) {
   const record = useCashedRecord();
-  const tinted = record !== null && record.cashed > 0;
+  const tinted = record?.tinted;
   return (
     <Link
       ref={ref}
       to="/contests"
       replace
-      onClick={(event) => follow(event, "/contests")}
+      onClick={(event) => follow("/contests", event)}
       className={cn(
         TILE,
         "col-span-full min-h-[76px] items-center gap-3",
@@ -48,7 +47,7 @@ function ContestsTile({
       <Trophy aria-hidden="true" className={ICON} />
       <span className="min-w-0 flex-1">
         <b className="block">Contests</b>
-        <span className={cn(NOTE, tinted && "text-panel-dim-cashing")}>
+        <span className={cn(NOTE, tinted && "text-(--panel-dim-cashing)")}>
           {record ? "Cashed, last 30 days" : "Running, upcoming and past"}
         </span>
       </span>
@@ -68,13 +67,6 @@ function ContestsTile({
   );
 }
 
-function tileNote(page: MenuPage, owner: boolean) {
-  if (page.to === "/health") return <DataAge />;
-  if (page.to === "/history") return "Snapshots";
-  if (page.to === "/admin/users") return "Users";
-  return owner ? "Theme, account" : "Theme, DraftKings username";
-}
-
 /** The phone's user menu: a sheet of tiles that behaves like the sport sheet. */
 export function MenuSheet({
   user,
@@ -86,17 +78,9 @@ export function MenuSheet({
   /** The button that opens it. */
   children: ReactElement<ComponentProps<"button">>;
 }) {
-  const [open, setOpen] = useHistorySheet("userMenu");
-  const { pathname, search } = useLocation();
+  const [open, setOpen, follow] = useHistorySheet("userMenu");
   const owner = user.role === "owner";
   const contests = useRef<HTMLAnchorElement>(null);
-
-  // The page on screen: take the sheet's step off rather than add the page again.
-  const follow: Follow = (event, to) => {
-    if (to !== `${pathname}${search}`) return;
-    event.preventDefault();
-    setOpen(false);
-  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -117,7 +101,7 @@ export function MenuSheet({
               key={page.to}
               to={page.to}
               replace
-              onClick={(event) => follow(event, page.to)}
+              onClick={(event) => follow(page.to, event)}
               className={cn(
                 TILE,
                 FILL,
@@ -132,7 +116,9 @@ export function MenuSheet({
               />
               <span className="min-w-0">
                 <span className="block">{page.label}</span>
-                <span className={NOTE}>{tileNote(page, owner)}</span>
+                <span className={NOTE}>
+                  {page.showsDataAge ? <DataAge /> : page.note}
+                </span>
               </span>
             </Link>
           ))}
