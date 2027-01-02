@@ -171,12 +171,16 @@ function PlayersView({
     if (leaves) onChooseGame(leaves);
   };
 
+  // Captains come first, so they take the places a row has room for.
   const vipsOf = (player: LivePoolPlayer): AvatarVip[] =>
-    player.vipIndexes.map((index) => ({
-      key: model.vips[index].key,
-      name: model.vips[index].name,
-      index,
-    }));
+    player.vipIndexes
+      .map((index) => ({
+        key: model.vips[index].key,
+        name: model.vips[index].name,
+        index,
+        captain: player.captainVipIndexes.includes(index),
+      }))
+      .sort((a, b) => Number(b.captain) - Number(a.captain));
   const avatarHref = (vip: AvatarVip) => vipHref(vip.key);
 
   // Only a change of the term itself lets go: closing an empty search does not.

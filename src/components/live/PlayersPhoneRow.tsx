@@ -12,6 +12,7 @@ import {
   smallText,
   paceTier,
   splitRiders,
+  ridersText,
   type LeadFigure,
   type SmallFigure,
 } from "../../lib/playerList";
@@ -136,31 +137,66 @@ export function StatusDot({
   );
 }
 
-/** Up to 4 avatars, else 3 and "+N": one labelled picture, never links. */
+/** A VIP's small circle in a closed row. */
+function Rider({ vip }: { vip: AvatarVip }) {
+  return (
+    <span
+      className={cn(
+        "grid size-[18px] place-items-center rounded-full text-[8px] font-bold text-vip-foreground",
+        vipColorClass(vip.index),
+      )}
+    >
+      {vipInitials(vip.name)}
+    </span>
+  );
+}
+
+/**
+ * Up to 4 avatars, else 3 and "+N", never links. Without a captain they are one labelled picture.
+ * With one, the captains sit in an outline and it and the rest wrap as two whole groups.
+ */
 function Riders({ vips }: { vips: AvatarVip[] }) {
   if (vips.length === 0) return null;
   const { shown, rest } = splitRiders(vips);
+  const captains = shown.filter((vip) => vip.captain);
+  const others = shown.filter((vip) => !vip.captain);
+  const circles = (group: AvatarVip[]) =>
+    group.map((vip) => <Rider key={vip.key} vip={vip} />);
+  const more =
+    rest.length > 0 ? (
+      <span className="ml-0.5 text-xs">+{rest.length}</span>
+    ) : null;
+  const group = "ml-[3px] flex shrink-0 items-center gap-0.5";
+  if (captains.length === 0) {
+    return (
+      <span role="img" aria-label={ridersText(vips, "On")} className={group}>
+        {circles(others)}
+        {more}
+      </span>
+    );
+  }
   return (
-    <span
-      role="img"
-      aria-label={`On ${vips.map((vip) => vip.name).join(", ")}`}
-      className="ml-[3px] flex shrink-0 items-center gap-0.5"
-    >
-      {shown.map((vip) => (
-        <span
-          key={vip.key}
-          className={cn(
-            "grid size-[18px] place-items-center rounded-full text-[8px] font-bold text-vip-foreground",
-            vipColorClass(vip.index),
-          )}
-        >
-          {vipInitials(vip.name)}
+    <>
+      <span className="sr-only">{ridersText(vips, "On")}</span>
+      {/* The negative margin keeps the row as tall as one without a captain. */}
+      <span
+        aria-hidden="true"
+        data-captains
+        className={cn(
+          group,
+          "cpt-rainbow -my-0.5 h-[22px] rounded-full pr-px pl-1.5",
+        )}
+      >
+        <span className="mr-0.5 text-[9px] font-bold text-foreground">CPT</span>
+        {circles(captains)}
+      </span>
+      {others.length > 0 || more ? (
+        <span aria-hidden="true" className={group}>
+          {circles(others)}
+          {more}
         </span>
-      ))}
-      {rest.length > 0 ? (
-        <span className="ml-0.5 text-xs">+{rest.length}</span>
       ) : null}
-    </span>
+    </>
   );
 }
 
@@ -214,6 +250,9 @@ function Opened({
                 className="size-6 rounded-full text-[9px]"
               />
               {vip.name}
+              {vip.captain ? (
+                <span className="text-[11px] font-bold">CPT</span>
+              ) : null}
             </Link>
           ))
         )}

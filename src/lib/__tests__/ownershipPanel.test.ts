@@ -28,6 +28,7 @@ function player(
     points: 4.3,
     gameStatus,
     vipIndexes: [],
+    captainVipIndexes: [],
     ...extra,
   } as LivePoolPlayer;
 }

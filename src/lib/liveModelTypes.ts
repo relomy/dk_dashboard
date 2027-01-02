@@ -241,6 +241,8 @@ export interface LivePoolPlayer extends PlayerPoolRow {
   gameStatus: GameStatus | null;
   /** Indexes into `LiveModel.vips` of the VIPs whose lineup rosters this player, in VIP order. */
   vipIndexes: number[];
+  /** Those of `vipIndexes` whose lineup has the player in its Captain slot. */
+  captainVipIndexes: number[];
 }
 
 export interface LiveModel {
