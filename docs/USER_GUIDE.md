@@ -65,8 +65,10 @@ ones, soonest first, then the finished ones by day. It shows the last week of fi
   without game status or once everything is final, and "On a VIP" before the start.
 - Phone Players strip (a contest under way or finished, with VIP lineups, outside golf's projected cut): one slice per
   owned player, grouped by on every VIP, on some and on none. A slice's width is ownership and its fill is points; gold
-  means a VIP has the player. The headline names the most popular player no VIP has, and is empty when the filters leave
-  nobody. Drag across the strip to read players; tap one to keep it, which moves its row to the top, and tap again to let
+  means a VIP has the player. The headline names the biggest threat: of the players no VIP has, the one with the most
+  ownership times points, with their ownership and points under the name ("Biggest miss" once the contest is finished).
+  While none of them has scored it reads "Most popular" and names the most owned, as it does for a group VIPs hold. A
+  player being read or kept is headed by which VIPs have them, and with filters that leave nobody it says so. Drag across the strip to read players; tap one to keep it, which moves its row to the top, and tap again to let
   go. The three group buttons below filter the list, replacing "All" and "On a VIP"; "Still to play" and its number
   follow the chosen group, game and search. While a VIP has a hidden lineup spot or no lineup, the wording is
   "showing", since that VIP may have the player, and with a lineup missing no player is called on every VIP. With several games a bar splits ownership into done, playing and to

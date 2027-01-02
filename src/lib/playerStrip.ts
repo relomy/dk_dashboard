@@ -160,10 +160,14 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
   };
 }
 
+/** What a player is costing the VIPs who lack them; zero until they score. */
+const threat = (slice: Slice) =>
+  Math.round(slice.own * Math.max(0, slice.points ?? 0) * 1e4);
+
 /**
- * The player the headline rests on: the most owned that no VIP has, then some, then every, within the
- * group and `eligible` (the chosen game and "Still to play"; null for everyone). Null when those leave
- * nobody.
+ * The player the headline rests on, within the group and `eligible` (the chosen game and "Still to
+ * play"; null for everyone): of those no VIP has, the biggest threat, else the most owned; then the
+ * most owned on some VIPs, then on every VIP. Null when those leave nobody.
  */
 export function restingSlice(
   view: PlayerStripView,
@@ -174,30 +178,36 @@ export function restingSlice(
     ? [group]
     : ["none", "some", "every"];
   for (const holding of wanted) {
-    const slice = view.slices.find(
+    const within = view.slices.filter(
       (each) => each.holding === holding && (eligible?.has(each.key) ?? true),
     );
-    if (slice) return slice;
+    const [first] = within;
+    if (!first) continue;
+    if (holding !== "none") return first;
+    // The slices run most owned first, so a tie keeps the more owned.
+    return within.reduce(
+      (best, each) => (threat(each) > threat(best) ? each : best),
+      first,
+    );
   }
   return null;
 }
 
-/** "38%"; a trace is "<1%", never zero. */
+/** "38% owned"; a trace is "<1% owned", never zero. */
 const sliceShare = (slice: Slice) =>
-  slice.own < 1 ? "<1" : String(Math.round(slice.own));
+  `${slice.own < 1 ? "<1" : Math.round(slice.own)}% owned`;
 
 const slicePoints = (slice: Slice) =>
   slice.points === null ? "" : `${formatPointsShort(slice.points)} pts`;
 
-/** The line under the name while the headline rests, worded as the group buttons are. */
-function restLine(view: PlayerStripView, slice: Slice): string {
-  const lead = "Most popular";
+/** Which VIPs have the player the headline rests on, worded as the group buttons are. */
+function restHolding(view: PlayerStripView, slice: Slice): string {
   if (slice.holding === "none") {
-    if (!view.hidden) return `${lead} on no VIP`;
-    return `${lead} not ${view.final ? "shown" : "showing"}`;
+    if (!view.hidden) return "on no VIP";
+    return `not ${view.final ? "shown" : "showing"} on any VIP`;
   }
-  if (view.vipCount === 1) return `${lead} on your VIP`;
-  return `${lead} on ${slice.holding === "every" ? "every VIP" : "some VIPs"}`;
+  if (view.vipCount === 1) return "on your VIP";
+  return slice.holding === "every" ? "on every VIP" : "on some VIPs";
 }
 
 /** The line under a player being read or kept. */
@@ -215,22 +225,51 @@ function holdLine(view: PlayerStripView, slice: Slice): string {
 }
 
 export interface Headline {
-  /** "38%", or a dash with nothing to measure. */
-  share: string;
+  /** What the name is: "Biggest threat", "Most popular" or who has them; empty with nobody. */
+  top: string;
   name: string;
-  /** "12.2 pts", kept apart so that a long name gives way to it; empty without points. */
-  points: string;
   line: string;
   /** The slider's value, read out. */
   spoken: string;
 }
 
-const nobody = (share: string, name: string, line: string): Headline => ({
-  share,
+const spokenAs = (...parts: string[]) => parts.filter(Boolean).join(", ");
+
+/** The headline on a player nobody is reading: why they are the one named. */
+function restHeadline(view: PlayerStripView, slice: Slice): Headline {
+  const scoring = slice.holding === "none" && threat(slice) > 0;
+  const biggest = view.final ? "Biggest miss" : "Biggest threat";
+  const top = scoring ? biggest : "Most popular";
+  const line = spokenAs(
+    sliceShare(slice),
+    scoring ? slicePoints(slice) : "",
+    restHolding(view, slice),
+  );
+  return {
+    top,
+    name: slice.name,
+    line,
+    spoken: spokenAs(top, slice.name, line),
+  };
+}
+
+/** The headline on a player being read or kept; read out name first, to step through them. */
+function holdHeadline(view: PlayerStripView, slice: Slice): Headline {
+  const top = holdLine(view, slice);
+  const line = spokenAs(sliceShare(slice), slicePoints(slice));
+  return {
+    top,
+    name: slice.name,
+    line,
+    spoken: spokenAs(slice.name, line, top),
+  };
+}
+
+const nobody = (name: string, line: string): Headline => ({
+  top: "",
   name,
-  points: "",
   line,
-  spoken: name,
+  spoken: spokenAs(name, line),
 });
 
 /**
@@ -243,25 +282,13 @@ export function headline(
   resting: Slice | null,
   listed: ReadonlyArray<{ ownershipPct: number | null }>,
 ): Headline {
-  const slice = named ?? resting;
-  if (slice) {
-    const share = `${sliceShare(slice)}%`;
-    const points = slicePoints(slice);
-    return {
-      share,
-      name: slice.name,
-      points,
-      line: named ? holdLine(view, slice) : restLine(view, slice),
-      spoken: [slice.name, points, `${share} owned`, holdLine(view, slice)]
-        .filter(Boolean)
-        .join(", "),
-    };
-  }
+  if (named) return holdHeadline(view, named);
+  if (resting) return restHeadline(view, resting);
   if (listed.length === 0)
-    return nobody("–", "No players match", "Clear a filter to see more");
+    return nobody("No players match", "Clear a filter to see more");
   if (listed.every((player) => player.ownershipPct === 0))
-    return nobody("0%", "Nobody owned", "Every player listed is at 0%");
-  return nobody("–", "No ownership to show", "Clear a filter to see more");
+    return nobody("Nobody owned", "Every player listed is at 0%");
+  return nobody("No ownership to show", "Clear a filter to see more");
 }
 
 /** The room between two groups of slices. */

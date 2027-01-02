@@ -19,6 +19,9 @@ export interface Options {
   statuses?: Status[];
   vips?: Array<{ name: string; players: string[]; locked?: boolean }>;
   delta?: string;
+  /** Ownership and points for Alpha, Bravo, Charlie and Delta, in that order. */
+  own?: number[];
+  points?: number[];
 }
 
 export const VIPS = [
@@ -31,6 +34,8 @@ export function slate({
   statuses,
   vips = VIPS,
   delta = "MIZZ",
+  own = [90, 70, 40, 20],
+  points = [10, 5, 4, 0],
 }: Options = {}): Editable {
   const snapshot = load() as Editable;
   setPlayers(
@@ -38,8 +43,8 @@ export function slate({
     ["Alpha", "Bravo", "Charlie", "Delta"].map((name, index) => ({
       name,
       team: name === "Delta" ? delta : "FSU",
-      ownership_pct: [90, 70, 40, 20][index],
-      fantasy_points: [10, 5, 4, 0][index],
+      ownership_pct: own[index],
+      fantasy_points: points[index],
       game_status: statuses?.[index] ?? "In-Progress",
     })),
   );

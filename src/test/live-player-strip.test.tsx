@@ -49,7 +49,7 @@ describe("phone Players strip", () => {
     await renderLive(slate());
 
     expect(headline()).toHaveTextContent(
-      "40% ownedCharlie, 4.0 ptsMost popular on no VIP",
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, on no VIP",
     );
     expect(slices().map((slice) => slice.dataset.holding)).toEqual([
       "every",
@@ -79,7 +79,9 @@ describe("phone Players strip", () => {
     fireEvent.pointerDown(strip(), { ...at, clientX: 0 });
     expect(headline()).toHaveTextContent("Every VIP has this player");
     fireEvent.pointerMove(strip(), { ...at, clientX: BRAVO * WIDTH });
-    expect(headline()).toHaveTextContent("Bravo, 5.0 ptsOn 1 of 2 VIPs");
+    expect(headline()).toHaveTextContent(
+      "On 1 of 2 VIPs, Bravo, 70% owned, 5.0 pts",
+    );
     fireEvent.pointerUp(strip(), { ...at, clientX: BRAVO * WIDTH });
 
     expect(headline()).toHaveTextContent("Charlie");
@@ -129,7 +131,7 @@ describe("phone Players strip", () => {
     expect(names()).toEqual(["Bravo"]);
     expect(count()).toBe("1 player");
     expect(headline()).toHaveTextContent(
-      "Bravo, 5.0 ptsMost popular on some VIPs",
+      "Most popular, Bravo, 70% owned, on some VIPs",
     );
     expect(headline()).toHaveAttribute("aria-pressed", "false");
     expect(dimmed()).toEqual(["Alpha", "Charlie", "Delta"]);
@@ -190,7 +192,7 @@ describe("phone Players strip", () => {
     await renderLive(slate());
     expect(slider()).toHaveAttribute(
       "aria-valuetext",
-      "Charlie, 4.0 pts, 40% owned, No VIP has this player",
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, on no VIP",
     );
 
     // The arrows are the range input's own; jsdom only takes the value they would set.
@@ -219,7 +221,7 @@ describe("phone Players strip", () => {
     snapshot.sports.nfl.contests[0]!.state = "completed";
     await renderLive(snapshot);
 
-    expect(headline()).toHaveTextContent("Most popular on no VIP");
+    expect(headline()).toHaveTextContent("Biggest miss, Charlie");
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Every VIP had this player");
   });
@@ -297,7 +299,7 @@ describe("phone Players strip", () => {
     });
   const expectNobody = () => {
     expect(headline()).toHaveTextContent(
-      "–No players matchClear a filter to see more",
+      "No players match, Clear a filter to see more",
     );
     expect(headline()).toBeDisabled();
     expect(slices()).toHaveLength(4);
@@ -442,7 +444,7 @@ describe("phone Players strip", () => {
 
     expect(names()).toHaveLength(2);
     expect(headline()).toHaveTextContent(
-      "0% ownedNobody ownedEvery player listed is at 0%",
+      "Nobody owned, Every player listed is at 0%",
     );
     expect(headline()).toBeDisabled();
 
@@ -451,6 +453,6 @@ describe("phone Players strip", () => {
       target: { value: "nobody by this name" },
     });
 
-    expect(headline()).toHaveTextContent("–No players match");
+    expect(headline()).toHaveTextContent("No players match");
   });
 });
