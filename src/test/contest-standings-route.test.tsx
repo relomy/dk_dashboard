@@ -1,6 +1,14 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { contest, renderAt, stubApi, tie, type Row } from "./myContestsTestKit";
+import { resetLoadAnimation } from "../hooks/useLoadAnimation";
+import {
+  contest,
+  field,
+  renderAt,
+  stubApi,
+  tie,
+  type Row,
+} from "./myContestsTestKit";
 
 const entries: Row[] = [
   { name: "top", rank: 1, points: 200, payout_cents: 10_000 },
@@ -27,7 +35,15 @@ const results = {
   ],
 };
 
+/** The full table, apart from the picture above it. */
+const table = async () => within(await screen.findByRole("table"));
+const picture = async () =>
+  within(
+    await screen.findByRole("list", { name: "Entries around the cash line" }),
+  );
+
 beforeEach(() => {
+  resetLoadAnimation();
   stubApi({ results });
   Element.prototype.scrollIntoView = vi.fn();
 });
@@ -38,23 +54,60 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows the header facts and a result card for the user", async () => {
+it("leads with whether the user cashed, by how much, the payout and rank", async () => {
   renderAt("/my-contests/c1");
 
-  expect(await screen.findByText(/Dec 20 · NFL Showdown/)).toHaveTextContent(
-    "Dec 20 · NFL Showdown · 18 entries · 5 paid places",
-  );
-  const card = screen.getByRole("region", { name: "Your result" });
-  expect(card).toHaveTextContent("friend you");
-  expect(card).toHaveTextContent("Rank T3 of 18");
-  expect(card).toHaveTextContent(
-    "Tied with 5 others · 150.00 points · On the cash line",
-  );
-  expect(within(card).getByText("$5")).toHaveClass("text-cashing");
-  expect(within(card).getByRole("img")).toBeInTheDocument();
+  const result = await screen.findByRole("region", { name: "Your result" });
+  expect(result).toHaveTextContent("Cashed");
+  expect(result).toHaveTextContent("0.00points clear of cash");
+  expect(result).toHaveTextContent("T3 of 18");
+  expect(result).toHaveTextContent("2 beat you5 tied with youYou beat 10");
+  expect(within(result).getByText("$5")).toHaveClass("text-cashing");
+  expect(
+    screen.getByText("Dec 20 · NFL Showdown, top 5 of 18 paid"),
+  ).toBeInTheDocument();
 });
 
-it('counts only other people in "tied with" when the user holds several entries in the tie', async () => {
+it("says a miss and how far short it was", async () => {
+  stubApi({
+    results: {
+      schema_version: 1,
+      contests: [
+        contest(
+          "c5",
+          "NFL",
+          "Missed",
+          "2026-12-20T17:00:00Z",
+          [
+            { name: "top", rank: 1, points: 200, payout_cents: 100 },
+            { name: "friend", rank: 2, points: 198.5, payout_cents: 0 },
+          ],
+          1,
+        ),
+      ],
+    },
+  });
+  renderAt("/my-contests/c5");
+
+  const result = await screen.findByRole("region", { name: "Your result" });
+  expect(result).toHaveTextContent("Missed the cash");
+  expect(result).toHaveTextContent("−1.50points short of cash");
+  expect((await picture()).getAllByRole("listitem")).toHaveLength(2);
+});
+
+it("draws the user's own row in a folded tie, each row saying its side", async () => {
+  renderAt("/my-contests/c1");
+
+  const rows = (await picture()).getAllByRole("listitem");
+  const mine = rows.find((row) => row.dataset.mine === "true")!;
+  expect(mine).toHaveTextContent("Friend");
+  expect(mine).toHaveTextContent(", cashed");
+  expect(rows[rows.indexOf(mine) + 1]).toHaveTextContent("5 others");
+  expect(rows.at(-1)).toHaveTextContent("5 entries");
+  expect(rows.at(-1)).toHaveTextContent(", missed the cash");
+});
+
+it("leads with the best of several entries, and moves the picture to any", async () => {
   stubApi({
     results: {
       schema_version: 1,
@@ -66,27 +119,39 @@ it('counts only other people in "tied with" when the user holds several entries 
           "2026-12-20T17:00:00Z",
           [
             { name: "top", rank: 1, points: 200, payout_cents: 100 },
-            ...tie(2, ["friend", "friend (2/2)", "other"], 150),
+            ...tie(2, ["friend (1/2)", "friend (2/2)", "other"], 150),
           ],
-          3,
+          4,
         ),
       ],
     },
   });
   renderAt("/my-contests/c4");
 
-  const card = await screen.findByRole("region", { name: "Your result" });
-  expect(card).toHaveTextContent("Tied with 1 other · 150.00 points");
+  const result = await screen.findByRole("region", { name: "Your result" });
+  expect(result).toHaveTextContent("best entry, points clear of cash");
+  expect(result).toHaveTextContent("Payout, 2 entries$10");
+  expect(result).toHaveTextContent("1 tied with you");
+  const mine = within(
+    within(result).getByRole("list", { name: "Your entries" }),
+  ).getAllByRole("button");
+  expect(mine).toHaveLength(2);
+  fireEvent.click(mine[1]!);
+  const current = (await picture())
+    .getAllByRole("listitem")
+    .filter((row) => row.getAttribute("aria-current") === "true");
+  expect(current).toHaveLength(1);
+  expect(current[0]).toHaveTextContent("friend (2/2)");
 });
 
 it("parks the table headings below the app header, whatever its height", async () => {
   let height = 45;
-  let notify: () => void = () => {};
+  const observers: (() => void)[] = [];
   vi.stubGlobal(
     "ResizeObserver",
     class {
       constructor(callback: () => void) {
-        notify = callback;
+        observers.push(callback);
       }
       observe() {}
       unobserve() {}
@@ -104,7 +169,7 @@ it("parks the table headings below the app header, whatever its height", async (
   expect(shell?.style.getPropertyValue("--app-header-height")).toBe("45px");
 
   height = 72;
-  notify();
+  for (const notify of observers) notify();
   expect(shell?.style.getPropertyValue("--app-header-height")).toBe("72px");
 });
 
@@ -112,7 +177,7 @@ it("shows payouts in green in the table, and zero or unknown ones muted", async 
   renderAt("/my-contests/c1");
 
   const row = async (name: string) =>
-    within((await screen.findByText(name)).closest("tr")!);
+    within((await (await table()).findByText(name)).closest("tr")!);
   expect((await row("top")).getByText("$100")).toHaveClass("text-cashing");
   expect((await row("ninth")).getByText("$0")).toHaveClass(
     "text-muted-foreground",
@@ -122,37 +187,42 @@ it("shows payouts in green in the table, and zero or unknown ones muted", async 
   );
 });
 
-it("keeps room under the last row for the bottom bar at every width", async () => {
+it("keeps room under the last row for the bottom bar", async () => {
   renderAt("/my-contests/c1");
 
-  const heading = await screen.findByRole("heading", { name: "Big Tie" });
-  // `sm:p-6` would reset the bottom padding from 640px up, so the page needs its own `sm:pb-24`.
-  expect(heading.closest(".max-w-4xl")).toHaveClass("pb-24", "sm:pb-24");
+  const heading = await screen.findByRole("heading", {
+    name: "All 18 entries",
+  });
+  expect(heading.closest("section")!.parentElement).toHaveClass("pb-20");
 });
 
 it("builds the search label, the you badge and the table from the shared primitives", async () => {
   renderAt("/my-contests/c1");
 
-  const card = await screen.findByRole("region", { name: "Your result" });
-  expect(screen.getByText("Find a name")).toHaveAttribute("data-slot", "label");
-  expect(within(card).getByText("you")).toHaveAttribute("data-slot", "badge");
+  expect(await screen.findByText("Find a name")).toHaveAttribute(
+    "data-slot",
+    "label",
+  );
+  const full = screen.getByRole("table");
+  const fold = within(full).getByRole("button", { name: /friend you/ });
+  expect(within(fold).getByText("you")).toHaveAttribute("data-slot", "badge");
   // Sticky headings need a table that is not wrapped in the `overflow-x-auto` box.
-  const table = screen.getByRole("table");
-  expect(table).toHaveAttribute("data-slot", "table");
-  expect(table.closest('[data-slot="table-container"]')).toBeNull();
+  expect(full).toHaveAttribute("data-slot", "table");
+  expect(full.closest('[data-slot="table-container"]')).toBeNull();
 });
 
 it("folds a tie of 5 or more, but not one of 4", async () => {
   renderAt("/my-contests/c1");
 
-  const fold = await screen.findByRole("button", { name: "5 entries" });
+  const inTable = await table();
+  const fold = inTable.getByRole("button", { name: "5 entries" });
   expect(fold).toHaveAttribute("aria-expanded", "false");
-  expect(screen.queryByText("r1")).not.toBeInTheDocument();
-  expect(screen.getByText("q1")).toBeInTheDocument();
-  expect(screen.getByText("q4")).toBeInTheDocument();
+  expect(inTable.queryByText("r1")).not.toBeInTheDocument();
+  expect(inTable.getByText("q1")).toBeInTheDocument();
+  expect(inTable.getByText("q4")).toBeInTheDocument();
   fireEvent.click(fold);
   expect(fold).toHaveAttribute("aria-expanded", "true");
-  expect(screen.getByText("r5").closest("tr")).toHaveTextContent(
+  expect(inTable.getByText("r5").closest("tr")).toHaveTextContent(
     "T14r580.00$0",
   );
 });
@@ -160,7 +230,7 @@ it("folds a tie of 5 or more, but not one of 4", async () => {
 it("highlights the user's tie, and opens it with the user's entries first", async () => {
   renderAt("/my-contests/c1");
 
-  const fold = await screen.findByRole("button", {
+  const fold = (await table()).getByRole("button", {
     name: "friend you and 5 others",
   });
   expect(fold.closest("tr")).toHaveAttribute("data-mine", "true");
@@ -170,7 +240,7 @@ it("highlights the user's tie, and opens it with the user's entries first", asyn
   fireEvent.click(fold);
   const rows = screen.getAllByRole("row");
   const at = rows.indexOf(fold.closest("tr")!);
-  expect(rows[at + 1]).toHaveTextContent("T3Friend150.00$5");
+  expect(rows[at + 1]).toHaveTextContent("Friendyou150.00$5");
   expect(rows[at + 1]).toHaveAttribute("data-mine", "true");
   expect(rows[at + 2]).toHaveTextContent("T3tieA");
 });
@@ -178,7 +248,7 @@ it("highlights the user's tie, and opens it with the user's entries first", asyn
 it("puts the cash line divider after the tie that crosses the last paid place", async () => {
   renderAt("/my-contests/c1");
 
-  const fold = await screen.findByRole("button", { name: /friend you/ });
+  const fold = (await table()).getByRole("button", { name: /friend you/ });
   fireEvent.click(fold);
   const rows = screen.getAllByRole("row");
   const divider = rows.findIndex((row) => row.dataset.divider === "true");
@@ -190,37 +260,58 @@ it("puts the cash line divider after the tie that crosses the last paid place", 
 it("shows $0 for zero and a dash for a null payout, and a rank held by one entry has no T", async () => {
   renderAt("/my-contests/c1");
 
-  expect((await screen.findByText("ninth")).closest("tr")).toHaveTextContent(
+  const inTable = await table();
+  expect(inTable.getByText("ninth").closest("tr")).toHaveTextContent(
     "9ninth100.00$0",
   );
-  expect(screen.getByText("second").closest("tr")).toHaveTextContent(
+  expect(inTable.getByText("second").closest("tr")).toHaveTextContent(
     "2second190.00—",
   );
 });
 
-it("searches entry names inside folded ties, ignoring capitals, with no folding or divider", async () => {
+it("searches entry names inside folded ties, and moves the picture to one", async () => {
   renderAt("/my-contests/c1");
 
-  fireEvent.change(await screen.findByLabelText("Find a name"), {
-    target: { value: "R3" },
-  });
-  const rows = screen.getAllByRole("row");
-  expect(rows).toHaveLength(2);
-  expect(rows[1]).toHaveTextContent("T14r380.00$0");
-  expect(screen.queryByRole("button", { name: "5 entries" })).toBeNull();
-  expect(document.querySelector("[data-divider]")).toBeNull();
+  const input = await screen.findByLabelText("Find a name");
+  fireEvent.change(input, { target: { value: "R3" } });
+  const matches = within(
+    screen.getByRole("list", { name: "Matching entries" }),
+  ).getAllByRole("button");
+  expect(matches).toHaveLength(1);
+  expect(matches[0]).toHaveTextContent("T14r380.00 $0");
+
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(input).toHaveValue("r3");
+  expect(screen.queryByRole("list", { name: "Matching entries" })).toBeNull();
+  const current = (await picture())
+    .getAllByRole("listitem")
+    .find((row) => row.getAttribute("aria-current") === "true");
+  expect(current).toHaveTextContent("r3");
 });
 
-it("says when a search matches nothing", async () => {
+it("keeps offering matches when a whole name is typed", async () => {
   renderAt("/my-contests/c1");
 
-  fireEvent.change(await screen.findByLabelText("Find a name"), {
-    target: { value: "zzz" },
-  });
-  expect(screen.getByText('No entries match "zzz".')).toBeInTheDocument();
+  const input = await screen.findByLabelText("Find a name");
+  fireEvent.change(input, { target: { value: "top" } });
+  expect(
+    screen.getByRole("list", { name: "Matching entries" }),
+  ).toHaveTextContent("top");
 });
 
-it("clears an active search and scrolls to the user's folded tie from the bottom bar", async () => {
+it("says when a search matches nothing, and Escape clears it", async () => {
+  renderAt("/my-contests/c1");
+
+  const input = await screen.findByLabelText("Find a name");
+  fireEvent.change(input, { target: { value: "zzz" } });
+  expect(screen.getByRole("status")).toHaveTextContent(
+    'No entries match "zzz".',
+  );
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(input).toHaveValue("");
+});
+
+it("jumps back to the user's entry from the bottom bar, clearing a search", async () => {
   renderAt("/my-contests/c1");
 
   const input = await screen.findByLabelText("Find a name");
@@ -231,28 +322,130 @@ it("clears an active search and scrolls to the user's folded tie from the bottom
 
   expect(input).toHaveValue("");
   const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.contexts;
-  expect(scrolled).toHaveLength(1);
-  expect(scrolled[0]).toBe(
-    screen.getByRole("button", { name: /friend you/ }).closest("tr"),
-  );
+  expect(scrolled).toEqual([
+    screen.getByRole("region", { name: "The finish" }),
+  ]);
 });
 
-it("has no result card or bottom bar when the user has no entry", async () => {
+it("pages up and down the standings", async () => {
+  stubApi({
+    results: {
+      schema_version: 1,
+      contests: [
+        contest(
+          "c6",
+          "NFL",
+          "Long",
+          "2026-12-20T17:00:00Z",
+          field(100, 50, 40, 1000),
+          50,
+        ),
+      ],
+    },
+  });
+  renderAt("/my-contests/c6");
+
+  const ranks = async () =>
+    (await picture())
+      .getAllByRole("listitem")
+      .map((row) => row.textContent ?? "");
+  const opened = await ranks();
+  expect(opened.some((text) => text.includes("Friend"))).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: /^\d+ lower$/ }));
+  expect(await ranks()).not.toEqual(opened);
+  fireEvent.click(screen.getByRole("button", { name: /^\d+ higher, up to/ }));
+  expect(await ranks()).toEqual(opened);
+});
+
+it("centres on the cash line, with no result or bottom bar, without an entry", async () => {
   renderAt("/my-contests/c2");
 
-  await screen.findByRole("heading", { name: "No Entry" });
+  const result = await screen.findByRole("region", { name: "Contest result" });
+  expect(result).toHaveTextContent(
+    "Cash line200.00You had no entry in this contest.",
+  );
   expect(screen.queryByRole("region", { name: "Your result" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "My entry" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Jump to my entry" })).toBeNull();
 });
 
-it("leaves out the divider, distance and paid places when paid places are unknown", async () => {
+it("shows each row's payout only when payouts differ", async () => {
+  renderAt("/my-contests/c1");
+  expect((await picture()).getAllByText("$100")).toHaveLength(1);
+  cleanup();
+
+  stubApi({
+    results: {
+      schema_version: 1,
+      contests: [
+        contest(
+          "c7",
+          "NFL",
+          "Double Up",
+          "2026-12-20T17:00:00Z",
+          field(6, 3, 2, 1000),
+          3,
+        ),
+      ],
+    },
+  });
+  renderAt("/my-contests/c7");
+  expect((await picture()).queryByText("$10")).toBeNull();
+});
+
+it("animates the picture once per page load, and not after it is used", async () => {
+  const animating = () => document.querySelector(".finish-anim");
+  renderAt("/my-contests/c1");
+  await picture();
+  expect(animating()).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "My entry" }));
+  expect(animating()).toBeNull();
+  cleanup();
+
+  renderAt("/my-contests/c1");
+  await picture();
+  expect(animating()).toBeNull();
+});
+
+it("draws no picture when paid places are unknown, but keeps the table and search", async () => {
   renderAt("/my-contests/c3");
 
   await screen.findByRole("heading", { name: "Unknown Paid" });
   expect(screen.getByRole("main")).not.toHaveTextContent(
-    /paid places|Cash line|above cash|Missed/,
+    /paid|Cash line|cash|Missed/,
   );
+  expect(
+    screen.queryByRole("list", { name: "Entries around the cash line" }),
+  ).toBeNull();
+  const result = screen.getByRole("region", { name: "Your result" });
+  expect(result).toHaveTextContent("T3 of 18150.00 points · $5");
   expect(document.querySelector("[data-divider]")).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("Find a name"), {
+    target: { value: "r3" },
+  });
+  expect(screen.getAllByRole("row")).toHaveLength(2);
+});
+
+it("says it is loading until the results arrive", async () => {
+  const answer = globalThis.fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo | URL) =>
+    String(input).includes("/api/results")
+      ? new Promise<Response>(() => {})
+      : answer(input),
+  );
+  renderAt("/my-contests/c1");
+
+  expect(await screen.findByText("Loading…")).toBeInTheDocument();
+});
+
+it("says when the standings could not be loaded", async () => {
+  stubApi({ results: { schema_version: 99 } });
+  renderAt("/my-contests/c1");
+
+  expect(
+    await screen.findByText(/Could not load the final standings/),
+  ).toBeInTheDocument();
 });
 
 it("says results are kept for 30 days when the contest is not in the file", async () => {

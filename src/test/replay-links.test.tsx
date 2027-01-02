@@ -47,7 +47,8 @@ const file =
   () =>
     json({ ...fullReplay(), ...change });
 
-const link = () => screen.queryByRole("link", { name: "Replay" });
+const REPLAY = /^Replay the slate/;
+const link = () => screen.queryByRole("link", { name: REPLAY });
 let opened: QueryClient;
 
 afterEach(() => {
@@ -56,16 +57,13 @@ afterEach(() => {
 });
 
 describe("the way in from a finished contest's page", () => {
-  it("sits above the user's result and opens the replay", async () => {
+  it("names the hours it covers and opens the replay", async () => {
     open("/my-contests/900000001", file());
 
-    const found = await screen.findByRole("link", { name: "Replay" });
+    const found = await screen.findByRole("link", { name: REPLAY });
 
     expect(found).toHaveAttribute("href", "/my-contests/900000001/replay");
-    const card = screen.getByRole("region", { name: "Your result" });
-    expect(
-      found.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(found).toHaveAccessibleName(/ to /);
   });
 
   // The API serves the live file until the finished one is published.
@@ -73,7 +71,7 @@ describe("the way in from a finished contest's page", () => {
     open("/my-contests/900000001", file({ live: true, ends_final: false }));
 
     expect(
-      await screen.findByRole("link", { name: "Replay" }),
+      await screen.findByRole("link", { name: REPLAY }),
     ).toBeInTheDocument();
   });
 

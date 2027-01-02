@@ -36,12 +36,12 @@ export function cashLine(contest: FinishedContest): number | null {
 }
 
 /** "T213" for a rank held by several entries, "213" for one held by a single entry. */
-function rankLabelOf(rank: number, entriesAtRank: number): string {
+export function rankLabelOf(rank: number, entriesAtRank: number): string {
   return `${entriesAtRank > 1 ? "T" : ""}${rank}`;
 }
 
 /** How many entries hold each rank. */
-function tieSizes(contest: FinishedContest): Map<number, number> {
+export function tieSizes(contest: FinishedContest): Map<number, number> {
   const sizes = new Map<number, number>();
   for (const entry of contest.entries) {
     sizes.set(entry.rank, (sizes.get(entry.rank) ?? 0) + 1);

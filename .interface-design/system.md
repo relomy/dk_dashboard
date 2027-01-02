@@ -102,8 +102,8 @@ accessible label.
   - Interactive targets should be comfortably tappable (>= `36px` high; >= `44px` in the phone's top bar and tab bar).
 - Motion:
   - Keep motion minimal; no required animations for comprehension. It marks what is live or what just changed: the
-    live dot's slow ripple, a breathing progress segment with no clock, the tab highlight sliding, the sheet opening.
-    All of it stops under reduced motion.
+    live dot's slow ripple, a breathing progress segment with no clock, the tab highlight sliding, the sheet opening,
+    and the final standings picture drawing itself once. All of it stops under reduced motion.
 
 ## Loading, Empty, Error States
 
@@ -210,4 +210,16 @@ accessible label.
   they didn't roster them); and rows split by a
   `cash-line` divider labelled "cash line", drawn once there has been a line. In both styles rows take their new places
   at once, so no name passes behind another, and one that has just crossed flashes in the tone of its new side.
+- Final standings (`/my-contests/:contestId`): the result, then the field drawn as distance from the cash line. The
+  margin is the largest figure (`96px`, `56px` on phones), under "Cashed" or "Missed the cash". A `2px` `cash-line`
+  rule splits the page; each row has a line from it, `cashing` right or `non-cashing` left, with rank, name and exact
+  distance past its end. Rows are `26px`; the user's has a thick bar (`48px` row, `42px` on phones). A tie of 5 or more
+  is one row. From `980px` the result sits beside the picture, on the right when no row is above the line; below that
+  it is stacked and Replay stays on the first screen. Rows show a payout only when paid entries win different amounts.
+  - Scale: linear. It breaks, with two slashes and "N points", only when every row shown is on one side of the line,
+    all are at least 10 points out and the first part would stand for more than 30% of the largest distance. The first
+    part takes 25% of the width, so at 30% or less the break would not spread the rows.
+  - Load motion, once per page load, about a second, transforms and opacity only: the line `0-250ms`, rows outward
+    `150-750ms`, the user's bar `650-1050ms`, `cubic-bezier(.22,1,.36,1)`. Text is in place from the first frame.
+  - With no entry it opens on the cash line, which takes the margin's place. With no cash line there is no picture.
 - `list-panel` and `item-card` for timeline/profile lists.
