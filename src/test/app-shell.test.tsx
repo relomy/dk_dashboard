@@ -6,7 +6,6 @@ import indexHtml from "../../index.html?raw";
 import AppShell from "../components/AppShell";
 import TopBarSlot from "../components/TopBarSlot";
 import { AuthProvider } from "../context/AuthProvider";
-import { ProfileProvider } from "../context/ProfileProvider";
 import { stubApi } from "./appShellTestKit";
 
 describe("top bar slot", () => {
@@ -19,16 +18,14 @@ describe("top bar slot", () => {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={["/x"]}>
           <AuthProvider>
-            <ProfileProvider>
-              <Routes>
-                <Route element={<AppShell />}>
-                  <Route
-                    path="/x"
-                    element={<TopBarSlot>CASH 179.75</TopBarSlot>}
-                  />
-                </Route>
-              </Routes>
-            </ProfileProvider>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route
+                  path="/x"
+                  element={<TopBarSlot>CASH 179.75</TopBarSlot>}
+                />
+              </Route>
+            </Routes>
           </AuthProvider>
         </MemoryRouter>
       </QueryClientProvider>,

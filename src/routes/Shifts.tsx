@@ -3,11 +3,11 @@ import { useParams } from "react-router-dom";
 import { SummaryView } from "../components/shifts/SummaryView";
 import PageMessage from "../components/PageMessage";
 import { ReplayLink } from "../components/replay/ReplayLink";
-import { useProfiles } from "../context/ProfileContext";
 import { LOOK_AGAIN_MS } from "../hooks/useReplay";
 import { useLatestSnapshot } from "../hooks/useSnapshot";
 import SnapshotNotReady from "../components/SnapshotNotReady";
 import { useLiveModel } from "../hooks/useLiveModel";
+import { useEffectiveUsername } from "../hooks/useRecentResults";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import type { LiveModel } from "../lib/liveModel";
 import { seenMarkState, type ShiftsFeed } from "../lib/shifts";
@@ -15,16 +15,12 @@ import { seenMarkState, type ShiftsFeed } from "../lib/shifts";
 /** The "since you looked" Summary. Opening it marks everything seen. */
 function Summary({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
   const comparison = useSyncExternalStore(feed.subscribe, feed.comparison);
-  const { activeProfile } = useProfiles();
+  const username = useEffectiveUsername().data;
   useEffect(() => feed.showSummary(model.sport), [feed, model.sport]);
   if (comparison?.sport !== model.sport)
     return <PageMessage>Loading shifts...</PageMessage>;
   return (
-    <SummaryView
-      comparison={comparison}
-      model={model}
-      username={activeProfile.rules.username}
-    />
+    <SummaryView comparison={comparison} model={model} username={username} />
   );
 }
 

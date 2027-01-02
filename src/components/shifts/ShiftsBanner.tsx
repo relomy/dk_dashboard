@@ -1,10 +1,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useProfiles } from "../../context/ProfileContext";
 import { useLatestSnapshot } from "../../hooks/useSnapshot";
 import { useLiveModel } from "../../hooks/useLiveModel";
 import { useMarkShown } from "../../hooks/useMarkShown";
+import { useEffectiveUsername } from "../../hooks/useRecentResults";
 import { useShiftsFeed } from "../../hooks/useShiftsFeed";
 import type { LiveModel } from "../../lib/liveModel";
 import {
@@ -34,19 +34,17 @@ function ScopedBanner({
   feed: ShiftsFeed;
   sport: string | null;
 }) {
-  const { activeProfile } = useProfiles();
   const outcome = useLatestSnapshot();
   const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
   const result = useLiveModel(snapshot, sport?.toLowerCase());
   if (!sport || result?.kind !== "ready") return null;
-  // Switching sport or Profile starts the banner over for that scope.
+  // Switching sport starts the banner over for that scope.
   return (
     <BannerRow
-      key={`${result.model.sport}:${activeProfile.id}`}
+      key={result.model.sport}
       feed={feed}
       model={result.model}
       sport={sport}
-      username={activeProfile.rules.username}
     />
   );
 }
@@ -59,12 +57,10 @@ function BannerRow({
   feed,
   model,
   sport,
-  username,
 }: {
   feed: ShiftsFeed;
   model: LiveModel;
   sport: string;
-  username: string | undefined;
 }) {
   const items = useSyncExternalStore(feed.subscribe, feed.feed);
   const away = useSyncExternalStore(feed.subscribe, feed.awaySummary);
@@ -79,6 +75,10 @@ function BannerRow({
   const crossings = crossingsOf(items);
   const unsurfaced: CrossingItem[] = crossings.filter((item) => !item.surfaced);
   const shown = completion ? [completion] : unsurfaced;
+  // Asked for only when there are names to word.
+  const username = useEffectiveUsername({
+    enabled: !completion && unsurfaced.length > 0,
+  }).data;
   useMarkShown(
     feed,
     shown.map((item) => item.id),

@@ -14,6 +14,8 @@ import {
 
 export interface NamedVip extends SummaryVip {
   name: string;
+  /** What the avatar takes its initials from, when `name` says "You". */
+  lineupName: string;
   /** The VIP's place in the model, which picks their colour. */
   index: number;
 }
@@ -122,7 +124,7 @@ export function SummaryTracks({
                 >
                   <span className="flex items-center gap-[9px] px-4">
                     <VipAvatar
-                      name={vip.name}
+                      name={vip.lineupName}
                       index={vip.index}
                       className="size-6.5 rounded-full text-[10px]"
                     />

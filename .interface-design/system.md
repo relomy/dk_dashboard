@@ -112,8 +112,8 @@ accessible label.
   - Use short, task-specific copy (e.g., `Loading latest snapshot...`).
   - Keep layout stable; do not shift major structure between loading and loaded states.
 - Empty:
-  - State what is empty and why when known (e.g., `No matching VIP lineups`).
-  - Offer the nearest useful next action if applicable (change filter, refresh, switch profile).
+  - State what is empty and why when known (e.g., `No VIP lineups`).
+  - Offer the nearest useful next action if applicable (change filter, refresh).
 - Error:
   - Use plain-language summary first, technical detail second.
   - Keep key recovery actions close to the message (retry, change key).
@@ -151,6 +151,11 @@ accessible label.
   game with no clock is a dim breathing segment. It is decorative, and absent without live data.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
+- Settings: one plain column (`448px` at most), three sections divided by rules, never cards: DraftKings username,
+  Theme, Signed in. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
+  contests"); a line that needs action ("No entries found") is ink, as are load and save failures. Neither is green or amber. Each theme is a swatch
+  in its own tokens; its three dots include that theme's green and teal, which preview the palette and say nothing
+  about a contest.
 - `page` wrapper with consistent heading + meta/action row.
 - `panel` surface for grouped content.
 - `action-row` for grouped controls (refresh, change key, filters).
@@ -210,4 +215,4 @@ accessible label.
   they didn't roster them); and rows split by a
   `cash-line` divider labelled "cash line", drawn once there has been a line. In both styles rows take their new places
   at once, so no name passes behind another, and one that has just crossed flashes in the tone of its new side.
-- `list-panel` and `item-card` for timeline/profile lists.
+- `list-panel` and `item-card` for timeline lists.

@@ -121,6 +121,11 @@ export function parseRecentResults(payload: unknown): RecentResults {
 /** DraftKings adds this to the username when a user has several entries in a contest: "name (2/150)". */
 const MULTI_ENTRY_SUFFIX = /\s*\(\d+\/\d+\)$/;
 
+/** DraftKings' "(1/2)" on an entry name, or null when it has none. */
+export function multiEntrySuffix(name: string): string | null {
+  return MULTI_ENTRY_SUFFIX.exec(name.trim())?.[0].trim() ?? null;
+}
+
 /** Whether an entry name belongs to the DraftKings username, ignoring capitals, outer spaces and a multi-entry suffix. */
 export function isUserName(name: string, username: string): boolean {
   const owner = name.trim().replace(MULTI_ENTRY_SUFFIX, "");
@@ -158,7 +163,7 @@ export function findUserEntries(
   );
 }
 
-/** Shown where a user's entries should be but none matched, by the list page and by Settings. */
+/** Shown on the list page where a user's entries should be but none matched. */
 export function noEntriesMessage(username: string): string {
   return `No entries found for DraftKings username "${username}" in the last 30 days.`;
 }

@@ -260,7 +260,7 @@ function Contests() {
       {wantsOwn && !entered && data.username && data.hasResults !== null ? (
         <p className="px-4 pt-3 text-[13px] text-muted-foreground">
           {data.hasResults ? (
-            <NoEntriesMessage username={data.username} withLink />
+            <NoEntriesMessage username={data.username} />
           ) : (
             "No results have been published yet."
           )}

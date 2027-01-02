@@ -10,7 +10,6 @@ import AppShell from "./components/AppShell";
 import { AuthLoading } from "./components/AuthLayout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AuthProvider } from "./context/AuthProvider";
-import { ProfileProvider } from "./context/ProfileProvider";
 import { useAuth } from "./hooks/useAuth";
 import ContestReplay from "./routes/ContestReplay";
 import Contests from "./routes/Contests";
@@ -90,50 +89,48 @@ function RequireOwner() {
 function App() {
   return (
     <AuthProvider>
-      <ProfileProvider>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/change-password" element={<ChangePassword />} />
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/change-password" element={<ChangePassword />} />
 
-          <Route element={<RequireAuthenticatedLayout />}>
-            {import.meta.env.DEV ? (
-              <Route path="/dev/ui" element={<DesignSystem />} />
-            ) : null}
-            <Route index element={<Landing />} />
-            <Route path="/latest" element={<Navigate to="/" replace />} />
-            <Route path="/live/:sport" element={<LiveRoute />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/history/:timestamp" element={<History />} />
-            <Route path="/contests" element={<Contests />} />
-            {/* The old My contests address opens Contests on the user's own. */}
-            <Route
-              path="/my-contests"
-              element={<Navigate to="/contests?mine=1" replace />}
-            />
-            <Route
-              path="/my-contests/:contestId"
-              element={<ContestStandings />}
-            />
-            <Route
-              path="/my-contests/:contestId/replay"
-              element={<ContestReplay />}
-            />
-            <Route path="/sport/:sport" element={<SportRoute />} />
-            <Route path="/health" element={<Health />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/shifts/:sport" element={<Shifts />} />
-            {/* Old Timeline addresses open the same sport's Summary. */}
-            <Route
-              path="/shifts/:sport/timeline"
-              element={<Navigate to=".." relative="path" replace />}
-            />
-            <Route element={<RequireOwner />}>
-              <Route path="/admin/users" element={<AdminUsers />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<RequireAuthenticatedLayout />}>
+          {import.meta.env.DEV ? (
+            <Route path="/dev/ui" element={<DesignSystem />} />
+          ) : null}
+          <Route index element={<Landing />} />
+          <Route path="/latest" element={<Navigate to="/" replace />} />
+          <Route path="/live/:sport" element={<LiveRoute />} />
+          <Route path="/history" element={<History />} />
+          <Route path="/history/:timestamp" element={<History />} />
+          <Route path="/contests" element={<Contests />} />
+          {/* The old My contests address opens Contests on the user's own. */}
+          <Route
+            path="/my-contests"
+            element={<Navigate to="/contests?mine=1" replace />}
+          />
+          <Route
+            path="/my-contests/:contestId"
+            element={<ContestStandings />}
+          />
+          <Route
+            path="/my-contests/:contestId/replay"
+            element={<ContestReplay />}
+          />
+          <Route path="/sport/:sport" element={<SportRoute />} />
+          <Route path="/health" element={<Health />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/shifts/:sport" element={<Shifts />} />
+          {/* Old Timeline addresses open the same sport's Summary. */}
+          <Route
+            path="/shifts/:sport/timeline"
+            element={<Navigate to=".." relative="path" replace />}
+          />
+          <Route element={<RequireOwner />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
-        </Routes>
-      </ProfileProvider>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
     </AuthProvider>
   );
 }

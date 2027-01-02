@@ -10,7 +10,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../components/AppShell";
 import { AuthProvider } from "../context/AuthProvider";
-import { ProfileProvider } from "../context/ProfileProvider";
 import { contestOf, load } from "./liveHarness";
 
 // The banner with the real Shifts feed behind the app shell: what shows, what a reload brings back, and what a
@@ -75,14 +74,12 @@ function renderShell(path: string) {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <AuthProvider>
-          <ProfileProvider>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/live/:sport" element={<p>live page</p>} />
-                <Route path="/shifts/:sport/*" element={<p>shifts page</p>} />
-              </Route>
-            </Routes>
-          </ProfileProvider>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/live/:sport" element={<p>live page</p>} />
+              <Route path="/shifts/:sport/*" element={<p>shifts page</p>} />
+            </Route>
+          </Routes>
         </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,

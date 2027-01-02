@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openUserMenu, renderApp, stubApi } from "./appShellTestKit";
 
 describe("user menu", () => {
-  it("holds the Profile switcher, Contests, History, Health, Settings and Sign out for a Friend", async () => {
+  it("holds Contests, History, Health, Settings and Sign out for a Friend", async () => {
     stubApi("friend");
     renderApp("/live/nba");
     await screen.findByRole("link", { name: /nba/i });
@@ -11,9 +11,7 @@ describe("user menu", () => {
     const menu = openUserMenu();
 
     expect(within(menu).getByText(/dana/)).toBeInTheDocument();
-    expect(
-      within(menu).getByRole("menuitemradio", { name: "Me" }),
-    ).toBeChecked();
+    expect(within(menu).queryByRole("menuitemradio")).not.toBeInTheDocument();
     expect(
       within(menu).getByRole("menuitem", { name: "Contests" }),
     ).toHaveAttribute("href", "/contests");

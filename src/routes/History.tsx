@@ -9,7 +9,6 @@ import PageMessage from "../components/PageMessage";
 import SnapshotNotReady from "../components/SnapshotNotReady";
 import SnapshotOverview from "../components/SnapshotOverview";
 import StatusPill from "../components/StatusPill";
-import { useProfiles } from "../context/ProfileContext";
 import { useHistorySnapshot } from "../hooks/useHistorySnapshot";
 import { useHistoryTimeline } from "../hooks/useHistoryTimeline";
 import { config } from "../lib/env";
@@ -26,7 +25,6 @@ const noSnapshotsText = (listed: number) =>
 
 function History() {
   const navigate = useNavigate();
-  const { activeProfile } = useProfiles();
   const { timestamp: timestampParam } = useParams();
   const [sportFilter, setSportFilter] = useState("all");
   const [stateFilter, setStateFilter] = useState("all");
@@ -314,11 +312,7 @@ function History() {
         </Button>
       }
     >
-      <SnapshotOverview
-        snapshot={snapshotOutcome.snapshot}
-        vipFilterMode="all"
-        activeProfileRules={activeProfile.rules}
-      />
+      <SnapshotOverview snapshot={snapshotOutcome.snapshot} />
     </DataPage>
   );
 }
