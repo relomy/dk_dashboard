@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, useLayoutEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useParams } from "react-router-dom";
 import { SummaryView } from "../components/shifts/SummaryView";
 import PageMessage from "../components/PageMessage";
@@ -16,14 +16,7 @@ import { seenMarkState, type ShiftsFeed } from "../lib/shifts";
 function Summary({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
   const comparison = useSyncExternalStore(feed.subscribe, feed.comparison);
   const { activeProfile } = useProfiles();
-  useEffect(() => {
-    const open = () => {
-      if (document.visibilityState === "visible") feed.openSummary(model.sport);
-    };
-    open();
-    document.addEventListener("visibilitychange", open);
-    return () => document.removeEventListener("visibilitychange", open);
-  }, [feed, model.sport, comparison]);
+  useEffect(() => feed.showSummary(model.sport), [feed, model.sport]);
   if (comparison?.sport !== model.sport)
     return <PageMessage>Loading shifts...</PageMessage>;
   return (
@@ -37,8 +30,6 @@ function Summary({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
 
 /** The page shell: the heading, with the way into the contest's replay, above the Summary. */
 function ShiftsPage({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
-  // The Summary keeps its starting point until the Shifts page is left.
-  useEffect(() => feed.holdPage(), [feed]);
   const { id, state } = model.contest;
   // Where the Summary counts from, for the replay's "you last looked" mark.
   const seenAt = useSyncExternalStore(feed.subscribe, feed.seenSnapshotAt);
@@ -59,28 +50,12 @@ function ShiftsPage({ feed, model }: { feed: ShiftsFeed; model: LiveModel }) {
   );
 }
 
-/**
- * Tells the feed when the tab is hidden and shown. A layout effect, so this listens before the Summary does and
- * the restart after a long absence comes before the Summary marks things seen.
- */
-function useReportPageVisibility(feed: ShiftsFeed | null) {
-  useLayoutEffect(() => {
-    if (!feed) return;
-    const report = () =>
-      feed.setPageVisible(document.visibilityState === "visible");
-    report();
-    document.addEventListener("visibilitychange", report);
-    return () => document.removeEventListener("visibilitychange", report);
-  }, [feed]);
-}
-
 function Shifts() {
   const { sport } = useParams();
   const feed = useShiftsFeed();
   const outcome = useLatestSnapshot();
   const snapshot = outcome.kind === "ready" ? outcome.snapshot : undefined;
   const result = useLiveModel(snapshot, sport?.toLowerCase());
-  useReportPageVisibility(feed);
 
   if (outcome.kind !== "ready")
     return <SnapshotNotReady outcome={outcome} title="Shifts" />;

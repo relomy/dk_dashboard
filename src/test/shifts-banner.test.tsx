@@ -67,9 +67,9 @@ function stubFeed(initial: ShiftItem[], away: AwaySummary | null = null) {
     awaySummary: () => away,
     seenSnapshotAt: () => null,
     comparison: () => null,
-    holdPage: () => () => {},
-    setPageVisible: () => {},
-    openSummary: vi.fn(),
+    setVisible: vi.fn(),
+    showSummary: () => () => {},
+    stop: vi.fn(),
     markShown: vi.fn(),
     markSurfaced: vi.fn((ids: string[]) => {
       items = items.map((item) =>
@@ -282,13 +282,5 @@ describe("the Shifts banner as a place shifts are shown", () => {
     const { feed } = stubFeed([crossingItem("empire"), completedItem()]);
     await renderBanner(feed);
     expect(feed.markShown).toHaveBeenLastCalledWith(["contest-1"]);
-  });
-
-  it("marks nothing while the tab is hidden", async () => {
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    const { feed } = stubFeed([crossingItem("empire")]);
-    await renderBanner(feed);
-    expect(feed.markShown).not.toHaveBeenCalled();
-    vi.restoreAllMocks();
   });
 });

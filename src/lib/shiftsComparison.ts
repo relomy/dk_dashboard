@@ -46,12 +46,12 @@ export function compare(
 }
 
 /**
- * The Summary's starting point, held while the Shifts page is on screen: the Seen mark as it stood when the
+ * The Summary's starting point, held while a Summary is on screen: the Seen mark as it stood when the
  * Summary opened, with its own log, so later builds compare from there while the Seen mark moves on.
  */
 export function createHeldPoint(onRelease: () => void) {
   let held: { log: LogEntry[]; comparison: ShiftsComparison } | null = null;
-  let pages = 0;
+  let holders = 0;
   let hiddenAt: number | null = null;
   return {
     comparison: () => held?.comparison ?? null,
@@ -91,16 +91,16 @@ export function createHeldPoint(onRelease: () => void) {
       held = null;
       return true;
     },
-    holdPage(): () => void {
-      pages += 1;
+    hold(): () => void {
+      holders += 1;
       let left = false;
       return () => {
         if (left) return;
         left = true;
-        pages -= 1;
-        // Deferred, so a page that remounts at once (as under React's StrictMode) keeps its starting point.
+        holders -= 1;
+        // Deferred, so a Summary that remounts at once (as under React's StrictMode) keeps its starting point.
         queueMicrotask(() => {
-          if (pages > 0 || !held) return;
+          if (holders > 0 || !held) return;
           held = null;
           onRelease();
         });

@@ -93,13 +93,28 @@ export const KEY = {
   tuck: "5280874445",
 };
 
+/** A poll: every build the app records is a new object. */
+export const poll = (feed: ShiftsFeed, model: LiveModel) =>
+  feed.record({ ...model });
+
+/** The tab leaves and returns at once, and the build it returns to arrives. */
+export function visit(feed: ShiftsFeed, model: LiveModel) {
+  feed.setVisible(false);
+  feed.setVisible(true);
+  poll(feed, model);
+}
+
+/** The Summary is on screen just long enough to open. */
+export const openOnce = (feed: ShiftsFeed, sport: string) =>
+  feed.showSummary(sport)();
+
 export const showAll = (feed: ShiftsFeed) =>
   feed.markShown(feed.feed().map((item) => item.id));
 
 export function seededFeed(clockAt = T0) {
   let clock = clockAt;
   const feed = createShiftsFeed({ storage: memoryStorage(), now: () => clock });
-  feed.record(nflModel(), { visit: true });
+  visit(feed, nflModel());
   return {
     feed,
     at(time: number) {

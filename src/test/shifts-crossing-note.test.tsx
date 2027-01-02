@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VipView } from "../components/live/VipView";
 import { ShiftsContext } from "../context/ShiftsContext";
 import {
+  poll,
   INSIDE,
   nflModel,
   OUTSIDE,
@@ -53,9 +54,9 @@ describe("the VIP panel's crossing sentence", () => {
     const feed = crossed();
     const panel = renderVip(feed);
     act(() =>
-      feed.record(
+      poll(
+        feed,
         nflModel({ EmpireMaker2: OUTSIDE }, takenAt("2026-10-04T18:46:34Z")),
-        { visit: false },
       ),
     );
     expect(panel).toHaveTextContent("Moved in, then back out since");
@@ -68,21 +69,14 @@ describe("the VIP panel's crossing sentence", () => {
   it("goes once the crossing is read", () => {
     const feed = crossed();
     const panel = renderVip(feed);
-    act(() => feed.openSummary("nfl"));
+    act(() => void feed.showSummary("nfl"));
     expect(panel).not.toHaveTextContent(/since/);
   });
 
-  it("marks the crossing as shown, but not while the tab is hidden", () => {
+  it("marks the crossing as shown", () => {
     const seen = crossed();
     const shown = vi.spyOn(seen, "markShown");
     renderVip(seen);
     expect(shown).toHaveBeenLastCalledWith([seen.feed()[0].id]);
-
-    cleanup();
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    const unseen = crossed();
-    const hidden = vi.spyOn(unseen, "markShown");
-    renderVip(unseen);
-    expect(hidden).not.toHaveBeenCalled();
   });
 });

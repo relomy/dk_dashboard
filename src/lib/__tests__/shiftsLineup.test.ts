@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { LiveModel } from "../liveModel";
 import {
+  poll,
+  visit,
   memoryStorage,
   T0,
   nflModel,
@@ -39,11 +41,11 @@ function lineupFor(feed: ShiftsFeed, vipKey: string = KEY.empire) {
 describe("lineup diff", () => {
   it("lists every revealed slot, the scoring player first with its own points move", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) =>
         pooled(snapshot, LAWRENCE, { fantasy_points: 15.44 }),
       ),
-      { visit: false },
     );
     const lineup = lineupFor(feed);
     expect(lineup).toHaveLength(6);
@@ -57,13 +59,13 @@ describe("lineup diff", () => {
 
   it("orders players by absolute points move and leaves still-hidden slots out", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) => {
         pooled(snapshot, LAWRENCE, { fantasy_points: 10.44 });
         pooled(snapshot, BROWN, { fantasy_points: 4.6 });
         pooled(snapshot, RAMS, { fantasy_points: 4 });
       }),
-      { visit: false },
     );
     expect(lineupFor(feed).map((slot) => slot.pointsMove)).toEqual([
       -5, 1, 1, 0, 0, 0,
@@ -72,11 +74,11 @@ describe("lineup diff", () => {
 
   it("reports a stats line only when it adds information", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) => {
         pooled(snapshot, LAWRENCE, { stats_text: "2 TD" });
       }),
-      { visit: false },
     );
     expect(lineupFor(feed)[0]).toMatchObject({
       playerKey: LAWRENCE,
@@ -91,28 +93,28 @@ describe("lineup diff", () => {
 
   it("reports no stats move when the line is unchanged or has gone", () => {
     const feed = createShiftsFeed({ storage: memoryStorage(), now: () => T0 });
-    feed.record(
+    visit(
+      feed,
       nflModel({}, (snapshot) =>
         pooled(snapshot, LAWRENCE, { stats_text: "2 TD" }),
       ),
-      { visit: true },
     );
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) =>
         pooled(snapshot, BROWN, { fantasy_points: 12 }),
       ),
-      { visit: false },
     );
     const unchanged = lineupFor(feed).find(
       (slot) => slot.playerKey === LAWRENCE,
     );
     expect(unchanged).toMatchObject({ pointsMove: 0 });
     expect(unchanged?.stats).toBeUndefined();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) =>
         pooled(snapshot, LAWRENCE, { stats_text: null }),
       ),
-      { visit: false },
     );
     expect(
       lineupFor(feed).find((slot) => slot.playerKey === LAWRENCE)?.stats,
@@ -121,7 +123,8 @@ describe("lineup diff", () => {
 
   it("reports a slot reveal as no points to the first points, crediting nothing before it", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) => {
         lineupOf(snapshot, "EmpireMaker2")[6] = {
           slot: "TE",
@@ -131,7 +134,6 @@ describe("lineup diff", () => {
         };
         pooled(snapshot, HIGBEE, { fantasy_points: 4.2 });
       }),
-      { visit: false },
     );
     const lineup = lineupFor(feed);
     expect(lineup[0]).toMatchObject({
@@ -146,7 +148,8 @@ describe("lineup diff", () => {
 
   it("treats a swap as no shift and no cross-player points move", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) => {
         lineupOf(snapshot, "EmpireMaker2")[1] = {
           slot: "RB",
@@ -162,7 +165,6 @@ describe("lineup diff", () => {
           is_live: true,
         };
       }),
-      { visit: false },
     );
     const swappedIn = lineupFor(feed).find(
       (slot) => slot.name === "Dontayvion Wicks",
@@ -181,7 +183,8 @@ describe("lineup diff", () => {
 
   it("lets slot position decide when a swap and a reveal share a slot label", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) => {
         const lineup = lineupOf(snapshot, "EmpireMaker2");
         // The two WR rows after Wilson: Washington was live, the next row was locked.
@@ -199,7 +202,6 @@ describe("lineup diff", () => {
         };
         pooled(snapshot, WASHINGTON, { fantasy_points: 7.5 });
       }),
-      { visit: false },
     );
     const lineup = lineupFor(feed);
     // Position 5 was locked, so it is a reveal: Washington's whole 7.5 is its move, though he sat in position 4 before.
@@ -219,12 +221,12 @@ describe("lineup diff", () => {
 
   it("gives each VIP its own item for the same player", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel(
         { EmpireMaker2: { rank: 506 }, Cubbiesftw23: { rank: 1100 } },
         (snapshot) => pooled(snapshot, LAWRENCE, { fantasy_points: 12.44 }),
       ),
-      { visit: false },
     );
     expect(
       vipItems(feed)
@@ -240,28 +242,28 @@ describe("lineup diff", () => {
 
   it("gives no item for a lineup change alone", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel({}, (snapshot) =>
         pooled(snapshot, LAWRENCE, { fantasy_points: 20 }),
       ),
-      { visit: false },
     );
     expect(feed.feed()).toEqual([]);
   });
 
   it("measures the lineup from the Seen mark, so it accumulates across polls", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) =>
         pooled(snapshot, LAWRENCE, { fantasy_points: 11.44 }),
       ),
-      { visit: false },
     );
-    feed.record(
+    poll(
+      feed,
       empireModel((snapshot) =>
         pooled(snapshot, LAWRENCE, { fantasy_points: 13.44 }),
       ),
-      { visit: false },
     );
     expect(lineupFor(feed)[0]).toMatchObject({
       pointsMove: 4,

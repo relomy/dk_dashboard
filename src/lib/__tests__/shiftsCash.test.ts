@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  openOnce,
+  poll,
+  visit,
   memoryStorage,
   T0,
   feedOver,
@@ -27,14 +30,12 @@ describe("cash crossings", () => {
   it("reports a VIP entering cashing as a High item listed ahead of Normal items", () => {
     const { feed, at } = seededFeed();
     at(T0 + 60_000);
-    feed.record(
+    poll(
+      feed,
       nflModel({
         EmpireMaker2: { distancePoints: 2.2, distanceRank: -2, rank: 505 },
         Cubbiesftw23: { rank: 1100 },
       }),
-      {
-        visit: false,
-      },
     );
     const items = vipItems(feed);
     expect(items.map((item) => item.vipKey)).toEqual([KEY.empire, KEY.cubbies]);
@@ -48,12 +49,12 @@ describe("cash crossings", () => {
 
   it("reports a VIP leaving cashing", () => {
     const storage = memoryStorage();
-    createShiftsFeed({ storage, now: () => T0 }).record(
+    visit(
+      createShiftsFeed({ storage, now: () => T0 }),
       nflModel({ EmpireMaker2: INSIDE }),
-      { visit: true },
     );
     const feed = createShiftsFeed({ storage, now: () => T0 + 60_000 });
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: OUTSIDE }));
     expect(vipItems(feed)[0]).toMatchObject({
       priority: "high",
       crossing: { path: "out" },
@@ -62,10 +63,7 @@ describe("cash crossings", () => {
 
   it("keeps an item for a crossing whose net moves are below every threshold, carrying rank and points pairs", () => {
     const { feed } = seededFeed();
-    feed.record(
-      nflModel({ EmpireMaker2: { distancePoints: 0.1, pts: 31.2 } }),
-      { visit: false },
-    );
+    poll(feed, nflModel({ EmpireMaker2: { distancePoints: 0.1, pts: 31.2 } }));
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0]).toMatchObject({
       priority: "high",
@@ -80,10 +78,10 @@ describe("cash crossings", () => {
     const storage = memoryStorage();
     let clock = T0;
     const feed = createShiftsFeed({ storage, now: () => clock });
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: true });
+    visit(feed, nflModel({ EmpireMaker2: INSIDE }));
     for (const standing of [OUTSIDE, INSIDE]) {
       clock += 60_000;
-      feed.record(nflModel({ EmpireMaker2: standing }), { visit: false });
+      poll(feed, nflModel({ EmpireMaker2: standing }));
     }
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0].crossing?.path).toBe("out then in");
@@ -91,8 +89,8 @@ describe("cash crossings", () => {
 
   it("reports in then out as one item even though the net state is unchanged", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.record(nflModel(), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
+    poll(feed, nflModel());
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0]).toMatchObject({
       priority: "high",
@@ -102,15 +100,16 @@ describe("cash crossings", () => {
 
   it("keeps one item id across further crossings", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     const id = feed.feed()[0].id;
-    feed.record(nflModel(), { visit: false });
+    poll(feed, nflModel());
     expect(feed.feed()[0].id).toBe(id);
   });
 
   it("produces no crossing for a VIP present on only one side", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel({}, (snapshot) => {
         const contest = snapshot.sports.nfl.contests[0];
         contest.vip_lineups = contest.vip_lineups.filter(
@@ -118,9 +117,8 @@ describe("cash crossings", () => {
             vip.display_name !== "EmpireMaker2",
         );
       }),
-      { visit: false },
     );
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.feed()).toEqual([]);
     expect(feed.unsurfaced()).toEqual([]);
   });
@@ -135,7 +133,7 @@ describe("cash line moves", () => {
     (_label, points, rank) => {
       const { feed, at } = seededFeed();
       at(T0 + 60_000);
-      feed.record(nflModel({}, cashLine(points, rank)), { visit: false });
+      poll(feed, nflModel({}, cashLine(points, rank)));
       expect(feed.feed()).toHaveLength(1);
       expect(feed.feed()[0]).toMatchObject({
         kind: "cash-line",
@@ -150,14 +148,14 @@ describe("cash line moves", () => {
 
   it("ignores a move below both thresholds", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({}, cashLine(31.9, 499)), { visit: false });
+    poll(feed, nflModel({}, cashLine(31.9, 499)));
     expect(feed.feed()).toEqual([]);
   });
 
   it("measures from the Seen mark, so small moves accumulate", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({}, cashLine(31.9, 500)), { visit: false });
-    feed.record(nflModel({}, cashLine(32.4, 500)), { visit: false });
+    poll(feed, nflModel({}, cashLine(31.9, 500)));
+    poll(feed, nflModel({}, cashLine(32.4, 500)));
     expect(feed.feed()[0]).toMatchObject({
       kind: "cash-line",
       points: { from: 31.239998, to: 32.4 },
@@ -168,11 +166,9 @@ describe("cash line moves", () => {
 describe("crossing causes", () => {
   it("carries a cash line move in the same poll as the crossing cause", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     const outscored = { ...OUTSIDE, pts: 32 };
-    feed.record(nflModel({ EmpireMaker2: outscored }, cashLine(33.5, 505)), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: outscored }, cashLine(33.5, 505)));
     expect(vipItems(feed)[0].crossing).toEqual({
       path: "in then out",
       cause: {
@@ -191,12 +187,11 @@ describe("crossing causes", () => {
     ["in", "the line rose past points below the old one", INSIDE, 30, 33.5],
   ])("carries no cause for a move %s when %s", (path, _, side, pts, line) => {
     const { feed } = seededFeed();
-    if (path === "out")
-      feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.openSummary("nfl");
-    feed.record(
+    if (path === "out") poll(feed, nflModel({ EmpireMaker2: INSIDE }));
+    openOnce(feed, "nfl");
+    poll(
+      feed,
       nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
-      { visit: false },
     );
     expect(vipItems(feed)[0].crossing).toEqual({ path, cause: null });
   });
@@ -212,12 +207,11 @@ describe("crossing causes", () => {
     ["in", "fell to points below the old one", INSIDE, 30, 29],
   ])("blames the line for a move %s when it %s", (path, _, side, pts, line) => {
     const { feed } = seededFeed();
-    if (path === "out")
-      feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.openSummary("nfl");
-    feed.record(
+    if (path === "out") poll(feed, nflModel({ EmpireMaker2: INSIDE }));
+    openOnce(feed, "nfl");
+    poll(
+      feed,
       nflModel({ EmpireMaker2: { ...side, pts } }, cashLine(line, 505)),
-      { visit: false },
     );
     expect(vipItems(feed)[0].crossing?.cause?.points).toEqual({
       from: 31.239998,
@@ -229,24 +223,20 @@ describe("crossing causes", () => {
     const { feed } = seededFeed();
     const unscored = nflModel({ EmpireMaker2: INSIDE }, cashLine(29, 495));
     unscored.vips = unscored.vips.map((vip) => ({ ...vip, points: null }));
-    feed.record(unscored, { visit: false });
+    poll(feed, unscored);
     expect(vipItems(feed)[0].crossing?.cause).toBeNull();
   });
 
   it("carries no cause when the line did not move in the crossing poll", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({}, cashLine(33.5, 505)), { visit: false });
-    feed.record(nflModel({ EmpireMaker2: INSIDE }, cashLine(33.5, 505)), {
-      visit: false,
-    });
+    poll(feed, nflModel({}, cashLine(33.5, 505)));
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }, cashLine(33.5, 505)));
     expect(vipItems(feed)[0].crossing?.cause).toBeNull();
   });
 
   it("carries no cause when the line move was below its threshold", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }, cashLine(31.9, 499)), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }, cashLine(31.9, 499)));
     expect(vipItems(feed)[0].crossing?.cause).toBeNull();
   });
 });
@@ -254,9 +244,9 @@ describe("crossing causes", () => {
 describe("surfacing High items", () => {
   it("exposes an unsurfaced crossing until markSurfaced, and keeps it in the feed", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.unsurfaced()).toEqual(feed.feed());
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     expect(feed.unsurfaced()).toHaveLength(1);
     feed.markSurfaced([feed.feed()[0].id]);
     expect(feed.unsurfaced()).toEqual([]);
@@ -267,36 +257,34 @@ describe("surfacing High items", () => {
   it("stays surfaced across polls and feed instances", () => {
     const storage = memoryStorage();
     const first = createShiftsFeed({ storage, now: () => T0 });
-    first.record(nflModel(), { visit: true });
-    first.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    visit(first, nflModel());
+    poll(first, nflModel({ EmpireMaker2: INSIDE }));
     first.markSurfaced([first.feed()[0].id]);
     const second = createShiftsFeed({ storage, now: () => T0 + 60_000 });
-    second.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(second, nflModel({ EmpireMaker2: INSIDE }));
     expect(second.unsurfaced()).toEqual([]);
     expect(second.feed()[0].surfaced).toBe(true);
   });
 
   it("surfaces a later crossing of the same VIP again", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     feed.markSurfaced([feed.feed()[0].id]);
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: OUTSIDE }));
     expect(feed.unsurfaced()).toHaveLength(1);
     expect(vipItems(feed)[0].crossing?.path).toBe("in then out");
   });
 
   it("ignores unknown ids", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
     feed.markSurfaced(["nope"]);
     expect(feed.unsurfaced()).toHaveLength(1);
   });
 
   it("does not list Normal items as unsurfaced", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ Cubbiesftw23: { rank: 1100 } }, cashLine(40, 500)), {
-      visit: false,
-    });
+    poll(feed, nflModel({ Cubbiesftw23: { rank: 1100 } }, cashLine(40, 500)));
     expect(feed.feed().length).toBeGreaterThan(0);
     expect(feed.unsurfaced()).toEqual([]);
   });
@@ -306,12 +294,12 @@ describe("the High priority log cap", () => {
   it("stops growing stored state once the log is full", () => {
     const storage = memoryStorage();
     const feed = createShiftsFeed({ storage, now: () => T0 });
-    feed.record(nflModel(), { visit: true });
+    visit(feed, nflModel());
     const flip = (count: number) => {
       for (let index = 0; index < count; index += 1) {
-        feed.record(
+        poll(
+          feed,
           nflModel({ EmpireMaker2: index % 2 === 0 ? INSIDE : OUTSIDE }),
-          { visit: false },
         );
       }
     };
@@ -327,7 +315,7 @@ describe("completed contest", () => {
   it("reports the change to completed once as a High contest-level item", () => {
     const { feed, at } = seededFeed();
     at(T0 + 60_000);
-    feed.record(nflModel({}, completed), { visit: false });
+    poll(feed, nflModel({}, completed));
     expect(contestItems(feed)).toHaveLength(1);
     expect(contestItems(feed)[0]).toMatchObject({
       kind: "contest-state",
@@ -338,48 +326,43 @@ describe("completed contest", () => {
     });
     expect(feed.unsurfaced()).toEqual(contestItems(feed));
     expect(feed.feed().length).toBe(1);
-    feed.record(nflModel({}, completed), { visit: false });
-    feed.record(nflModel({}, completed), { visit: false });
+    poll(feed, nflModel({}, completed));
+    poll(feed, nflModel({}, completed));
     expect(contestItems(feed)).toHaveLength(1);
   });
 
   it("lists the state change ahead of VIP items and keeps it across feed instances", () => {
     const storage = memoryStorage();
-    createShiftsFeed({ storage, now: () => T0 }).record(nflModel(), {
-      visit: true,
-    });
+    visit(createShiftsFeed({ storage, now: () => T0 }), nflModel());
     const feed = createShiftsFeed({ storage, now: () => T0 + 60_000 });
-    feed.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: { rank: 400 } }, completed));
     expect(feed.feed().map((item) => item.kind)).toEqual([
       "contest-state",
       "vip",
     ]);
     const next = createShiftsFeed({ storage, now: () => T0 + 120_000 });
-    next.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
-      visit: false,
-    });
+    poll(next, nflModel({ EmpireMaker2: { rank: 400 } }, completed));
     expect(contestItems(next)).toHaveLength(1);
   });
 
   it("stays surfaced once markSurfaced is called, and is still listed", () => {
     const storage = memoryStorage();
     const first = createShiftsFeed({ storage, now: () => T0 });
-    first.record(nflModel(), { visit: true });
-    first.record(nflModel({}, completed), { visit: false });
+    visit(first, nflModel());
+    poll(first, nflModel({}, completed));
     first.markSurfaced([contestItems(first)[0].id]);
     expect(first.unsurfaced()).toEqual([]);
     expect(contestItems(first)[0].surfaced).toBe(true);
     const second = createShiftsFeed({ storage, now: () => T0 + 60_000 });
-    second.record(nflModel({}, completed), { visit: false });
+    poll(second, nflModel({}, completed));
     expect(second.unsurfaced()).toEqual([]);
     expect(contestItems(second)[0].surfaced).toBe(true);
   });
 
   it("compares only final rank, points and cashing, with no distance to cash", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel(
         { EmpireMaker2: { rank: 480, pts: 33.5, distancePoints: 1.2 } },
         (snapshot) => {
@@ -396,7 +379,6 @@ describe("completed contest", () => {
           };
         },
       ),
-      { visit: false },
     );
     const [item] = vipItems(feed);
     expect(vipItems(feed)).toHaveLength(1);
@@ -414,12 +396,12 @@ describe("completed contest", () => {
 
   it("reports a VIP whose final standing moved by any amount, one item each", () => {
     const { feed } = seededFeed();
-    feed.record(
+    poll(
+      feed,
       nflModel(
         { EmpireMaker2: { rank: 510 }, Cubbiesftw23: { pts: 40 } },
         completed,
       ),
-      { visit: false },
     );
     expect(
       vipItems(feed)
@@ -430,10 +412,7 @@ describe("completed contest", () => {
 
   it("reports a VIP whose only final change is finishing in the money", () => {
     const { feed } = seededFeed();
-    feed.record(
-      nflModel({ EmpireMaker2: { distancePoints: 0.4 } }, completed),
-      { visit: false },
-    );
+    poll(feed, nflModel({ EmpireMaker2: { distancePoints: 0.4 } }, completed));
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0]).toMatchObject({
       rank: { from: 511, to: 511 },
@@ -442,15 +421,13 @@ describe("completed contest", () => {
 
   it("produces no item for a VIP whose final standing is unchanged", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({}, completed), { visit: false });
+    poll(feed, nflModel({}, completed));
     expect(vipItems(feed)).toEqual([]);
   });
 
   it("logs a cash flip in the completing poll as a High crossing, then suppresses later flips", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }, completed));
     expect(feed.feed().map((item) => item.kind)).toEqual([
       "contest-state",
       "vip",
@@ -460,12 +437,8 @@ describe("completed contest", () => {
       crossing: { path: "in" },
     });
     // From the next poll on only the final standing is compared, so these flips add no crossing.
-    feed.record(nflModel({ EmpireMaker2: OUTSIDE }, completed), {
-      visit: false,
-    });
-    feed.record(nflModel({ EmpireMaker2: INSIDE }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: OUTSIDE }, completed));
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }, completed));
     expect(vipItems(feed)).toHaveLength(1);
     expect(vipItems(feed)[0].crossing).toEqual(
       expect.objectContaining({ path: "in" }),
@@ -478,10 +451,8 @@ describe("completed contest", () => {
 
   it("keeps a crossing made before completion as a High final item", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: INSIDE }), { visit: false });
-    feed.record(nflModel({ EmpireMaker2: INSIDE }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }));
+    poll(feed, nflModel({ EmpireMaker2: INSIDE }, completed));
     expect(feed.feed().map((item) => item.kind)).toEqual([
       "contest-state",
       "vip",
@@ -495,24 +466,20 @@ describe("completed contest", () => {
 
   it("is cleared by opening the Summary, even after it was surfaced, and does not return", () => {
     const { feed } = seededFeed();
-    feed.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: { rank: 400 } }, completed));
     feed.markSurfaced([contestItems(feed)[0].id]);
     expect(contestItems(feed)).toHaveLength(1);
-    feed.openSummary("nfl");
+    openOnce(feed, "nfl");
     expectQuiet(feed);
-    feed.record(nflModel({ EmpireMaker2: { rank: 400 } }, completed), {
-      visit: false,
-    });
+    poll(feed, nflModel({ EmpireMaker2: { rank: 400 } }, completed));
     expectQuiet(feed);
   });
 
   it("reports nothing for a contest first seen as completed", () => {
     const feed = feedOver(memoryStorage());
-    feed.record(nflModel({}, completed), { visit: true });
+    visit(feed, nflModel({}, completed));
     expectQuiet(feed);
-    feed.record(nflModel({}, completed), { visit: false });
+    poll(feed, nflModel({}, completed));
     expectQuiet(feed);
   });
 });
