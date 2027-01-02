@@ -160,8 +160,11 @@ export function playerStrip(model: LiveModel): PlayerStripView | null {
   };
 }
 
-/** What a player is costing the VIPs who lack them; zero until they score. */
-const threat = (slice: Slice) =>
+/**
+ * What a player is costing the VIPs who lack them; zero until they score. Rounded, so that equal
+ * products tie despite floating-point error.
+ */
+const threatScore = (slice: Slice) =>
   Math.round(slice.own * Math.max(0, slice.points ?? 0) * 1e4);
 
 /**
@@ -186,7 +189,7 @@ export function restingSlice(
     if (holding !== "none") return first;
     // The slices run most owned first, so a tie keeps the more owned.
     return within.reduce(
-      (best, each) => (threat(each) > threat(best) ? each : best),
+      (best, each) => (threatScore(each) > threatScore(best) ? each : best),
       first,
     );
   }
@@ -210,7 +213,7 @@ function restHolding(view: PlayerStripView, slice: Slice): string {
   return slice.holding === "every" ? "on every VIP" : "on some VIPs";
 }
 
-/** The line under a player being read or kept. */
+/** Which VIPs have the player being read or kept, shown above the name. */
 function holdLine(view: PlayerStripView, slice: Slice): string {
   const has = view.final ? "had" : "has";
   if (view.hidden && slice.holding === "none")
@@ -233,14 +236,14 @@ export interface Headline {
   spoken: string;
 }
 
-const spokenAs = (...parts: string[]) => parts.filter(Boolean).join(", ");
+const commaJoined = (...parts: string[]) => parts.filter(Boolean).join(", ");
 
 /** The headline on a player nobody is reading: why they are the one named. */
 function restHeadline(view: PlayerStripView, slice: Slice): Headline {
-  const scoring = slice.holding === "none" && threat(slice) > 0;
+  const scoring = slice.holding === "none" && threatScore(slice) > 0;
   const biggest = view.final ? "Biggest miss" : "Biggest threat";
   const top = scoring ? biggest : "Most popular";
-  const line = spokenAs(
+  const line = commaJoined(
     sliceShare(slice),
     scoring ? slicePoints(slice) : "",
     restHolding(view, slice),
@@ -249,19 +252,19 @@ function restHeadline(view: PlayerStripView, slice: Slice): Headline {
     top,
     name: slice.name,
     line,
-    spoken: spokenAs(top, slice.name, line),
+    spoken: commaJoined(top, slice.name, line),
   };
 }
 
 /** The headline on a player being read or kept; read out name first, to step through them. */
 function holdHeadline(view: PlayerStripView, slice: Slice): Headline {
   const top = holdLine(view, slice);
-  const line = spokenAs(sliceShare(slice), slicePoints(slice));
+  const line = commaJoined(sliceShare(slice), slicePoints(slice));
   return {
     top,
     name: slice.name,
     line,
-    spoken: spokenAs(slice.name, line, top),
+    spoken: commaJoined(slice.name, line, top),
   };
 }
 
@@ -269,7 +272,7 @@ const nobody = (name: string, line: string): Headline => ({
   top: "",
   name,
   line,
-  spoken: spokenAs(name, line),
+  spoken: commaJoined(name, line),
 });
 
 /**

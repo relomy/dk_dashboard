@@ -1,4 +1,6 @@
+import { fireEvent } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import missSnapshot from "../../public/mock/snapshots/live-mock-nfl-biggest-miss.json";
 import { renderLive, stubPhone } from "./liveHarness";
 import {
   ALPHA,
@@ -8,6 +10,7 @@ import {
   headline,
   slate,
   slider,
+  stillToPlay,
   tap,
 } from "./playerStripKit";
 
@@ -129,5 +132,25 @@ describe("phone Players strip headline", () => {
     says("Most popular, Charlie, 40% owned, on no VIP");
     tap(0.75);
     says("No VIP has this player, Charlie, 40% owned");
+  });
+
+  it("names the miss in the finished mock fixture", async () => {
+    await renderLive(structuredClone(missSnapshot));
+    says("Biggest miss, Saquon Barkley, 24% owned, 13.9 pts, on no VIP");
+  });
+
+  it("says so when none of those listed has a known ownership", async () => {
+    const snapshot = slate({
+      statuses: ["Final", "Final", "In-Progress", "In-Progress"],
+    }) as ReturnType<typeof slate> & {
+      sports: { nfl: { players: Array<Record<string, unknown>> } };
+    };
+    for (const player of snapshot.sports.nfl.players.slice(2))
+      player.ownership_pct = null;
+    await renderLive(snapshot);
+
+    fireEvent.click(stillToPlay() as HTMLElement);
+
+    says("No ownership to show, Clear a filter to see more");
   });
 });

@@ -30,7 +30,7 @@ describe("phone Players strip VIP wording", () => {
     );
 
     expect(headline()).toHaveTextContent(
-      "40% owned, 4.0 pts, not showing on any VIP",
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, not showing on any VIP",
     );
     expect(
       within(panel()).getByRole("button", {
@@ -82,7 +82,7 @@ describe("phone Players strip VIP wording", () => {
 
     expect(groupText()).toEqual(["2on some VIPs", "2not showing"]);
     expect(headline()).toHaveTextContent(
-      "40% owned, 4.0 pts, not showing on any VIP",
+      "Biggest threat, Charlie, 40% owned, 4.0 pts, not showing on any VIP",
     );
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Showing on 2 of 3 VIPs");

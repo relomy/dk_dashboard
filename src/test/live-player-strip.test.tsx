@@ -221,7 +221,9 @@ describe("phone Players strip", () => {
     snapshot.sports.nfl.contests[0]!.state = "completed";
     await renderLive(snapshot);
 
-    expect(headline()).toHaveTextContent("Biggest miss, Charlie");
+    expect(headline()).toHaveTextContent(
+      "Biggest miss, Charlie, 40% owned, 4.0 pts, on no VIP",
+    );
     tap(ALPHA);
     expect(headline()).toHaveTextContent("Every VIP had this player");
   });
