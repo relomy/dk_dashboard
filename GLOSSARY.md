@@ -110,11 +110,6 @@ The emails Cloudflare Access will send a code to, kept in Cloudflare. Being on i
 that separately.
 _Avoid_: allowlist (**Allowlist** is this glossary's list of unread paths)
 
-**Profile**:
-A locally saved, named set of rules for filtering which VIP entries you see. It
-lives in the browser, not on a User.
-_Avoid_: account, preset
-
 **Entry**:
 A single paid submission to a contest, with its own rank, payout, and lineup.
 _Avoid_: ticket

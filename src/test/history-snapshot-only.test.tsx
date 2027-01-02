@@ -12,16 +12,6 @@ vi.mock("../lib/env", () => ({
   },
 }));
 
-vi.mock("../context/ProfileContext", () => ({
-  useProfiles: () => ({
-    activeProfile: {
-      id: "p1",
-      name: "Me",
-      rules: {},
-    },
-  }),
-}));
-
 it("disables history with clear message in snapshot-only mock mode", async () => {
   const fetchSpy = vi.fn();
   vi.stubGlobal("fetch", fetchSpy);

@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, vi } from "vitest";
-import { ProfileContext } from "../context/ProfileContext";
 import { ShiftsContext } from "../context/ShiftsContext";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { memoryStorage } from "../lib/__tests__/shiftsTestKit";
@@ -79,11 +78,42 @@ export function recordedFeedAt(now: () => number, ...builds: LiveModel[]) {
   return feed;
 }
 
-function stubApi(snapshotStatus: number, { snapshot, replay }: Served) {
+/** Renames lineups everywhere in a raw snapshot, in place: `{ EmpireMaker2: "dana (1/2)" }`. */
+export function renameLineups(node: unknown, names: Record<string, string>) {
+  if (!node || typeof node !== "object") return;
+  const fields = node as Record<string, unknown>;
+  for (const [key, value] of Object.entries(fields)) {
+    if (typeof value === "string" && Object.hasOwn(names, value))
+      fields[key] = names[value];
+    else renameLineups(value, names);
+  }
+}
+
+/** The username endpoint's answer: the saved name, else none saved and `login` in effect. */
+export function usernameResponse(
+  saved: string | undefined,
+  login = "dana",
+): Response {
+  return new Response(
+    JSON.stringify({
+      draftkings_username: saved ?? null,
+      effective_username: saved ?? login,
+    }),
+    { status: 200 },
+  );
+}
+
+function stubApi(
+  snapshotStatus: number,
+  { snapshot, replay }: Served,
+  username: string | undefined,
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes("/api/account/draftkings-username"))
+        return usernameResponse(username);
       if (url.includes("/api/replay"))
         return replay
           ? new Response(JSON.stringify(replay()), { status: 200 })
@@ -133,11 +163,10 @@ export async function renderShifts(
   path = "/shifts/nfl",
   served: Served = {},
 ) {
-  stubApi(snapshotStatus, served);
+  stubApi(snapshotStatus, served, username);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const profile = { id: "me", name: "Me", rules: username ? { username } : {} };
   const routes = (
     <Routes>
       <Route path="/shifts/:sport" element={<Shifts />} />
@@ -146,28 +175,14 @@ export async function renderShifts(
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
-        <ProfileContext.Provider
-          value={{
-            profiles: [profile],
-            activeProfileId: profile.id,
-            activeProfile: profile,
-            setActiveProfileId: () => {},
-            addProfile: () => {},
-            updateProfile: () => {},
-            deleteProfile: () => {},
-          }}
-        >
-          {feed ? (
-            // The provider reports visibility, and with no sport it records nothing.
-            <ShiftsProvider sport={null} feed={feed}>
-              {routes}
-            </ShiftsProvider>
-          ) : (
-            <ShiftsContext.Provider value={null}>
-              {routes}
-            </ShiftsContext.Provider>
-          )}
-        </ProfileContext.Provider>
+        {feed ? (
+          // The provider reports visibility, and with no sport it records nothing.
+          <ShiftsProvider sport={null} feed={feed}>
+            {routes}
+          </ShiftsProvider>
+        ) : (
+          <ShiftsContext.Provider value={null}>{routes}</ShiftsContext.Provider>
+        )}
       </MemoryRouter>
     </QueryClientProvider>,
   );

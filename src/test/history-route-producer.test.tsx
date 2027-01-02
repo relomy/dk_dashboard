@@ -7,10 +7,6 @@ import producerManifest from "../../public/mock/manifest/2026-10-03.json";
 import historicalSnapshot from "../../public/mock/snapshots/live-2026-10-04T18-41-34Z.json";
 import History from "../routes/History";
 
-vi.mock("../context/ProfileContext", () => ({
-  useProfiles: () => ({ activeProfile: { id: "p1", name: "Me", rules: {} } }),
-}));
-
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

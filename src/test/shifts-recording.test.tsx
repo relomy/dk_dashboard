@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../components/AppShell";
 import { AuthProvider } from "../context/AuthProvider";
-import { ProfileProvider } from "../context/ProfileProvider";
 import { ShiftsProvider } from "../context/ShiftsProvider";
 import { useShiftsFeed } from "../hooks/useShiftsFeed";
 import { createShiftsFeed } from "../lib/shifts";
@@ -102,15 +101,13 @@ function renderShell(path: string, element = <Live />) {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <AuthProvider>
-          <ProfileProvider>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/live/:sport" element={element} />
-                <Route path="/shifts/:sport" element={<FeedProbe />} />
-                <Route path="/settings" element={<FeedProbe />} />
-              </Route>
-            </Routes>
-          </ProfileProvider>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/live/:sport" element={element} />
+              <Route path="/shifts/:sport" element={<FeedProbe />} />
+              <Route path="/settings" element={<FeedProbe />} />
+            </Route>
+          </Routes>
         </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -275,7 +272,7 @@ describe("the provider and the tab", () => {
 
 describe("the Live view", () => {
   it("renders as before when the Shifts storage throws", async () => {
-    // Only the Shifts keys are blocked: the Profile store is outside this change and does not guard its reads.
+    // Only the Shifts keys are blocked, so the assertion counts the Shifts storage alone.
     let blocked = 0;
     const guard = (key: string) => {
       if (!key.startsWith("dk_dashboard_shifts_")) return;

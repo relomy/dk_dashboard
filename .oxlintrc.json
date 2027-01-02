@@ -362,21 +362,6 @@
     },
     {
       "files": [
-        "src/routes/Settings.tsx"
-      ],
-      "rules": {
-        "eslint/max-lines-per-function": [
-          "error",
-          {
-            "max": 210,
-            "skipBlankLines": true,
-            "skipComments": true
-          }
-        ]
-      }
-    },
-    {
-      "files": [
         "src/components/shifts/TimelineRail.tsx"
       ],
       "rules": {

@@ -4,10 +4,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 import History from "../routes/History";
 
-vi.mock("../context/ProfileContext", () => ({
-  useProfiles: () => ({ activeProfile: { id: "p1", name: "Me", rules: {} } }),
-}));
-
 function getRequestedSnapshotPath(url: string): string | null {
   try {
     return new URL(url, "http://local.test").searchParams.get("path");

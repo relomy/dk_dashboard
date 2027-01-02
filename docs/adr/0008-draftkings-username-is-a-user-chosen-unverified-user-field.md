@@ -12,7 +12,7 @@ The name lives on the User, as a nullable `draftkings_username` column on `users
 - **Chosen by the user, not verified.** The user types it in Settings. The dashboard does not check it against
   DraftKings, and two users may hold the same name.
 - **It grants no access.** It only picks which rows of the public standings to show, and which VIP lineup the home page
-  opens on. Reading data still depends on the session; the name is never an authorization input.
+  opens on and Shifts calls "You". Reading data still depends on the session; the name is never an authorization input.
 - **Own name only, except for the Owner.** `GET` and `POST /api/account/draftkings-username` act on the signed-in User,
   never on another User. The Owner can also set anyone's name on the Admin users page, so a new User starts with it
   filled in (ADR-0009); the User can still change it. The URL says "account" because issue #300 fixed it; the glossary term is User.

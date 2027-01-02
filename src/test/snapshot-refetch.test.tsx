@@ -7,12 +7,6 @@ import Landing from "../routes/Landing";
 import Live from "../routes/Live";
 import Contests from "../routes/Contests";
 
-vi.mock("../context/ProfileContext", () => ({
-  useProfiles: () => ({
-    activeProfile: { id: "p1", name: "Alex", rules: { contains: "alex" } },
-  }),
-}));
-
 // Snapshot objects are immutable (ADR-0001: each key is a timestamped path that is never rewritten), so
 // the only request worth making is the one for a path the dashboard has not fetched yet.
 

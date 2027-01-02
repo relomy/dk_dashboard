@@ -4,10 +4,12 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./tailwind.css";
+import { clearRemovedStorage } from "./lib/removedStorage";
 import { queryClient } from "./lib/queryClient";
 import { applyTheme, readStoredTheme } from "./lib/theme";
 
 applyTheme(readStoredTheme());
+clearRemovedStorage();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

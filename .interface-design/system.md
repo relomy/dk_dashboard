@@ -112,8 +112,8 @@ accessible label.
   - Use short, task-specific copy (e.g., `Loading latest snapshot...`).
   - Keep layout stable; do not shift major structure between loading and loaded states.
 - Empty:
-  - State what is empty and why when known (e.g., `No matching VIP lineups`).
-  - Offer the nearest useful next action if applicable (change filter, refresh, switch profile).
+  - State what is empty and why when known (e.g., `No VIP lineups`).
+  - Offer the nearest useful next action if applicable (change filter, refresh).
 - Error:
   - Use plain-language summary first, technical detail second.
   - Keep key recovery actions close to the message (retry, change key).
@@ -151,6 +151,11 @@ accessible label.
   game with no clock is a dim breathing segment. It is decorative, and absent without live data.
 - Phone tab bar: floats over the page, `52px`, four labelled tabs with a highlight that slides to the active one, which
   is ink. It narrows to icons on scroll down and returns on scroll up, at the top, or on a tab change.
+- Settings: one plain column (`448px` at most), three sections divided by rules, never cards: DraftKings username,
+  Theme, Signed in. Controls are at least `44px` high. A quiet good result is muted text with an ink tick ("Found in 7
+  contests"); a line that needs action ("No entries found") is ink, as are load and save failures. Neither is green or amber. Each theme is a swatch
+  in its own tokens; its three dots include that theme's green and teal, which preview the palette and say nothing
+  about a contest.
 - `page` wrapper with consistent heading + meta/action row.
 - `panel` surface for grouped content.
 - `action-row` for grouped controls (refresh, change key, filters).
@@ -228,4 +233,4 @@ accessible label.
   - Load motion, once per page load, about a second, transforms and opacity only: the line `0-250ms`, rows outward
     `150-750ms`, the user's bar `650-1050ms`, `cubic-bezier(.22,1,.36,1)`. Text is in place from the first frame.
   - With no entry it opens on the cash line, which takes the margin's place. With no cash line there is no picture.
-- `list-panel` and `item-card` for timeline/profile lists.
+- `list-panel` and `item-card` for timeline lists.

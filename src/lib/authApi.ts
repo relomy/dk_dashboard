@@ -427,9 +427,19 @@ function parseDraftKingsUsername(value: unknown): DraftKingsUsername {
   };
 }
 
+/** Mock mode's stand-in for the stored name: it lasts until the page reloads. */
+let mockSavedName: string | null = null;
+
+function mockDraftKingsUsername(): DraftKingsUsername {
+  return {
+    saved: mockSavedName,
+    effective: mockSavedName ?? MOCK_AUTH_USER.username,
+  };
+}
+
 export async function fetchDraftKingsUsername(): Promise<DraftKingsUsername> {
   if (config.useMock) {
-    return { saved: null, effective: MOCK_AUTH_USER.username };
+    return mockDraftKingsUsername();
   }
 
   const payload = await requestJson<unknown>(
@@ -445,8 +455,8 @@ export async function saveDraftKingsUsername(
   value: string | null,
 ): Promise<DraftKingsUsername> {
   if (config.useMock) {
-    const saved = value?.trim() || null;
-    return { saved, effective: saved ?? MOCK_AUTH_USER.username };
+    mockSavedName = value?.trim() || null;
+    return mockDraftKingsUsername();
   }
 
   const payload = await requestJson<unknown>(

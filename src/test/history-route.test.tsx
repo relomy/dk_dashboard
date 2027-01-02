@@ -12,16 +12,6 @@ import snapshotFixture from "../../public/mock/snapshots/live-2026-10-03T20-48-3
 import History from "../routes/History";
 import type { Snapshot } from "../lib/types";
 
-vi.mock("../context/ProfileContext", () => ({
-  useProfiles: () => ({
-    activeProfile: {
-      id: "p1",
-      name: "Me",
-      rules: {},
-    },
-  }),
-}));
-
 function LocationProbe() {
   const location = useLocation();
   return <p data-testid="location">{location.pathname}</p>;
