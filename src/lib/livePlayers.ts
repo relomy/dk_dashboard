@@ -2,6 +2,7 @@ import type {
   VipLineupRow as VipLineup,
   VipLineupSlot as VipLineupPlayerLive,
 } from "./generated/snapshot";
+import { isCaptain } from "./lineupRules";
 import type {
   LiveContest as Contest,
   LiveSport as SportSnapshot,
@@ -238,13 +239,16 @@ export function isSamePlayer(a: PlayerRef, b: PlayerRef): boolean {
   return a.name.trim() === b.name.trim();
 }
 
+export type LineupPlayerRef = PlayerRef & { captain: boolean };
+
 /** The revealed players on a VIP's `players_live` lineup. */
-export function lineupPlayerRefs(lineup: VipLineup): PlayerRef[] {
+export function lineupPlayerRefs(lineup: VipLineup): LineupPlayerRef[] {
   const live = (Array.isArray(lineup.players_live) ? lineup.players_live : [])
     .filter((player) => !player.is_locked)
     .map((player) => ({
       playerKey: player.player_key ?? null,
       name: player.player_name,
+      captain: isCaptain({ slot: player.slot ?? "" }),
     }));
   return live;
 }
@@ -264,11 +268,16 @@ export function buildPool(
       playerKey: playerKeys.has(row.key) ? row.key : null,
       name: row.name,
     };
+    // Each lineup's entry for this player, if it has one.
+    const entries = lineups.map((players) =>
+      players.find((entry) => isSamePlayer(entry, ref)),
+    );
     return {
       ...row,
       gameStatus: classifyGameStatus(row.status),
-      vipIndexes: lineups.flatMap((players, index) =>
-        players.some((player) => isSamePlayer(player, ref)) ? [index] : [],
+      vipIndexes: entries.flatMap((entry, index) => (entry ? [index] : [])),
+      captainVipIndexes: entries.flatMap((entry, index) =>
+        entry?.captain ? [index] : [],
       ),
     };
   });

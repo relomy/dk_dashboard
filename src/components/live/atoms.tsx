@@ -7,6 +7,8 @@ export interface AvatarVip {
   key: string;
   name: string;
   index: number;
+  /** The VIP has the player in their Captain slot. */
+  captain: boolean;
 }
 
 /** A VIP's initials on their identity color. */

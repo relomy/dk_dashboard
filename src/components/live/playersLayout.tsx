@@ -5,6 +5,7 @@ import {
   leadText,
   paceTier,
   positionChip,
+  ridersText,
   splitRiders,
   type LeadFigure,
 } from "../../lib/playerList";
@@ -144,12 +145,13 @@ const NARROW_ROOM = 2;
 /** The "+N" for VIPs without an avatar; its title and label name them. */
 function moreVips(vips: AvatarVip[], className: string) {
   if (vips.length === 0) return null;
+  const text = ridersText(vips, "Also on");
   const names = vips.map((vip) => vip.name).join(", ");
   return (
     <span
       role="img"
-      aria-label={`Also on ${names}`}
-      title={names}
+      aria-label={text}
+      title={vips.some((vip) => vip.captain) ? text : names}
       className={cn("ml-1 text-xs", className)}
     >
       +{vips.length}
@@ -159,7 +161,8 @@ function moreVips(vips: AvatarVip[], className: string) {
 
 /**
  * Up to 4 avatars, else 3 and "+N"; a narrow table keeps 1 or 2, else 2 and "+N". Each avatar links
- * to its VIP.
+ * to its VIP. Captains come first, inside an outline; a narrow table puts the others under it, so the
+ * names keep their room.
  */
 const VIPS: PlayerColumn = {
   key: "vips",
@@ -169,28 +172,59 @@ const VIPS: PlayerColumn = {
     const vips = vipsOf(player);
     const { shown, rest } = splitRiders(vips);
     const narrowRest = vips.length > NARROW_ROOM ? vips.slice(NARROW_ROOM) : [];
+    const captains = shown.filter((vip) => vip.captain);
+    const avatar = (vip: AvatarVip, at: number) => {
+      const label = vip.captain ? `${vip.name}, captain` : vip.name;
+      return (
+        <Link
+          key={vip.key}
+          to={{ search: avatarHref(vip) }}
+          title={label}
+          aria-label={label}
+          className={cn(
+            "grid h-9 w-[26px] shrink-0 place-items-center rounded-md [--focus-offset:-2px]",
+            at >= NARROW_ROOM && narrowRest.length > 0 && NARROW.hidden,
+            captains.length > 0 && "@max-[620px]:h-7",
+            vip.captain && "@max-[620px]:w-6",
+          )}
+        >
+          <VipAvatar
+            name={vip.name}
+            index={vip.index}
+            className="size-6 rounded-full text-[9px]"
+          />
+        </Link>
+      );
+    };
     return (
-      <span className="flex items-center">
-        {shown.map((vip, at) => (
-          <Link
-            key={vip.key}
-            to={{ search: avatarHref(vip) }}
-            title={vip.name}
-            aria-label={vip.name}
-            className={cn(
-              "grid h-9 w-[26px] shrink-0 place-items-center rounded-md [--focus-offset:-2px]",
-              at >= NARROW_ROOM && narrowRest.length > 0 && NARROW.hidden,
-            )}
+      <span
+        className={cn(
+          "flex items-center",
+          captains.length > 0 &&
+            "@max-[620px]:flex-wrap @max-[620px]:gap-y-0.5 @max-[620px]:py-0.5",
+        )}
+      >
+        {captains.length > 0 ? (
+          <span
+            data-captains
+            className="cpt-rainbow mr-1.5 flex h-7 shrink-0 items-center rounded-full pl-2 @max-[620px]:mr-0 @max-[620px]:pl-1"
           >
-            <VipAvatar
-              name={vip.name}
-              index={vip.index}
-              className="size-6 rounded-full text-[9px]"
-            />
-          </Link>
-        ))}
-        {moreVips(narrowRest, NARROW.only)}
-        {moreVips(rest, NARROW.hidden)}
+            <span
+              aria-hidden="true"
+              className="text-[10px] font-bold @max-[620px]:text-[9px] @min-[620px]:mr-0.5"
+            >
+              CPT
+            </span>
+            {captains.map(avatar)}
+          </span>
+        ) : null}
+        <span className="flex items-center">
+          {shown
+            .slice(captains.length)
+            .map((vip, at) => avatar(vip, captains.length + at))}
+          {moreVips(narrowRest, NARROW.only)}
+          {moreVips(rest, NARROW.hidden)}
+        </span>
       </span>
     );
   },

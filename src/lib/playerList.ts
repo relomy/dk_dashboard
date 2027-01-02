@@ -201,6 +201,26 @@ export function splitRiders<T>(vips: T[]): { shown: T[]; rest: T[] } {
   return { shown: vips.slice(0, room), rest: vips.slice(room) };
 }
 
+const listed = (names: string[]): string =>
+  names.length < 2
+    ? names.join("")
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+/**
+ * A row's VIPs in words. With a captain among them it says who captained the player and who else
+ * has them; without one it is `lead` and the names.
+ */
+export function ridersText(
+  vips: { name: string; captain: boolean }[],
+  lead: "On" | "Also on",
+): string {
+  const captains = vips.filter((vip) => vip.captain).map((vip) => vip.name);
+  const rest = vips.filter((vip) => !vip.captain).map((vip) => vip.name);
+  if (captains.length === 0) return `${lead} ${rest.join(", ")}`;
+  const others = rest.length > 0 ? ` Also on ${listed(rest)}.` : "";
+  return `Captain for ${listed(captains)}.${others}`;
+}
+
 /**
  * The line under a name: the matchup with the clock, "final" or the start time. A Showdown has one
  * game, so its rows carry the team instead, as does a player without a matchup.

@@ -401,9 +401,9 @@
 }
 
 /*
- * Showdown Captain chip border: a rainbow ring drawn by a masked ::before. The --cpt-* tokens are
+ * Showdown Captain ring (the position chip, and the captains' outline on Players), drawn by a masked ::before. The --cpt-* tokens are
  * intentionally not registered in @theme: they are only read through var() here, so they need no utilities.
- * Without mask-composite support the chip keeps a plain 1px neutral border, so the text is never covered.
+ * Without mask-composite support the element keeps a plain 1px neutral border, so the text is never covered.
  */
 @utility cpt-rainbow {
     position: relative;

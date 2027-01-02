@@ -63,6 +63,10 @@ ones, soonest first, then the finished ones by day. It shows the last week of fi
   On a phone it is a list: the number sorted by is large on each row (ownership for A–Z), and opening a row shows
   salary, projection and pace (golf: its chances) and a button for each VIP who has the player. "Still to play" hides
   without game status or once everything is final, and "On a VIP" before the start.
+  - Captains on Players (Showdown, golf's has none): an outline marked "CPT" holds the circles of the VIPs who have the
+    player as Captain; the other VIPs with the player follow it. Captains take the places first when a row has too many
+    VIPs to show them all. An opened phone row lists the captains first, with "CPT" after the name. A Captain in a
+    Locked slot is not marked until revealed.
 - Phone Players strip (a contest under way or finished, with VIP lineups, outside golf's projected cut): one slice per
   owned player, grouped by on every VIP, on some and on none. A slice's width is ownership and its fill is points;
   gold means a VIP has the player. The headline names the biggest threat: of the players no VIP has, the one with the

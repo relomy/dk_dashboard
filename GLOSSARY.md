@@ -133,6 +133,9 @@ _Avoid_: team, roster
 One position within a lineup, holding a player and an optional scoring
 multiplier.
 
+**Captain**:
+The `CPT` slot of a Showdown lineup, and the player in it, who scores 1.5 times their points. Golf has none.
+
 **Locked slot**:
 A slot whose player DraftKings hides until their game locks. It shows only the
 slot and "Locked", with no player details.
