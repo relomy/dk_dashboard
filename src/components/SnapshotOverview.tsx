@@ -7,17 +7,13 @@ import {
   formatContestState,
   groupContestsByState,
 } from "../lib/contestDisplay";
-import type { ProfileMatchRules } from "../lib/profiles";
 import { sportKeyLabel } from "../lib/sport";
 import type { ContestState, Snapshot, SportSnapshot } from "../lib/types";
-import { filterVipLineups } from "../lib/vipMatcher";
 import ContestCard from "./ContestCard";
 import StatusPill from "./StatusPill";
 
 interface SnapshotOverviewProps {
   snapshot: Snapshot;
-  vipFilterMode: "all" | "active";
-  activeProfileRules: ProfileMatchRules;
 }
 
 const orderedStates: ContestState[] = [
@@ -25,17 +21,7 @@ const orderedStates: ContestState[] = [
   ...contestStates.filter((state) => state !== "live"),
 ];
 
-function SportSection({
-  sport,
-  data,
-  vipFilterMode,
-  activeProfileRules,
-}: {
-  sport: string;
-  data: SportSnapshot;
-  vipFilterMode: "all" | "active";
-  activeProfileRules: ProfileMatchRules;
-}) {
+function SportSection({ sport, data }: { sport: string; data: SportSnapshot }) {
   const grouped = useMemo(
     () => groupContestsByState(data.contests),
     [data.contests],
@@ -116,11 +102,7 @@ function SportSection({
             <ContestCard
               key={contest.contest_key || `live-${contestIndex}`}
               contest={contest}
-              lineups={filterVipLineups(
-                contest.vip_lineups,
-                activeProfileRules,
-                vipFilterMode,
-              )}
+              lineups={contest.vip_lineups}
               wholeDollars
             />
           ))}
@@ -152,11 +134,7 @@ function SportSection({
                   <ContestCard
                     key={contest.contest_key || `${state}-${contestIndex}`}
                     contest={contest}
-                    lineups={filterVipLineups(
-                      contest.vip_lineups,
-                      activeProfileRules,
-                      vipFilterMode,
-                    )}
+                    lineups={contest.vip_lineups}
                     wholeDollars
                   />
                 ))}
@@ -179,11 +157,7 @@ function SportSection({
 }
 
 /** A snapshot's sports with their contests and VIP lineups, for the History snapshot view. */
-function SnapshotOverview({
-  snapshot,
-  vipFilterMode,
-  activeProfileRules,
-}: SnapshotOverviewProps) {
+function SnapshotOverview({ snapshot }: SnapshotOverviewProps) {
   return (
     <>
       <p className="text-xs text-muted-foreground tabular-nums">
@@ -191,13 +165,7 @@ function SnapshotOverview({
       </p>
       <div className="flex flex-col gap-3">
         {Object.entries(snapshot.sports).map(([sport, data]) => (
-          <SportSection
-            key={sport}
-            sport={sport}
-            data={data}
-            vipFilterMode={vipFilterMode}
-            activeProfileRules={activeProfileRules}
-          />
+          <SportSection key={sport} sport={sport} data={data} />
         ))}
       </div>
     </>

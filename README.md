@@ -9,7 +9,7 @@ Static React dashboard for viewing DraftKings snapshot data from `dk_results`.
 - `/contests`: running, upcoming and finished contests across sports ("Contests" in the user menu), filtered by `?sport=`. `/sport/:sport` and `/my-contests` redirect here.
 - `/history` and `/history/:timestamp`: manifest-driven history list and snapshot deep links.
 - `/health`: freshness and error diagnostics.
-- `/settings`: account info + local profile management.
+- `/settings`: DraftKings username, theme and account.
 
 ## Local dev
 

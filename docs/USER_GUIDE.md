@@ -22,7 +22,7 @@
 - `History`: browsable list of past snapshots from manifest metadata; open a timestamp to view that snapshot. For how a contest changed as it went, see Contest replay below.
 - `Shifts (/shifts/:sport)`: where each VIP stands against the cash line and what moved since you last looked, with a way into the contest's replay. Old `/shifts/:sport/timeline` addresses open this page.
 - `Health`: snapshot freshness and per-sport status diagnostics.
-- `Settings`: manage local profiles used for VIP lineup filtering.
+- `Settings`: your DraftKings username, the theme and your account, described [below](#settings).
 
 ## Contests
 
@@ -135,6 +135,8 @@ ones, soonest first, then the finished ones by day. It shows the last week of fi
 - A link at the right end of the Shifts heading opens the contest's replay: `Contest so far` while the contest runs,
   `Replay` once it is finished. It is left out when the contest has no replay or one with no VIPs; while the contest
   runs, a replay that appears is picked up within 5 minutes.
+- The VIP with your DraftKings username is called "You", here and in the banner. With several entries, each keeps
+  DraftKings' number: "You (1/2)". The avatar still shows your username's initials.
 - One row per VIP on a shared points scale, with the cash line as a fixed amber mark. A ring is where the VIP was, a dot is where they are now; green means cashing and rose means not. Level with the line counts as cashing.
 - Each row shows the VIP's points to cash. A VIP who crossed the cash line says why: what they scored and what the line did over the same stretch (`Fell out. Scored 12.30, but the line rose 23.52`). Other rows show points scored and rank.
 - Crossings come first, then the biggest moves in points to cash. A VIP with nothing new comes last and reads `No change`.
@@ -195,17 +197,13 @@ or one with no VIPs. The ways in while it runs are described [below](#following-
 - When the last update is 12 minutes old the Live tag goes and the page says when updates stopped; it does not call the
   contest final. It then looks every 5 minutes, and stops once the last update is an hour old. Reload to look again.
 
-## Profiles and VIP filtering
+## Settings
 
-- Create multiple named profiles in `Settings`.
-- Rules (optional):
-  - `contains`
-  - `exact`
-  - `username`
-- Matching is OR-based: any configured rule match includes the lineup.
-- In History snapshots, switch between:
-  - `All VIPs`
-  - `Active profile only`
+- **DraftKings username** finds your contests and marks you in Shifts. With none saved, your login name is used.
+  Save appears once you change the field, and "Use login name instead" clears a saved name. Under a saved name, the
+  page says in how many contests of the last 30 days it was found, or that it found none.
+- **Theme** is saved in this browser.
+- **Account** shows your username and role, with Sign out.
 
 ## History deep links
 

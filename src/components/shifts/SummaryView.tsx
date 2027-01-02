@@ -5,7 +5,7 @@ import { formatPoints, formatRank } from "../../lib/format";
 import type { LiveModel } from "../../lib/liveModel";
 import { summaryVips, type ShiftsComparison } from "../../lib/shifts";
 import { VipAvatar } from "../live/atoms";
-import { vipName } from "./shiftText";
+import { lineupName, vipName } from "./shiftText";
 import { RowDetail, SummaryPanel } from "./SummaryDetail";
 import { SummaryTracks, type NamedVip } from "./SummaryTracks";
 import { sinceText } from "./summaryText";
@@ -62,7 +62,7 @@ function FinalStandings({ vips }: { vips: NamedVip[] }) {
             className="flex min-h-14 items-center gap-[9px] border-t px-4 py-2"
           >
             <VipAvatar
-              name={vip.name}
+              name={vip.lineupName}
               index={vip.index}
               className="size-6.5 rounded-full text-[10px]"
             />
@@ -107,6 +107,7 @@ export function SummaryView({
   const vips: NamedVip[] = summaryVips(comparison).map((vip) =>
     Object.assign(vip, {
       name: vipName(model, vip.key, username),
+      lineupName: lineupName(model, vip.key),
       index: model.vips.findIndex((candidate) => candidate.key === vip.key),
     }),
   );

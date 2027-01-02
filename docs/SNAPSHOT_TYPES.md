@@ -43,9 +43,7 @@ placeholder and no player details. Cashing uses the same stable-key evidence res
 as Live: matched distance points/rank, then matched standings cashing/payout evidence.
 Missing evidence produces no badge. Completed monetary labels use only the matched
 standings payout; a positive distance by itself says Cashed without inventing winnings.
-Profile username rules match the producer's display name, while general rules can
-also match the producer's entry keys; unsupported VIP username/entry-id fields are
-not read.
+Unsupported VIP username/entry-id fields are not read.
 
 Verification on October 7, 2026: all 562 tests in 61 files pass, including captured/golden
 contract inputs and generated-type freshness. Lint, strict TypeScript/Vite build,

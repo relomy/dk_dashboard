@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../App";
@@ -59,28 +65,36 @@ async function renderSettings() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return (await screen.findByLabelText("Theme")) as HTMLSelectElement;
+  return await screen.findByRole("radiogroup", { name: "Theme" });
 }
 
-it("offers every registered theme and defaults to Dark", async () => {
-  const select = await renderSettings();
+const swatch = (name: string) => screen.getByRole("radio", { name });
 
-  expect([...select.options].map((option) => option.textContent)).toEqual(
+it("offers a swatch per registered theme, in its own tokens, and defaults to Dark", async () => {
+  const group = await renderSettings();
+
+  const radios = within(group).getAllByRole("radio");
+  expect(radios.map((radio) => radio.parentElement!.textContent)).toEqual(
     THEMES.map((theme) => theme.label),
   );
-  expect(select).toHaveValue("dark");
+  expect(
+    radios.map((radio) =>
+      radio.nextElementSibling!.getAttribute("data-theme")!,
+    ),
+  ).toEqual(THEMES.map((theme) => theme.id));
+  expect(swatch("Dark")).toBeChecked();
 });
 
 it("switches the theme, applies it to the page and saves it", async () => {
-  const select = await renderSettings();
+  await renderSettings();
 
-  fireEvent.change(select, { target: { value: "mocha" } });
+  fireEvent.click(swatch("Catppuccin Mocha"));
 
-  expect(select).toHaveValue("mocha");
+  expect(swatch("Catppuccin Mocha")).toBeChecked();
   expect(document.documentElement.dataset.theme).toBe("mocha");
   expect(store.get(THEME_STORAGE_KEY)).toBe("mocha");
 
-  fireEvent.change(select, { target: { value: "dark" } });
+  fireEvent.click(swatch("Dark"));
 
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(store.get(THEME_STORAGE_KEY)).toBe("dark");
@@ -88,12 +102,14 @@ it("switches the theme, applies it to the page and saves it", async () => {
 
 it("shows the saved theme on load", async () => {
   store.set(THEME_STORAGE_KEY, "mocha");
+  await renderSettings();
 
-  expect(await renderSettings()).toHaveValue("mocha");
+  expect(swatch("Catppuccin Mocha")).toBeChecked();
 });
 
 it("shows Dark when the saved theme is unknown", async () => {
   store.set(THEME_STORAGE_KEY, "latte");
+  await renderSettings();
 
-  expect(await renderSettings()).toHaveValue("dark");
+  expect(swatch("Dark")).toBeChecked();
 });

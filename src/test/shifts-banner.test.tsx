@@ -9,8 +9,8 @@ import {
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ShiftsBanner from "../components/shifts/ShiftsBanner";
-import { ProfileContext } from "../context/ProfileContext";
 import { ShiftsContext } from "../context/ShiftsContext";
+import { renameLineups, usernameResponse } from "./shiftsRouteTestKit";
 import type {
   ContestShiftItem,
   ShiftItem,
@@ -92,11 +92,19 @@ function stubFeed(initial: ShiftItem[], away: AwaySummary | null = null) {
   };
 }
 
-function stubApi() {
+function stubApi(
+  saved?: string,
+  login?: string | null,
+  names: Record<string, string> = {},
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes("/api/account/draftkings-username"))
+        return login === null
+          ? new Response("{}", { status: 500 })
+          : usernameResponse(saved, login);
       if (url.includes("/api/latest")) {
         return new Response(
           JSON.stringify({
@@ -109,51 +117,44 @@ function stubApi() {
           { status: 200 },
         );
       }
-      return new Response(JSON.stringify(load()), { status: 200 });
+      const snapshot: unknown = load();
+      renameLineups(snapshot, names);
+      return new Response(JSON.stringify(snapshot), { status: 200 });
     }),
   );
 }
 
-function tree(feed: ShiftsFeed, sport: string, username?: string) {
-  const profile = { id: "me", name: "Me", rules: username ? { username } : {} };
+function tree(feed: ShiftsFeed, sport: string) {
   return (
-    <ProfileContext.Provider
-      value={{
-        profiles: [profile],
-        activeProfileId: profile.id,
-        activeProfile: profile,
-        setActiveProfileId: () => {},
-        addProfile: () => {},
-        updateProfile: () => {},
-        deleteProfile: () => {},
-      }}
-    >
-      <ShiftsContext.Provider value={feed}>
-        <ShiftsBanner sport={sport} />
-      </ShiftsContext.Provider>
-    </ProfileContext.Provider>
+    <ShiftsContext.Provider value={feed}>
+      <ShiftsBanner sport={sport} />
+    </ShiftsContext.Provider>
   );
 }
 
-async function renderBanner(feed: ShiftsFeed, username?: string) {
-  stubApi();
+async function renderBanner(
+  feed: ShiftsFeed,
+  saved?: string,
+  login?: string | null,
+  names?: Record<string, string>,
+) {
+  stubApi(saved, login, names);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const view = (props: { sport: string; username?: string }) => (
+  const view = (props: { sport: string }) => (
     <QueryClientProvider client={client}>
-      <MemoryRouter>{tree(feed, props.sport, props.username)}</MemoryRouter>
+      <MemoryRouter>{tree(feed, props.sport)}</MemoryRouter>
     </QueryClientProvider>
   );
-  const result = render(view({ sport: "nfl", username }));
+  const result = render(view({ sport: "nfl" }));
   // The banner words rows with VIP names from the snapshot; let the fetch and the model build settle.
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
   return {
     ...result,
-    rerenderWith: (props: { sport: string; username?: string }) =>
-      result.rerender(view(props)),
+    rerenderWith: (props: { sport: string }) => result.rerender(view(props)),
   };
 }
 
@@ -208,10 +209,46 @@ describe("the Shifts banner", () => {
     expect(screen.getAllByTestId("crossed-in")).toHaveLength(4);
   });
 
-  it('says "You" for the VIP the active Profile\'s username rule matches', async () => {
+  it('says "You" for the VIP with the saved DraftKings username', async () => {
     const { feed } = stubFeed([crossingItem("empire")]);
     await renderBanner(feed, "empiremaker2");
     expect(row()).toHaveTextContent("You in");
+  });
+
+  it('keeps each entry\'s number on "You" when the user has two', async () => {
+    const { feed } = stubFeed([
+      crossingItem("empire"),
+      crossingItem("cubbies"),
+    ]);
+    await renderBanner(feed, "dana", undefined, {
+      EmpireMaker2: "dana (1/2)",
+      Cubbiesftw23: "dana (2/2)",
+    });
+    expect(row()).toHaveAccessibleName(
+      "You (1/2) in, You (2/2) in. Open Shifts",
+    );
+  });
+
+  it('gives the "You" avatars the username\'s initials', async () => {
+    const { feed } = stubFeed(
+      (["empire", "cubbies", "tuck"] as const).map((vip) => crossingItem(vip)),
+    );
+    await renderBanner(feed, "dana", undefined, { EmpireMaker2: "dana (1/2)" });
+    expect(screen.getByText("DA")).toBeInTheDocument();
+    expect(screen.queryByText("YO")).toBeNull();
+  });
+
+  it('says "You" for the VIP with the login name when none is saved', async () => {
+    const { feed } = stubFeed([crossingItem("empire")]);
+    await renderBanner(feed, undefined, "empiremaker2");
+    expect(row()).toHaveTextContent("You in");
+  });
+
+  it('calls no one "You" when the username cannot be loaded', async () => {
+    const { feed } = stubFeed([crossingItem("empire")]);
+    await renderBanner(feed, undefined, null);
+    expect(row()).toHaveTextContent("EmpireMaker2");
+    expect(row()).not.toHaveTextContent("You");
   });
 
   it("says nobody crossed after a long absence", async () => {

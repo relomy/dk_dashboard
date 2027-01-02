@@ -48,7 +48,8 @@ export function useDraftKingsUsername() {
     saveDraftKingsUsername(value)
       .then((result) => {
         applyResult(result);
-        // Pages that match results on this name must not keep using the earlier one.
+        // Pages that match on this name must not use the earlier one, even while they fetch it again.
+        queryClient.setQueryData(draftKingsUsernameKey, result);
         void queryClient.invalidateQueries({ queryKey: draftKingsUsernameKey });
         setMessage("Saved.");
       })

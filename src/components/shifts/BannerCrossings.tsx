@@ -51,10 +51,10 @@ export function BannerCrossings({
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2.5">
       <span className="flex shrink-0 gap-1">
-        {vips.slice(0, AVATARS).map(({ key, name, index, cashing }) => (
+        {vips.slice(0, AVATARS).map(({ key, lineupName, index, cashing }) => (
           <span key={key} className="flex flex-col items-center gap-0.5">
             <VipAvatar
-              name={name}
+              name={lineupName}
               index={index}
               className="size-[22px] rounded-full text-[9px]"
             />

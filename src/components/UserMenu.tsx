@@ -4,20 +4,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useProfiles } from "../context/ProfileContext";
 import { useAuth } from "../hooks/useAuth";
-
-const roleLabel = { owner: "Owner", friend: "Friend" } as const;
+import { roleLabel, userInitials } from "../lib/userIdentity";
 
 function UserMenu() {
-  const { profiles, activeProfileId, setActiveProfileId } = useProfiles();
   const { user, logout } = useAuth();
-  const initials = (user?.username ?? "?").slice(0, 2).toUpperCase();
+  const initials = userInitials(user?.username);
 
   return (
     <DropdownMenu>
@@ -42,20 +37,6 @@ function UserMenu() {
             <DropdownMenuSeparator />
           </>
         ) : null}
-        <DropdownMenuLabel className="text-xs text-muted-foreground">
-          Profile
-        </DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={activeProfileId}
-          onValueChange={setActiveProfileId}
-        >
-          {profiles.map((profile) => (
-            <DropdownMenuRadioItem key={profile.id} value={profile.id}>
-              {profile.name}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/contests">Contests</Link>
         </DropdownMenuItem>
