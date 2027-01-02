@@ -166,10 +166,14 @@ function Riders({ vips }: { vips: AvatarVip[] }) {
     rest.length > 0 ? (
       <span className="ml-0.5 text-xs">+{rest.length}</span>
     ) : null;
-  const group = "ml-[3px] flex shrink-0 items-center gap-0.5";
+  const groupClass = "ml-[3px] flex shrink-0 items-center gap-0.5";
   if (captains.length === 0) {
     return (
-      <span role="img" aria-label={ridersText(vips, "On")} className={group}>
+      <span
+        role="img"
+        aria-label={ridersText(vips, "On")}
+        className={groupClass}
+      >
         {circles(others)}
         {more}
       </span>
@@ -183,7 +187,7 @@ function Riders({ vips }: { vips: AvatarVip[] }) {
         aria-hidden="true"
         data-captains
         className={cn(
-          group,
+          groupClass,
           "cpt-rainbow -my-0.5 h-[22px] rounded-full pr-px pl-1.5",
         )}
       >
@@ -191,7 +195,7 @@ function Riders({ vips }: { vips: AvatarVip[] }) {
         {circles(captains)}
       </span>
       {others.length > 0 || more ? (
-        <span aria-hidden="true" className={group}>
+        <span aria-hidden="true" className={groupClass}>
           {circles(others)}
           {more}
         </span>

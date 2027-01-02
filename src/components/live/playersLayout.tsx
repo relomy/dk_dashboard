@@ -197,7 +197,13 @@ const VIPS: PlayerColumn = {
       );
     };
     return (
-      <span className="flex items-center @max-[620px]:flex-col @max-[620px]:items-start @max-[620px]:gap-0.5 @max-[620px]:py-0.5">
+      <span
+        className={cn(
+          "flex items-center",
+          captains.length > 0 &&
+            "@max-[620px]:flex-wrap @max-[620px]:gap-y-0.5 @max-[620px]:py-0.5",
+        )}
+      >
         {captains.length > 0 ? (
           <span
             data-captains

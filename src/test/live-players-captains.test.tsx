@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import mock from "../../public/mock/snapshots/live-mock-showdown-vip-captains.json";
 import { golf, PATH } from "./liveGolfTestKit";
 import {
   load,
@@ -11,8 +12,8 @@ import {
   stubPhone,
 } from "./liveHarness";
 
-// Which VIPs captained a player, on the Players page. The captured snapshot is a classic contest, so
-// these VIPs are hand-built with a CPT slot.
+// Which VIPs captained a player, on the Players page. The captured snapshot the harness loads is a
+// classic contest, so the cases are hand-built; the last one reads the README's Showdown mock.
 
 type Golf = { sports: { golf: { contests: { name: string }[] } } };
 
@@ -54,7 +55,7 @@ function riders(player = "Alpha") {
   };
 }
 
-const buttons = () =>
+const openedLinks = () =>
   within(phoneRow("Alpha"))
     .getAllByRole("link")
     .map((link) => link.textContent);
@@ -81,7 +82,7 @@ describe("phone Players captains", () => {
       after: "ANCA",
     });
     openPhoneRow("Alpha");
-    expect(buttons()).toEqual(["BOBobCPT", "DADanCPT", "ANAnn", "CACat"]);
+    expect(openedLinks()).toEqual(["BOBobCPT", "DADanCPT", "ANAnn", "CACat"]);
   });
 
   it("draws no outline when nobody captained the player", async () => {
@@ -222,5 +223,19 @@ describe("desktop Players captains", () => {
     expect(outline).toEqual(["Ann, captain", "Bob, captain", "Cat, captain"]);
     // The narrow table hides the third captain and the fourth VIP.
     expect(more).toEqual(["Captain for Cat. Also on Dan."]);
+  });
+});
+
+describe("mock snapshot with VIP captains", () => {
+  it("outlines two captains and counts the VIPs without room", async () => {
+    stubPhone();
+    await renderLive(structuredClone(mock) as object, "/live/nbashowdown");
+
+    expect(riders("Victor Wembanyama")).toEqual({
+      spoken:
+        "Captain for tundra_owl and copper_finch. Also on maple_rook, quartz_hare and indigo_lynx.",
+      outline: "CPTTUCO",
+      after: "MA+2",
+    });
   });
 });
